@@ -4,8 +4,16 @@
  * un nombre propio, ese. Vive aparte de los archivos del autor para no cambiar lo que devuelven ni sus pruebas.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { PROJECT_ROOT } from './config.js'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { esEdicionCliente } from './edicion.js'
+
+// La raíz del proyecto, con la misma regla que PROJECT_ROOT de config.ts. No se importa de config.ts porque
+// idioma.ts → este archivo → config.ts → cuentas-alternas.ts → i18n/tr.ts → idioma.ts es un ciclo: tr.ts aún no
+// define trMarca cuando cuentas-alternas.ts lo llama.
+const PROJECT_ROOT = esEdicionCliente() && process.env.ARBRAIN_HOME
+  ? process.env.ARBRAIN_HOME
+  : join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
 export const ASISTENTE_DE_FABRICA = 'Nuri'
 export const SISTEMA_DE_FABRICA = 'Neurona'
