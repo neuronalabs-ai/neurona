@@ -14,7 +14,7 @@
  * sigue en el navegador como siempre.
  *
  * Dónde queda:
- *   macOS    /Applications/Arbrain.app (o ~/Applications si no se puede escribir ahí). Sin Developer ID de Apple: se
+ *   macOS    /Applications/Neurona.app (o ~/Applications si no se puede escribir ahí). Sin Developer ID de Apple: se
  *            le quita la marca de cuarentena SOLO a esta app, ya verificada por la firma del autor.
  *   Windows  %LOCALAPPDATA%\Programs\Arbrain\Arbrain.exe + accesos directos en Inicio y Escritorio (sin administrador).
  *   Linux    ~/.local/share/arbrain-escritorio/ + entrada en el menú de aplicaciones.
@@ -44,6 +44,8 @@ const ARBRAIN = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const REPO = resolve(ARBRAIN, '..')
 const REPO_PUBLICO = 'neuronalabs-ai/neurona'
 const ID = 'ai.arbrain.escritorio'
+// Neurona (A7): en la Mac la ventana se llama Neurona.app; el identificador interno sigue siendo el del autor.
+const APP_MAC = 'Neurona.app'
 const SO = process.platform
 const WIN = SO === 'win32'
 const MAC = SO === 'darwin'
@@ -150,10 +152,10 @@ function destinoMac() {
 
 const respaldo = () => join(HOME, 'Arbrain-respaldos', fecha())
 
-/** macOS: deja Arbrain.app en su lugar. La app 0.1.x (otro bundle id) no se pisa sin permiso. */
+/** macOS: deja Neurona.app (APP_MAC) en su lugar. La app 0.1.x (otro bundle id) no se pisa sin permiso. */
 function instalarMac(armado) {
   const dir = destinoMac()
-  const app = join(dir, 'Arbrain.app')
+  const app = join(dir, APP_MAC)
   if (existsSync(app)) {
     const id = correr('/usr/bin/plutil', ['-extract', 'CFBundleIdentifier', 'raw', join(app, 'Contents', 'Info.plist')]).stdout?.trim()
     if (id !== ID) {
@@ -162,15 +164,15 @@ function instalarMac(armado) {
       mover(app, r)
       di(`La app anterior quedó guardada en ${r} (sus datos no se tocan).`)
     } else {
-      const anterior = join(DATOS, 'escritorio', 'anterior', 'Arbrain.app')
+      const anterior = join(DATOS, 'escritorio', 'anterior', APP_MAC)
       rmSync(anterior, { recursive: true, force: true })
       mover(app, anterior)
     }
   }
-  mover(join(armado, 'Arbrain.app'), app)
+  mover(join(armado, APP_MAC), app)
   // Sin Developer ID ni notarización, Gatekeeper bloquearía una app marcada en cuarentena. Se la quito SOLO a esta,
   // que ya pasó la firma del autor y la huella. Bajada con fetch no suele traer la marca; esto lo garantiza.
-  di('Quito la marca de cuarentena solo a Arbrain.app: Apple no la conoce porque no está notarizada, pero ya comprobé que es la que firmó el autor.')
+  di(`Quito la marca de cuarentena solo a ${APP_MAC}: Apple no la conoce porque no está notarizada, pero ya comprobé que es la que firmó el autor.`)
   spawnSync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', app])
   correr('/usr/bin/codesign', ['--verify', '--deep', '--strict', app], 'la firma de la app no es válida')
   return app

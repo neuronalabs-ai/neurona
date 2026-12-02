@@ -36,7 +36,7 @@ enum Ev {
 
 const CARGANDO: &str = include_str!("cargando.html");
 const LOGO_PNG_B64: &str = include_str!("../iconos/logo.png.b64");
-const ENCENDIENDO: &str = "Encendiendo tu Arbrain…";
+const ENCENDIENDO: &str = "Encendiendo tu Neurona…";
 const PLAZO_ARRANQUE: Duration = Duration::from_secs(40 * 60);
 
 fn js(s: &str) -> String {
@@ -61,9 +61,9 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
     }
     if !cfg.servidor_mjs().is_file() {
         return Err(fallo(
-            "No encuentro tu Arbrain",
+            "No encuentro tu Neurona",
             format!(
-                "Lo busqué en {}. Si todavía no lo instalas, abre Claude Code y pega: «Instala Arbrain siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md».",
+                "Lo busqué en {}. Si todavía no lo instalas, abre Claude Code y pega: «Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md».",
                 cfg.repo.display()
             ),
             "",
@@ -73,7 +73,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
     let Some(node) = servidor::encontrar_node(&cfg, &path) else {
         return Err(fallo(
             "Falta Node en esta computadora",
-            "Arbrain necesita Node 22 o más nuevo. Abre Claude Code en tu carpeta Arbrain y dile: «instala Node 22 para Arbrain».",
+            "Neurona necesita Node 22 o más nuevo. Abre Claude Code en tu carpeta Arbrain y dile: «instala Node 22 para Neurona».",
             "",
         ));
     };
@@ -91,7 +91,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
     }
     let _ = proxy.send_event(Ev::Estado(ENCENDIENDO.into(), "Preparando…".into()));
     let log = cfg.log();
-    let mut hijo = servidor::arrancar(&cfg, &node, &path).map_err(|e| fallo("No pude encender Arbrain", e.to_string(), ""))?;
+    let mut hijo = servidor::arrancar(&cfg, &node, &path).map_err(|e| fallo("No pude encender Neurona", e.to_string(), ""))?;
     let inicio = Instant::now();
     let mut ultima = String::new();
     let mut motivo = Motivo::nuevo();
@@ -107,17 +107,17 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
                 return Ok(url);
             }
             return Err(fallo(
-                "Arbrain no pudo encenderse",
+                "Neurona no pudo encenderse",
                 format!(
-                    "El servidor se detuvo ({salida}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta Arbrain y dile «Arbrain no enciende, revisa el registro»."
+                    "El servidor se detuvo ({salida}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta Arbrain y dile «Neurona no enciende, revisa el registro»."
                 ),
                 servidor::ultimos_avisos(&log, 12).join("\n"),
             ));
         }
         if inicio.elapsed() > PLAZO_ARRANQUE {
             return Err(fallo(
-                "Arbrain tarda demasiado en encender",
-                "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta Arbrain y dile «Arbrain no enciende, revisa el registro».",
+                "Neurona tarda demasiado en encender",
+                "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta Arbrain y dile «Neurona no enciende, revisa el registro».",
                 servidor::ultimos_avisos(&log, 12).join("\n"),
             ));
         }
@@ -154,7 +154,7 @@ impl Motivo {
     fn detalle(&self, aviso: String) -> String {
         match &self.ultimo {
             Some(m) if self.inicio.elapsed() > Duration::from_secs(60) && !m.starts_with("no hay servidor.json") && !m.starts_with("el control (") => {
-                format!("{aviso}\nTu Arbrain responde pero todavía no me deja entrar: {m}.")
+                format!("{aviso}\nTu Neurona responde pero todavía no me deja entrar: {m}.")
             }
             _ => aviso,
         }
@@ -178,7 +178,7 @@ fn vigilar(proxy: &EventLoopProxy<Ev>, reintentar: &mpsc::Receiver<()>) {
             continue;
         }
         let _ = proxy.send_event(Ev::Apagado(
-            "Tu Arbrain está apagado".into(),
+            "Tu Neurona está apagada".into(),
             "Si se está actualizando, vuelve solo en cuanto termine.".into(),
         ));
         while reintentar.try_recv().is_ok() {}
@@ -237,7 +237,7 @@ fn main() {
     // bienvenida fuera de la pantalla (ventana.rs).
     let m = ventana::medidas(ventana::area_util(&event_loop));
     let constructor = WindowBuilder::new()
-        .with_title("Arbrain")
+        .with_title("Neurona")
         .with_inner_size(LogicalSize::new(m.ancho, m.alto))
         .with_min_inner_size(LogicalSize::new(m.min_ancho, m.min_alto));
     let constructor = match m.posicion {
@@ -382,18 +382,18 @@ mod menu {
     /// Sin menú, macOS no da Copiar, Pegar ni Salir con el teclado dentro de la vista web.
     pub fn crear(proxy: EventLoopProxy<Ev>) -> Menu {
         let sep = || PredefinedMenuItem::separator();
-        let acerca = AboutMetadata { name: Some("Arbrain".into()), version: Some(env!("CARGO_PKG_VERSION").into()), ..Default::default() };
+        let acerca = AboutMetadata { name: Some("Neurona".into()), version: Some(env!("CARGO_PKG_VERSION").into()), ..Default::default() };
         let app = Submenu::with_items(
-            "Arbrain",
+            "Neurona",
             true,
             &[
-                &PredefinedMenuItem::about(Some("Acerca de Arbrain"), Some(acerca)),
+                &PredefinedMenuItem::about(Some("Acerca de Neurona"), Some(acerca)),
                 &sep(),
-                &PredefinedMenuItem::hide(Some("Ocultar Arbrain")),
+                &PredefinedMenuItem::hide(Some("Ocultar Neurona")),
                 &PredefinedMenuItem::hide_others(Some("Ocultar otros")),
                 &PredefinedMenuItem::show_all(Some("Mostrar todo")),
                 &sep(),
-                &PredefinedMenuItem::quit(Some("Salir de Arbrain")),
+                &PredefinedMenuItem::quit(Some("Salir de Neurona")),
             ],
         )
         .expect("menú");
