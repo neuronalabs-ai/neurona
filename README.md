@@ -1,7 +1,8 @@
 # Neurona
 
 **Tu cerebro artificial, en tu Mac.** Neurona recuerda lo tuyo, te ayuda con tu negocio y aprende contigo. Tu
-asistente se llama **Nuri** (le puedes cambiar el nombre). Todo lo tuyo (memoria, skills, rutinas) son archivos en tu
+asistente se llama **Nuri** (le puedes cambiar el nombre) y te contesta en español o en inglés, en el idioma en que
+le escribas. Todo lo tuyo (memoria, skills, rutinas) son archivos en tu
 computadora y trabaja con tu propia cuenta de Claude.
 
 ## Instalar
