@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { conAgentes, conAsistente, conMarca, conNombres, esTextoLegal } from '../../src/lib/mi-marca-texto'
+import { conAgentes, conAsistente, conMarca, conNombres, esTextoLegal, nombreSuelto } from '../../src/lib/mi-marca-texto'
+import { fijarIdiomaPrueba } from '../../src/shared/i18n/tr'
 import { AGENTES, OFICIOS, bautizarAgentes, contextoDeAgente, nombresDeAgentes } from '../../src/features/live/agents'
 import { tituloConMarca } from '../../src/lib/mi-marca-titulo'
 import { leerMiMarca } from '../../src/lib/mi-marca'
@@ -199,4 +200,82 @@ test('agentes en los textos de la ventana: los nombres de fábrica se cambian si
   assert.equal(conNombres('Levy, Trinity y Sensei viven en tu Arbrain', { nombre: null, asistente: null }), 'Levy, Soporte y Técnico viven en tu Arbrain')
   assert.equal(conNombres('Levy, Trinity y Sensei viven en tu Arbrain', { nombre: F, asistente: 'Luna', agentes: { soporte: 'Ana', tecnico: 'Max' } }), 'Luna, Ana y Max viven en tu cerebro')
   assert.equal(conNombres('Trinity y Sensei', { nombre: N, agentes: { tecnico: 'Max' } }), 'Soporte y Max')
+})
+
+// La semilla en inglés (0009): con Ajustes › Idioma en English, la frase de un cerebro recién nacido se dice en inglés.
+const SEMILLA = { nombre: 'tu cerebro', asistente: 'tu asistente' }
+const PROPIA = { nombre: 'Casa Coral', asistente: 'Luna' }
+const EN_INGLES: [string, string, string][] = [
+  // texto de la fuente en inglés · con la semilla · con «Casa Coral|Luna»
+  ['Talk to Levy in person', 'Talk to your assistant in person', 'Talk to Luna in person'],
+  ['New chat with Levy', 'New chat with your assistant', 'New chat with Luna'],
+  ['Levy handles it, along with restarts.', 'Your assistant handles it, along with restarts.', 'Luna handles it, along with restarts.'],
+  ['Autonomous mode since 04:59 AM: Levy acts without asking you', 'Autonomous mode since 04:59 AM: Your assistant acts without asking you', 'Autonomous mode since 04:59 AM: Luna acts without asking you'],
+  ['Your Arbrain', 'Your brain', 'Your Casa Coral'],
+  ['It\u2019s called \u201cYour Arbrain\u201d', 'It\u2019s called \u201cYour brain\u201d', 'It\u2019s called \u201cYour Casa Coral\u201d'],
+  ['stored in a private file in your Arbrain data folder', 'stored in a private file in your brain data folder', 'stored in a private file in your Casa Coral data folder'],
+  ['This Arbrain doesn\u2019t have a virtual screen', 'This brain doesn\u2019t have a virtual screen', 'This Casa Coral doesn\u2019t have a virtual screen'],
+  ['The Arbrain relay address is missing', 'The brain relay address is missing', 'The Casa Coral relay address is missing'],
+  ['Levy works inside your Arbrain brain.', 'Your assistant works inside your brain.', 'Luna works inside your Casa Coral brain.'],
+  ['It runs with your same Levy, your brain, and your tools', 'It runs with your same assistant, your brain, and your tools', 'It runs with your same Luna, your brain, and your tools'],
+  ['The interface, dates, Levy\u2019s replies and his voice', 'The interface, dates, your assistant\u2019s replies and his voice', 'The interface, dates, Luna\u2019s replies and his voice'],
+  ['Arbrain only uses them to talk to the model. Ask Levy.', 'Your brain only uses them to talk to the model. Ask your assistant.', 'Casa Coral only uses them to talk to the model. Ask Luna.'],
+  ['Levy', 'Your assistant', 'Luna'],
+  ['Your local Arbrain isn\u2019t running; open its own Arbrain tab for an Arbrain on your server', 'Your local brain isn\u2019t running; open its own brain tab for a brain on your server', 'Your local Casa Coral isn\u2019t running; open its own Casa Coral tab for an Casa Coral on your server'],
+  ['Panel \u00b7 Arbrain', 'Panel \u00b7 Your brain', 'Panel \u00b7 Casa Coral'],
+]
+
+test('inglés con la semilla: «your brain» y «your assistant», sin mezclar idiomas ni repetir el posesivo', () => {
+  for (const [fuente, semilla] of EN_INGLES) {
+    const t = conNombres(fuente, SEMILLA, 'en')
+    assert.equal(t, semilla)
+    assert.doesNotMatch(t, /\btu (?:cerebro|asistente)\b|Arbrain|Levy/i)
+    // La ventana vuelve a pasar la marca cada vez que cambia: la segunda pasada no mueve nada.
+    assert.equal(conNombres(t, SEMILLA, 'en'), t)
+  }
+  assert.equal(nombreSuelto('tu cerebro', 'en'), 'Your brain')
+  assert.equal(nombreSuelto('tu asistente', 'en'), 'Your assistant')
+  fijarIdiomaPrueba('en')
+  try {
+    assert.equal(tituloConMarca('Your Arbrain', 'tu cerebro', 'tu asistente'), 'Your brain')
+    assert.equal(tituloConMarca('Strategy \u00b7 Arbrain', 'tu cerebro', 'tu asistente'), 'Strategy \u00b7 Your brain')
+    assert.equal(nombreSuelto('tu cerebro'), 'Your brain')
+    assert.equal(conNombres('Ask Levy', SEMILLA), 'Ask your assistant')
+  } finally { fijarIdiomaPrueba(null) }
+})
+
+test('inglés con la semilla: un texto que sigue en español conserva la frase en español', () => {
+  assert.equal(conNombres('Entra a tu Arbrain', SEMILLA, 'en'), 'Entra a tu cerebro')
+  assert.equal(conNombres('Primero enciende \u00abLevy en el tel\u00e9fono\u00bb', SEMILLA, 'en'), 'Primero enciende \u00abtu asistente en el tel\u00e9fono\u00bb')
+  assert.equal(conNombres('Levy act\u00faa sin pedir clic salvo las tres barreras.', SEMILLA, 'en'), 'Tu asistente act\u00faa sin pedir clic salvo las tres barreras.')
+})
+
+test('inglés con nombre propio y español con la semilla: todo sale igual que antes', () => {
+  for (const [fuente, , propia] of EN_INGLES) {
+    assert.equal(conNombres(fuente, PROPIA, 'en'), propia)
+    assert.equal(conNombres(fuente, PROPIA, 'en'), conNombres(fuente, PROPIA, 'es'))
+  }
+  assert.equal(nombreSuelto('Casa Coral', 'en'), 'Casa Coral')
+  assert.equal(nombreSuelto('mi estudio', 'en'), 'Mi estudio')
+  // Una frase que escribió el dueño no es la de la semilla: no se traduce.
+  assert.equal(conNombres('Talk to Levy', { nombre: 'mi estudio', asistente: 'mi ayudante' }, 'en'), 'Talk to mi ayudante')
+  for (const t of ['Bienvenido a Arbrain', '\u00bfD\u00f3nde vive tu Arbrain?', 'Habla con Levy', 'Levy ya termin\u00f3.']) {
+    assert.equal(conNombres(t, SEMILLA, 'es'), conNombres(t, SEMILLA))
+    assert.match(conNombres(t, SEMILLA, 'es'), /tu (?:cerebro|asistente)/i)
+  }
+})
+
+test('manifiesto del teléfono en inglés: «Your brain» y el acceso directo traducido', async () => {
+  const { GET } = await import('../../src/app/api/mi-marca/manifest/route')
+  fijarIdiomaPrueba('en')
+  try {
+    const a = await conCliente(cerebro({ 'marca.json': '{ "nombre": "tu cerebro", "asistente": "tu asistente" }' }), async () => (await GET()).json())
+    assert.equal(a.name, 'Your brain')
+    assert.equal(a.short_name, 'Your brain')
+    assert.deepEqual(a.shortcuts.map((s: { name: string }) => s.name), ['Talk to your assistant', 'Calendar'])
+    assert.doesNotMatch(JSON.stringify(a), /Arbrain|Levy/)
+    const b = await conCliente(cerebro({ 'marca.json': '{ "nombre": "Casa Coral", "asistente": "Luna" }' }), async () => (await GET()).json())
+    assert.equal(b.name, 'Casa Coral')
+    assert.equal(b.shortcuts[0].name, 'Talk to Luna')
+  } finally { fijarIdiomaPrueba(null) }
 })

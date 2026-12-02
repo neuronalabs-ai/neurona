@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { crearLimitador, entregar, enviarPrueba, payloadConMarca, payloadPrueba, type AlmacenPush } from '../../src/features/notifications/lib/pushServidor'
 import { avisoRespuestaLarga } from '../../src/features/notifications/lib/avisosAlumno'
+import { fijarIdiomaPrueba } from '../../src/shared/i18n/tr'
 
 const NOMBRES_DE_FABRICA = /Arbrain|Levy|Trinity|Sensei/
 const sub = { id: 's1', endpoint: 'https://web.push.apple.com/falso', p256dh: 'p', auth: 'a' }
@@ -66,4 +67,26 @@ test('«Enviarme una prueba»: el nombre del cerebro no se usa para saludar a la
   assert.equal(conElDelCerebro.body, 'Así te van a llegar los avisos de tu asistente.')
   assert.equal((await prueba('Fulana Pérez')).body, 'Fulana, así te van a llegar los avisos de tu asistente.')
   assert.equal((await prueba(null)).body, 'Así te van a llegar los avisos de tu asistente.')
+})
+
+test('aviso al teléfono en inglés: la semilla sale «Your brain» y «your assistant»; un nombre propio, igual que en español', async () => {
+  fijarIdiomaPrueba('en')
+  try {
+    const prueba = async (marca: { nombre: string; asistente: string; logo: null }) => {
+      const enviados: Record<string, string>[] = []
+      const r = await enviarPrueba({
+        usuario: 'u', nombre: 'Fulana P\u00e9rez', cliente: true, vapidLista: true, almacen: almacen().a, limitador: crearLimitador(0), marca,
+        enviar: async (_s, p) => { enviados.push(JSON.parse(p)) },
+      })
+      assert.equal(r.status, 200)
+      return enviados[0]
+    }
+    const semilla = await prueba({ nombre: 'tu cerebro', asistente: 'tu asistente', logo: null })
+    assert.equal(semilla.title, 'Your brain')
+    assert.equal(semilla.body, 'Fulana, this is how your assistant\u2019s notifications will reach you.'.replace('\u2019', "'"))
+    assert.doesNotMatch(`${semilla.title} ${semilla.body}`, /\btu (?:cerebro|asistente)\b/i)
+    const propia = await prueba({ nombre: 'Casa Coral', asistente: 'Luna', logo: null })
+    assert.equal(propia.title, 'Your Casa Coral')
+    assert.equal(propia.body, "Fulana, this is how Luna's notifications will reach you.")
+  } finally { fijarIdiomaPrueba(null) }
 })

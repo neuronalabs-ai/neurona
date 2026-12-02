@@ -8,8 +8,13 @@
  *
  * No se cambia lo que dejaría de ser cierto: rutas y nombres de archivo (`~/Arbrain`, `Arbrain.app`), la carpeta real
  * («tu carpeta Arbrain») ni el programa del autor («Acompañamiento Arbrain»).
+ *
+ * En inglés (Ajustes › Idioma), la frase de un cerebro recién nacido se dice en inglés: «your brain», «your
+ * assistant», sin repetir el posesivo («Your brain», no «Your your brain»). Un nombre que puso el dueño sale igual en los
+ * dos idiomas. Un texto que sigue en español (los legales, lo que el catálogo no traduce) conserva la frase en español.
  */
 import { nombresDeAgentes, type NombresDeAgentes } from '../features/live/agents'
+import { idiomaActual, type Idioma } from '../shared/i18n/tr'
 
 const PROTEGIDOS = /carpeta Arbrain|Acompañamiento Arbrain/g
 const FIN = String.raw`(?![/\\_-]|\.\w)`
@@ -17,14 +22,40 @@ const INICIO_DE_ORACION = /(?:^|[.!?¿¡:·•|\n])\s*$/
 
 const mayuscula = (s: string) => s.charAt(0).toLocaleUpperCase('es') + s.slice(1)
 
-/** «tu cerebro» → «Tu cerebro»; un nombre propio queda igual. Para títulos y nombres sueltos. */
-export function nombreSuelto(nombre: string): string {
-  return mayuscula(nombre)
+/** Las frases de la semilla (`mi-marca/marca.json` de un cerebro recién nacido) en inglés. */
+const SEMILLA_EN: Record<string, string> = { 'tu cerebro': 'your brain', 'tu asistente': 'your assistant' }
+const PALABRAS_ES = /\b(?:el|la|los|las|de|del|que|en|un|una|tu|tus|para|con|por|se|es|y|al|su|te|lo|como|sin|si|cuando|donde)\b|[áéíóúñ¿¡]/gi
+const PALABRAS_EN = /\b(?:the|your|you|to|of|and|is|in|it|for|with|on|this|that|can|will|an|from|by|or|not|when|where|new|ask|talk)\b/gi
+const cuantas = (texto: string, re: RegExp) => texto.match(re)?.length ?? 0
+
+/** ¿Este texto se pinta en inglés? El catálogo no traduce todo: un texto que sigue en español se queda en español. */
+function textoEnIngles(texto: string, idioma: Idioma): boolean {
+  return idioma === 'en' && cuantas(texto, PALABRAS_EN) >= cuantas(texto, PALABRAS_ES)
 }
 
-function cambiar(texto: string, palabra: 'Arbrain' | 'Levy' | 'Trinity' | 'Sensei', nombre: string): string {
+/** «tu cerebro» → «Tu cerebro» («Your brain» en inglés); un nombre propio queda igual. Para títulos y nombres sueltos. */
+export function nombreSuelto(nombre: string, idioma: Idioma = idiomaActual()): string {
+  return mayuscula(idioma === 'en' ? SEMILLA_EN[nombre] ?? nombre : nombre)
+}
+
+type Palabra = 'Arbrain' | 'Levy' | 'Trinity' | 'Sensei'
+
+/** La frase de la semilla en un texto en inglés: «Talk to your assistant»; tras un posesivo o un artículo, solo «brain». */
+function cambiarEnIngles(texto: string, palabra: Palabra, nombre: string): string {
+  const nucleo = nombre.replace(/^your /, '')
+  const re = (antes: string) => new RegExp(String.raw`${antes}${palabra}\b${FIN}`, 'g')
+  return texto
+    .replace(re(String.raw`\b([Yy]our|[Mm]y|[Oo]ur|[Ii]ts|[Tt]his|[Tt]hat|[Tt]he|[Nn]o)( same| own| new| local)? `), (_, det: string, adjetivo?: string) => `${det}${adjetivo ?? ''} ${nucleo}`)
+    .replace(re(String.raw`\b([Aa])n? `), (_, a: string) => `${a}${/^[aeiou]/.test(nucleo) ? 'n' : ''} ${nucleo}`)
+    .replace(re(String.raw`(?<![/~\\._-])\b`), (_, i: number, todo: string) => (INICIO_DE_ORACION.test(todo.slice(0, i)) ? mayuscula(nombre) : nombre))
+    // «inside your brain brain» → «inside your brain»
+    .replace(new RegExp(String.raw`\b(${nucleo}) \1\b`, 'g'), '$1')
+}
+
+function cambiar(texto: string, palabra: Palabra, nombre: string, idioma: Idioma = 'es'): string {
   // Un nombre que contiene la palabra que reemplaza crecería en cada pasada de la ventana.
   if (!texto.includes(palabra) || nombre.includes(palabra)) return texto
+  if (SEMILLA_EN[nombre] && textoEnIngles(texto, idioma)) return cambiarEnIngles(texto, palabra, SEMILLA_EN[nombre])
   const frase = /^\p{Ll}/u.test(nombre)
   const nucleo = frase ? nombre.replace(/^(?:tu|mi|su)\s+/, '') : nombre
   const poner = (antes: string) => (frase && INICIO_DE_ORACION.test(antes) ? mayuscula(nombre) : nombre)
@@ -40,16 +71,16 @@ function cambiar(texto: string, palabra: 'Arbrain' | 'Levy' | 'Trinity' | 'Sense
 }
 
 /** «Arbrain» → el nombre del sistema. */
-export function conMarca(texto: string, nombre: string): string {
+export function conMarca(texto: string, nombre: string, idioma: Idioma = idiomaActual()): string {
   if (!texto.includes('Arbrain')) return texto
   const guardados: string[] = []
   const sinProtegidos = texto.replace(PROTEGIDOS, (p) => { guardados.push(p); return `\u0000${guardados.length - 1}\u0000` })
-  return cambiar(sinProtegidos, 'Arbrain', nombre).replace(/\u0000(\d+)\u0000/g, (_, i: string) => guardados[Number(i)])
+  return cambiar(sinProtegidos, 'Arbrain', nombre, idioma).replace(/\u0000(\d+)\u0000/g, (_, i: string) => guardados[Number(i)])
 }
 
 /** «Levy» → el nombre del asistente. */
-export function conAsistente(texto: string, asistente: string): string {
-  return cambiar(texto, 'Levy', asistente)
+export function conAsistente(texto: string, asistente: string, idioma: Idioma = idiomaActual()): string {
+  return cambiar(texto, 'Levy', asistente, idioma)
 }
 
 /**
@@ -61,9 +92,9 @@ export function conAgentes(texto: string, agentes: { trinity: string; sensei: st
 }
 
 /** Todo junto. El sistema y el asistente, si vienen vacíos, no se tocan; los agentes salen siempre (por su oficio si `agentes` falta). */
-export function conNombres(texto: string, m: { nombre?: string | null; asistente?: string | null; agentes?: NombresDeAgentes | null }): string {
-  let t = m.nombre ? conMarca(texto, m.nombre) : texto
-  if (m.asistente) t = conAsistente(t, m.asistente)
+export function conNombres(texto: string, m: { nombre?: string | null; asistente?: string | null; agentes?: NombresDeAgentes | null }, idioma: Idioma = idiomaActual()): string {
+  let t = m.nombre ? conMarca(texto, m.nombre, idioma) : texto
+  if (m.asistente) t = conAsistente(t, m.asistente, idioma)
   return conAgentes(t, nombresDeAgentes(m.agentes))
 }
 

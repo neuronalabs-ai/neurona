@@ -3,6 +3,7 @@
 import base from '../../../../../public/manifest-cliente.json'
 import { dirMiMarca, leerLogo, leerMiMarca } from '@/lib/mi-marca'
 import { conNombres, nombreSuelto } from '@/lib/mi-marca-texto'
+import { tr } from '@/shared/i18n/tr'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -17,8 +18,9 @@ export async function GET() {
     ...base,
     name: propio,
     short_name: propio,
-    description: conNombres(base.description, m),
+    // En inglés, lo que el catálogo traduce sale traducido (los accesos directos); lo demás sigue en español.
+    description: conNombres(tr(base.description), m),
     icons: icono ? [{ ...icono, purpose: 'any' }] : base.icons,
-    shortcuts: base.shortcuts.map((s) => ({ ...s, name: conNombres(s.name, m), icons: icono ? [icono] : s.icons })),
+    shortcuts: base.shortcuts.map((s) => ({ ...s, name: conNombres(tr(s.name), m), icons: icono ? [icono] : s.icons })),
   }, { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' } })
 }
