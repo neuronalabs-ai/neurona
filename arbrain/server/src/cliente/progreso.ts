@@ -32,6 +32,14 @@ import { tr } from '../i18n/tr.js'
 import type { Resultado as ResultadoSiembra } from './expediente.js'
 
 export const URL_POR_OMISION = 'https://arbrain.ai/api/progreso'
+/**
+ * Neurona local: el puente con arbrain.ai viene APAGADO de fábrica (un cliente de Neurona no es alumno de ese programa).
+ * Solo `ARBRAIN_PUENTE=encendido` lo deja como en la fuente. Apagado: no se ofrece, no se puede conectar y nada sale,
+ * tampoco con un token que ya estuviera guardado ni con otra dirección.
+ */
+export const puenteApagado = (env: NodeJS.ProcessEnv = process.env) => (env.ARBRAIN_PUENTE ?? '').trim().toLowerCase() !== 'encendido'
+/** Solo sale algo en edición cliente y con el puente sin apagar. */
+const fuera = () => !esEdicionCliente() || puenteApagado()
 const DIA_MS = 86_400_000
 /** Un envío automático por día: si el último salió bien hace menos de 20 h, el tic no manda otro. */
 const ESPERA_MS = 20 * 60 * 60_000
@@ -196,12 +204,14 @@ export class Progreso {
 
   private get ruta() { return join(this.dir, 'progreso.json') }
   config(): ConfigProgreso | null {
+    if (puenteApagado()) return null
     const c = leerJson<ConfigProgreso>(this.ruta)
     return c && typeof c.token === 'string' && c.token && urlValida(c.url) ? c : null
   }
   private guardar(c: ConfigProgreso) { escribirPrivado(this.ruta, c) }
 
   conectar(token: unknown, url?: unknown, compartirTexto?: unknown): { ok: true } | { ok: false; error: string } {
+    if (puenteApagado()) return { ok: false, error: tr('No disponible en esta edición.') }
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{20,120}$/.test(token.trim())) return { ok: false, error: tr('Pega el token tal cual lo copiaste de tu perfil (empieza con arb_).') }
     const u = url === undefined || url === null || url === '' ? URL_POR_OMISION : url
     if (!urlValida(u)) return { ok: false, error: tr('La dirección debe empezar con https://.') }
@@ -276,6 +286,7 @@ export class Progreso {
   resumen() {
     const c = this.config()
     return {
+      apagado: puenteApagado(),
       conectado: !!c,
       url: c?.url ?? URL_POR_OMISION,
       pista: c ? c.token.slice(0, 8) : null,
@@ -292,7 +303,7 @@ export class Progreso {
 
   /** Envía si: edición cliente + token + URL. `forzar` = «Enviar ahora»; si no, una vez al día. Nunca lanza. */
   async enviar(forzar = false, fetcher: typeof fetch = fetch): Promise<{ resultado: 'no_cliente' | 'sin_conexion' | 'pronto' | 'enviado' | 'rechazado' | 'fallo'; detalle?: string }> {
-    if (!esEdicionCliente()) return { resultado: 'no_cliente' }
+    if (fuera()) return { resultado: 'no_cliente' }
     const c = this.config()
     if (!c) return { resultado: 'sin_conexion' }
     if (!forzar && c.ultimoEnvio && this.ahora() - c.ultimoEnvio < ESPERA_MS) return { resultado: 'pronto' }
@@ -315,7 +326,7 @@ export class Progreso {
    * Un 404 (arbrain.ai sin la ruta, o sin expediente) no es error: se anota y se reintenta al día siguiente.
    */
   async traerExpediente(forzar = false, fetcher: typeof fetch = fetch): Promise<{ resultado: 'no_cliente' | 'sin_conexion' | 'sin_cerebro' | 'pronto' | 'sembrado' | 'sin_expediente' | 'sin_ruta' | 'rechazado' | 'fallo'; detalle?: string; siembra?: SiembraCompleta }> {
-    if (!esEdicionCliente()) return { resultado: 'no_cliente' }
+    if (fuera()) return { resultado: 'no_cliente' }
     const raiz = this.raiz()
     if (!existeCerebro(raiz)) return { resultado: 'sin_cerebro' }
     const c = this.config()
@@ -352,7 +363,7 @@ export class Progreso {
    * cuenta como intento del día para no insistir cada hora. Nunca lanza.
    */
   async traerCamino(forzar = false, fetcher: typeof fetch = fetch): Promise<{ resultado: 'no_cliente' | 'sin_conexion' | 'sin_cerebro' | 'pronto' | 'escrito' | 'sin_camino' | 'rechazado' | 'fallo'; detalle?: string; camino?: ResultadoCamino }> {
-    if (!esEdicionCliente()) return { resultado: 'no_cliente' }
+    if (fuera()) return { resultado: 'no_cliente' }
     const raiz = this.raiz()
     if (!existeCerebro(raiz)) return { resultado: 'sin_cerebro' }
     const c = this.config()
@@ -396,7 +407,7 @@ export class Progreso {
    * navegador). Solo edición cliente. Un 404 = arbrain.ai sin la ruta todavía: la app ofrece pegar el token. Nunca lanza.
    */
   async vincular(url?: unknown, fetcher: typeof fetch = fetch): Promise<{ resultado: 'no_cliente' | 'esperando' | 'sin_ruta' | 'fallo'; detalle?: string; vinculo?: Vinculo }> {
-    if (!esEdicionCliente()) return { resultado: 'no_cliente' }
+    if (fuera()) return { resultado: 'no_cliente' }
     const base = url === undefined || url === null || url === '' ? (this.config()?.url ?? URL_POR_OMISION) : url
     if (!urlValida(base)) return { resultado: 'fallo', detalle: tr('La dirección debe empezar con https://.') }
     const b = String(base).trim().replace(/\/+$/, '')
@@ -419,6 +430,7 @@ export class Progreso {
    * y camino. Pendiente o una falla pasajera: sigue esperando hasta que expire. Nunca lanza.
    */
   async sondearVinculo(fetcher: typeof fetch = fetch): Promise<EstadoVinculo | null> {
+    if (puenteApagado()) { this.vinculo = null; return null }
     const v = this.vinculo
     if (!v || v.estado !== 'esperando') return v?.estado ?? null
     if (this.ahora() > v.expira) { v.estado = 'expirado'; return v.estado }

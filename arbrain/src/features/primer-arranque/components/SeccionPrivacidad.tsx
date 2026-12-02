@@ -16,13 +16,21 @@ export function SeccionPrivacidad() {
     fetch('/api/monitoreo', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
       .then(j => setConMonitoreo(!!(j?.endpoint_configurado || j?.consentimiento))).catch(() => {})
   }, [])
+  // El puente solo se ofrece si el servidor dice que no está apagado (ajuste de entrega `ARBRAIN_PUENTE=apagado`).
+  const [conPuente, setConPuente] = useState(false)
+  useEffect(() => {
+    fetch('/api/progreso', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+      .then(j => setConPuente(!!j && j.apagado !== true)).catch(() => {})
+  }, [])
   return (
     <div className="space-y-6">
+      {conPuente && (
       <section>
         <h3 className="mb-1 text-sm font-semibold text-foreground/90">{tr('Conectar con arbrain.ai (opcional)')}</h3>
         <p className="mb-3 text-xs leading-snug text-muted">{tr('Tu Arbrain le manda a tu programa una señal mínima de tu avance, una vez al día, solo si lo conectas. Tus conversaciones nunca salen.')}</p>
         <PanelConexionArbrain />
       </section>
+      )}
       {conMonitoreo && (
         <section>
           <h3 className="mb-1 text-sm font-semibold text-foreground/90">{tr('Monitoreo del programa')}</h3>
