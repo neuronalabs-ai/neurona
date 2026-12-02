@@ -11,8 +11,8 @@ import { trMarca, trMarcas } from '@/shared/i18n'
 
 export type Camino = 'computadora' | 'servidor' | 'espejo'
 
-export const GUIA_INSTALAR = 'https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR.md'
-export const GUIA_NUBE = 'https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR-NUBE.md'
+export const GUIA_INSTALAR = 'https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'
+export const GUIA_NUBE = 'https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR-NUBE.md'
 /** Lo que la persona cambia en el prompt por la dirección de su servidor. */
 export const SERVIDOR_EJEMPLO = 'root@IP-DE-TU-SERVIDOR'
 

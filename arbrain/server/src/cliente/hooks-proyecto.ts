@@ -22,7 +22,7 @@
  * sembrar, así que la primera versión que cambió los ganchos (v0.2.9, py.sh) dejó a esos cerebros sin ganchos en cada
  * sesión. Ahora, si la huella no está aceptada pero cada archivo que la forma es idéntico al de la última etiqueta `v*`
  * alcanzable desde HEAD y esa etiqueta verifica contra el ancla de firmas de la persona
- * (`~/.config/arbrain/firmas-permitidas`, la misma de INSTALAR, actualizar-arbrain y el programa ya compilado), la huella
+ * (`~/.config/neurona/firmas-permitidas`, la misma de INSTALAR, actualizar-arbrain y el programa ya compilado), la huella
  * se acepta y se guarda.
  * Instalación de Daniel: nada de esto corre.
  */
@@ -194,8 +194,8 @@ function sshKeygen(repo: string): string {
  * Devuelve la etiqueta o el motivo por el que no.
  */
 export function ganchosDeVersionFirmada(raiz: string, env: NodeJS.ProcessEnv = process.env): { etiqueta?: string; motivo?: string } {
-  const ancla = env.ARBRAIN_FIRMAS_PERMITIDAS || join(homedir(), '.config', 'arbrain', 'firmas-permitidas')
-  if (!existsSync(ancla)) return { motivo: 'no hay ancla de firmas en ~/.config/arbrain' }
+  const ancla = env.ARBRAIN_FIRMAS_PERMITIDAS || join(homedir(), '.config', 'neurona', 'firmas-permitidas')
+  if (!existsSync(ancla)) return { motivo: 'no hay ancla de firmas en ~/.config/neurona' }
   const rutas = rutasDeLaHuella(raiz)
   if (!rutas) return { motivo: 'sin ganchos' }
   const rels = rutas.map(r => relative(raiz, r).replace(/\\/g, '/'))

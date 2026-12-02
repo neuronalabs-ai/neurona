@@ -38,7 +38,7 @@ const ARBRAIN = resolve(dirname(ESTE), '..')
 const REPO = resolve(ARBRAIN, '..')
 const WIN = process.platform === 'win32'
 export const REMOTO = 'dani'
-export const URL_OFICIAL = /^https:\/\/github\.com\/arbrain-ai\/arbrain(\.git)?\/?$/
+export const URL_OFICIAL = /^https:\/\/github\.com\/neuronalabs-ai\/neurona(\.git)?\/?$/
 const URL_VIEJA = /\/arbrain-alumno(\.git)?\/?$/
 const RAMA = 'mi-arbrain'
 const SKILL = '.claude/skills/actualizar-arbrain'
@@ -138,7 +138,7 @@ function ubicarse({ arreglar }) {
   const url = salida(['config', '--get', `remote.${REMOTO}.url`], { ok: false })
   if (!url) throw new Alto('ENTORNO', `no hay remoto «${REMOTO}»: este Arbrain no se instaló por GitHub; usa el prompt de instalación`)
   if (!URL_OFICIAL.test(url)) {
-    if (URL_VIEJA.test(url)) throw new Alto('DETENIDO', `el remoto «${REMOTO}» apunta a la dirección vieja (${url}). Con el sí de la persona: git remote set-url ${REMOTO} https://github.com/arbrain-ai/arbrain`, { MOTIVO: 'remoto-viejo' })
+    if (URL_VIEJA.test(url)) throw new Alto('DETENIDO', `el remoto «${REMOTO}» apunta a la dirección vieja (${url}). Con el sí de la persona: git remote set-url ${REMOTO} https://github.com/neuronalabs-ai/neurona`, { MOTIVO: 'remoto-viejo' })
     throw new Alto('DETENIDO', `el remoto «${REMOTO}» apunta a ${url}, que no es el oficial. No sigo: enséñaselo a la persona`, { MOTIVO: 'remoto-ajeno' })
   }
   if (existsSync(join(REPO, '.git', 'MERGE_HEAD'))) throw new Alto('CONFLICTO', 'hay una mezcla a medias: termina de resolverla (git add + git commit --no-edit) o vuelve a como estaba (git merge --abort)', { MOTIVO: 'mezcla-a-medias' })

@@ -63,7 +63,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
         return Err(fallo(
             "No encuentro tu Arbrain",
             format!(
-                "Lo busqué en {}. Si todavía no lo instalas, abre Claude Code y pega: «Instala Arbrain siguiendo https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR.md».",
+                "Lo busqué en {}. Si todavía no lo instalas, abre Claude Code y pega: «Instala Arbrain siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md».",
                 cfg.repo.display()
             ),
             "",

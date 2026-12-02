@@ -69,7 +69,7 @@ const cache = new Map<string, { etiqueta?: string; motivo?: string }>()
  * Cachea por HEAD y fecha de modificación de esos archivos (la guardia lo pregunta en cada llamada que coincide).
  */
 export function actualizadorFirmado(home: string, env: NodeJS.ProcessEnv = process.env): { etiqueta?: string; motivo?: string } {
-  const ancla = env.ARBRAIN_FIRMAS_PERMITIDAS || join(homedir(), '.config', 'arbrain', 'firmas-permitidas')
+  const ancla = env.ARBRAIN_FIRMAS_PERMITIDAS || join(homedir(), '.config', 'neurona', 'firmas-permitidas')
   if (!existsSync(ancla)) return { motivo: 'no hay ancla de firmas' }
   if (!existsSync(join(home, 'arbrain/scripts/actualizar.mjs'))) return { motivo: 'no está arbrain/scripts/actualizar.mjs' }
   const head = git(home, ['rev-parse', 'HEAD'])
