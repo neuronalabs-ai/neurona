@@ -8,7 +8,12 @@
  *   - versión propia: la ficha NO lleva la versión de Neurona. Su clave sale del código de las manos y de esta receta;
  *     si no cambian, la clave no cambia y NO se recompila: se reutiliza el mismo archivo, con la misma huella.
  *     Así la app instalada no cambia entre versiones y macOS no vuelve a pedir Accesibilidad ni Grabación de pantalla;
- *   - sale como un .zip (`ditto`) guardado en el almacén, con su huella; la línea para la etiqueta la da `--linea`.
+ *   - sale como un .zip (`ditto`) guardado en el almacén, con su huella; la línea para la etiqueta la da `--linea`;
+ *   - sin rutas de quien compila (2 dic 2026): `-file-prefix-map` cambia la carpeta del código y la de compilación por
+ *     `/neurona/manos-casa` y `/neurona/build` (las rutas de `#file`/`#filePath` y la depuración), `strip -S -x` quita
+ *     los símbolos locales y de depuración, y el candado de `privacidad.mjs` revisa la app antes de comprimirla.
+ *     Esta receta cambió la clave (receta 2): la app nueva tiene otra huella y macOS pedirá otra vez Accesibilidad y
+ *     Grabación de pantalla. Es la primera versión pública (aún no hay clientes): nadie pierde permisos ya dados.
  *
  * Uso:
  *   node neurona/empaquetar-manos.mjs            compila si hace falta y deja el archivo en el almacén
@@ -19,10 +24,11 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { describir, revisarCarpeta } from './privacidad.mjs'
 import { BUNDLE_ID, EJECUTABLE, NOMBRE_APP, firmaDe, lineaManos, nombreArchivo, revisarApp, sha256Archivo } from './manos.mjs'
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -78,13 +84,22 @@ function archivosDelCodigo(dir = FUENTE) {
 /** Clave de 12 hex: código de las manos + esta receta (ficha, arquitectura, mínimo, banderas). */
 export function claveManos(dir = FUENTE) {
   const h = createHash('sha256')
-  h.update(`receta neurona-manos ${VERSION_MANOS} ${ARQ} ${MINIMO_MACOS} -c release firma-adhoc-runtime\n`)
+  h.update(`receta neurona-manos 2 ${VERSION_MANOS} ${ARQ} ${MINIMO_MACOS} -c release file-prefix-map strip-Sx firma-adhoc-runtime\n`)
   h.update(infoPlist())
   for (const f of archivosDelCodigo(dir)) {
     h.update(`\0${relative(dir, f)}\0`)
     h.update(readFileSync(f))
   }
   return h.digest('hex').slice(0, 12)
+}
+
+/** `-file-prefix-map` (y su par de C) para cada carpeta, en su forma escrita y en la real (/tmp → /private/tmp). */
+function mapasSinRutas(pares) {
+  const banderas = []
+  for (const [de, a] of pares) {
+    for (const ruta of new Set([de, realpathSync(de)])) banderas.push('-Xswiftc', '-file-prefix-map', '-Xswiftc', `${ruta}=${a}`, '-Xcc', `-ffile-prefix-map=${ruta}=${a}`)
+  }
+  return banderas
 }
 
 const fichaDe = (clave) => join(ALMACEN, `${nombreArchivo(clave, PLAT).replace(/\.zip$/, '')}.json`)
@@ -111,12 +126,14 @@ export async function empaquetar({ avisar = console.log } = {}) {
   const obra = join(tmpdir(), `neurona-manos-${clave}-${process.pid}`)
   rmSync(obra, { recursive: true, force: true })
   const scratch = join(obra, 'build')
-  const objetivo = ['-Xswiftc', '-target', '-Xswiftc', `${ARQ}-apple-macosx${MINIMO_MACOS}`]
+  mkdirSync(scratch, { recursive: true })
+  const objetivo = ['-Xswiftc', '-target', '-Xswiftc', `${ARQ}-apple-macosx${MINIMO_MACOS}`, ...mapasSinRutas([[FUENTE, '/neurona/manos-casa'], [scratch, '/neurona/build']])]
   avisar(`[manos] clave ${clave}: swift build -c release (${ARQ}, macOS ${MINIMO_MACOS}+)`)
   correr('swift', ['build', '-c', 'release', '--package-path', FUENTE, '--scratch-path', scratch, '--product', 'ManosCasa', ...objetivo])
   const bin = execFileSync('swift', ['build', '-c', 'release', '--package-path', FUENTE, '--scratch-path', scratch, '--show-bin-path', ...objetivo], { encoding: 'utf8' }).trim()
   const exe = join(bin, 'ManosCasa')
   if (!existsSync(exe)) throw new Error(`[manos] swift no dejó ${exe}`)
+  correr('strip', ['-S', '-x', exe])
 
   const app = join(obra, 'salida', `${NOMBRE_APP}.app`)
   mkdirSync(join(app, 'Contents', 'MacOS'), { recursive: true })
@@ -129,6 +146,8 @@ export async function empaquetar({ avisar = console.log } = {}) {
   // Ad hoc + hardened runtime, como Daniel. Sin identidad de nadie.
   correr('codesign', ['--force', '--options', 'runtime', '--timestamp=none', '--sign', '-', app])
   correr('codesign', ['--verify', '--strict', app])
+  const filtra = revisarCarpeta(join(obra, 'salida'))
+  if (filtra.length) throw new Error(`[manos] la app trae rutas o datos de esta máquina:\n  · ${describir(NOMBRE_APP, filtra).join('\n  · ')}`)
   const motivo = revisarApp(app)
   if (motivo) throw new Error(`[manos] la app armada no pasa su revisión: ${motivo}`)
   const { cdhash } = firmaDe(app)

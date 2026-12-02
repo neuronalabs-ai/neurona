@@ -11,6 +11,11 @@
  * La clave sale del commit del módulo y de esta receta: si no cambian, NO se rearma y se reutiliza el mismo archivo,
  * con la misma huella. Así la mini-app instalada no cambia entre versiones y la Mac no vuelve a pedir el micrófono.
  *
+ * Sin rutas de quien arma (2 dic 2026): `construir.sh` compila con rutas relativas (`swiftc … main.swift …`) y sin
+ * depuración, así que el binario no trae carpetas de esta máquina (comprobado en la clave afc4ab60f6cd); por eso la
+ * receta NO cambia (cambiarla daría otra huella y la Mac volvería a pedir el micrófono). El candado de
+ * `privacidad.mjs` revisa la carpeta armada antes de comprimirla y frena si eso deja de ser cierto.
+ *
  *   node neurona/empaquetar-voz.mjs            arma si hace falta y deja el archivo en el almacén
  *   node neurona/empaquetar-voz.mjs --linea    solo imprime el renglón `voz …` para el mensaje de la etiqueta
  *   node neurona/empaquetar-voz.mjs --clave    solo imprime la clave
@@ -24,6 +29,7 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { firmaDe, sha256Archivo } from './manos.mjs'
+import { describir, revisarCarpeta } from './privacidad.mjs'
 import { CARPETA, lineaVoz, nombreArchivoVoz, revisarModulo } from './voz/modulo.mjs'
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -84,6 +90,8 @@ export async function empaquetar({ avisar = console.log } = {}) {
       if (!existsSync(desde)) throw new Error(`[voz] falta ${n} en el módulo`)
       correr('ditto', [desde, join(salida, n)])
     }
+    const filtra = revisarCarpeta(join(obra, 'salida'))
+    if (filtra.length) throw new Error(`[voz] el módulo trae rutas o datos de esta máquina:\n  · ${describir(CARPETA, filtra).join('\n  · ')}`)
     const motivo = revisarModulo(salida)
     if (motivo) throw new Error(`[voz] el módulo armado no pasa su revisión: ${motivo}`)
     const { cdhash } = firmaDe(join(salida, 'NeuronaVoz.app'))

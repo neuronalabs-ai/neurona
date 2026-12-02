@@ -7,6 +7,10 @@
 #   bash neurona/prueba-compilados.sh <salida de neurona/compilados.mjs> [--sin-ventana]
 #
 # Comprueba (cada punto imprime OK o FALLA; sale con 1 si algo falla):
+#   0. Candado de privacidad: abre cada adjunto y FRENA (sale con 1 antes de seguir) si alguno trae `/Users/<nombre>`
+#      (salvo los de terceros de neurona/privacidad.mjs), el usuario de esta Mac, su carpeta personal, el nombre del
+#      equipo o un dato de la lista privada (~/.config/neurona/datos-personales.txt, fuera del repo). Dos revisiones
+#      independientes: grep sobre lo desempacado y neurona/privacidad.mjs.
 #   1. La etiqueta firmada lleva las cuatro huellas (programa, escritorio, manos, voz) y verifica con el ancla del cliente.
 #   2. escritorio.mjs instalar: baja Neurona.app, la huella coincide, codesign estricto pasa.
 #   3. Se abre Neurona.app SIN servidor corriendo: la app lo enciende sola; el servidor usa el programa ya compilado
@@ -27,12 +31,34 @@ FUENTE="$(node -p "require('$SALIDA/compilados.json').commit")"
 NODE_BIN="$(command -v node)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/prueba-compilados.XXXXXX")"; T="$(cd "$T" && pwd -P)"
 echo "ENSAYO_DIR=$T"
-export HOME="$T/casa" XDG_CONFIG_HOME="$T/casa/.config" GIT_CONFIG_NOSYSTEM=1 LC_ALL=C
-unset ARBRAIN_ANCLA_FIRMAS ARBRAIN_FIRMAS_PERMITIDAS GIT_DIR GIT_WORK_TREE ARBRAIN_PROGRAMA
-mkdir -p "$HOME/Applications" "$T/llaves" "$T/github"
+
 FALLAS=0
 ok() { echo "OK    $*"; }
 mal() { echo "FALLA $*"; FALLAS=$((FALLAS + 1)); }
+
+# ── 0 · Candado de privacidad (antes de cambiar HOME: necesita los datos reales de quien arma) ────────────────────────
+PRIV=0
+LISTA="${NEURONA_DATOS_PERSONALES:-$HOME/.config/neurona/datos-personales.txt}"
+{ id -un; echo "$HOME"; hostname -s; [ -f "$LISTA" ] && grep -v '^[[:space:]]*#' "$LISTA"; } | awk 'length($0) >= 4' > "$T/prohibidos.txt"
+TERCEROS="$(cd "$REPO" && node -e "import('./neurona/privacidad.mjs').then((m) => console.log(m.USUARIOS_DE_TERCEROS.join('|')))")"
+for f in "$SALIDA"/*.tar.gz "$SALIDA"/*.zip; do
+  n="$(basename "$f")"; A="$T/abiertos/$n"; mkdir -p "$A"
+  case "$n" in *.zip) ditto -x -k "$f" "$A" ;; *) tar -xzf "$f" -C "$A" ;; esac
+  # Contenido, nombres de archivo y destinos de enlaces.
+  dentro="$( { LC_ALL=C grep -rlaiF -f "$T/prohibidos.txt" "$A"; (cd "$A" && find .) | LC_ALL=C grep -iF -f "$T/prohibidos.txt";
+              find "$A" -type l -exec readlink {} \; | LC_ALL=C grep -iF -f "$T/prohibidos.txt"; } 2>/dev/null | sed "s#^$A/##" | sort -u)"
+  users="$(LC_ALL=C grep -rhaoE '/Users/[A-Za-z0-9][A-Za-z0-9._-]*' "$A" 2>/dev/null | sort -u | LC_ALL=C grep -vxE "/Users/($TERCEROS)")"
+  if [ -n "$dentro$users" ]; then
+    mal "0 · $n trae rutas o datos de quien arma:"; echo "$dentro" | head -5 | sed 's/^/        /'; echo "$users" | head -5 | sed 's/^/        /'; PRIV=1
+  else ok "0 · $n abierto entero: sin /Users/<nombre>, usuario, carpeta personal, equipo ni datos de la lista privada ($(find "$A" -type f | wc -l | tr -d ' ') archivos)"; fi
+done
+(cd "$REPO" && node neurona/privacidad.mjs "$SALIDA"/*.tar.gz "$SALIDA"/*.zip) >"$T/privacidad.log" 2>&1 \
+  && ok "0 · neurona/privacidad.mjs: los $(grep -c '^LIMPIO' "$T/privacidad.log") adjuntos limpios" \
+  || { mal "0 · neurona/privacidad.mjs encontró filtraciones"; grep '^FILTRA' "$T/privacidad.log" | head -10; PRIV=1; }
+[ "$PRIV" = 0 ] || { echo "ENSAYO_FALLAS=$FALLAS"; echo "PRUEBA_FALLA: los compilados filtran datos de quien arma; no se siguen probando ni se publican"; exit 1; }
+export HOME="$T/casa" XDG_CONFIG_HOME="$T/casa/.config" GIT_CONFIG_NOSYSTEM=1 LC_ALL=C
+unset ARBRAIN_ANCLA_FIRMAS ARBRAIN_FIRMAS_PERMITIDAS GIT_DIR GIT_WORK_TREE ARBRAIN_PROGRAMA
+mkdir -p "$HOME/Applications" "$T/llaves" "$T/github"
 APP_PID=""; HTTP_PID=""
 limpiar() {
   [ -n "$APP_PID" ] && kill "$APP_PID" 2>/dev/null

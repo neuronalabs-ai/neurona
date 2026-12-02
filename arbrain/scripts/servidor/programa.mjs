@@ -204,8 +204,10 @@ export async function armarPaquete({ salida, version, web, daemon, arbrain, regi
   rmSync(raiz, { recursive: true, force: true })
   mkdirSync(join(raiz, 'node'), { recursive: true })
   registrar(`Armando el paquete en ${raiz}`)
-  cpSync(web, join(raiz, 'web'), { recursive: true })
-  cpSync(daemon, join(raiz, 'daemon'), { recursive: true })
+  // verbatimSymlinks: los enlaces (node_modules/.bin) quedan relativos como los dejó npm. Sin él, cpSync los vuelve
+  // absolutos a la carpeta de armado: rotos en la Mac del cliente y con la ruta de quien compiló (2 dic 2026).
+  cpSync(web, join(raiz, 'web'), { recursive: true, verbatimSymlinks: true })
+  cpSync(daemon, join(raiz, 'daemon'), { recursive: true, verbatimSymlinks: true })
   const node = await asegurarNode(tripleDeEstaMaquina())
   cpSync(node, nodeDe(raiz))
   writeFileSync(join(raiz, 'programa.json'), JSON.stringify({

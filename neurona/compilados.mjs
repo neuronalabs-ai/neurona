@@ -26,13 +26,19 @@
  * El repo es público: la Mac del cliente baja los tres sin credencial y comprueba cada huella contra la etiqueta.
  *
  * Salida por omisión: ~/Development/neurona-compilados/v<V>/ (fuera de git).
+ *
+ * Sin rutas de quien arma (2 dic 2026): la copia limpia va en una carpeta neutra (/tmp/neurona-armado-v<V>-<pid>, no
+ * la temporal de esta Mac, cuyo nombre la identifica), cada empaquetador remapea sus rutas (cargo, swift) y
+ * `revisarSalida` abre cada adjunto con el candado de `privacidad.mjs`: si alguno trae `/Users/<nombre>`, el usuario,
+ * la carpeta personal o temporal, el equipo, el git de quien arma o un dato de su lista privada, NO se arma.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { esVersionNeurona } from './sello/etiquetar.mjs'
+import { describir, prohibidosDeEstaMaquina, revisarAdjunto } from './privacidad.mjs'
 import { huellasDelMensaje, nombreArchivo as nombrePrograma, sha256Archivo } from '../arbrain/scripts/servidor/programa.mjs'
 import { huellasManos, nombreArchivo as nombreManos } from './manos.mjs'
 import { huellasVoz, nombreArchivoVoz } from './voz/modulo.mjs'
@@ -51,8 +57,11 @@ export function huellasEscritorio(texto) {
   return o
 }
 
-/** Comprueba que cada archivo de `salida` mide y pesa lo que dicen los renglones. Devuelve la lista de problemas. */
-export async function revisarSalida(salida, version, texto) {
+/**
+ * Comprueba que cada archivo de `salida` mide y pesa lo que dicen los renglones y que ninguno trae rutas ni datos de
+ * quien arma (lo abre entero: `privacidad.mjs`). Devuelve la lista de problemas. `prohibidos: null` salta el candado.
+ */
+export async function revisarSalida(salida, version, texto, { prohibidos = prohibidosDeEstaMaquina() } = {}) {
   const malos = []
   const p = huellasDelMensaje(texto)[PLAT], e = huellasEscritorio(texto)[PLAT], m = huellasManos(texto)[PLAT], v = huellasVoz(texto)[PLAT]
   const pares = [
@@ -67,6 +76,7 @@ export async function revisarSalida(salida, version, texto) {
     if (!existsSync(ruta)) { malos.push(`falta ${archivo}`); continue }
     const sha = await sha256Archivo(ruta)
     if (sha !== h.sha256 || statSync(ruta).size !== h.bytes) malos.push(`${archivo} no coincide con su renglón`)
+    if (prohibidos) malos.push(...describir(archivo, revisarAdjunto(ruta, prohibidos)).map((l) => `trae rutas o datos de quien arma: ${l}`))
   }
   return malos
 }
@@ -92,7 +102,7 @@ async function main() {
     console.log('[compilados] Aviso: hay cambios sin guardar; no entran (se arma lo guardado en HEAD).')
   }
 
-  const obra = join(tmpdir(), `neurona-compilados-${version}-${process.pid}`)
+  const obra = join('/tmp', `neurona-armado-v${version}-${process.pid}`)
   rmSync(obra, { recursive: true, force: true })
   mkdirSync(salida, { recursive: true })
   try {
