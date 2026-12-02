@@ -8,8 +8,8 @@
  *
  * Confianza: igual que el programa ya compilado (`scripts/servidor/programa.mjs`). La etiqueta firmada vX.Y.Z trae en
  * su mensaje una línea `escritorio <plat> <sha256> <bytes>` por plataforma. Aquí se corre `git verify-tag` contra el
- * ancla de la persona (`~/.config/arbrain/firmas-permitidas`, fuera del repo), se baja
- * `arbrain-escritorio-vX.Y.Z-<plat>.tar.gz` del release de `arbrain-ai/arbrain` y solo si la huella y el tamaño
+ * ancla de la persona (`~/.config/neurona/firmas-permitidas`, fuera del repo), se baja
+ * `arbrain-escritorio-vX.Y.Z-<plat>.tar.gz` del release de `neuronalabs-ai/neurona` y solo si la huella y el tamaño
  * coinciden se instala. Sin ancla, sin etiqueta o con algo que no cuadre: no se instala nada (salida 4) y Arbrain
  * sigue en el navegador como siempre.
  *
@@ -42,7 +42,7 @@ import { abrirOEnfocarApp, avisoAppVieja, buscarAppsViejas, nombreRespaldo, patr
 
 const ARBRAIN = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const REPO = resolve(ARBRAIN, '..')
-const REPO_PUBLICO = 'arbrain-ai/arbrain'
+const REPO_PUBLICO = 'neuronalabs-ai/neurona'
 const ID = 'ai.arbrain.escritorio'
 const SO = process.platform
 const WIN = SO === 'win32'
@@ -55,7 +55,7 @@ const bandera = (n) => argv.includes(n)
 const orden = argv.find((a, i) => !a.startsWith('--') && !['--archivo', '--destino'].includes(argv[i - 1])) ?? 'estado'
 
 const CONFIG = join(HOME, '.config', 'arbrain', 'escritorio.json')
-const ANCLA = join(HOME, '.config', 'arbrain', 'firmas-permitidas')
+const ANCLA = join(HOME, '.config', 'neurona', 'firmas-permitidas')
 const DATOS = dirDatosPorDefecto(SO, process.env, HOME)
 const plat = `${SO}-${process.arch}`
 
@@ -85,7 +85,7 @@ function version() {
 /** Huella firmada de esta plataforma para la versión de la copia. */
 function huellaFirmada(v) {
   const etiqueta = `v${v}`
-  if (!existsSync(ANCLA)) throw new Alto('no hay ancla de firmas en ~/.config/arbrain/firmas-permitidas (la crea INSTALAR, PASO 4)', 4)
+  if (!existsSync(ANCLA)) throw new Alto('no hay ancla de firmas en ~/.config/neurona/firmas-permitidas (la crea INSTALAR, PASO 4)', 4)
   if (git(['rev-parse', '-q', '--verify', `refs/tags/${etiqueta}`]).status !== 0) throw new Alto(`la copia no tiene la etiqueta ${etiqueta}`, 4)
   if (git(['cat-file', '-t', etiqueta]).stdout?.trim() !== 'tag') throw new Alto(`${etiqueta} no es una etiqueta anotada`, 4)
   const r = git(['-c', 'gpg.format=ssh', '-c', `gpg.ssh.program=${sshKeygen()}`, '-c', `gpg.ssh.allowedSignersFile=${ANCLA}`, 'verify-tag', etiqueta])

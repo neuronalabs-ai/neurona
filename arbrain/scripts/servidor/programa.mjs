@@ -9,7 +9,7 @@
  *
  * Confianza: las huellas SHA-256 de esos archivos viajan DENTRO del mensaje de la etiqueta firmada vX.Y.Z (líneas
  * `programa <so-arq> <sha256> <bytes>`). La misma firma que ya verifican INSTALAR y actualizar-arbrain cubre el
- * programa: aquí se vuelve a correr `git verify-tag` contra el ancla de la persona (~/.config/arbrain/firmas-permitidas,
+ * programa: aquí se vuelve a correr `git verify-tag` contra el ancla de la persona (~/.config/neurona/firmas-permitidas,
  * fuera del repo) y solo entonces se baja, se compara la huella y se usa. Sin ancla, sin etiqueta, con el código del
  * programa cambiado en su copia, o si algo no cuadra, se compila como siempre: nunca se usa algo sin verificar.
  *
@@ -21,7 +21,7 @@ import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, rea
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-export const REPO_PUBLICO = 'arbrain-ai/arbrain'
+export const REPO_PUBLICO = 'neuronalabs-ai/neurona'
 
 /** Rutas cuyo contenido determina el programa compilado (web + daemon). Si la copia difiere de la etiqueta, se compila. */
 export const RUTAS_PROGRAMA = [
@@ -67,8 +67,8 @@ function sshKeygen(repo) {
 }
 
 /** ¿La etiqueta está firmada por una llave del ancla? Devuelve el mensaje de la etiqueta o un motivo. */
-export function etiquetaVerificada(repo, etiqueta, ancla = join(homedir(), '.config', 'arbrain', 'firmas-permitidas')) {
-  if (!existsSync(ancla)) return { motivo: 'no hay ancla de firmas en ~/.config/arbrain' }
+export function etiquetaVerificada(repo, etiqueta, ancla = join(homedir(), '.config', 'neurona', 'firmas-permitidas')) {
+  if (!existsSync(ancla)) return { motivo: 'no hay ancla de firmas en ~/.config/neurona' }
   if (git(repo, ['rev-parse', '-q', '--verify', `refs/tags/${etiqueta}`]).status !== 0) return { motivo: `la copia no tiene la etiqueta ${etiqueta}` }
   if (git(repo, ['cat-file', '-t', etiqueta]).stdout?.trim() !== 'tag') return { motivo: `${etiqueta} no es una etiqueta anotada` }
   const v = git(repo, ['-c', 'gpg.format=ssh', '-c', `gpg.ssh.program=${sshKeygen(repo)}`, '-c', `gpg.ssh.allowedSignersFile=${ancla}`, 'verify-tag', etiqueta])

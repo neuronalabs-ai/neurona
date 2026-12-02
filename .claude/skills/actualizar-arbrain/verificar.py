@@ -5,7 +5,7 @@
     python3 .claude/skills/actualizar-arbrain/verificar.py --sin-fetch
 
 Qué comprueba, en orden (si una falla, sale con 1 y NO se actualiza):
-  1. Ancla de confianza: ~/.config/arbrain/firmas-permitidas, FUERA del repo. Si no existe (instalaciones anteriores
+  1. Ancla de confianza: ~/.config/neurona/firmas-permitidas, FUERA del repo. Si no existe (instalaciones anteriores
      a las firmas), se crea desde la copia local ya instalada (main:.github/firmas-permitidas) solo si sus huellas son
      las de HUELLAS_DE_FABRICA. Nunca se toma del repo remoto.
   2. `git fetch dani --tags` sin --force: si alguien movió una etiqueta que ya tenías, git lo rechaza y esto se detiene.
@@ -30,12 +30,11 @@ import time
 from pathlib import Path
 
 REMOTO = 'dani'
-ANCLA = Path(os.environ.get('ARBRAIN_ANCLA_FIRMAS') or Path.home() / '.config' / 'arbrain' / 'firmas-permitidas')
+ANCLA = Path(os.environ.get('ARBRAIN_ANCLA_FIRMAS') or Path.home() / '.config' / 'neurona' / 'firmas-permitidas')
 ARCHIVO_EN_REPO = '.github/firmas-permitidas'
-# Huellas de las llaves de publicación del autor (publicación y reserva). También publicadas en el sitio de Arbrain.
-HUELLAS_DE_FABRICA = {
-    'SHA256:4P8nBVDwu6QSpWvwbNtSqauB2uznLzx7ubE0tR6lNbg',
-    'SHA256:aUWS32K1l0qkStFPnCSMFmWu9QMQGCiZ6SwENG22Jy8',
+# Huellas de las llaves de publicación de Neurona Labs (publicación y reserva). Las escribe neurona/sello/poner-llaves.mjs
+# junto con .github/firmas-permitidas e INSTALAR.md; vacío = sin sello todavía: ninguna versión verifica (falla cerrado).
+HUELLAS_DE_FABRICA: set[str] = {
 }
 SEMVER = re.compile(r'^\d+\.\d+\.\d+$')
 
