@@ -7,6 +7,8 @@
  */
 
 import { tr } from '@/shared/i18n'
+import { dirMiMarca, leerMiMarca, type MiMarca } from '@/lib/mi-marca'
+import { conNombres } from '@/lib/mi-marca-texto'
 
 export interface SuscripcionValida { endpoint: string; p256dh: string; auth: string }
 export interface FilaSuscripcion extends SuscripcionValida { id: string }
@@ -119,11 +121,25 @@ export async function bajaSuscripcion(usuario: string | null, cuerpo: unknown, a
 export type Enviar = (s: SuscripcionValida, payload: string) => Promise<void>
 
 /**
+ * Capa de entrega: lo que sale al teléfono lleva los nombres de `mi-marca/marca.json` (y su logo como icono), igual
+ * que la ventana. Aquí pasan todos los avisos de la edición cliente, vengan de la web o del daemon.
+ */
+export function payloadConMarca(payload: string, m: MiMarca): string {
+  const p = JSON.parse(payload) as Record<string, unknown>
+  for (const k of ['title', 'body']) if (typeof p[k] === 'string') p[k] = conNombres(p[k] as string, m)
+  if (m.logo && typeof p.icon === 'string') p.icon = m.logo
+  return JSON.stringify(p)
+}
+
+/**
  * Manda `payload` a cada suscripción, borra las que el servicio de push da por muertas (404/410) y deja un acuse por
  * intento en `push_log` (sin el endpoint completo). Lo comparten la prueba de Ajustes y los avisos del alumno.
  */
-export async function entregar(opts: { usuario: string; subs: FilaSuscripcion[]; payload: string; jobId: string; titulo: string; almacen: AlmacenPush; enviar: Enviar }) {
-  const { usuario, subs, payload, jobId, titulo, almacen, enviar } = opts
+export async function entregar(opts: { usuario: string; subs: FilaSuscripcion[]; payload: string; jobId: string; titulo: string; almacen: AlmacenPush; enviar: Enviar; marca?: MiMarca }) {
+  const { usuario, subs, jobId, almacen, enviar } = opts
+  const marca = opts.marca ?? await leerMiMarca(dirMiMarca())
+  const payload = payloadConMarca(opts.payload, marca)
+  const titulo = conNombres(opts.titulo, marca)
   const intentos: IntentoPush[] = []
   const muertas: string[] = []
   await Promise.all(subs.map(async (s) => {
@@ -153,6 +169,7 @@ export async function enviarPrueba(opts: {
   enviar: Enviar
   limitador: ReturnType<typeof crearLimitador>
   ahora?: Date
+  marca?: MiMarca
 }): Promise<Respuesta> {
   const { usuario, almacen, enviar, limitador } = opts
   if (!usuario) return sinSesion()
@@ -171,8 +188,12 @@ export async function enviarPrueba(opts: {
     await almacen.registrar([{ job_id: 'prueba-ajustes', status: 'no_subs', error: 'target has no push subscriptions', title: titulo }])
     return { status: 404, json: { enviadas: 0, dispositivos: 0, error: tr('Todavía no activas las notificaciones en ningún dispositivo') } }
   }
-  const payload = JSON.stringify(payloadPrueba(opts.nombre, opts.ahora, opts.cliente))
-  const { enviadas, fallidas, limpiadas } = await entregar({ usuario, subs, payload, jobId: 'prueba-ajustes', titulo, almacen, enviar })
+  // Capa de entrega: en la edición cliente la ruta manda como «nombre» el de `marca.json`, que es el nombre del cerebro
+  // («tu cerebro», «Casa Coral»), no el de la persona: con él el saludo salía «tu, así te van a llegar…». Se saluda sin nombre.
+  const marca = opts.cliente ? opts.marca ?? await leerMiMarca(dirMiMarca()) : undefined
+  const nombre = marca?.nombre && opts.nombre === marca.nombre ? null : opts.nombre
+  const payload = JSON.stringify(payloadPrueba(nombre, opts.ahora, opts.cliente))
+  const { enviadas, fallidas, limpiadas } = await entregar({ usuario, subs, payload, jobId: 'prueba-ajustes', titulo, almacen, enviar, ...(marca ? { marca } : {}) })
   return {
     status: enviadas > 0 ? 200 : 502,
     json: {
