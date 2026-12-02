@@ -51,8 +51,8 @@ test('el consentimiento: casillas vacías por defecto, las dos para aceptar; la 
 test('la bienvenida: paso «autonomia» en vez de «computer», Autónomo marcado, Continuar bloqueado sin las dos casillas', () => {
   assert.deepEqual([...PASOS], ['bienvenida', 'legal', 'llaves', 'autonomia', 'monitoreo', 'donde', 'listo'])
   assert.equal(ETIQUETA.autonomia, 'Autonomía')
-  assert.deepEqual(pasosVisibles(true, false), [...PASOS])
-  assert.deepEqual(pasosVisibles(false, true), ['bienvenida', 'legal', 'llaves', 'autonomia', 'donde', 'listo'])
+  assert.deepEqual(pasosVisibles(true, false), PASOS.filter(p => p !== 'donde'))
+  assert.deepEqual(pasosVisibles(false, true), ['bienvenida', 'legal', 'llaves', 'autonomia', 'listo'])
   const c = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
   assert.match(c, /useState<ModoPermisos>\('autonomo'\)/, 'Autónomo preseleccionado')
   assert.match(c, /useState<Casillas>\(CASILLAS_VACIAS\)/, 'casillas sin marcar')

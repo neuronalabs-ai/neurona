@@ -22,7 +22,9 @@ export const ETIQUETA: Record<Paso, string> = { bienvenida: trMarca('Bienvenida'
  */
 export function pasosVisibles(conMonitoreo: boolean, _conComputerUse = false, reaceptacion = false): Paso[] {
   if (reaceptacion) return [...PASOS_REACEPTACION]
-  return PASOS.filter(p => p !== 'monitoreo' || conMonitoreo)
+  // Capa de entrega: un cerebro alojado ya vive en el servidor del servicio. «Dónde vive» (rentar un servidor e instalar
+  // desde el repositorio del autor) no aplica: el paso no se muestra.
+  return PASOS.filter(p => p !== 'donde' && (p !== 'monitoreo' || conMonitoreo))
 }
 
 /**

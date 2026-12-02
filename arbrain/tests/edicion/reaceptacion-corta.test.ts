@@ -40,9 +40,9 @@ test('esReaceptacion: solo quien ya terminó y aceptó otra versión', () => {
 test('los pasos: corta = legal y autonomía; la completa no cambia', () => {
   assert.deepEqual([...PASOS_REACEPTACION], ['legal', 'autonomia'])
   for (const m of [false, true]) for (const cu of [false, true]) assert.deepEqual(pasosVisibles(m, cu, true), ['legal', 'autonomia'])
-  assert.deepEqual(pasosVisibles(false, true), PASOS.filter(p => p !== 'monitoreo'))
-  assert.deepEqual(pasosVisibles(true, false), [...PASOS])
-  assert.deepEqual(pasosVisibles(true, false, false), [...PASOS])
+  assert.deepEqual(pasosVisibles(false, true), PASOS.filter(p => p !== 'monitoreo' && p !== 'donde'))
+  assert.deepEqual(pasosVisibles(true, false), PASOS.filter(p => p !== 'donde'))
+  assert.deepEqual(pasosVisibles(true, false, false), PASOS.filter(p => p !== 'donde'))
 })
 
 test('alumno nuevo: bienvenida completa, como siempre', () => {

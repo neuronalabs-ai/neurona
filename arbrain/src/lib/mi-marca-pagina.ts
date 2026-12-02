@@ -13,7 +13,11 @@ export interface MarcaEnPagina { nombre: string | null; logo: string | null; asi
 
 const LEGALES = [AVISO_VERSION, ...DOCUMENTOS_LEGALES.flatMap((d) => [d.resumen, d.cuerpo])].join('\n')
 const ATRIBUTOS = ['aria-label', 'title', 'alt', 'placeholder']
-const NO_TOCAR = 'textarea, input, [contenteditable="true"], code, pre, script, style'
+const NO_TOCAR = 'textarea, input, [contenteditable="true"], pre, script, style'
+// Un `code` suelto no se toca (un comando que el asistente enseña en el chat se ve tal cual), salvo en la ventana de
+// Ajustes: ahí la bitácora pinta en `code` lo que escribe el servidor (frases con el nombre de fábrica del asistente).
+const VENTANA_DE_AJUSTES = '[data-ajustes-contenido]'
+const intocable = (p: Element) => !!p.closest(NO_TOCAR) || (!!p.closest('code') && !p.closest(VENTANA_DE_AJUSTES))
 const IMAGENES_AUTOR = 'img[src*="icon-192"], img[src*="icon-512"], img[src$="/icon.svg"], img[src*="/brand/arbrain"]'
 const MANIFIESTO = '/api/mi-marca/manifest'
 
@@ -24,8 +28,10 @@ export function hayMarca(m: MarcaEnPagina | null): m is MarcaEnPagina {
 
 /** El <head>: título, nombre en el teléfono, iconos y manifiesto. */
 export function aplicarMarcaEnCabeza(m: MarcaEnPagina) {
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')
-  if (meta && m.nombre && meta.content !== nombreSuelto(m.nombre)) meta.content = nombreSuelto(m.nombre)
+  // Todas: al navegar, Next puede dejar por un momento la vieja y la nueva.
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')) {
+    if (m.nombre && meta.content !== nombreSuelto(m.nombre)) meta.content = nombreSuelto(m.nombre)
+  }
   const manifiesto = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   if (manifiesto && manifiesto.getAttribute('href') !== MANIFIESTO) manifiesto.setAttribute('href', MANIFIESTO)
 }
@@ -35,7 +41,7 @@ export function aplicarMarcaEnPagina(m: MarcaEnPagina) {
   const hay = (v: string | null | undefined) => !!v && ((!!m.nombre && v.includes('Arbrain')) || (!!m.asistente && v.includes('Levy')) || v.includes('Trinity') || v.includes('Sensei'))
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
     const p = n.parentElement
-    if (!p || p.closest(NO_TOCAR)) return NodeFilter.FILTER_REJECT
+    if (!p || intocable(p)) return NodeFilter.FILTER_REJECT
     return hay(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
   } })
   const nodos: Node[] = []

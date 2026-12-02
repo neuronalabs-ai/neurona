@@ -73,9 +73,9 @@ test('la ruta del interruptor: en Linux encender es 403 sin hablar con el daemon
 
 test('primer arranque: computer use vive dentro del paso de autonomía (0.2.15), solo donde existe, apagado por defecto', () => {
   assert.deepEqual([...PASOS], ['bienvenida', 'legal', 'llaves', 'autonomia', 'monitoreo', 'donde', 'listo'])
-  assert.deepEqual(pasosVisibles(false, false), ['bienvenida', 'legal', 'llaves', 'autonomia', 'donde', 'listo'])
-  assert.deepEqual(pasosVisibles(false, true), ['bienvenida', 'legal', 'llaves', 'autonomia', 'donde', 'listo'])
-  assert.deepEqual(pasosVisibles(false), ['bienvenida', 'legal', 'llaves', 'autonomia', 'donde', 'listo'], 'el paso de autonomía siempre está')
+  assert.deepEqual(pasosVisibles(false, false), ['bienvenida', 'legal', 'llaves', 'autonomia', 'listo'])
+  assert.deepEqual(pasosVisibles(false, true), ['bienvenida', 'legal', 'llaves', 'autonomia', 'listo'])
+  assert.deepEqual(pasosVisibles(false), ['bienvenida', 'legal', 'llaves', 'autonomia', 'listo'], 'el paso de autonomía siempre está')
   const c = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
   assert.match(c, /pasosVisibles\(conMonitoreo, cu\.disponible(, reaceptacion)?\)/)
   assert.match(c, /disponible: j\?\.disponible === true/)

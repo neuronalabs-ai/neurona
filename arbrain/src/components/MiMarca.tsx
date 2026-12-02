@@ -29,7 +29,8 @@ export function MiMarca() {
         }
         aplicar()
         const cabeza = new MutationObserver(aplicar)
-        cabeza.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href'] })
+        // `content`: al navegar, Next vuelve a escribir el nombre de fábrica en la etiqueta que ya existe (el nombre de la app en el teléfono).
+        cabeza.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'content'] })
         // Capa de entrega (lib/mi-marca-pagina.ts): el nombre del sistema y el del asistente en toda la ventana.
         const soltarCuerpo = vigilarMarcaEnPagina(m)
         observador = { disconnect: () => { cabeza.disconnect(); soltarCuerpo() } } as MutationObserver
