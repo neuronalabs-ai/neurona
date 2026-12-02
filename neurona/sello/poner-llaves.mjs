@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Las llaves que firman las versiones de Neurona viven en TRES lugares que deben decir lo mismo:
+ * Las llaves que firman las versiones de Neurona viven en CUATRO lugares que deben decir lo mismo:
  *   .github/firmas-permitidas                          (el archivo que rota el ancla de cada persona)
  *   .claude/skills/actualizar-arbrain/verificar.py     (HUELLAS_DE_FABRICA: crea el ancla de quien no la tiene)
  *   INSTALAR.md                                        (los bloques <<'LLAVES' que crean el ancla al instalar)
+ *   .github/SECURITY.md                                (la tabla de huellas que se publica, entre <!-- huellas --> y su cierre)
  *
  *   node neurona/sello/poner-llaves.mjs <firmas-permitidas>   escribe las tres a partir de ese archivo
  *   node neurona/sello/poner-llaves.mjs --revisar             comprueba que coinciden (sale con 1 si no)
@@ -21,6 +22,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const FIRMAS = '.github/firmas-permitidas'
 const VERIFICAR = '.claude/skills/actualizar-arbrain/verificar.py'
 const INSTALAR = 'INSTALAR.md'
+const SEGURIDAD = '.github/SECURITY.md'
 /** Las del autor original (publicación y reserva, públicas en su repo): nunca valen aquí. */
 export const HUELLAS_AJENAS = new Set([
   'SHA256:4P8nBVDwu6QSpWvwbNtSqauB2uznLzx7ubE0tR6lNbg',
@@ -29,6 +31,7 @@ export const HUELLAS_AJENAS = new Set([
 const LLAVE = /^([\w.@-]+)\s+namespaces="git"\s+((?:ssh-ed25519|ecdsa-sha2-\S+|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)\s+[A-Za-z0-9+/=]+)\s*$/
 const BLOQUE_HUELLAS = /HUELLAS_DE_FABRICA: set\[str\] = \{\n[\s\S]*?\n?\}\n/
 const BLOQUE_LLAVES = /(<<'LLAVES'\n)([\s\S]*?)(\nLLAVES\n)/g
+const BLOQUE_TABLA = /(<!-- huellas:[^\n]*-->\n)([\s\S]*?)(\n<!-- \/huellas -->)/
 
 const leer = (rel, raiz = REPO) => readFileSync(join(raiz, rel), 'utf8')
 
@@ -59,7 +62,9 @@ export function estado(raiz = REPO) {
   const bloque = BLOQUE_HUELLAS.exec(leer(VERIFICAR, raiz))
   const enVerificar = bloque ? [...bloque[0].matchAll(/'(SHA256:[A-Za-z0-9+/]+)'/g)].map((m) => m[1]) : null
   const enInstalar = [...leer(INSTALAR, raiz).matchAll(BLOQUE_LLAVES)].map((m) => llavesDe(m[2]).map((k) => k.huella))
-  return { enFirmas, enVerificar, enInstalar }
+  const tabla = BLOQUE_TABLA.exec(leer(SEGURIDAD, raiz))
+  const enSeguridad = tabla ? [...tabla[2].matchAll(/`(SHA256:[A-Za-z0-9+/]+)`/g)].map((m) => m[1]) : null
+  return { enFirmas, enVerificar, enInstalar, enSeguridad }
 }
 
 /** Motivos por los que las llaves NO están listas para una versión (vacío = listas). */
@@ -73,7 +78,9 @@ export function revisar(raiz = REPO) {
   const base = conjunto(e.enFirmas)
   if (e.enVerificar && conjunto(e.enVerificar) !== base) motivos.push(`${VERIFICAR}: HUELLAS_DE_FABRICA no coincide con ${FIRMAS}`)
   e.enInstalar.forEach((h, i) => { if (conjunto(h) !== base) motivos.push(`${INSTALAR}: el bloque de llaves ${i + 1} no coincide con ${FIRMAS}`) })
-  const todas = [...e.enFirmas, ...(e.enVerificar ?? []), ...e.enInstalar.flat()]
+  if (!e.enSeguridad) motivos.push(`${SEGURIDAD}: no encuentro la tabla de huellas (<!-- huellas: … --> … <!-- /huellas -->)`)
+  else if (conjunto(e.enSeguridad) !== base) motivos.push(`${SEGURIDAD}: la tabla de huellas no coincide con ${FIRMAS}`)
+  const todas = [...e.enFirmas, ...(e.enVerificar ?? []), ...e.enInstalar.flat(), ...(e.enSeguridad ?? [])]
   for (const h of todas) if (HUELLAS_AJENAS.has(h)) { motivos.push(`aparece una llave del autor original (${h}): nuestras versiones no se firman con su sello`); break }
   if (e.enFirmas.length === 1) motivos.push(`${FIRMAS}: solo hay una llave; falta la de reserva (sin ella, perder la principal deja a todos sin actualizaciones)`)
   return motivos
@@ -91,6 +98,10 @@ export function poner(archivo, raiz = REPO) {
   writeFileSync(join(raiz, VERIFICAR), v.replace(BLOQUE_HUELLAS, `HUELLAS_DE_FABRICA: set[str] = {\n${llaves.map((k) => `    '${k.huella}',  # ${k.nombre}`).join('\n')}\n}\n`))
   const ins = leer(INSTALAR, raiz)
   writeFileSync(join(raiz, INSTALAR), ins.replace(BLOQUE_LLAVES, (_, a, __, c) => `${a}${llaves.map((k) => k.renglon).join('\n')}${c}`))
+  const seg = leer(SEGURIDAD, raiz)
+  if (!BLOQUE_TABLA.test(seg)) throw new Error(`${SEGURIDAD}: no encuentro la tabla de huellas`)
+  const filas = ['| Llave | Huella |', '|---|---|', ...llaves.map((k) => `| \`${k.nombre}\` | \`${k.huella}\` |`)]
+  writeFileSync(join(raiz, SEGURIDAD), seg.replace(BLOQUE_TABLA, (_, a, __, c) => `${a}${filas.join('\n')}${c}`))
   return llaves
 }
 
