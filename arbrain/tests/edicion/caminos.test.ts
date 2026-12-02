@@ -33,19 +33,18 @@ test('tres caminos, en orden, cada uno con su paso a paso y un prompt que apunta
 test('los prompts del primer arranque están, letra por letra, en INSTALAR.md e INSTALAR-NUBE.md', () => {
   const instalar = plano(guia('INSTALAR'))
   const nube = plano(guia('INSTALAR-NUBE'))
-  for (const id of ORDEN_CAMINOS) assert.ok(instalar.includes(CAMINOS[id].prompt), `INSTALAR.md sin el prompt de «${id}»`)
+  // Neurona: INSTALAR.md es solo el camino «en tu computadora» (Mac); servidor y espejo viven en INSTALAR-NUBE.md.
+  assert.ok(instalar.includes(CAMINOS.computadora.prompt), 'INSTALAR.md sin el prompt de «computadora»')
   for (const d of CAMINOS.servidor.despues) assert.ok(nube.includes(d.prompt), `INSTALAR-NUBE.md sin «${d.prompt.split('\n')[0]}»`)
   for (const id of ['servidor', 'espejo'] as const) assert.ok(nube.includes(CAMINOS[id].prompt), `INSTALAR-NUBE.md sin el prompt de «${id}»`)
   // Los pasos que ve la persona en la guía son los mismos del primer arranque.
-  for (const id of ORDEN_CAMINOS) for (const p of CAMINOS[id].pasos) assert.ok(instalar.replace(/\n\s+/g, ' ').includes(p.replace(/\n\s+/g, ' ')), `INSTALAR.md sin el paso «${p.slice(0, 50)}…» de «${id}»`)
+  for (const p of CAMINOS.computadora.pasos) assert.ok(instalar.replace(/\n\s+/g, ' ').includes(p.replace(/\n\s+/g, ' ')), `INSTALAR.md sin el paso «${p.slice(0, 50)}…» de «computadora»`)
 })
 
-test('INSTALAR.md: una sola pregunta al inicio y cada camino a su guion', () => {
+test('INSTALAR.md (Neurona): solo en su Mac, sin preguntar dónde vive ni mandar al servidor', () => {
   const i = guia('INSTALAR')
-  assert.match(i, /## Antes de todo · ¿Dónde vive su Arbrain\? \(una sola pregunta\)/)
-  assert.match(i, /MODO=solo/)
-  assert.match(i, /MODO=espejo/)
-  assert.ok(i.indexOf('¿Dónde vive su Arbrain?') < i.indexOf('## PASO 0'), 'la pregunta va antes del PASO 0')
+  assert.doesNotMatch(i, /¿Dónde vive su|MODO=solo|MODO=espejo|INSTALAR-NUBE/)
+  assert.match(i, /## PASO 1 · ¿Su Mac sirve y ya tiene Neurona\?/)
 })
 
 test('INSTALAR-NUBE.md: plan recomendado con «revisa el precio», chat con su cuenta y rutinas con tope, nunca funnel', () => {
