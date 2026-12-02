@@ -260,15 +260,9 @@ Si todavía no tienes acceso, pídeselo a quien te entregó tu Neurona.
 
 Luego ofrece, **en un solo mensaje y sin insistir**, lo opcional:
 
-1. **Tu respaldo en tu propio GitHub, privado** (recomendado): tu Neurona, tu memoria y tu plan quedan guardados en
-   un repositorio privado de tu cuenta de GitHub, que solo tú ves. Si dice que sí:
-   `. ~/.arbrain/entorno.sh && bash ~/Arbrain/arbrain/scripts/instalar/respaldo-github.sh` y sigue lo que diga su
-   última línea (`RESPALDO_CODIGO <código>`: dile que se abrió su navegador y que escriba ese código para autorizar;
-   vuelve a correr el script cada 10 segundos hasta que diga `RESPALDO_OK <dirección>`). Nunca se sube nada al repo
-   de Neurona.
-2. **Que tu Neurona use tu Mac** (sus manos y sus ojos): en la app, pídele «enciende tus manos». Tu Mac te pide dos
+1. **Que tu Neurona use tu Mac** (sus manos y sus ojos): en la app, pídele «enciende tus manos». Tu Mac te pide dos
    permisos una sola vez: Accesibilidad y Grabación de pantalla.
-3. **Hablar con tu Neurona en voz alta:** en la app, escríbele «dale voz a mi Neurona». Te guía para sacar tu llave
+2. **Hablar con tu Neurona en voz alta:** en la app, escríbele «dale voz a mi Neurona». Te guía para sacar tu llave
    gratuita de Gemini, que pegas tú en Ajustes (nunca en el chat).
 
 ## Si algo falla

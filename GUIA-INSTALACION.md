@@ -42,7 +42,6 @@ dudas, «copiar» no cambia nada de lo tuyo.
   sola vez: Accesibilidad y Grabación de pantalla.
 - **Hablarle en voz alta:** en la app, escríbele «dale voz a mi Neurona». Te guía para sacar tu llave gratuita de
   Gemini, que pegas tú en Ajustes.
-- **Tu respaldo:** al terminar, Claude Code te ofrece guardar tu Neurona en un repositorio privado de tu GitHub.
 
 ## Actualizar
 
