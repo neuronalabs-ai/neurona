@@ -53,6 +53,8 @@ export const HABILIDADES_DE_ARBRAIN = [
   'actualizar-arbrain', 'artificial-brain', 'autoresearch', 'bajar-a-tierra', 'canvas', 'clientes',
   'goal-compiler', 'god-animation', 'google-workspace', 'habit-system', 'image-generation', 'knowledge-search', 'libro-os', 'mapa-vivo', 'memory-manager',
   'oferta', 'os-audit', 'presentaciones', 'radiografia', 'sistema-viable', 'skill-creator', 'tour-bienvenida',
+  // Neurona Labs (voz en vivo, 2 dic 2026).
+  'voz-en-vivo', 'voz-respuestas',
 ] as const
 
 export type IdPaso = 'negocio' | 'oferta' | 'embudo' | 'rutinas' | 'habilidades'

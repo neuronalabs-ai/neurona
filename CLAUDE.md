@@ -111,6 +111,7 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 | Rutinas: «cada mañana a las 7 resúmeme mi día», «¿qué rutinas tengo?» | `arbrain/cerebro/manuales/rutinas.md` |
 | El recorrido de la app («el tour», «retoma el recorrido», «qué hay de nuevo») | `tour-bienvenida` |
 | Dictar por voz, «el resaltado no sigue la voz», «conectar Groq» | Llave gratis de https://console.groq.com/keys que pega **él** en Ajustes › Voz (nunca en este chat) |
+| Hablarle con voz en la Mac («dale voz», «quiero hablar contigo», «Oye Neurona», la llave de Gemini) · cómo contestar un recado hablado | `voz-en-vivo` · `voz-respuestas` |
 | Diagramas, mapas, flujos y lienzos | `canvas` |
 | Imágenes e ilustraciones | `image-generation` |
 | Decks; animación por código | `presentaciones`; `god-animation` |
