@@ -3,13 +3,13 @@ name: skill-creator
 description: "Convierte un proceso del dueño en una skill propia de su cerebro: lo entrevista (máximo 5 preguntas), escribe la receta con los errores y aprendizajes de la primera vez, la guarda en .claude/skills/ con prefijo mi- y la valida. Usar ante «crea una skill», «hazme una skill», «convierte esto en una skill», «documenta este proceso», «que la próxima vez salga bien», «guarda cómo lo hicimos», «ya lo hicimos dos veces», «mi proceso más odiado» o al terminar por segunda vez la misma tarea. NO: mejorar con evaluaciones una skill que ya funciona (autoresearch)."
 metadata:
   resumen: "Convierte un proceso tuyo en una habilidad nueva de tu cerebro, para que la próxima vez salga bien a la primera."
-  basada_en: "skill-creator de Anthropic (Apache-2.0), adaptada al dueño de Arbrain"
+  basada_en: "skill-creator de Anthropic (Apache-2.0), adaptada al dueño de Neurona"
 ---
 
 # Crear tu skill a partir de un proceso
 
 Una skill es una receta que tu cerebro lee antes de hacer una tarea. Vive en una carpeta con un `SKILL.md`; arriba
-lleva un nombre y una descripción, y la descripción es lo que hace que Levy la use sola cuando la tarea aparece.
+lleva un nombre y una descripción, y la descripción es lo que hace que Nuri la use sola cuando la tarea aparece.
 
 Esta skill es el paso 3 del método para soltar un proceso:
 
@@ -46,7 +46,7 @@ quedó en duda.
 ## Paso 2 · Crear la carpeta
 
 Las skills del dueño llevan el prefijo `mi-` (o el nombre de su negocio). Así nunca chocan con una skill que traiga una
-versión nueva de Arbrain, y actualizar no las toca.
+versión nueva de Neurona, y actualizar no las toca.
 
 ```bash
 python3 .claude/skills/skill-creator/scripts/crear_skill.py mi-seguimiento-cobros
@@ -63,12 +63,12 @@ python3 .claude/skills/skill-creator/scripts/crear_skill.py mi-seguimiento-cobro
 Llena la plantilla con lo del paso 1. Lo que hace buena a una skill:
 
 - **La descripción hace el trabajo de encenderla.** Di qué hace y cuándo usarla, con las frases reales del dueño entre
-  comillas. Levy tiende a no usar una skill si la descripción es tímida: sé concreto y un poco insistente («Usar
+  comillas. Nuri tiende a no usar una skill si la descripción es tímida: sé concreto y un poco insistente («Usar
   siempre que…», «aunque no diga la palabra skill»). Si hay una skill vecina, di cuándo NO usar esta. Máximo 1024
   caracteres y sin los signos `<` ni `>`.
 - **Pasos en orden, en imperativo:** «Lee el archivo X», «Arma la tabla con estas columnas».
 - **Explica el porqué de cada regla.** «Revisa si la factura ya existe, porque una vez se duplicó» sirve más que
-  «NUNCA dupliques». Con el porqué, Levy acierta también en casos que la regla no previó.
+  «NUNCA dupliques». Con el porqué, Nuri acierta también en casos que la regla no previó.
 - **Cada error de la primera vez se vuelve una línea.** Ese es el valor de la skill: lo que salió mal ya no se repite.
 - **Candados primero.** Lo que nunca debe pasar (duplicar, enviar sin permiso, adivinar un dato) va arriba, antes de
   los pasos.
@@ -76,7 +76,7 @@ Llena la plantilla con lo del paso 1. Lo que hace buena a una skill:
 - **Un ejemplo de entrada y salida** cuando el formato importa.
 - **Corta.** Menos de 500 renglones. Lo largo (plantillas, listas de precios, guías) va en `references/` y el
   `SKILL.md` dice cuándo abrir cada archivo. Lo que se hace siempre igual con código va en `scripts/`.
-- **Rutas relativas** a la carpeta de Arbrain y nada de llaves ni contraseñas en el texto: las llaves viven en el
+- **Rutas relativas** a la carpeta de Neurona y nada de llaves ni contraseñas en el texto: las llaves viven en el
   llavero de la app.
 
 Anatomía completa, campos del encabezado y un ejemplo terminado: `references/anatomia.md`.
@@ -95,7 +95,7 @@ avisos no bloquean, pero léelos. `--todas` revisa todas las skills de `.claude/
 
 1. Abre una conversación nueva (la skill se lee al empezar).
 2. Pide la tarea con una de las frases del dueño, sin decir «usa la skill».
-3. Mira si Levy la abrió y siguió los pasos. Si no la abrió, la descripción necesita las frases reales; si la abrió y
+3. Mira si Nuri la abrió y siguió los pasos. Si no la abrió, la descripción necesita las frases reales; si la abrió y
    se equivocó, falta una regla o un paso.
 4. Corrige, vuelve a validar y prueba otra vez. Dos vueltas suelen bastar.
 

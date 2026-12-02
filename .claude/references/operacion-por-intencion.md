@@ -1,6 +1,6 @@
 # Operar hablando: carga progresiva de contexto
 
-Contrato entre tú y Levy. Tú expresas resultado, dudas o correcciones; Levy localiza fuentes, opera y verifica. No pedir rutas que el agente pueda encontrar. No prometer memoria perfecta: una ausencia o contradicción se reconoce y se resuelve.
+Contrato entre tú y Nuri. Tú expresas resultado, dudas o correcciones; Nuri localiza fuentes, opera y verifica. No pedir rutas que el agente pueda encontrar. No prometer memoria perfecta: una ausencia o contradicción se reconoce y se resuelve.
 
 ## Un recorrido de principio a fin
 
@@ -14,7 +14,7 @@ Contrato entre tú y Levy. Tú expresas resultado, dudas o correcciones; Levy lo
 
 ## Recuperación cuando la entrada no basta
 
-Levy puede ejecutar `python3 .claude/hooks/intent-context.py --find 'tema o intención'`.
+Nuri puede ejecutar `python3 .claude/hooks/intent-context.py --find 'tema o intención'`.
 Busca los encabezados reales de skills y los índices de memoria existentes. Devuelve como máximo seis rutas, sin copiar los archivos ni escribir otro índice. Es búsqueda léxica; puede fallar con paráfrasis.
 
 Si no encuentra: `rg` en las fuentes del dominio; para pasado, seguir `knowledge-search` y la referencia de historial. Para repo externo, leer sus instrucciones (AGENTS.md o CLAUDE.md) antes de tocarlo. Pedir aclaración solo si persiste una ambigüedad que cambia la acción. Nunca inventar que un artefacto no existe por un match vacío.

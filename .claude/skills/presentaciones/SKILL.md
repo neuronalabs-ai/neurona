@@ -2,7 +2,7 @@
 name: presentaciones
 description: "Presentaciones que dejan callada a la sala, en HTML de doble clic: un universo visual propio, una idea por lámina, dibujos que se mueven con cada clic, vista de presentador con notas y reloj. El dueño solo dice de qué es; todo el oficio lo pone el modelo, con su marca. Usar ante «hazme una presentación», «un deck», «slides», «diapositivas», «láminas», «mi clase», «mi pitch», «mi webinar», «mi taller», «una presentación como las de las clases», «la skill de presentaciones», «cómo hago presentaciones», «cámbiale la lámina 5». No es para PowerPoint (.pptx) ni Google Slides."
 metadata:
-  resumen: "Hace presentaciones que dejan callada a la sala, listas para abrir con doble clic: tú dices de qué es y Levy pone el oficio."
+  resumen: "Hace presentaciones que dejan callada a la sala, listas para abrir con doble clic: tú dices de qué es y Nuri pone el oficio."
 ---
 
 # presentaciones · el dueño dice de qué es, tú pones el oficio
@@ -47,7 +47,7 @@ python3 .claude/skills/presentaciones/scripts/listo.py
 ```
 
 (En Windows, `python` en lugar de `python3`.) Arma la presentación, revisa cada clic de cada lámina (errores, texto que se
-sale, que no cabe o encimado) y deja `_capturas/hoja.png` y una captura por lámina. La primera vez, Arbrain puede pedirle
+sale, que no cabe o encimado) y deja `_capturas/hoja.png` y una captura por lámina. La primera vez, Neurona puede pedirle
 permiso: **avísale antes, en una línea**: «Te va a salir un permiso para correr mi revisor; si eliges *Permitir siempre*, no
 te lo vuelvo a pedir». Ese es el único permiso que la skill necesita, y por eso el comando nunca cambia.
 

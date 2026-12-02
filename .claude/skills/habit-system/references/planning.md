@@ -84,7 +84,7 @@ DÍAS:
 
 3. **Tras el «va»:** escribir `### Semana a-b` + `**Foco:**` y un `#### <Día> NN` por día con su
    checklist. Si hay calendario conectado y el dueño quiere bloques, crearlos por `gog calendar create` con
-   `[levy]`. Regenerar `now.md`.
+   `[nuri]`. Regenerar `now.md`.
 
 ## 3. Planear el día
 

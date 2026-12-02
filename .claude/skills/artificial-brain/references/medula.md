@@ -1,4 +1,4 @@
-# La Médula Espinal: rutas y sensores de tu Arbrain
+# La Médula Espinal: rutas y sensores de Neurona
 
 > Esta referencia apunta a fuentes y sensores. Elige según el síntoma; no cargues todo el sistema
 > por defecto.
@@ -10,15 +10,15 @@ la primera lectura revela una dependencia o una contradicción.
 
 | Síntoma | Abrir | Verificar |
 |---|---|---|
-| Levy responde «Falta tu llave de Claude» | Ajustes › Llaves | El estado dice «presente» para la API key de Anthropic o para «Iniciar sesión con Claude». Tras guardar, el daemon se reinicia solo; espera unos segundos |
+| Nuri responde «Falta tu llave de Claude» | Ajustes › Llaves | El estado dice «presente» para la API key de Anthropic o para «Iniciar sesión con Claude». Tras guardar, el daemon se reinicia solo; espera unos segundos |
 | La llave está puesta pero el chat falla | La prueba de conexión (el daemon la expone en `POST /llaves/probar`; la app la muestra junto a las llaves cuando tu versión la trae) o el mensaje de error del chat | El código: `llave_invalida`, `sin_saldo`, `saturado`, `sin_red`, `tiempo`. Cada uno tiene su arreglo (§3) |
 | La app abre pero no conecta, o muestra «Reintentar» | El log del daemon (§2) | Última línea `ARBRAIN_DAEMON_ERROR` o el error de arranque. «Reintentar» relanza el daemon |
 | Una respuesta se cortó o quedó a medias | [Chat](chat.md) | El turno es durable: recarga la conversación; el resultado vive en el journal aunque el stream se haya caído |
-| Levy no recuerda algo que le dijiste | `.claude/memory/` y la vista Memoria (`mostrar` vista `memoria`) | ¿Existe el archivo? ¿Está enlazado desde `MEMORY.md` o `MEMORY-indice.md`? Escribir memoria es de `memory-manager` |
-| ¿Qué entra en la ventana de Levy?, contexto lleno | Comando `/status` en el chat y vista Contexto | Desglose medido por turno; nunca estimar |
+| Nuri no recuerda algo que le dijiste | `.claude/memory/` y la vista Memoria (`mostrar` vista `memoria`) | ¿Existe el archivo? ¿Está enlazado desde `MEMORY.md` o `MEMORY-indice.md`? Escribir memoria es de `memory-manager` |
+| ¿Qué entra en la ventana de Nuri?, contexto lleno | Comando `/status` en el chat y vista Contexto | Desglose medido por turno; nunca estimar |
 | Pidió permiso y no pasó nada | Diálogo «Permitir esta acción» | Las confirmaciones vencen en 90 s de espera del turno; si venció, pídela de nuevo |
-| Levy no puede usar mi pantalla ni mis apps | Ajustes › Esta computadora y `arbrain/cerebro/manuales/computer-use.md` | En macOS y Windows: ¿está encendido en esta apertura? (se apaga al cerrar la app). En Mac: Accesibilidad y Grabación de pantalla para «ArbrainManos». En tu servidor: ¿corrió root `nube.sh pantalla`? (sin eso no aparece el interruptor). En un Linux de escritorio no existe; el oficial de Claude o ChatGPT se enciende en sus apps (tabla en el manual) |
-| Conectar calendario, correo o Todoist | `arbrain/cerebro/manuales/README.md` | El dueño conecta; Levy guía y corre la verificación del manual |
+| Nuri no puede usar mi pantalla ni mis apps | Ajustes › Esta computadora y `arbrain/cerebro/manuales/computer-use.md` | En macOS y Windows: ¿está encendido en esta apertura? (se apaga al cerrar la app). En Mac: Accesibilidad y Grabación de pantalla para «ArbrainManos». En tu servidor: ¿corrió root `nube.sh pantalla`? (sin eso no aparece el interruptor). En un Linux de escritorio no existe; el oficial de Claude o ChatGPT se enciende en sus apps (tabla en el manual) |
+| Conectar calendario, correo o Todoist | `arbrain/cerebro/manuales/README.md` | El dueño conecta; Nuri guía y corre la verificación del manual |
 | Un aviso programado no llegó | Herramienta `despertador` (`listar`) | Que siga pendiente, su hora y su zona (ver [Técnica](tecnica.md)) |
 | El lienzo no guarda | [Canvas](canvas/SKILL.md) | Que la escritura haya devuelto ok; el lienzo vive en la base local de la web |
 | Un hook no corre (recall, captura, freno) | `.claude/settings.json` y `.claude/hooks/` | Que el intérprete exista en tu sistema (varios hooks usan Python 3) y que el hook no falle en silencio |
@@ -39,7 +39,7 @@ La app guarda todo dentro de su carpeta de datos (`<datos>`):
 Dentro:
 
 - `cerebro/`: tu workspace (`ARBRAIN_HOME`). Aquí viven `CLAUDE.md`, `.claude/` (memoria, skills,
-  hooks) y `arbrain/cerebro/`. Es la carpeta de trabajo de Levy, así que desde una conversación
+  hooks) y `arbrain/cerebro/`. Es la carpeta de trabajo de Nuri, así que desde una conversación
   las demás quedan en `../`.
 - `daemon/`: datos del daemon. `store/` (SQLite con el journal del chat, despertadores y uso),
   `config/` (panel, archivero), `uploads/`, `claude/` (configuración del agente,
@@ -83,7 +83,7 @@ toca.
 - **Excepciones, no tramas (Beer):** el dueño no vigila cada proceso; recibe lo que se salió de lo
   normal. El silencio bien diseñado prueba que los filtros trabajan.
 - **Libro de rentas:** todo órgano paga renta (cambió una decisión, produjo algo, ahorró minutos)
-  o se propone podar. El órgano propone, tú firmas, Levy ejecuta.
+  o se propone podar. El órgano propone, tú firmas, Nuri ejecuta.
 
 ## 6. Mantenimiento
 

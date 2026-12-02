@@ -13,7 +13,7 @@
 - Lo abierto, lo pendiente y lo «por medir» se dibujan como tales (guiones, puntos, su sello): nunca como dato.
 - Cuatro capítulos con cámara (el norte, el sistema nervioso, la oferta, el vehículo) sobre la base
   `.claude/skills/canvas/scripts/lienzo_vivo.py`: lo que una mano mueva o edite en el Lienzo se respeta al volver a correr.
-- `lienzo` solo corre dentro de la app Arbrain; fuera dice `sin_app`. Códigos: 0 bien, 2 faltan datos, 3 alto.
+- `lienzo` solo corre dentro de la app Neurona; fuera dice `sin_app`. Códigos: 0 bien, 2 faltan datos, 3 alto.
 - Sin dependencias: Python 3 de fábrica. En Windows usa `python` si `python3` no existe.
 """
 from __future__ import annotations
@@ -247,7 +247,7 @@ def sembrar_de_embudo(d: dict, emb: dict) -> list[str]:
                 etapas.append({"etapa": nombre, "que_pasa": "", "opera_hoy": False, "quien": [], "numero": {"nombre": "", "valor": None}})
                 continue
             m = e.get("mide") or {}
-            quien = ["tú" if x.get("rol") == "fundador" else (x.get("rol") or ("Levy" if x.get("tipo") == "levy" else "una rutina")) for x in e.get("ejecuta") or []]
+            quien = ["tú" if x.get("rol") == "fundador" else (x.get("rol") or ("Nuri" if x.get("tipo") == "levy" else "una rutina")) for x in e.get("ejecuta") or []]
             etapas.append({"etapa": nombre, "que_pasa": e.get("que_pasa") or e.get("nombre") or "", "opera_hoy": bool(e.get("opera_hoy")),
                            "quien": quien, "numero": {"nombre": m.get("nombre") or "", "valor": None if m.get("valor") is None else str(m["valor"])}})
             if (e.get("cuello") or {}).get("es"):

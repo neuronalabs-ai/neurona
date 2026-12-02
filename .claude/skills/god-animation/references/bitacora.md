@@ -15,7 +15,7 @@ mi-negocio/animaciones/
 └── <fecha>-<nombre>/  # la carpeta de cada pieza, con nombre neutro
 ```
 
-Todo esto es suyo: las actualizaciones de Arbrain no lo tocan. Los archivos de la skill sí se actualizan, por eso lo
+Todo esto es suyo: las actualizaciones de Neurona no lo tocan. Los archivos de la skill sí se actualizan, por eso lo
 aprendido de tu dueño no se escribe en ellos. Si la carpeta no existe, créala en la primera pieza.
 
 ## Preparar la carpeta (una sola vez)

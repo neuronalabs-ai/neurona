@@ -1,7 +1,7 @@
 # Fuentes en otros idiomas (China, Bilibili y cualquier ecosistema lejano)
 
 Hay mercados donde los creadores van meses adelante en un tema y casi nadie los traduce. Leerlos crudos, no por el
-filtro de otro, es una ventaja para el dueño. **El objetivo es input, no output:** Levy mina y traduce; el dueño no
+filtro de otro, es una ventaja para el dueño. **El objetivo es input, no output:** Nuri mina y traduce; el dueño no
 tiene que producir en ese idioma.
 
 ## Primero: ¿el video está también en YouTube?
@@ -23,8 +23,8 @@ aborta antes de escribirlos), y luego `corpus.py texto <archivo.srt> --corpus �
 aun imitando a Chrome. Registrar una cuenta exige un SMS que un número de fuera de China normalmente no recibe.
 
 Lo que sí funciona: el **navegador real** reproduce el video porque pasa el anti-bot con su huella completa. De ahí se
-toma la URL firmada del audio y se descarga directo. Usa el navegador que el dueño tenga conectado a Levy (la
-extensión de Arbrain o el que tenga configurado); en una ventana propia, nunca en sus pestañas.
+toma la URL firmada del audio y se descarga directo. Usa el navegador que el dueño tenga conectado a Nuri (la
+extensión de Neurona o el que tenga configurado); en una ventana propia, nunca en sus pestañas.
 
 1. **Descubrir:** abre `https://search.bilibili.com/all?keyword=<término>&order=pubdate` (sin sesión). Extrae las
    tarjetas con un script de página en vez de leer la pantalla entera:
@@ -62,7 +62,7 @@ lote. Es una credencial suya: va al llavero, nunca a un archivo del repo.
 
 ## Traducir
 
-Levy traduce directo, sin servicio aparte: fiel, natural, en el español del dueño, con los términos técnicos en inglés
+Nuri traduce directo, sin servicio aparte: fiel, natural, en el español del dueño, con los términos técnicos en inglés
 (agent, harness, token, MCP…). Guarda la traducción junto al verbatim como `<archivo>.es.md`; el verbatim original
 queda intacto y es el que se cita.
 

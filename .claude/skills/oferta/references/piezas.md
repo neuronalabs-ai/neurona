@@ -7,7 +7,7 @@ hecha** (la prueba antes de proponer guardarla). Abre solo la pieza en la que va
 restaurantes. Sus cifras son ilustrativas, no de un cliente real. Úsalo cuando el dueño se atore, nunca como su
 respuesta: su oferta sale de su industria.
 
-**Las fuentes**, en palabras de Levy: Alex Hormozi, *$100M Offers* (cap. = capítulo); Russell Brunson, *Secretos de
+**Las fuentes**, en palabras de Nuri: Alex Hormozi, *$100M Offers* (cap. = capítulo); Russell Brunson, *Secretos de
 experto* (secreto = número de secreto); Eugene Schwartz, *Breakthrough Advertising* (cap.).
 
 ---

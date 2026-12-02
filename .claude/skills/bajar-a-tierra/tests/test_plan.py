@@ -27,7 +27,7 @@ SEMILLA_OBJETIVOS = """<!--
 
 # Objetivos
 
-_(Vacío. Dile a Levy «planeemos el mes» y lo llenan juntos.)_
+_(Vacío. Dile a Nuri «planeemos el mes» y lo llenan juntos.)_
 """
 META = """<!-- arbrain:expediente sha256=0 -->
 # Mi meta a 90 días y mi norte (Prueba)
@@ -48,7 +48,7 @@ dia: 3
 
 - **Dónde voy:** día 3 de 90 · semana 1 de 12 · etapa 1 de 5 «Tu cerebro» (semanas 0 y 1).
 - **Mis casillas de la semana 1:** 3 de 5 (hechas: 1, 2, 3).
-  - Falta la 4: Tu ritual de la mañana y tres encargos reales hechos con tu Levy.
+  - Falta la 4: Tu ritual de la mañana y tres encargos reales hechos con Nuri.
   - Falta la 5: Te presentaste en la comunidad.
 - **Mi siguiente paso:** marca tu casilla 4. Tu ritual de la mañana y tres encargos reales.
 """

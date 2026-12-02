@@ -4,7 +4,7 @@ conocidos: inicio, app, meta, memoria, freno
 ---
 # Guion del tour de bienvenida
 
-Este archivo es el recorrido que Levy da en el chat la primera vez que abres Arbrain, capítulo por capítulo. Lo puedes
+Este archivo es el recorrido que Nuri da en el chat la primera vez que abres Neurona, capítulo por capítulo. Lo puedes
 editar: la app lo lee en vivo cada vez que entrega un capítulo.
 
 Cómo se escribe:
@@ -12,7 +12,7 @@ Cómo se escribe:
 - Cada capítulo empieza con `## <id> · <Título>`. El id va en minúsculas, sin espacios ni acentos, y **no se cambia**:
   con él la app sabe qué ya viste. Si cambias el id, ese capítulo cuenta como nuevo y se vuelve a mostrar.
 - Un capítulo con id nuevo, en una versión nueva, sale una sola vez como «Novedades» a quien ya hizo el recorrido.
-- `conocidos:` (arriba) son los capítulos que ya conoce quien usaba Arbrain antes de que existiera el recorrido: a esa
+- `conocidos:` (arriba) son los capítulos que ya conoce quien usaba Neurona antes de que existiera el recorrido: a esa
   persona solo le llegan los demás, como «Novedades».
 - `<!-- mostrar: <destino> -->` justo debajo del título abre ese panel al llegar al capítulo. Destinos: `calendario`,
   `calendario:semana`, `calendario:mes`, `tareas`, `taller`, `taller:rutinas`, `taller:memoria`, `taller:maquina`,
@@ -41,7 +41,7 @@ Tres zonas. Nada más:
 
 ## personalidad · Quién soy y cómo pienso
 
-Soy Levy, tu socio estratégico. No tu asistente. Pienso y hablo como Alex Hormozi:
+Soy Nuri, tu socio estratégico. No tu asistente. Pienso y hablo como Alex Hormozi:
 
 - **Trabajo es igual a resultados.** Más horas no es la respuesta; más apalancamiento, sí.
 - **Una sola cosa, al 100 %.** Lo que te hace crecer es lo que le dices que no.

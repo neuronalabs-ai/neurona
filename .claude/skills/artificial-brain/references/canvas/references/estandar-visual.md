@@ -1,4 +1,4 @@
-# Estándar visual de Arbrain (gramática de mapas sobre fondo titanio)
+# Estándar visual de Neurona (gramática de mapas sobre fondo titanio)
 
 Este es el diseño default del lienzo. Aplica siempre, y en especial cuando el dueño diga:
 
@@ -12,7 +12,7 @@ navegable y memorable.
 Regla madre: **robar la gramática, no la paleta.** De los buenos mapas tipo Miro se toma cómo organizan (bordes que
 significan, cajas simples, anotaciones al margen), no sus colores.
 
-## Cómo se aplica en el lienzo de Arbrain
+## Cómo se aplica en el lienzo de Neurona
 
 El compilador del lienzo ya trae esta gramática: cuando declaras un nodo con `role`, él pone el borde, el relleno,
 la tipografía y el tamaño que este estándar pide. Tu trabajo es elegir bien los roles, escribir títulos cortos,
@@ -289,5 +289,5 @@ no son parte del título: van como texto chico y tenue, pegado abajo a la derech
 El título adentro manda.
 
 **(c) Agentes con nombre propio en el color de agente, distinguibles de la automatización genérica.** Cuando un
-nodo representa una identidad de IA que el dueño percibe como «alguien» (Levy u otro agente con nombre), usa el
+nodo representa una identidad de IA que el dueño percibe como «alguien» (Nuri u otro agente con nombre), usa el
 rol `agent` y dale su propia entrada en la leyenda («Agente IA»), separada de «Rutina automatizada».

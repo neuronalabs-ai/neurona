@@ -16,7 +16,7 @@ Qué hace:
     `dia` además pone el objetivo en `.claude/plan/calendario.json` como tarea de hoy con la etiqueta `objetivo` y sus
     tareas como casillas de su descripción: así el Día del Calendario enseña el objetivo con sus 3 casillas.
   - `lienzos` redibuja «Mi plan · mes, semana y día» y «Calendario de 12 semanas» con lo escrito (API del lienzo de
-    Arbrain; solo dentro de la app, con `MISSION_CONTROL_ORIGIN` y `ARBRAIN_PASE_AGENTE`).
+    Neurona; solo dentro de la app, con `MISSION_CONTROL_ORIGIN` y `ARBRAIN_PASE_AGENTE`).
 Reglas: nunca inventa (solo escribe lo que recibe), nunca pisa un objetivo distinto sin `--reemplazar`, no toca lo que
 no es suyo, escribe de forma atómica y si un archivo no se puede leer, no lo sobrescribe. `--revisar` no escribe.
 Solo biblioteca estándar de Python 3 (macOS, Windows y Linux).
@@ -38,7 +38,7 @@ from pathlib import Path
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre"]
 DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
-VACIO = "_(Vacío. Dile a Levy «planeemos el mes» y lo llenan juntos.)_"
+VACIO = "_(Vacío. Dile a Nuri «planeemos el mes» y lo llenan juntos.)_"
 REGISTRO = re.compile(r"<!--\s*arbrain-objectives-v1\s*\n([\s\S]*?)\n-->")
 SEP = " · "
 LIENZO_PLAN = "Mi plan · mes, semana y día"
@@ -46,7 +46,7 @@ LIENZO_12 = "Calendario de 12 semanas"
 
 
 class Alto(Exception):
-    """Un alto con mensaje para Levy (código 3: hay que preguntarle al dueño)."""
+    """Un alto con mensaje para Nuri (código 3: hay que preguntarle al dueño)."""
 
     def __init__(self, msg: str, codigo: int = 3):
         super().__init__(msg)
@@ -222,7 +222,7 @@ def leer_meta(r: Path) -> dict:
 
 
 def leer_camino(r: Path, hoy: dt.date) -> dict:
-    """Dónde va en el programa (project/mi-camino.md, lo trae el puente de Arbrain). El día de hoy se recalcula desde
+    """Dónde va en el programa (project/mi-camino.md, lo trae el puente de Neurona). El día de hoy se recalcula desde
     `inicio`: el archivo es la foto del día en que llegó (`traido`), y `fresco` dice si esa foto es de hoy."""
     vacio = {"presente": False, "traido": None, "fresco": False, "inicio": None, "dia_hoy": None, "semana_hoy": None,
              "siguiente_paso": None, "casillas_faltan": [], "archivo": None}
@@ -504,7 +504,7 @@ def escribir_calendario(r: Path, cal: dict | None, hoy: dt.date, objetivo: str, 
         if not any(isinstance(e, dict) and e.get("id") == ev for e in cal["eventos"]):
             cal["eventos"].append({"id": ev, "titulo": objetivo, "inicio": inicio.isoformat(timespec="seconds"),
                                    "fin": fin.isoformat(timespec="seconds"), "todoElDia": False,
-                                   "descripcion": "Objetivo del día · [levy]", "creado": sello, "actualizado": sello})
+                                   "descripcion": "Objetivo del día · [nuri]", "creado": sello, "actualizado": sello})
             resultado["bloque"] = ev
     if not revisar:
         escribir(ruta, json.dumps(cal, ensure_ascii=False, indent=2) + "\n")
@@ -541,7 +541,7 @@ def semanas_del_mes(hoy: dt.date) -> list[dt.date]:
 
 def spec_mi_plan(est: dict, focos: dict, hoy: dt.date) -> dict:
     nodos = [{"id": "mes", "role": "deliverable", "title": "Objetivo del mes",
-              "caption": est["mes"] or "Sin objetivo del mes todavía: dile a Levy «bájame a tierra el mes».",
+              "caption": est["mes"] or "Sin objetivo del mes todavía: dile a Nuri «bájame a tierra el mes».",
               "chips": [{"text": f"{MESES[hoy.month - 1].upper()} {hoy.year}"}]}]
     aristas = []
     for n, lu in enumerate(semanas_del_mes(hoy), 1):
@@ -558,9 +558,9 @@ def spec_mi_plan(est: dict, focos: dict, hoy: dt.date) -> dict:
                   "chips": [{"text": f"{DIAS[hoy.weekday()].upper()} {hoy.day}"}]})
     actual = next((f"s{n}" for n, lu in enumerate(semanas_del_mes(hoy), 1) if lu == lunes(hoy)), "s1")
     aristas.append({"from": actual, "to": "hoy"})
-    nodos.append({"id": "levy", "role": "agent", "title": "Levy lo baja al calendario",
+    nodos.append({"id": "asistente", "role": "agent", "title": "Nuri lo baja al calendario",
                   "caption": "Cada mañana: «buenos días». Para replanear: «bájame a tierra el mes, la semana o el día»."})
-    aristas.append({"from": "levy", "to": "hoy", "kind": "agente", "label": "agenda"})
+    aristas.append({"from": "asistente", "to": "hoy", "kind": "agente", "label": "agenda"})
     return {"title": LIENZO_PLAN, "nodes": nodos, "edges": aristas}
 
 
@@ -601,7 +601,7 @@ def lienzos(r: Path, hoy: dt.date, revisar: bool) -> dict:
         return {"revisar": True, "specs": {n: s for n, _, s in specs}}
     base = os.environ.get("MISSION_CONTROL_ORIGIN", "").rstrip("/")
     if not base or not os.environ.get("ARBRAIN_PASE_AGENTE"):
-        return {"lienzos": "sin_app", "detalle": "Solo dentro de la app Arbrain (falta MISSION_CONTROL_ORIGIN o el pase)."}
+        return {"lienzos": "sin_app", "detalle": "Solo dentro de la app Neurona (falta MISSION_CONTROL_ORIGIN o el pase)."}
     st, lista = _pedir("GET", f"{base}/api/canvas/pages")
     if st != 200:
         return {"lienzos": "no_responde", "detalle": f"El lienzo respondió {st}."}
@@ -624,7 +624,7 @@ def lienzos(r: Path, hoy: dt.date, revisar: bool) -> dict:
 
 def main(argv: list[str]) -> int:
     # Windows imprime con la página de códigos de la consola (cp1252): «Mi plan · mes, semana y día» saldría roto para
-    # Levy y para quien lee el JSON (visto en la CI del 23 oct). Siempre UTF-8.
+    # Nuri y para quien lee el JSON (visto en la CI del 23 oct). Siempre UTF-8.
     for flujo in (sys.stdout, sys.stderr):
         try:
             flujo.reconfigure(encoding="utf-8")

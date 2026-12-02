@@ -1,13 +1,13 @@
 # Preparar tu computadora
 
-Para que Levy instale y use herramientas (`gog`, Python, git) necesitas una terminal y un instalador de
+Para que Nuri instale y use herramientas (`gog`, Python, git) necesitas una terminal y un instalador de
 programas. Este manual se hace una sola vez y tarda de 10 a 20 minutos.
 
 > **Privacidad:** nada de lo que instales aquí manda tus datos a nadie. Son programas que corren en tu
 > computadora.
 
-**Para Levy:** revisa primero qué ya está instalado (sección «Verificación») y salta lo que ya exista. Si estás en
-la app Arbrain, cada comando que instala algo le pide un clic al dueño: explícale qué hace antes de que lo apruebe.
+**Para Nuri:** revisa primero qué ya está instalado (sección «Verificación») y salta lo que ya exista. Si estás en
+la app Neurona, cada comando que instala algo le pide un clic al dueño: explícale qué hace antes de que lo apruebe.
 
 ## Mac
 
@@ -82,7 +82,7 @@ Windows (PowerShell):
 git --version; python --version; winget --version
 ```
 
-Cada línea debe mostrar un número de versión. Levy: dile al dueño qué salió, línea por línea.
+Cada línea debe mostrar un número de versión. Nuri: dile al dueño qué salió, línea por línea.
 
 ## Si falla
 
@@ -91,6 +91,6 @@ Cada línea debe mostrar un número de versión. Levy: dile al dueño qué sali�
 - **Windows abre la Microsoft Store al escribir `python`:** es un alias de Windows. Instala con winget (arriba) y
   desactiva el alias en Configuración › Aplicaciones › Configuración avanzada de aplicaciones › Alias de ejecución
   de aplicaciones (apaga `python.exe` y `python3.exe`).
-- **La app Arbrain no encuentra un programa que la terminal sí encuentra (Mac):** las apps de Mac no leen tu PATH
-  de la terminal. Levy usa la ruta completa: `/opt/homebrew/bin/<programa>` en Mac con chip Apple, o
+- **La app Neurona no encuentra un programa que la terminal sí encuentra (Mac):** las apps de Mac no leen tu PATH
+  de la terminal. Nuri usa la ruta completa: `/opt/homebrew/bin/<programa>` en Mac con chip Apple, o
   `/usr/local/bin/<programa>` en Mac con Intel (`which <programa>` en la Terminal te dice cuál).

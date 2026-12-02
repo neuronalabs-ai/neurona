@@ -151,7 +151,7 @@ def raiz_skills(desde):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Valida una skill de Arbrain.')
+    p = argparse.ArgumentParser(description='Valida una skill de Neurona.')
     p.add_argument('carpeta', nargs='?', help='carpeta de la skill (la que tiene SKILL.md)')
     p.add_argument('--todas', action='store_true', help='valida todas las skills de .claude/skills/')
     a = p.parse_args(argv)

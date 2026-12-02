@@ -5,7 +5,7 @@ metadata:
   resumen: "Dibuja en el lienzo diagramas, mapas, flujos y planos de lo que le pidas."
 ---
 
-# Canvas — el lienzo de Arbrain (v4)
+# Canvas — el lienzo de Neurona (v4)
 
 > **La regla de una línea: TÚ NO CALCULAS NI UNA COORDENADA.**
 > Declaras qué hay y qué se conecta con qué. El compilador mide el texto de
@@ -27,7 +27,7 @@ que existe es el mismo fallo con otro nombre — **esta skill es el cable**.
 
 | Qué | Dónde |
 |---|---|
-| La sección Lienzo (web + desktop de Arbrain) | ruta `/lienzo` (`/canvas-lab` redirige ahí) |
+| La sección Lienzo (web + desktop de Neurona) | ruta `/lienzo` (`/canvas-lab` redirige ahí) |
 | El compilador | `arbrain/src/features/canvas/compile.ts` |
 | El modelo | `arbrain/src/features/canvas/model/element.ts` |
 | Paleta y roles | `arbrain/src/features/canvas/theme/tokens.ts` |
@@ -44,7 +44,7 @@ Antes de insertar un visual, lee completo el estándar visual:
 Devuelve elementos listos + el veredicto del juez. Úsala para previsualizar o
 para generar sin escribir en una página.
 
-La web local de tu Arbrain está en `$MISSION_CONTROL_ORIGIN` y se entra con el pase de agente
+La web local de Neurona está en `$MISSION_CONTROL_ORIGIN` y se entra con el pase de agente
 (`$ARBRAIN_PASE_AGENTE`, ya está en tu entorno; nunca lo imprimas). Sin el pase responde 401. Funciona igual en
 Mac, Linux y Windows (en Windows, Claude Code corre estos comandos en Git Bash).
 

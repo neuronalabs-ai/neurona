@@ -1,17 +1,17 @@
 ---
 name: sistema-viable
-description: "Modelo de Sistema Viable de Stafford Beer: S1–S5, variedad/Ashby, recursión, homeostasis, señales algedónicas, POSIWID y variables críticas. Usar para diagnóstico organizacional, delegación, diseño o poda de órganos y estudio de The Heart of Enterprise. Cableado técnico de Arbrain: artificial-brain."
+description: "Modelo de Sistema Viable de Stafford Beer: S1–S5, variedad/Ashby, recursión, homeostasis, señales algedónicas, POSIWID y variables críticas. Usar para diagnóstico organizacional, delegación, diseño o poda de órganos y estudio de The Heart of Enterprise. Cableado técnico de Neurona: artificial-brain."
 metadata:
   resumen: "Te ayuda a ordenar tu negocio como un sistema: qué hace cada parte, qué delegar y qué sobra."
 ---
 
-# Sistema Viable — el lenguaje de gobierno dueño↔Levy
+# Sistema Viable — el lenguaje de gobierno dueño↔Nuri
 
 ## Qué es esto y por qué existe
 
 El Modelo de Sistema Viable (VSM) de Stafford Beer (*The Heart of Enterprise*, 1979; *Brain of the
 Firm*, 1972) es un lenguaje para gobernar sistemas: tu negocio, tu equipo, tu propio cerebro
-artificial. Esta skill es el **contrato de ese lenguaje** entre el dueño y Levy: garantiza que Levy
+artificial. Esta skill es el **contrato de ese lenguaje** entre el dueño y Nuri: garantiza que Nuri
 diagnostique, diseñe y converse con el VSM de forma consistente a través del tiempo, y que el
 vocabulario signifique lo mismo hoy y en dos años.
 
@@ -56,7 +56,7 @@ vocabulario signifique lo mismo hoy y en dos años.
 
 ## El método de diagnóstico (cómo se usa en conversación)
 
-Cuando el dueño traiga un problema del negocio, de Arbrain o de su vida como sistema, corre esta
+Cuando el dueño traiga un problema del negocio, de Neurona o de su vida como sistema, corre esta
 secuencia (está detallada con tablas síntoma→órgano en `references/diagnostico.md`, ábrelo si el
 caso no es obvio):
 
@@ -109,6 +109,6 @@ dice Beer?" → esta skill.
 - **Programas de crisis**: revisarlos cada trimestre o tras usarse una vez; adaptarlos al negocio
   real del dueño (los de `references/programas-crisis.md` son plantillas).
 - **Repaso espaciado (opcional)**: si el dueño estudia el modelo, un mazo de preguntas por capítulo
-  con intervalos `[1,3,7,21,60]` días funciona bien. Levy pregunta, el dueño responde HABLANDO y
-  Levy califica. **Exigir el MODELO, no la literalidad; jamás enseñar la respuesta antes de que
+  con intervalos `[1,3,7,21,60]` días funciona bien. Nuri pregunta, el dueño responde HABLANDO y
+  Nuri califica. **Exigir el MODELO, no la literalidad; jamás enseñar la respuesta antes de que
   conteste** (el esfuerzo de recordar ES el mecanismo).

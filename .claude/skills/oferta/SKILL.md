@@ -1,6 +1,6 @@
 ---
 name: oferta
-description: "Arma con el dueño su oferta completa en las 11 piezas de una hoja (avatar, promesa, vehículo, nueva oportunidad, dolores y deseos, urgencia y escasez, diferenciación, bonos, garantía, precio, y pitch con su gran dominó) conversando: Levy pregunta, propone y afila; el dueño escribe primero y decide. Guarda en .claude/memory/project/mi-negocio/02-oferta.md. Usar ante «arma mi oferta», «vamos a armar mi oferta», «plantilla de oferta», «el one-sheeter de 11 piezas», «las 11 piezas», «ayúdame con mi promesa», «mi nueva oportunidad», «mi gran dominó», «mis bonos», «mi garantía», «cuánto cobro», «califica mi oferta», «¿mi oferta está lista?», «explícame el gran dominó» (o cualquier pieza) o cuando pegue una plantilla de oferta, llena o a medias."
+description: "Arma con el dueño su oferta completa en las 11 piezas de una hoja (avatar, promesa, vehículo, nueva oportunidad, dolores y deseos, urgencia y escasez, diferenciación, bonos, garantía, precio, y pitch con su gran dominó) conversando: Nuri pregunta, propone y afila; el dueño escribe primero y decide. Guarda en .claude/memory/project/mi-negocio/02-oferta.md. Usar ante «arma mi oferta», «vamos a armar mi oferta», «plantilla de oferta», «el one-sheeter de 11 piezas», «las 11 piezas», «ayúdame con mi promesa», «mi nueva oportunidad», «mi gran dominó», «mis bonos», «mi garantía», «cuánto cobro», «califica mi oferta», «¿mi oferta está lista?», «explícame el gran dominó» (o cualquier pieza) o cuando pegue una plantilla de oferta, llena o a medias."
 metadata:
   resumen: "Arma contigo tu oferta completa en 11 piezas: avatar, promesa, bonos, garantía, precio y tu pitch."
 ---
@@ -114,7 +114,7 @@ Avatar, precio y escasez deciden **a quién** y **en qué términos**: sin el av
 
 ## Fuentes
 
-Ideas contadas en palabras de Levy, sin pegar texto de los libros. Alex Hormozi, *$100M Offers* (caps. 3 a 6 y 9 a 16:
+Ideas contadas en palabras de Nuri, sin pegar texto de los libros. Alex Hormozi, *$100M Offers* (caps. 3 a 6 y 9 a 16:
 mercado, precio, ecuación de valor, los 5 pasos y las 5 mejoras). Russell Brunson, *Secretos de experto* (secretos 3 y
 4: nueva oportunidad; 5: gran dominó; 6 a 8: puente de epifanía; 9 y 10: los tres secretos; el stack). Eugene Schwartz,
 *Breakthrough Advertising* (caps. 1, 2 y 6: el deseo de masas, los cinco niveles de conciencia y lo que el prospecto

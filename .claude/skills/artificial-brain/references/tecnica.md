@@ -1,4 +1,4 @@
-# Arbrain: mapa técnico de tu instalación
+# Neurona: mapa técnico de tu instalación
 
 > Cómo está construido, qué proceso hace qué, dónde guarda las cosas y qué existe en tu edición.
 > Para el concepto: `filosofia.md`. Para el vocabulario: `anatomia.md`. Para diagnosticar un
@@ -9,7 +9,7 @@
 | Proceso | Qué es | Qué hace |
 |---|---|---|
 | **La app** | Escritorio (Tauri), una ventana nativa | Lee tus llaves del llavero del sistema (Keychain, Credential Manager o Secret Service), elige puertos libres, lanza y supervisa al daemon y a la web, y los apaga al salir |
-| **El daemon** | Servidor del agente (`arbrain/server`, Node embebido en la app) | Corre los turnos de Levy con el SDK de Claude, guarda el journal del chat, los despertadores y el uso en SQLite, aplica el freno y sirve las vistas del panel |
+| **El daemon** | Servidor del agente (`arbrain/server`, Node embebido en la app) | Corre los turnos de Nuri con el SDK de Claude, guarda el journal del chat, los despertadores y el uso en SQLite, aplica el freno y sirve las vistas del panel |
 | **La web** | La interfaz (Next) en localhost | Chat, panel, lienzo y Ajustes. Guarda conversaciones y lienzo en su base local (JSON en `<datos>/web`) |
 
 - Los tres escuchan solo en `127.0.0.1`. Los puertos se eligen libres la primera vez y se
@@ -27,9 +27,9 @@
 
 ## Tu cerebro (el workspace)
 
-`<datos>/cerebro` es tu `ARBRAIN_HOME` y la carpeta de trabajo de Levy:
+`<datos>/cerebro` es tu `ARBRAIN_HOME` y la carpeta de trabajo de Nuri:
 
-- `CLAUDE.md`: el contrato de tu Levy (tono, criterio, reglas). Lo puedes editar.
+- `CLAUDE.md`: el contrato de Nuri (tono, criterio, reglas). Lo puedes editar.
 - `.claude/memory/`: memoria curada (`MEMORY.md` esencia, `MEMORY-indice.md` índice y carpetas
   `user/`, `feedback/`, `project/`, `reference/`).
 - `.claude/knowledge/`: conocimiento compilado de conversaciones (`knowledge-search`).
@@ -49,7 +49,7 @@ borres no resucita.
 |---|---|
 | Chat (`/chat`) | Funciona local: daemon + base local. Ver `chat.md` |
 | Panel derecho, botón «+» | Lienzo, Explorador y Taller |
-| Vistas que Levy abre con `mostrar` | Lienzo, Explorador, Documento, Memoria y las de archivos (imagen, HTML, markdown, texto, video, web) |
+| Vistas que Nuri abre con `mostrar` | Lienzo, Explorador, Documento, Memoria y las de archivos (imagen, HTML, markdown, texto, video, web) |
 | Lienzo (`/lienzo`) | Funciona local; tablas `draw` y `draw_folders` en la base local. Ver `canvas/SKILL.md` |
 | Ajustes | Apariencia, Modelos, Atajos, Panel, Esta computadora, Llaves, Privacidad y monitoreo, Cuenta |
 | Taller › terminal | Donde haya motor de terminales (macOS y Linux) |
@@ -64,11 +64,11 @@ eso es lo esperado, no un fallo.
 ## Trabajo en el tiempo: despertadores
 
 En la edición cliente el programador del daemon no siembra tareas: solo corre las que tú crees.
-La vía para pedir trabajo futuro es la herramienta **`despertador`** de Levy:
+La vía para pedir trabajo futuro es la herramienta **`despertador`** de Nuri:
 
 - `crear` con un texto (qué revisar y qué hacer al despertar) y UNA forma: `enMinutos`, `aLas`
   o `cadaMinutos` (mínimo 5, con `veces` opcional). También `listar` y `cancelar`.
-- Al vencer, el daemon escribe en esa misma conversación y Levy retoma, aunque la app se haya
+- Al vencer, el daemon escribe en esa misma conversación y Nuri retoma, aunque la app se haya
   reiniciado en medio (si la app estaba cerrada, corre al volver a abrirla).
 - Topes: 10 pendientes por conversación, 8 días de horizonte, 48 repeticiones, 12 despertares
   por hora.
@@ -80,7 +80,7 @@ La vía para pedir trabajo futuro es la herramienta **`despertador`** de Levy:
 Todo lo que envía, paga, borra o publica (por ejemplo `git push`, `npm publish`, `rm`, un `curl`
 que hace POST, herramientas cuyo nombre dice send, publish, delete o pay) no corre con la palabra
 del modelo: crea una confirmación pendiente y la app te muestra «Permitir esta acción» o
-«Rechazar». El turno espera hasta 90 s; si nadie la aprueba, se niega y Levy recibe el motivo.
+«Rechazar». El turno espera hasta 90 s; si nadie la aprueba, se niega y Nuri recibe el motivo.
 El modelo puede pedir confirmaciones, nunca aprobarlas.
 
 ## Lo que está apagado por diseño

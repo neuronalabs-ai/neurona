@@ -1,6 +1,6 @@
 ---
 name: radiografia
-description: "Radiografía del negocio de un cliente: Levy hace las preguntas en orden (qué quiere, cómo llegan sus clientes, cómo vende, cómo entrega, qué se repite a mano y sus números básicos) y arma dos cosas: el mapa del sistema (marketing → venta → entrega → números, con el cuello de botella marcado) y la Radiografía (qué arreglar primero, en qué orden y cuánto le cuesta no arreglarlo). Sirve para la llamada de diagnóstico de 30 minutos y para una Radiografía completa de varias sesiones. Guarda en la carpeta del cliente y, si hay Lienzo, lo dibuja. Usar ante «radiografía», «hazle la radiografía a mi cliente», «diagnóstico de su negocio», «diagnóstico RACE», «prepárame el diagnóstico», «estas son mis notas del diagnóstico», «arma el mapa del sistema de mi cliente», «dónde está su cuello de botella», «qué le arreglo primero» o «cuánto le cuesta no arreglarlo»."
+description: "Radiografía del negocio de un cliente: Nuri hace las preguntas en orden (qué quiere, cómo llegan sus clientes, cómo vende, cómo entrega, qué se repite a mano y sus números básicos) y arma dos cosas: el mapa del sistema (marketing → venta → entrega → números, con el cuello de botella marcado) y la Radiografía (qué arreglar primero, en qué orden y cuánto le cuesta no arreglarlo). Sirve para la llamada de diagnóstico de 30 minutos y para una Radiografía completa de varias sesiones. Guarda en la carpeta del cliente y, si hay Lienzo, lo dibuja. Usar ante «radiografía», «hazle la radiografía a mi cliente», «diagnóstico de su negocio», «diagnóstico RACE», «prepárame el diagnóstico», «estas son mis notas del diagnóstico», «arma el mapa del sistema de mi cliente», «dónde está su cuello de botella», «qué le arreglo primero» o «cuánto le cuesta no arreglarlo»."
 metadata:
   resumen: "Le hace las preguntas a tu cliente en orden y arma el mapa de su negocio: dónde se atora y qué arreglar primero."
 ---
@@ -34,11 +34,11 @@ python3 $R lienzo <slug>        # dibuja el mapa en el Lienzo («Mapa del sistem
 ```
 
 - En Windows usa `python` si `python3` no existe. `revisar` no escribe nada.
-- `radiografia.json` lo llenas tú (Levy) con lo que diga el dueño: los campos y un ejemplo completo inventado están en
+- `radiografia.json` lo llenas tú (Nuri) con lo que diga el dueño: los campos y un ejemplo completo inventado están en
   `references/ejemplo.json`. Código 2: faltan datos y la lista dice cuáles (pregúntalos, no los supongas).
 - Código 3 (`alto`): `radiografia.md` o `embudo.json` se editaron a mano. Díselo al consultor y pregúntale si lo
   reemplazas; solo con su sí, `armar --reemplazar`.
-- `lienzo` solo corre dentro de la app Arbrain. Si dice `sin_app`, el mapa igual queda en `embudo.json` y en la
+- `lienzo` solo corre dentro de la app Neurona. Si dice `sin_app`, el mapa igual queda en `embudo.json` y en la
   página. Si la página ya existe la actualiza; si tiene partes con candado (`bloqueados`), pregunta antes de tocarlas
   (skill `canvas`, regla 6). Para enseñársela: `mostrar` del MCP `cabina` con `vista: "lienzo"` y su `paginaId`.
 

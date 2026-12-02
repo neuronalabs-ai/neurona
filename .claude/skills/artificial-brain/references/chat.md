@@ -1,4 +1,4 @@
-# El chat de Arbrain (durable, por conversación): cómo funciona y cómo se opera
+# El chat de Neurona (durable, por conversación): cómo funciona y cómo se opera
 
 > Aquí va lo que gobierna la operación del chat en tu instalación. El detalle vive en el código
 > del daemon (`arbrain/server/src/chat-runtime/`) y de la web (`arbrain/src/features/chat/`).
@@ -19,7 +19,7 @@
 ## Sin llave no hay turno
 
 Si no hay llave de Claude, el daemon no lanza el agente: el chat responde «Falta tu llave de
-Claude. Abre Arbrain › Ajustes › Llaves e inicia sesión con Claude o pega tu API key de
+Claude. Abre Neurona › Ajustes › Llaves e inicia sesión con Claude o pega tu API key de
 Anthropic.» Los despertadores que venzan sin llave terminan con el mismo mensaje.
 
 ## Modelo, esfuerzo y comandos
@@ -34,13 +34,13 @@ Anthropic.» Los despertadores que venzan sin llave terminan con el mismo mensaj
 
 ## La superficie
 
-- Preguntas del modelo (cuando Levy necesita que elijas) llegan como tarjeta; al responder, el
+- Preguntas del modelo (cuando Nuri necesita que elijas) llegan como tarjeta; al responder, el
   turno se reanuda.
 - Imágenes y archivos adjuntos van por el daemon; el modelo los ve y la ruta reaparece en el
   historial.
 - Editar un mensaje crea una rama: el historial anterior se conserva con una nota de
   continuación.
-- **Confirmaciones del freno:** si Levy intenta enviar, borrar, pagar o publicar, aparece
+- **Confirmaciones del freno:** si Nuri intenta enviar, borrar, pagar o publicar, aparece
   «Permitir esta acción». Solo tu clic la aprueba; vence si nadie responde.
 
 ## Diagnóstico rápido

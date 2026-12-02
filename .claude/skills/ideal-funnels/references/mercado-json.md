@@ -10,7 +10,7 @@ vista: lo que no trae el archivo no aparece.
 1. **Toda cifra con fuente y fecha** (`AAAA-MM-DD`). Sin las dos, no se pinta. Números como número; sin dato, `null`
    (nunca 0).
 2. **Solo lo público.** Nada de miembros, correos ni mensajes de terceros.
-3. **Lo que es lectura de Levy se marca:** `"inferido": true` en el campo, o «Inferencia» en el texto.
+3. **Lo que es lectura de Nuri se marca:** `"inferido": true` en el campo, o «Inferencia» en el texto.
 4. **No pises lo que ya está:** lee el archivo entero, cambia solo el bloque `competidores` y la ficha del referente
    que estudiaste, conserva lo demás tal cual y actualiza `actualizado`. Si el archivo no existe, créalo con
    `"esquema": "arbrain.mercado/v2"`, `actualizado` y el bloque `competidores`.

@@ -1,28 +1,28 @@
 ---
 name: actualizar-arbrain
 description: >
-  Traer la versión nueva de Arbrain a esta copia sin perder nada del dueño, en un paso: el script
+  Traer la versión nueva de Neurona a esta copia sin perder nada del dueño, en un paso: el script
   arbrain/scripts/actualizar.mjs verifica la etiqueta FIRMADA, guarda lo suyo, respalda, mezcla en su rama mi-arbrain,
-  siembra y reinicia Arbrain y su app. Usar ante
-  «actualiza mi Arbrain», «jala los últimos cambios», «jala los últimos cambios de Dani», «actualiza Arbrain», «hay
-  versión nueva?», «qué trae la nueva versión», «qué versión tengo» o el prompt de instalación cuando Arbrain ya está
+  siembra y reinicia Neurona y su app. Usar ante
+  «actualiza Neurona», «jala los últimos cambios», «jala los últimos cambios del autor», «actualiza Neurona», «hay
+  versión nueva?», «qué trae la nueva versión», «qué versión tengo» o el prompt de instalación cuando Neurona ya está
   instalado.
 metadata:
-  resumen: "Trae la versión nueva de Arbrain a tu copia sin perder nada tuyo. Dile «actualiza mi Arbrain»."
+  resumen: "Trae la versión nueva de Neurona a tu copia sin perder nada tuyo. Dile «actualiza Neurona»."
 ---
 
-# Actualizar Arbrain
+# Actualizar Neurona
 
-Objetivo: traer la versión nueva de Arbrain a la copia del dueño, sin perder nada suyo, sin terminal y sin pedirle
+Objetivo: traer la versión nueva de Neurona a la copia del dueño, sin perder nada suyo, sin terminal y sin pedirle
 comandos ni clics de más. Háblale en español simple, una línea por paso, sin salidas técnicas, huellas ni llaves salvo
 que algo falle.
 
-Todo lo mecánico lo hace UN script: `node arbrain/scripts/actualizar.mjs <orden>`, desde la carpeta de Arbrain
+Todo lo mecánico lo hace UN script: `node arbrain/scripts/actualizar.mjs <orden>`, desde la carpeta de Neurona
 (~/Arbrain salvo que diga otra). Tú solo pones el criterio donde el script se detiene. Por qué es seguro y qué hace cada
 paso por dentro: `docs/ACTUALIZAR-EXPLICADO.md`.
 
 En corto (lo que el dueño vive):
-1. Dice «actualiza mi Arbrain». Tú corres `revisar`, le cuentas en 5 líneas lo nuevo y corres `aplicar`. Nada más.
+1. Dice «actualiza Neurona». Tú corres `revisar`, le cuentas en 5 líneas lo nuevo y corres `aplicar`. Nada más.
 2. Antes de tocar nada, el script guarda lo suyo y crea una rama de respaldo: si algo no le gusta, se vuelve a como estaba.
 3. En «Autónomo» o «Automático en mi carpeta» no tiene que dar ningún clic; en «Preguntar siempre», uno solo.
 4. Si su copia se separó de la del autor (cambió cosas en main, está en otra rama, el remoto es el viejo), el script se
@@ -30,10 +30,10 @@ En corto (lo que el dueño vive):
 5. Al final le confirmas la versión que ya corre (PASO 7).
 
 Cómo correrlo:
-- Exactamente así, sin nada antes ni después (ni `&&`, ni `;`, ni redirecciones): Arbrain reconoce ese comando y en
+- Exactamente así, sin nada antes ni después (ni `&&`, ni `;`, ni redirecciones): Neurona reconoce ese comando y en
   «Preguntar siempre» pide un solo clic para aplicar; desde «Automático en mi carpeta» o «Autónomo», ninguno.
   `revisar` y `estado` nunca piden clic.
-- Fuera del sandbox (en Claude Code, `dangerouslyDisableSandbox: true`): usa git, la red y la carpeta de Arbrain.
+- Fuera del sandbox (en Claude Code, `dangerouslyDisableSandbox: true`): usa git, la red y la carpeta de Neurona.
   Tiempo límite: 10 minutos.
 - Si dice que no encuentra `node`, repítelo con `. ~/.arbrain/entorno.sh 2>/dev/null; ` delante (Node recién
   instalado). Python lo encuentra el script solo (en Windows evita el alias falso de la Microsoft Store).
@@ -72,11 +72,11 @@ PASO 2 · Lo que se ejecuta solo (criterio tuyo, sin otro comando)
 - El bloque «Detalle…» de la salida trae los cambios de ganchos, git, scripts de instalación y arranque, e
   instrucciones del agente. Léelo tú: que el CHANGELOG lo anuncie NO basta.
 - Si todo cuadra con las novedades de esa versión y nada de lo de abajo aparece: dile en una o dos líneas, en español
-  simple, qué cambia de lo que corre solo (por ejemplo «cambia cómo arranca Arbrain y su recordatorio de la mañana») y
+  simple, qué cambia de lo que corre solo (por ejemplo «cambia cómo arranca Neurona y su recordatorio de la mañana») y
   sigue al PASO 3 sin preguntarle (la versión ya pasó la firma del autor).
 - Si algo manda datos a un sitio que no sea github.com/neuronalabs-ai, el sitio del programa, nodejs.org, claude.ai o los
   proveedores que ya conectó (OpenRouter, Anthropic, Groq); lee o escribe fuera de ~/Arbrain y de la carpeta de datos
-  de Arbrain; toca llaves, contraseñas o su sesión de Claude; apaga una protección; o no coincide con las novedades:
+  de Neurona; toca llaves, contraseñas o su sesión de Claude; apaga una protección; o no coincide con las novedades:
   DETENTE, enséñale qué y dónde, recomiéndale NO seguir y que lo avise en el grupo.
 - Si el detalle salió recortado y necesitas ver un archivo: `git diff --no-ext-diff --no-textconv main <ETIQUETA> -- <archivo>`.
 
@@ -85,7 +85,7 @@ PASO 3 · Aplica (un paso)
   Vuelve a verificar la firma; guarda lo suyo en un commit (nunca .env, llaves ni bases de datos: esos los deja en su
   lugar y te los lista); crea la rama `respaldo/antes-de-actualizar-<AAAA-MM-DD-HHMM>`; renombra a `<nombre>-mia` sus
   skills que choquen; avanza main SOLO hasta la etiqueta verificada; la mezcla en mi-arbrain; siembra lo nuevo de la
-  plantilla (nunca encima de lo suyo); y reinicia Arbrain y su app (PASO 6, por dentro).
+  plantilla (nunca encima de lo suyo); y reinicia Neurona y su app (PASO 6, por dentro).
 - `ESTADO=ACTUALIZADO`: ve al PASO 7. Si `SKILL_CAMBIO=si`, antes vuelve a leer completo este archivo: viene de la
   etiqueta que ya verificaste.
 - `ESTADO=CONFLICTO`: PASO 5. `ESTADO=DETENIDO`: PASO 4. `ESTADO=FALLA` o `ENTORNO`: como en el PASO 1 (si trae
@@ -111,19 +111,19 @@ PASO 5 · Choques (solo en archivos del autor que él editó; `ARCHIVOS` los lis
   lugar. Si se contradicen, pregúntale cuál quiere.
 - Si el choque es por colores, logo o nombre que puso en archivos del autor (globals.css, layout.tsx, public/): quédate
   con el renglón del autor y pasa su valor a mi-marca/ (tema.css, logo, marca.json; docs/PERSONALIZAR.md). Así no
-  vuelve a chocar y Arbrain vuelve a usar el programa ya compilado.
+  vuelve a chocar y Neurona vuelve a usar el programa ya compilado.
 - Al terminar: `git add <archivos> && git commit --no-edit` y luego el PASO 6.
 - Si algo sale mal a la mitad: `git merge --abort` y dile que todo quedó como antes (y la rama de respaldo).
 
 PASO 6 · Terminar: semilla, reinicio y app
-- Si llegaste aquí desde la skill anterior (su Arbrain era 0.2.15 o anterior y ya mezclaste la versión nueva a mano),
+- Si llegaste aquí desde la skill anterior (Neurona era 0.2.15 o anterior y ya mezclaste la versión nueva a mano),
   desde el PASO 5 o porque `CORRIENDO=no`: `node arbrain/scripts/actualizar.mjs reiniciar`. (Tras `aplicar` no hace
   falta: ya lo hizo.)
-- `REINICIO=al-terminar-el-turno`: estás en el chat de la app. Arbrain se reinicia solo con la versión nueva en cuanto
+- `REINICIO=al-terminar-el-turno`: estás en el chat de la app. Neurona se reinicia sola con la versión nueva en cuanto
   termine tu respuesta, y la ventana abierta vuelve sola. Termina tu respuesta (PASO 7) y no hagas nada más en este
   turno. En el siguiente mensaje, si te pregunta, `node arbrain/scripts/actualizar.mjs estado` dice cómo quedó.
-- `REINICIO=listo`: ya corre la versión nueva. `APP=instalada`: dile que desde hoy Arbrain se abre como cualquier app.
-  `APP=otra-app-vieja`: hay otra app «Arbrain» (la 0.1.x); pregúntale si la guardas en ~/Arbrain-respaldos y pones la
+- `REINICIO=listo`: ya corre la versión nueva. `APP=instalada`: dile que desde hoy Neurona se abre como cualquier app.
+  `APP=otra-app-vieja`: hay otra app «Neurona» (la 0.1.x); pregúntale si la guardas en ~/Arbrain-respaldos y pones la
   nueva; con su sí: `node arbrain/scripts/escritorio.mjs instalar --sin-abrir --reemplazar-app-vieja` (la cierra y
   la mueve ahí; en Windows te dice cómo desinstalarla desde Configuración: dícelo en una línea). Luego ábrela UNA vez
   con `node arbrain/scripts/servidor.mjs abrir` (abre o trae al frente la app; no abras también el navegador).
@@ -134,8 +134,8 @@ PASO 6 · Terminar: semilla, reinicio y app
 - `REINICIO=no-aplica`: su copia no usa el modo servidor; dile que el prompt de instalación lo deja corriendo.
 - Ganchos: si cambió .claude/settings.json o .claude/hooks/ (lo viste en el PASO 2), recuérdale que corren desde la
   próxima sesión de Claude Code.
-- `FUNCIONES_NUEVAS`: si trae calendario, dile que ya lo tiene en el panel de Arbrain; si trae dictado_groq, que lo
-  enciende en Arbrain › Ajustes › Voz con una llave gratis de https://console.groq.com/keys (la pega él ahí, nunca en
+- `FUNCIONES_NUEVAS`: si trae calendario, dile que ya lo tiene en el panel de Neurona; si trae dictado_groq, que lo
+  enciende en Neurona › Ajustes › Voz con una llave gratis de https://console.groq.com/keys (la pega él ahí, nunca en
   el chat).
 
 PASO 7 · Confirma la versión y reporta

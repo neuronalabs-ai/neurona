@@ -1,7 +1,7 @@
 # Memory Compiler — Schema & Rules
 
 > Este archivo define como el memory compiler transforma conversaciones en conocimiento estructurado.
-> Inspirado en LLM Knowledge Bases de Karpathy, adaptado al Neurona de su dueño.
+> Inspirado en LLM Knowledge Bases de Karpathy, adaptado a la Neurona de su dueño.
 
 ## Architecture
 

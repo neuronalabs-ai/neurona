@@ -92,7 +92,7 @@ def selftest():
         probe = next((t for t in triggers if t), None)
         if not probe:
             continue
-        got = match(f'oye levy, hablemos de {probe} por favor', entries)
+        got = match(f'oye nuri, hablemos de {probe} por favor', entries)
         if not any(l == line for _, _, l, _ in got):
             print(f'✗ trigger "{probe}" no recupera su entrada: {line[:60]}')
             fails += 1

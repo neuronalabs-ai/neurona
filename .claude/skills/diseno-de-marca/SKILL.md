@@ -1,15 +1,15 @@
 ---
 name: diseno-de-marca
-description: "La identidad visual del dueño en un solo lugar: arma con él su guía de marca (colores con su porqué, tipografías, contraste, logo aprobado, cómo sale él en las imágenes y los estilos de imagen de su marca), la guarda en mi-marca/ y la aplica a la app, a sus imágenes, a sus presentaciones y al código que enseña. Si no tiene marca, Levy propone una a partir de su negocio y él elige. Usar ante «mi marca», «mis colores», «pon mis colores», «mi paleta», «mi logo», «qué tipografía uso», «mi guía de marca», «cómo se ve mi marca», «el estilo de mis imágenes», «hazme las imágenes de mi clase», «una lámina que explique X», «un paquete visual», «que todas mis imágenes se vean iguales», «sácame en la imagen» o ante cualquier duda de color, letra, contraste o estilo. La llamada al modelo de imágenes: image-generation. Decks: presentaciones. Animación o HTML vivo: code-animation."
+description: "La identidad visual del dueño en un solo lugar: arma con él su guía de marca (colores con su porqué, tipografías, contraste, logo aprobado, cómo sale él en las imágenes y los estilos de imagen de su marca), la guarda en mi-marca/ y la aplica a la app, a sus imágenes, a sus presentaciones y al código que enseña. Si no tiene marca, Nuri propone una a partir de su negocio y él elige. Usar ante «mi marca», «mis colores», «pon mis colores», «mi paleta», «mi logo», «qué tipografía uso», «mi guía de marca», «cómo se ve mi marca», «el estilo de mis imágenes», «hazme las imágenes de mi clase», «una lámina que explique X», «un paquete visual», «que todas mis imágenes se vean iguales», «sácame en la imagen» o ante cualquier duda de color, letra, contraste o estilo. La llamada al modelo de imágenes: image-generation. Decks: presentaciones. Animación o HTML vivo: code-animation."
 metadata:
-  resumen: "Arma tu guía de marca (colores, letras, logo, estilo de imágenes) y la aplica a todo lo que Levy hace por ti."
+  resumen: "Arma tu guía de marca (colores, letras, logo, estilo de imágenes) y la aplica a todo lo que Nuri hace por ti."
 ---
 
 # Diseño de marca: cómo se ve el dueño, en una sola fuente
 
 Una marca se reconoce porque todo sale de la misma fuente: los mismos colores con la misma intención, las mismas
 letras, el mismo logo y un estilo de imagen que se repite. Esta skill arma esa fuente con el dueño, la guarda en su
-capa (`mi-marca/`, que ninguna actualización toca) y la aplica cada vez que Levy produce algo visual.
+capa (`mi-marca/`, que ninguna actualización toca) y la aplica cada vez que Nuri produce algo visual.
 
 Háblale en español simple: nada de hex, CSS ni variables salvo que él pregunte. Él ve muestras y decide.
 
@@ -18,7 +18,7 @@ Háblale en español simple: nada de hex, CSS ni variables salvo que él pregunt
 | Archivo | Qué es |
 |---|---|
 | `mi-marca/guia.md` | **La fuente única** de su marca: el alma del color, la paleta con su porqué, fondos, texto, tipografías, contraste, logo, cómo sale él y sus estilos de imagen. Forma: `references/nucleo.md` |
-| `mi-marca/tema.css` | Sus colores en la app de Arbrain (se ven al recargar, sin compilar). Se escribe desde `guia.md` |
+| `mi-marca/tema.css` | Sus colores en la app de Neurona (se ven al recargar, sin compilar). Se escribe desde `guia.md` |
 | `mi-marca/logo.svg`, `logo.png` o `logo.webp` | Su logo aprobado, el único que se usa |
 | `mi-marca/marca.json` | `{ "nombre": "Su negocio" }`: el nombre en la ventana |
 | `mi-marca/referencias/` | Las imágenes que fijan su estilo (`estilos/`), su kit de fotos con `INDEX.md` (`fotos/`) y sus personajes (`personajes/`) |
@@ -75,7 +75,7 @@ de su marca: los demás apuntan a `guia.md`.
 ## Qué NO hace
 
 - No publica ni sube imágenes a ningún lado: se guardan en su carpeta y se le muestran. Publicar es suyo.
-- No toca archivos del autor de Arbrain (`arbrain/src/`, estilos de la app): su marca vive solo en `mi-marca/`.
+- No toca archivos del autor de Neurona (`arbrain/src/`, estilos de la app): su marca vive solo en `mi-marca/`.
 - No cambia su marca firmada sin su sí, aunque una dirección nueva te parezca mejor: la propones y él decide.
 - Estrategia, mensaje y copy → `arquitectura-marketing`. Las 11 piezas de su oferta → `oferta`. Diagramas editables →
   `canvas`. Miniaturas: la llamada y su oficio, `image-generation`; su estilo, aquí.

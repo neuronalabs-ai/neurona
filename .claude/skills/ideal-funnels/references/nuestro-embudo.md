@@ -8,9 +8,9 @@ dueño adoptó.
 
 | Qué | Archivo | Quién lo escribe |
 |---|---|---|
-| **Actual:** pisos, ofertas, etapas, skills, rutinas, número con fuente y cuello | `.claude/memory/project/mi-negocio/embudo.json` (estándar en `arbrain/docs/embudo/README.md`; lo pinta *Tu negocio › El sistema*) | Levy, con evidencia de ejecución y fecha |
-| **Ideal:** dirección, líneas editoriales, filtro de ideas, estándares por canal con estado | `.claude/memory/project/mi-negocio/embudo-ideal.md` | Levy propone; el dueño adopta |
-| **Comparador:** bitácora de revisiones (fecha, tramo, brecha, acción, señal, resultado) | al final de `embudo-ideal.md`, sección «Bitácora» | Levy |
+| **Actual:** pisos, ofertas, etapas, skills, rutinas, número con fuente y cuello | `.claude/memory/project/mi-negocio/embudo.json` (estándar en `arbrain/docs/embudo/README.md`; lo pinta *Tu negocio › El sistema*) | Nuri, con evidencia de ejecución y fecha |
+| **Ideal:** dirección, líneas editoriales, filtro de ideas, estándares por canal con estado | `.claude/memory/project/mi-negocio/embudo-ideal.md` | Nuri propone; el dueño adopta |
+| **Comparador:** bitácora de revisiones (fecha, tramo, brecha, acción, señal, resultado) | al final de `embudo-ideal.md`, sección «Bitácora» | Nuri |
 
 Si `embudo.json` no existe, ármalo primero siguiendo su README (lee su oferta, sus clientes, sus canales; lo que no
 esté, pregúntalo). La primera vez que crees `embudo-ideal.md`, agrega una línea en `.claude/memory/MEMORY-indice.md`
@@ -77,9 +77,9 @@ recibe la persona antes de usarla. Ver un llamado en un referente no prueba que 
 | Función | Quién y con qué evidencia |
 |---|---|
 | Referencia | El dueño define dirección y adopta compromisos; `embudo-ideal.md` conserva objetivo y candidatos |
-| Sensor | Publicaciones, enlaces, recorridos probados, resultados y datos de origen. Levy los obtiene y verifica; no sustituye datos ausentes por criterio |
-| Comparador | Levy contrasta un tramo del actual con el ideal y localiza **una** brecha accionable |
-| Actuador | Levy prepara, adapta y corrige artefactos; el dueño graba, decide y da su «va» para publicar, enviar o cambiar la oferta |
+| Sensor | Publicaciones, enlaces, recorridos probados, resultados y datos de origen. Nuri los obtiene y verifica; no sustituye datos ausentes por criterio |
+| Comparador | Nuri contrasta un tramo del actual con el ideal y localiza **una** brecha accionable |
+| Actuador | Nuri prepara, adapta y corrige artefactos; el dueño graba, decide y da su «va» para publicar, enviar o cambiar la oferta |
 | Cierre | Verificar el recorrido que recibe la persona, observar el resultado, actualizar el actual y decidir conservar, ajustar o retirar |
 
 **Prueba de utilidad:** cada revisión produce una corrección concreta o una razón respaldada para mantener el

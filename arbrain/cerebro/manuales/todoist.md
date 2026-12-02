@@ -1,6 +1,6 @@
 # Todoist
 
-Conectar Todoist para que Levy apunte, reagende y cierre tus tareas. Es opcional: sin Todoist, tus tareas viven
+Conectar Todoist para que Nuri apunte, reagende y cierre tus tareas. Es opcional: sin Todoist, tus tareas viven
 como casillas en `.claude/plan/objetivos.md` y funcionan igual. Elige **una** casa para tus tareas, nunca las dos.
 
 > **Privacidad:** con el servidor oficial (opción A) no hay ningún token que guardar: Todoist te pide permiso en el
@@ -13,7 +13,7 @@ no copias ningún token. Funciona en Claude Code y en Codex, en Mac, Windows y L
 
 La opción B (token personal) queda para scripts o si tu herramienta no acepta servidores en internet.
 
-**App Arbrain:** esta versión de la app todavía no conecta Todoist. Usa Claude Code o Codex en esta misma carpeta:
+**App Neurona:** esta versión de la app todavía no conecta Todoist. Usa Claude Code o Codex en esta misma carpeta:
 tus tareas son las mismas.
 
 ---
@@ -45,8 +45,8 @@ El segundo comando abre el navegador para que des permiso. Abre una sesión nuev
 
 ### Verificación (A)
 
-Pídele a Levy: «¿qué tareas tengo para hoy en Todoist?». Debe listar tus tareas reales. Después: «crea la tarea
-"Prueba Levy" para mañana» y comprueba que aparece en tu app de Todoist; bórrala tú.
+Pídele a Nuri: «¿qué tareas tengo para hoy en Todoist?». Debe listar tus tareas reales. Después: «crea la tarea
+"Prueba Nuri" para mañana» y comprueba que aparece en tu app de Todoist; bórrala tú.
 
 ---
 
@@ -80,7 +80,7 @@ $t = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices
 
 3. Cierra la terminal y ábrela otra vez. Vuelve a abrir Claude Code o Codex desde esa terminal nueva.
 
-**Para Levy:** usa siempre `$TODOIST_API_TOKEN` (en PowerShell, `$env:TODOIST_API_TOKEN`) dentro del comando; nunca
+**Para Nuri:** usa siempre `$TODOIST_API_TOKEN` (en PowerShell, `$env:TODOIST_API_TOKEN`) dentro del comando; nunca
 lo imprimas, nunca lo copies a un archivo y nunca uses `printenv`. Los comandos de la API están en la skill
 `habit-system`, referencia `automatizaciones-y-todoist.md`.
 
@@ -113,9 +113,9 @@ Debe salir `200`. Si sale `401`, el token no llegó o está mal.
 | El navegador no abre en el paso de permiso | Copia el enlace que imprime la terminal y ábrelo tú. |
 | `401` con la opción B | La terminal no tiene la variable: ábrela de nuevo. En Mac, revisa que el token se guardó (`security find-generic-password -a "$USER" -s todoist-api-token` sin `-w` muestra la entrada sin la llave). |
 | Pegaste el token en el chat | Ve a Todoist › Integraciones › Desarrollador › **regenera** el token y repite la opción B con el nuevo. |
-| Levy crea tareas que no pediste | No debe: solo crea las que tú le pides. Díselo y lo corrige. |
+| Nuri crea tareas que no pediste | No debe: solo crea las que tú le pides. Díselo y lo corrige. |
 
-## Reglas de Levy con Todoist
+## Reglas de Nuri con Todoist
 
 - Solo crea las tareas que el dueño pide. Lo que detecte lo cuenta y el dueño decide.
 - Antes de crear, busca si ya existe. Una tarea vencida se resuelve (hoy, otra fecha o se mata), no se deja

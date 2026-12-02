@@ -400,7 +400,7 @@ class ImagenesYLogos(Base):
         with self.assertRaisesRegex(ValueError, "no existe"):
             P.imagen("x", 0, 0, 100, "clase/img/nada.png")
         afuera = _png(Path(tempfile.mkdtemp()) / "afuera.png", 10, 10)
-        with self.assertRaisesRegex(ValueError, "dentro de la carpeta de Arbrain"):
+        with self.assertRaisesRegex(ValueError, "dentro de la carpeta de Neurona"):
             P.imagen("y", 0, 0, 100, afuera)
 
     def test_un_logo_es_un_archivo_real_o_no_va(self):

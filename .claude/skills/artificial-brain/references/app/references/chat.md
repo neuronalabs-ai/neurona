@@ -1,6 +1,6 @@
-# Arbrain: Chat con Levy
+# Neurona: Chat con Nuri
 
-La sección principal de la app. Aquí el dueño habla con Levy y Levy trabaja: lee el cerebro, usa sus skills y
+La sección principal de la app. Aquí el dueño habla con Nuri y Nuri trabaja: lee el cerebro, usa sus skills y
 herramientas, y responde en vivo.
 
 ## Cómo fluye un turno
@@ -19,7 +19,7 @@ Web local (/chat)
   configurado aparecen también sus modelos.
 - Adjuntos: imágenes y textos grandes viajan con el mensaje; los textos largos pegados se convierten en tarjetas
   TXT que llegan completas al modelo.
-- Si Levy necesita una decisión, te hace una pregunta en el chat y espera tu respuesta.
+- Si Nuri necesita una decisión, te hace una pregunta en el chat y espera tu respuesta.
 - Interrumpir un turno lo detiene; no deshace acciones que ya se confirmaron.
 
 ## Dónde vive el historial
@@ -42,7 +42,7 @@ de datos de la instalación, un archivo JSON por tabla. No están en la nube ni 
 
 ## Reglas
 
-1. **No inyectar mensajes «como Levy»** fuera del flujo normal del turno.
+1. **No inyectar mensajes «como Nuri»** fuera del flujo normal del turno.
 2. **No imprimir secretos.** El token del daemon, las llaves y el contenido del llavero nunca aparecen en una
    respuesta, ni completos ni parciales.
 3. **Lo irreversible pasa por el freno.** Enviar, pagar, borrar o publicar abre el diálogo de confirmación de la

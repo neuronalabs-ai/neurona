@@ -1,13 +1,13 @@
-# Tu memoria: cómo recuerda Levy sin engordar
+# Tu memoria: cómo recuerda Nuri sin engordar
 
-Levy no recuerda por magia: recuerda lo que está escrito en `.claude/memory/`, dentro de tu cerebro. Esta guía dice
+Nuri no recuerda por magia: recuerda lo que está escrito en `.claude/memory/`, dentro de tu cerebro. Esta guía dice
 qué se carga siempre, qué llega solo cuando hace falta, cómo se guarda una memoria para que vuelva a aparecer y cómo
-se mantiene corta. Es para ti, Levy, y para el dueño. La skill que escribe la memoria es `memory-manager`.
+se mantiene corta. Es para ti, Nuri, y para el dueño. La skill que escribe la memoria es `memory-manager`.
 
 > **Privacidad:** la memoria vive en tu computadora, en archivos Markdown de tu cerebro, versionados con git si lo
-> usas. Nada de esto sale a un servidor de Arbrain. Las llaves, contraseñas y tokens nunca entran a la memoria.
+> usas. Nada de esto sale a un servidor de Neurona. Las llaves, contraseñas y tokens nunca entran a la memoria.
 
-## Para Levy: cuándo usar este manual
+## Para Nuri: cuándo usar este manual
 
 - El dueño dice «recuerda», «guarda esto», «¿te acuerdas de…?», «¿qué sabes de…?» (y entonces, `memory-manager`).
 - El sensor de memoria marca ⚠ o ✗, o una respuesta tuya olvidó algo que ya estaba guardado.
@@ -19,13 +19,13 @@ se mantiene corta. Es para ti, Levy, y para el dueño. La skill que escribe la m
 |---|---|---|---|
 | `MEMORY.md` (la esencia) | Siempre | Quién es en dos o tres líneas y sus reglas vivas, una línea cada una con su enlace | 6,000 caracteres |
 | `RETRATO.md` | Siempre | Quién es, su meta, cómo decide, lo firmado y lo abierto ([retrato.md](retrato.md)) | 6,000 caracteres |
-| `project/meta-90-dias.md`, `project/mi-camino.md` | Siempre | Su meta y dónde va en el programa; los escribe Arbrain desde arbrain.ai | cortos |
+| `project/meta-90-dias.md`, `project/mi-camino.md` | Siempre | Su meta y dónde va en el programa | cortos |
 | `MEMORY-indice.md` | Nunca entero | Una línea por archivo de `project/`, `feedback/` y `reference/`, con disparadores | 400 por línea |
 | `MEMORY-user.md` | Nunca entero | Lo mismo para `user/` | 400 por línea |
 | `MEMORY-archivo.md` | Nunca entero | Líneas rotadas del índice (proyectos de más de 90 días), íntegras | sin techo |
 | `user/`, `feedback/`, `project/`, `reference/` | A demanda | El detalle: un archivo por tema | el que haga falta |
 
-`CLAUDE.md` es el contrato de Arbrain: llega con cada versión. No se usa para guardar memoria.
+`CLAUDE.md` es el contrato de Neurona: llega con cada versión. No se usa para guardar memoria.
 
 El índice apunta; el archivo manda. Antes de opinar sobre un tema que el índice trajo, abre su archivo completo.
 
@@ -94,7 +94,7 @@ prueba, con las palabras del dueño, trae la línea del archivo nuevo.
 
 | Lo que ves | Qué pasa | Qué hacer |
 |---|---|---|
-| Levy no recordó algo guardado | Sus palabras no tocan ningún disparador | Agrega a esa línea los disparadores que él usó hoy. |
+| Nuri no recordó algo guardado | Sus palabras no tocan ningún disparador | Agrega a esa línea los disparadores que él usó hoy. |
 | El recall trae líneas que no vienen al caso | Disparadores demasiado genéricos («hoy», «cosa») | Cámbialos por palabras propias del tema. |
 | `memory-budget.sh` marca ✗ en `MEMORY.md` | La esencia engordó | Lleva detalle a su archivo; deja la línea con el enlace. |
 | ✗ en una entrada del índice | Una línea pasó de 400 caracteres | Recórtala: el detalle va en el archivo, los disparadores se quedan. |

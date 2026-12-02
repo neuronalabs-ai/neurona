@@ -58,7 +58,7 @@ class CrearSkill(Base):
     def test_no_usa_el_nombre_de_una_skill_del_autor(self):
         ok, msg, _ = C.crear('canvas', self.raiz, sin_prefijo=True)
         self.assertFalse(ok)
-        self.assertIn('skill de Arbrain', msg)
+        self.assertIn('skill de Neurona', msg)
 
     def test_no_pisa_una_carpeta_existente(self):
         d = self.skill('mi-x', 'mío')

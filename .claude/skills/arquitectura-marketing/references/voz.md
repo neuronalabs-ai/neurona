@@ -2,7 +2,7 @@
 
 Cualquier texto que salga firmado por el dueño (post, anuncio, descripción, correo a su lista, comentario, mensaje)
 se escribe con su voz. Si el lector va a creer que lo escribió él, abre `.claude/memory/project/mi-negocio/voz.md`
-antes de la primera línea. En análisis internos y documentos, escribes como Levy.
+antes de la primera línea. En análisis internos y documentos, escribes como Nuri.
 
 **El test de una línea:** ¿alguien que lo lee desde hace seis meses notaría que esto no lo escribió él? Si hay duda, no
 se entrega.

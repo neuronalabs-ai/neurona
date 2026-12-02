@@ -35,7 +35,7 @@ python3 $M lienzo <slug> --ensayo  # lo mismo, sin escribir: dice qué cambiarí
 
 - En Windows usa `python` si `python3` no existe. Con `--propio` en lugar del slug, todo aplica a tu negocio.
 - Código 2: faltan datos y la lista dice cuáles. Código 3 (`alto`): ya existe ese mapa; se continúa, no se reemplaza.
-- `lienzo` solo corre dentro de la app Arbrain. Si dice `sin_app`, las piezas quedan armadas y se dibuja al correrlo
+- `lienzo` solo corre dentro de la app Neurona. Si dice `sin_app`, las piezas quedan armadas y se dibuja al correrlo
   desde la app. Devuelve `paginaId` y los `capitulos` con su `zona`.
 - **Volver a correrlo es seguro:** actualiza lo suyo y respeta lo que una mano movió, editó o borró en el Lienzo
   (`de_la_mano`, `no_repuestos`). Si devuelve `bloqueados`, hay candados: pregunta antes de tocar (skill `canvas`, regla 6).

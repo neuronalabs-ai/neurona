@@ -121,7 +121,7 @@ Falta de medición no es cero. Si no se midió la entrega, se dice «sin medir»
 
 1. **Nunca desde la identidad principal del dueño.** Ni su dominio principal, ni su número personal, ni sus cuentas
    personales. Identidad de operador e infraestructura dedicada (`email.md` §1).
-2. **Nada sale sin el sí del dueño sobre ESE texto.** Levy prepara, carga y muestra; enviar es otro gesto y lo
+2. **Nada sale sin el sí del dueño sobre ESE texto.** Nuri prepara, carga y muestra; enviar es otro gesto y lo
    autoriza el dueño, mensaje por mensaje o lote por lote con su pantalla de pre-envío: qué se manda, a cuántos, desde
    qué identidad. Un «confío en ti» general no basta. Si el texto no está autorizado, no se carga todavía: con el texto
    ya cargado, cualquier clic puede ser el envío.

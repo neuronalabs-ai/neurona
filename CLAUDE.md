@@ -150,7 +150,7 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 
 ## Contexto del día
 
-`now.md` lo arma Neurona solo (puede ir minutos atrás); la fuente son `.claude/plan/objetivos.md` (objetivos
+`now.md` lo arma Neurona sola (puede ir minutos atrás); la fuente son `.claude/plan/objetivos.md` (objetivos
 del mes, la semana y el día), `.claude/plan/calendario.json` (eventos, bloques y tareas con fecha) y, si los conectó,
 su Google Calendar y su Todoist, solo lectura (`arbrain/cerebro/manuales/now-sincronizado.md`). Para agendar,
 bloquear o «pon mis objetivos de hoy en el calendario», escribe en `calendario.json` (receta en

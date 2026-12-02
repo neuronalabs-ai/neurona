@@ -5,7 +5,7 @@
     python3 $R nueva <slug> --negocio "Nombre del negocio"     # crea clientes/<slug>/radiografia.json (vacío)
     python3 $R revisar <slug>                                  # qué falta, qué está por medir, orden y costos
     python3 $R armar <slug> [--reemplazar]                     # escribe embudo.json, radiografia.md y lienzo.json
-    python3 $R lienzo <slug> [--revisar]                       # dibuja el mapa en el Lienzo de Arbrain
+    python3 $R lienzo <slug> [--revisar]                       # dibuja el mapa en el Lienzo de Neurona
 
 Dónde: `.claude/memory/project/clientes/<slug>/` (la ficha del cliente sigue en `clientes/<slug>.md`, skill
 `clientes`). `--carpeta <ruta>` usa otra carpeta (pruebas, ejemplos o su propio negocio).
@@ -568,7 +568,7 @@ def lienzo(c: Path, revisar_solo: bool) -> tuple[int, dict]:
         return 0, {"revisar": True, "spec": spec}
     base = os.environ.get("MISSION_CONTROL_ORIGIN", "").rstrip("/")
     if not base or not os.environ.get("ARBRAIN_PASE_AGENTE"):
-        return 0, {"lienzo": "sin_app", "detalle": "Solo dentro de la app Arbrain (falta MISSION_CONTROL_ORIGIN o el pase). "
+        return 0, {"lienzo": "sin_app", "detalle": "Solo dentro de la app Neurona (falta MISSION_CONTROL_ORIGIN o el pase). "
                    "El mapa queda en embudo.json y radiografia.md."}
     st, lista = _pedir("GET", f"{base}/api/canvas/pages")
     if st != 200:

@@ -2,7 +2,7 @@
 
 Leer cuando el dueño diga: marca X, cómo voy con mi racha, agrega o quita un hábito, mi prioridad de
 hoy, cierre del día. La regla raíz: lo que importa es la marca diaria, con la menor fricción posible.
-El dueño no abre paneles: le dice a Levy «marca ejercicio y lectura» y Levy registra.
+El dueño no abre paneles: le dice a Nuri «marca ejercicio y lectura» y Nuri registra.
 
 ## Dónde viven
 
@@ -72,7 +72,7 @@ Reglas de lectura:
 
 ## Las 2 preguntas del día (opcional)
 
-Si el dueño quiere un ritual de apertura y cierre, Levy puede hacerle dos preguntas y registrar las
+Si el dueño quiere un ritual de apertura y cierre, Nuri puede hacerle dos preguntas y registrar las
 respuestas como notas en el bloque del día de `objetivos.md`:
 
 - **Mañana:** «¿Qué bien voy a hacer hoy?» + la prioridad del día.

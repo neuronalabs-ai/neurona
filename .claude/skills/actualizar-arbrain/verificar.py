@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verifica la versión nueva de Arbrain ANTES de aplicarla (cadena de suministro, 21 oct 2026).
+"""Verifica la versión nueva de Neurona ANTES de aplicarla (cadena de suministro, 21 oct 2026).
 
     python3 .claude/skills/actualizar-arbrain/verificar.py            # trae etiquetas de «dani» y verifica
     python3 .claude/skills/actualizar-arbrain/verificar.py --sin-fetch
@@ -103,7 +103,7 @@ def asegurar_ancla(raiz: str) -> None:
     texto = r.stdout if r.returncode == 0 else ''
     if not texto or not huellas(texto) or not huellas(texto) <= HUELLAS_DE_FABRICA:
         raise Falla('no hay ancla de firmas y tu copia local no trae las llaves: pide en el grupo el comando de '
-                    'ancla de la versión firmada (lleva las huellas publicadas en el sitio de Arbrain) y vuelve a intentar')
+                    'ancla de la versión firmada (lleva las huellas publicadas en el sitio de Neurona) y vuelve a intentar')
     ANCLA.parent.mkdir(parents=True, exist_ok=True)
     ANCLA.write_text(texto, encoding='utf-8')
     print(f'Ancla de firmas creada en {ANCLA} con {len(huellas(texto))} llaves de fábrica.')

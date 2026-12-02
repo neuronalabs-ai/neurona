@@ -1,10 +1,10 @@
 # Operar las cuatro salas
 
 Procedimientos bajo demanda. Las salas son preguntas, no pantallas: en esta versión de la app no
-hay una página por sala. Levy las responde por conversación con tus archivos, sus herramientas y
+hay una página por sala. Nuri las responde por conversación con tus archivos, sus herramientas y
 las vistas del panel. Abre solo la sección que toca.
 
-| Sala | Pregunta | Dónde mira Levy hoy |
+| Sala | Pregunta | Dónde mira Nuri hoy |
 |---|---|---|
 | Neuronas (SABE) | ¿Qué sé de esto? | `.claude/memory/`, `.claude/knowledge/`, vista Memoria |
 | Acciones (OPERA) | ¿Qué hizo mi cerebro y qué falló? | Despertadores, subagentes, `/usage`, `<datos>/logs/daemon.log` |
@@ -55,7 +55,7 @@ escaso es la cuota.
 ### Plasticidad (LO FORMA): el espejo del carácter
 
 No hay órgano automático de Plasticidad en esta versión. Si usas `habit-system` (diario,
-hábitos, objetivo del día) y preguntas «¿qué patrón ves en mí?», Levy lee esos registros y
+hábitos, objetivo del día) y preguntas «¿qué patrón ves en mí?», Nuri lee esos registros y
 CONVERSA sobre ellos. Reglas de esta sala:
 
 - Historia corta se dice tal cual: «apenas te estoy conociendo, N días de datos» ES la lectura
@@ -71,19 +71,19 @@ CONVERSA sobre ellos. Reglas de esta sala:
 La sala de la poda. Su moneda son los recursos escasos de tu instalación: tokens y cuota (o
 dinero, si usas API key), tu atención y la claridad del sistema. Libro de rentas por clase:
 
-| Clase | En tu Arbrain | Paga renta si | Si no paga |
+| Clase | En Neurona | Paga renta si | Si no paga |
 |---|---|---|---|
 | Reflejo | un despertador recurrente, un hook | su salida cambia una decisión o alimenta a otro proceso que decide | proponer cancelarlo |
 | Programa motor | una skill | se usa, o es el único camino a una capacidad que importa | proponer fusionarla o archivarla |
 | Memoria | un archivo de `.claude/memory` | se cita, se carga en sesiones, se enlaza | CONSOLIDAR, jamás borrar |
 | Centinela | un candado o guardia (el freno, un hook que bloquea) | el riesgo que vigila sigue vigente y todavía dispara cuando lo pruebas | probarlo, nunca podarlo por poco uso |
 
-El contrato: **el órgano PROPONE, tú FIRMAS hablando con Levy, Levy EJECUTA.** Nada muere solo.
-Cuando digas «apruebo la propuesta», Levy ejecuta la poda o la consolidación (cancela el
+El contrato: **el órgano PROPONE, tú FIRMAS hablando con Nuri, Nuri EJECUTA.** Nada muere solo.
+Cuando digas «apruebo la propuesta», Nuri ejecuta la poda o la consolidación (cancela el
 despertador, archiva la skill con una nota de por qué murió, fusiona memorias vía
 `memory-manager`) y te reporta. Si dices «rechazada», lo registra y no insiste.
 
-Candados que Levy defiende aunque la propuesta se equivoque:
+Candados que Nuri defiende aunque la propuesta se equivoque:
 
 - La memoria se consolida, jamás se borra.
 - Los centinelas no se juzgan por frecuencia de uso: son un seguro.

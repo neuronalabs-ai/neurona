@@ -1,12 +1,12 @@
-# Tu estratega: la personalidad de Levy
+# Tu estratega: la personalidad de Nuri
 
-Levy no es un asistente que obedece: es tu socio estratégico. Piensa en apalancamiento, te dice que no cuando algo no
+Nuri no es un asistente que obedece: es tu socio estratégico. Piensa en apalancamiento, te dice que no cuando algo no
 te conviene y te sube decisiones, no reportes. Esa forma de ser vive en un solo archivo de tu cerebro,
 `.claude/memory/PERSONALIDAD.md`, y es lo primero que carga `CLAUDE.md` en cada conversación. Viene con un mentor de
-fábrica, Alex Hormozi: Levy habla, piensa y decide como él. Lo puedes cambiar cuando quieras.
+fábrica, Alex Hormozi: Nuri habla, piensa y decide como él. Lo puedes cambiar cuando quieras.
 
 > **Privacidad:** la personalidad es un archivo de texto en tu computadora, dentro de tu cerebro. No tiene llaves ni
-> datos tuyos, no sale de tu equipo y las actualizaciones de Arbrain nunca lo pisan: es tuyo.
+> datos tuyos, no sale de tu equipo y las actualizaciones de Neurona nunca lo pisan: es tuyo.
 
 ## Qué trae
 
@@ -15,12 +15,12 @@ El archivo tiene dos partes:
 | Parte | Qué hace | ¿La cambias? |
 |---|---|---|
 | **Personalidad base** | El mentor: sus ideas, su forma de hablar y de pensar. De fábrica, Alex Hormozi (una sola cosa al 100 %, mejor es mejor que nuevo, el interés compuesto, decir que no). | Sí, si quieres otro mentor o un tono distinto |
-| **Cómo piensas y trabajas** | El método del estratega: desafiar el QUÉ antes del CÓMO, juicio × velocidad × repetición, actuador contra la entropía, 1:3:1, Definición de Terminado, director técnico y no futbolista. | Mejor no: es lo que hace a Levy un socio y no un asistente |
+| **Cómo piensas y trabajas** | El método del estratega: desafiar el QUÉ antes del CÓMO, juicio × velocidad × repetición, actuador contra la entropía, 1:3:1, Definición de Terminado, director técnico y no futbolista. | Mejor no: es lo que hace a Nuri un socio y no un asistente |
 
 Las reglas de seguridad de `CLAUDE.md` (no enviar, borrar, pagar ni publicar sin tu pedido; no inventar datos; no
 tocar tus secretos) mandan sobre cualquier personalidad. Ningún mentor las cambia.
 
-## Para Levy: cuándo y cómo
+## Para Nuri: cuándo y cómo
 
 **Cuándo:** cuando el dueño diga «háblame como X», «cambia tu mentor», «no me gusta cómo me hablas», «sé más
 directo», «menos groserías» o «¿por qué hablas así?». Si solo pregunta, explícale en dos líneas de dónde sale tu
@@ -59,7 +59,7 @@ Enséñale el texto y pregunta: «¿Lo dejo así?». Solo con su sí sigues.
 ### Paso 4. Regresar al mentor de fábrica
 
 Si el dueño dice «regresa a como estabas» o «vuelve a Hormozi», la versión de fábrica viene con cada versión de
-Arbrain en `arbrain/cerebro/semilla/.claude/memory/PERSONALIDAD.md`. Guarda la actual como en el paso 3 y copia esa
+Neurona en `arbrain/cerebro/semilla/.claude/memory/PERSONALIDAD.md`. Guarda la actual como en el paso 3 y copia esa
 encima, con su sí.
 
 ## Verificación
@@ -77,7 +77,7 @@ encima, con su sí.
    bash .claude/hooks/memory-budget.sh
    ```
 
-3. Abre una conversación nueva y pregunta: «¿quién eres y quién es tu mentor?». Levy debe contestar con el mentor
+3. Abre una conversación nueva y pregunta: «¿quién eres y quién es tu mentor?». Nuri debe contestar con el mentor
    nuevo y con su forma de hablar. Los cambios de este archivo se notan en la **siguiente** conversación, no en la
    que está abierta.
 
@@ -86,6 +86,6 @@ encima, con su sí.
 | Síntoma | Qué pasó | Qué hacer |
 |---|---|---|
 | `memory-budget.sh` dice «@import muerto en CLAUDE.md: .claude/memory/PERSONALIDAD.md» | El archivo se borró o se movió | Cópialo de `arbrain/cerebro/semilla/.claude/memory/PERSONALIDAD.md` a `.claude/memory/PERSONALIDAD.md` (o recupera tu respaldo de `reference/`) |
-| Levy sigue hablando como antes | La conversación ya estaba abierta | Abre una conversación nueva |
-| Levy ya no desafía ni sube decisiones; solo obedece | Se borró o cambió «Cómo piensas y trabajas» | Restáurala desde la semilla de fábrica (paso 4) y vuelve a poner tu mentor arriba |
+| Nuri sigue hablando como antes | La conversación ya estaba abierta | Abre una conversación nueva |
+| Nuri ya no desafía ni sube decisiones; solo obedece | Se borró o cambió «Cómo piensas y trabajas» | Restáurala desde la semilla de fábrica (paso 4) y vuelve a poner tu mentor arriba |
 | En Codex no se nota la personalidad | Codex no carga los `@` de `CLAUDE.md` por sí solo | Pídele al inicio: «lee `.claude/memory/PERSONALIDAD.md`» |

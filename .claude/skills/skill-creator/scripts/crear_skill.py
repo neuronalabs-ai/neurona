@@ -6,7 +6,7 @@
     python3 .claude/skills/skill-creator/scripts/crear_skill.py mi-reporte --con references,scripts
 
 Nunca pisa una carpeta que ya existe y se niega a usar el nombre de una skill del autor (CAPAS.json): una versión
-nueva de Arbrain la reemplazaría. Sin `--sin-prefijo`, el nombre debe empezar con `mi-`.
+nueva de Neurona la reemplazaría. Sin `--sin-prefijo`, el nombre debe empezar con `mi-`.
 Código de salida: 0 creada, 1 no se creó (dice por qué), 2 error de uso.
 """
 import argparse
@@ -46,7 +46,7 @@ TODO: para qué sirve en dos renglones y qué resultado deja (archivo, borrador,
 
 
 def raiz_arbrain(desde):
-    """La carpeta que tiene `.claude/` (la copia de Arbrain del dueño)."""
+    """La carpeta que tiene `.claude/` (la copia de Neurona del dueño)."""
     for d in [desde, *desde.parents]:
         if (d / '.claude').is_dir():
             return d
@@ -74,10 +74,10 @@ def crear(nombre, raiz, sin_prefijo=False, con=()):
     if len(nombre) > 64:
         return False, f'el nombre mide {len(nombre)} caracteres; el máximo es 64', None
     if not sin_prefijo and not nombre.startswith(PREFIJO):
-        return False, (f'las skills tuyas llevan el prefijo «{PREFIJO}» para no chocar con las de Arbrain: '
+        return False, (f'las skills tuyas llevan el prefijo «{PREFIJO}» para no chocar con las de Neurona: '
                        f'prueba «{PREFIJO}{nombre}» (o usa --sin-prefijo con el nombre de tu negocio)'), None
     if nombre in skills_del_autor(raiz):
-        return False, f'«{nombre}» es una skill de Arbrain; una actualización la reemplazaría. Elige otro nombre', None
+        return False, f'«{nombre}» es una skill de Neurona; una actualización la reemplazaría. Elige otro nombre', None
     destino = raiz / '.claude' / 'skills' / nombre
     if destino.exists():
         return False, f'ya existe {destino}; no la piso. Edítala o elige otro nombre', None
@@ -94,7 +94,7 @@ def main(argv=None):
     p.add_argument('nombre', help='nombre de la skill, ej. mi-seguimiento-cobros')
     p.add_argument('--sin-prefijo', action='store_true', help='permite un nombre sin «mi-» (ej. el de tu negocio)')
     p.add_argument('--con', default='', help='subcarpetas a crear, separadas por coma: references,scripts,assets')
-    p.add_argument('--raiz', help='carpeta de Arbrain (por defecto, la que contiene .claude/ desde aquí)')
+    p.add_argument('--raiz', help='carpeta de Neurona (por defecto, la que contiene .claude/ desde aquí)')
     a = p.parse_args(argv)
     con = [s.strip() for s in a.con.split(',') if s.strip()]
     malas = [s for s in con if s not in SUBCARPETAS]
@@ -103,7 +103,7 @@ def main(argv=None):
         return 2
     raiz = Path(a.raiz).resolve() if a.raiz else (raiz_arbrain(Path.cwd()) or raiz_arbrain(Path(__file__).resolve()))
     if raiz is None or not (raiz / '.claude').is_dir():
-        print('No encontré la carpeta .claude/ de tu Arbrain. Corre esto desde tu carpeta de Arbrain.')
+        print('No encontré la carpeta .claude/ de Neurona. Corre esto desde la carpeta de tu Neurona.')
         return 2
     ok, mensaje, _ = crear(a.nombre, raiz, a.sin_prefijo, con)
     print(mensaje)

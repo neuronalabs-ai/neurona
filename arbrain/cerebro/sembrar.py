@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Siembra tu capa de Arbrain desde la semilla, sin pisar nada tuyo.
+"""Siembra tu capa de Neurona desde la semilla, sin pisar nada tuyo.
 
     python3 arbrain/cerebro/sembrar.py            # siembra lo que falte
     python3 arbrain/cerebro/sembrar.py --revisar  # solo dice qué sembraría
 
 Qué hace (distribución por GitHub, 21 oct 2026):
   - La semilla vive en arbrain/cerebro/semilla/ con la misma forma de carpetas que tu cerebro
-    (.claude/memory/, .claude/plan/objetivos.md, .claude/now.md, ...). Viene con Arbrain y cambia con cada versión.
+    (.claude/memory/, .claude/plan/objetivos.md, .claude/now.md, ...). Viene con Neurona y cambia con cada versión.
   - Tu memoria, tu plan, tu diario y tus skills propias son TUYOS: el repo del autor nunca los trae (ver CAPAS.json).
   - Este script copia de la semilla a su lugar solo los archivos que no existen. Nunca sobrescribe, nunca borra.
   - Lo que ya sembró queda anotado en .arbrain-sembrado.json (clave «semilla»): si después borras un archivo

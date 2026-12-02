@@ -9,7 +9,7 @@ metadata:
 
 Un canal crece por **volumen sostenido y por mejorar lo mismo una y otra vez**, no por cambiar de estrategia cada
 semana. Esta skill es el hub: decide qué video conviene, lo prepara para grabar y arma su paquete de publicación. La
-grabación y el corte viven en `edicion-de-video`, que llega como extensión de Arbrain: si no está instalada, dilo en
+grabación y el corte viven en `edicion-de-video`, que llega como extensión de Neurona: si no está instalada, dilo en
 una línea y no prometas editar; las imágenes, en `image-generation`.
 
 ## Antes de la primera vez: la ficha del canal

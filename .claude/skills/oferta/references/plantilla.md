@@ -1,7 +1,7 @@
 # La forma de `02-oferta.md`
 
 Cópiala a `.claude/memory/project/mi-negocio/02-oferta.md` la primera vez y llénala pieza por pieza con el dueño. Lo que
-no se sabe todavía dice «sin dato», nunca un número de relleno. Los estados son **vacía**, **borrador** (Levy la
+no se sabe todavía dice «sin dato», nunca un número de relleno. Los estados son **vacía**, **borrador** (Nuri la
 guardó con su «va») y **firmada** (el dueño dijo que queda). Si él llenó una plantilla a mano, entra campo por campo.
 
 ```markdown
