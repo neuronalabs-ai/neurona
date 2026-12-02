@@ -36,6 +36,13 @@ export const NOMBRE_POR_DEFECTO = 'Nuri'
 /** Voces de Gemini Live que ofrece Ajustes (vacío = la de Gemini por defecto). */
 export const VOCES = ['', 'Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr']
 export const SILENCIO_S = 40
+/**
+ * Tope propio de minutos de Gemini (pre-mortem M1): una llamada no pasa de 15 min y el día no pasa de 60. Al llegar,
+ * el módulo cuelga y avisa en la pastilla; con el día agotado, «Oye Nuri» avisa y no abre. Lo usado se guarda en la
+ * carpeta privada de la voz (voz-en-vivo/uso-voz.json, solo fecha y milisegundos).
+ */
+export const TOPE_LLAMADA_MIN = 15
+export const TOPE_DIA_MIN = 60
 const MAX_CAIDAS = 5
 
 export const dirModulo = (home = homedir(), env = process.env) => env.NEURONA_VOZ_DIR?.trim() || join(home, 'Library', 'Application Support', 'Neurona Voz')
@@ -51,9 +58,27 @@ export function sinLlavesDeVoz(llaves) {
   return o
 }
 
-/** Nombre para despertar válido: una palabra de 3 a 20 letras (con acentos). Puro. */
+/**
+ * Nombre para despertar válido: una palabra de 4 a 20 letras (con acentos). La misma regla que el oído del módulo
+ * (`WakeWord.setName`): un nombre de 3 letras lo rechazaba en silencio y seguía despertando con el anterior. Puro.
+ */
 export function nombreValido(n) {
-  return typeof n === 'string' && /^[\p{L}]{3,20}$/u.test(n.trim())
+  return typeof n === 'string' && /^[\p{L}]{4,20}$/u.test(n.trim())
+}
+
+/**
+ * El idioma que eligió la persona ('es' o 'en'), como el daemon (`server/src/idioma.ts › idiomaInstalacion`):
+ * `ARBRAIN_IDIOMA` > `idioma.json` de Ajustes (en la misma carpeta que llaves.json) > marcador `arbrain/IDIOMA` > español.
+ */
+export function idiomaVoz(dirConfig, env = process.env, marcador = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'arbrain', 'IDIOMA')) {
+  const norm = (v) => { const t = String(v ?? '').trim().toLowerCase(); return t === 'en' || t.startsWith('en-') || t === 'english' || t === 'ingles' || t === 'inglés' ? 'en' : 'es' }
+  if (env.ARBRAIN_IDIOMA?.trim()) return norm(env.ARBRAIN_IDIOMA)
+  try { return norm(JSON.parse(readFileSync(join(dirConfig, 'idioma.json'), 'utf8').replace(/^\ufeff/, ''))?.idioma) } catch { /* sin Ajustes */ }
+  try {
+    const l = readFileSync(marcador, 'utf8').split(/\r?\n/).map((x) => x.trim()).find((x) => x && !x.startsWith('#'))
+    if (l) return norm(l)
+  } catch { /* sin marcador */ }
+  return 'es'
 }
 
 /** Lee `voz.json`. Sin archivo o ilegible: apagada, con los valores de fábrica. Pura salvo la lectura. */
@@ -83,7 +108,7 @@ export function aplicarCambio(actual, cambio) {
     o.encendida = cambio.encendida
   }
   if ('nombre' in cambio) {
-    if (!nombreValido(cambio.nombre)) return { error: 'El nombre para despertar es una sola palabra, de 3 a 20 letras.' }
+    if (!nombreValido(cambio.nombre)) return { error: 'El nombre para despertar es una sola palabra, de 4 a 20 letras.' }
     o.nombre = cambio.nombre.trim()
   }
   if ('voz' in cambio) {
@@ -112,7 +137,7 @@ export function crearVozMotor(op) {
   const rutaAjustes = join(op.dirConfig, 'voz.json')
   const carpeta = join(op.dirConfig, 'voz-en-vivo')
   const dir = dirModulo(op.home ?? homedir(), env)
-  const S = { hijo: null, caidas: 0, apagando: false, espera: null, ultimo: null, motivo: null }
+  const S = { hijo: null, caidas: 0, apagando: false, espera: null, ultimo: null, aviso: null, motivo: null }
 
   const ajustes = () => leerAjustes(rutaAjustes)
   const hayModulo = () => existsSync(rutaNucleo(dir)) && existsSync(rutaMiniApp(dir))
@@ -142,6 +167,7 @@ export function crearVozMotor(op) {
       llave: op.llave(), app: rutaMiniApp(dir), carpeta,
       cerebro: { modulo: rutaCerebro(), url: `http://127.0.0.1:${op.puertoWeb()}`, token: op.token() },
       nombre: a.nombre, ...(a.voz ? { voz: a.voz } : {}), silencioS: SILENCIO_S,
+      topeLlamadaMin: TOPE_LLAMADA_MIN, topeDiaMin: TOPE_DIA_MIN, idioma: idiomaVoz(op.dirConfig, env),
     }
     hijo.stdin.on('error', () => {})
     hijo.stdin.write(`${JSON.stringify(conf)}\n`)
@@ -152,7 +178,12 @@ export function crearVozMotor(op) {
       while ((i = resto.indexOf('\n')) >= 0) {
         const l = resto.slice(0, i); resto = resto.slice(i + 1)
         // El núcleo registra una línea JSON por evento y nunca lo dicho. Se guarda el tipo del último.
-        try { S.ultimo = JSON.parse(l)?.tipo ?? S.ultimo } catch { /* */ }
+        try {
+          const j = JSON.parse(l)
+          S.ultimo = j?.tipo ?? S.ultimo
+          // El último aviso (tope_llamada, tope_dia, key, quota…): Ajustes lo enseña. Nunca lleva lo dicho.
+          if (j?.tipo === 'aviso' && typeof j.razon === 'string') S.aviso = { razon: j.razon, t: j.t ?? new Date().toISOString() }
+        } catch { /* */ }
         if (l.trim()) registrar(`Voz en vivo: ${l.slice(0, 400)}`)
       }
     })
@@ -204,7 +235,8 @@ export function crearVozMotor(op) {
       plataforma: plataforma === 'darwin' ? 'mac' : 'otra',
       encendida: a.encendida, nombre: a.nombre, voz: a.voz, voces: VOCES,
       llave: !!op.llave(), modulo: hayModulo(), corriendo: !!S.hijo,
-      motivo: S.hijo ? null : (S.motivo ?? impedimento()), ultimo: S.ultimo,
+      motivo: S.hijo ? null : (S.motivo ?? impedimento()), ultimo: S.ultimo, aviso: S.aviso,
+      topes: { llamadaMin: TOPE_LLAMADA_MIN, diaMin: TOPE_DIA_MIN },
       repo: REPO_MODULO,
     }
   }
