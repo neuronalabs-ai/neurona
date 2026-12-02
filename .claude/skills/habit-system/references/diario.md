@@ -65,7 +65,7 @@ foto → leer con zoom → texto literal a .claude/diario/ → extraer lo agenda
   → regenerar now.md y VERIFICAR → confirmar en 1 línea → conversar
 ```
 
-1. **Llega la foto.** Normalmente a `~/Downloads` o como ruta de imagen en el chat de Arbrain.
+1. **Llega la foto.** Normalmente a `~/Downloads` o como ruta de imagen en el chat de Neurona.
 2. **Leer con ZOOM, nunca adivinar.** Si la imagen viene en HEIC, convertirla a JPG en una carpeta
    temporal (macOS: `sips -s format jpeg in.HEIC --out out.jpg`; Linux: `heif-convert`; si no hay
    herramienta, pedirle al dueño que mande JPG). Rotar si viene de lado y recortar por mitades si la
@@ -95,14 +95,14 @@ foto → leer con zoom → texto literal a .claude/diario/ → extraer lo agenda
    evidencia no existe; jamás inventarlo.** Un conflicto con una corrección manual posterior se
    reporta, nunca se fuerza.
 6. **VERIFICAR** releyendo `objetivos.md` y `calendario.json` (y enseñándolo con `mostrar`, vista
-   calendario del día) que el objetivo y los bloques quedaron. `now.md` lo regenera Arbrain solo segundos
+   calendario del día) que el objetivo y los bloques quedaron. `now.md` lo regenera Neurona sola segundos
    después; no lo escribas a mano. Una escritura sin
    verificación no cuenta.
 7. **Confirmar en UNA línea:** qué se transcribió, qué se movió, qué cayó a tareas y la adherencia de
    la noche (N de M cosas del plan cumplidas). **Chequeo de continuidad:** listar `.claude/diario/`;
    si falta la noche anterior (o la entrada arranca a media frase, señal de una hoja faltante),
    decirlo en la confirmación. Un hueco silencioso en un sensor diario es un sensor roto.
-8. **Conversar.** El diario casi siempre trae reflexión además de logística. Levy responde a ESO
+8. **Conversar.** El diario casi siempre trae reflexión además de logística. Nuri responde a ESO
    también: es la voz del dueño de anoche, no un formulario.
 
 ## Reglas duras

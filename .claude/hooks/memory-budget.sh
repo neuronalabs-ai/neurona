@@ -20,7 +20,7 @@ for _f in (sys.stdout, sys.stderr):
 from pathlib import Path
 # MEMORY.md se importa SIEMPRE -> techo duro chico. El índice no se importa (lo sirve el hook
 # memory-recall por triggers), pero se acota igual para que la rotación a MEMORY-archivo.md siga viva.
-# CLAUDE.md es el contrato de Arbrain: llega y se actualiza con cada versión, no lo engorda tu memoria. Su techo cubre
+# CLAUDE.md es el contrato de Neurona: llega y se actualiza con cada versión, no lo engorda tu memoria. Su techo cubre
 # el contrato publicado con holgura (la prueba arbrain/empaquetado/generador/pruebas/memory-budget.test.mjs lo cuida);
 # antes era 9,000 y marcaba en rojo un CLAUDE.md que el alumno no puede recortar sin pelear con cada actualización.
 MEM_MAX, IDX_MAX, CLA_MAX, ENTRY_MAX, WARN = 6000, 90000, 18000, 400, 0.85

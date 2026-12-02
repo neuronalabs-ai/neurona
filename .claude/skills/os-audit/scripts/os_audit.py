@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-os_audit.py — Auditoria READ-ONLY de Arbrain (tu cerebro artificial).
+os_audit.py — Auditoria READ-ONLY de Neurona (tu cerebro artificial).
 
 Verifica que lo que el sistema DICE de si mismo coincida con lo que hay en disco.
 NUNCA arregla, mueve, renombra ni borra. Solo reporta.
@@ -353,7 +353,7 @@ def check_freshness() -> dict:
 # ORGANOS — el check que Nate no tiene: ¿algun organo lleva dias sin producir?
 # Regla dura: "no medible" NUNCA se reporta como cero.
 #
-# El daemon de Arbrain corre en esta misma maquina y guarda sus crons en
+# El daemon de Neurona corre en esta misma maquina y guarda sus crons en
 # arbrain/server/store/claudeclaw.db. Si algun dia el daemon vive en otra maquina,
 # este check debe preguntarle a ESE daemon antes de declararse ciego: un audit que se
 # declara ciego teniendo el cable a la mano es el mismo pecado que persigue.
@@ -429,7 +429,7 @@ def check_organos() -> dict:
             "pregunta": "¿Algun organo esta vivo en apariencia pero sin producir?",
             "estado": AMBAR, "metrica": "scheduler DB ausente",
             "hallazgos": [{"nivel": AMBAR,
-                           "detalle": "no hay scheduler DB en esta maquina (¿el daemon de Arbrain "
+                           "detalle": "no hay scheduler DB en esta maquina (¿el daemon de Neurona "
                                       "nunca arranco?) — SENSOR CIEGO, no cero"}],
         }
 
@@ -760,7 +760,7 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
-    ap = argparse.ArgumentParser(description="Auditoria read-only de Arbrain")
+    ap = argparse.ArgumentParser(description="Auditoria read-only de Neurona")
     ap.add_argument("--json", action="store_true", help="salida JSON")
     ap.add_argument("--write", action="store_true", help="guarda el reporte en .claude/audits/")
     ap.add_argument("--check", choices=list(CHECKS), help="corre un solo check")

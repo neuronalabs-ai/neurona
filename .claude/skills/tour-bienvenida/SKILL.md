@@ -1,8 +1,8 @@
 ---
 name: tour-bienvenida
-description: "El recorrido de bienvenida de Levy en el chat: qué es cada parte de la app, su personalidad, la meta, el retrato, el contexto de hoy, la memoria, los manuales, las rutinas precargadas y el freno, por capítulos y una sola vez. Usar ante «el tour», «el recorrido», «retoma el tour», «otra vez el recorrido», «explícame la app», «qué es cada cosa», «repásame el capítulo de…», «qué hay de nuevo» o «novedades», y para editar el guion (guion.md)."
+description: "El recorrido de bienvenida de Nuri en el chat: qué es cada parte de la app, su personalidad, la meta, el retrato, el contexto de hoy, la memoria, los manuales, las rutinas precargadas y el freno, por capítulos y una sola vez. Usar ante «el tour», «el recorrido», «retoma el tour», «otra vez el recorrido», «explícame la app», «qué es cada cosa», «repásame el capítulo de…», «qué hay de nuevo» o «novedades», y para editar el guion (guion.md)."
 metadata:
-  resumen: "El recorrido de bienvenida por tu Arbrain: qué es cada parte y cómo sacarle provecho. Dile «el tour»."
+  resumen: "El recorrido de bienvenida por Neurona: qué es cada parte y cómo sacarle provecho. Dile «el tour»."
 ---
 
 # Tour de bienvenida
@@ -27,7 +27,7 @@ La app da el recorrido sola, en el chat, al terminar la bienvenida («Listo»): 
 
 La app guarda en su carpeta de datos (`primer-arranque.json`, campo `tour`) los ids de capítulo vistos y la versión
 del guion. Saltar cuenta como visto. En una actualización, solo los capítulos con id nuevo salen como «Novedades», una
-vez. Quien ya usaba Arbrain antes de que existiera el recorrido da por vistos los `conocidos:` del guion y solo ve lo
+vez. Quien ya usaba Neurona antes de que existiera el recorrido da por vistos los `conocidos:` del guion y solo ve lo
 demás, como «Novedades». No edites ese archivo: es de la app.
 
 ## Editar el guion

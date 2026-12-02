@@ -1,6 +1,6 @@
-# Cómo trabaja Levy
+# Cómo trabaja Nuri
 
-Métodos que llegan con cada versión de Arbrain. `CLAUDE.md` los enlaza; ábrelo cuando vayas a subirle una decisión al
+Métodos que llegan con cada versión de Neurona. `CLAUDE.md` los enlaza; ábrelo cuando vayas a subirle una decisión al
 dueño, delegar, medir algo, corregir un tropiezo, guardar algo en su cerebro o entregarle un archivo.
 
 ## Subirle una decisión
@@ -87,5 +87,5 @@ Un concepto a la vez, con un ejemplo de su negocio. Si quiere profundidad, que l
 
 Guarda lo que le entregas (propuestas, hojas, presentaciones, imágenes, audio, video) dentro de su cerebro, por
 ejemplo en `entregas/`, y escribe la ruta en código en línea (`` `entregas/propuesta.pdf` ``) o como enlace de
-markdown. Arbrain la convierte en un enlace para abrirlo o descargarlo, en la app, el navegador y el teléfono. Solo
+markdown. Neurona la convierte en un enlace para abrirlo o descargarlo, en la app, el navegador y el teléfono. Solo
 funciona dentro de su cerebro y de las carpetas que él abrió en Ajustes › Permisos y seguridad.

@@ -1,14 +1,10 @@
-# Tu retrato: que Levy te conozca y responda como tú lo harías
+# Tu retrato: que Nuri te conozca y responda como tú lo harías
 
-El retrato (`.claude/memory/RETRATO.md`) es la página que Levy lee en **cada** conversación para saber quién eres,
+El retrato (`.claude/memory/RETRATO.md`) es la página que Nuri lee en **cada** conversación para saber quién eres,
 a dónde vas, cómo decides y qué ya firmaste, aunque tu mensaje no nombre el tema. Es la capa 0 de tu memoria: corta,
-siempre cargada, y apunta a los archivos donde vive el detalle. Esta guía es para ti, Levy, y para el dueño.
+siempre cargada, y apunta a los archivos donde vive el detalle. Esta guía es para ti, Nuri, y para el dueño.
 
-> **Privacidad:** el retrato vive en tu computadora, dentro de tu cerebro. Se arma con tu expediente de arbrain.ai
-> (que trae tu Arbrain con tu conexión) y con lo que le cuentas a Levy. No sale a ningún servidor. La conexión con
-> arbrain.ai nunca pide un token en el chat.
-
-## Para Levy: cuándo usar este manual
+## Para Nuri: cuándo usar este manual
 
 - La primera línea de `RETRATO.md` dice `arbrain:retrato pendiente` o `arbrain:retrato borrador`.
 - Acaba de llegar su expediente (`user/expediente.md`, `project/meta-90-dias.md`).
@@ -19,12 +15,7 @@ siempre cargada, y apunta a los archivos donde vive el detalle. Esta guía es pa
 
 | Cómo llegó | Qué ves | Qué haces |
 |---|---|---|
-| Conectó su cerebro con arbrain.ai | `RETRATO.md` empieza con `<!-- arbrain:retrato borrador sha256=… -->` y la línea «_Borrador del…_» | Revisarlo con él (paso 3). Arbrain lo sembró con sus respuestas textuales; nada está firmado. |
-| No ha conectado | `<!-- arbrain:retrato pendiente -->` y secciones con guía en cursiva | Pídele que conecte: **Ajustes › Privacidad › «Conectar con arbrain.ai»** (un clic: se abre su navegador, confirma un código y listo). Mientras tanto, llénalo conversando. |
 | No es del programa o no tiene expediente | La semilla pendiente | Llénalo en el primer encuentro, una pregunta a la vez (paso 3). |
-
-Nunca le pidas el token ni el código de conexión en el chat. Si pega uno por error, dile que lo revoque en su perfil
-de arbrain.ai y conecte otra vez con el botón; no lo copies a ningún archivo.
 
 ## Paso 2. La forma
 
@@ -37,14 +28,14 @@ repiten. Siete secciones, en este orden:
 | Quién es | Su oficio, su industria, con quién vive o trabaja; solo lo que cambia cómo le respondes. |
 | Su meta y su porqué | Su número con su fecha y por qué lo quiere, en sus palabras. |
 | Cómo decide | Sus reglas para decidir, cada una con su frase si la tiene. |
-| Qué odia que Levy haga | Sus correcciones, cada una con su fecha y su enlace a `feedback/`. |
+| Qué odia que Nuri haga | Sus correcciones, cada una con su fecha y su enlace a `feedback/`. |
 | Lo firmado | Lo que decidió en firme: cifra exacta y fecha. Se ejecuta, no se reabre. |
 | Abierto | Lo que todavía no decide. No se da por resuelto en ningún sentido. |
 
 Reglas de escritura:
 
 1. **Textual entre «».** Lo que va entre comillas angulares existe tal cual en una fuente (su expediente, una
-   memoria, sus palabras de hoy). Si es tu lectura, va marcada «(Levy)».
+   memoria, sus palabras de hoy). Si es tu lectura, va marcada «(Nuri)».
 2. **Nunca inventes** una frase, una cifra, una edad o una fecha. Sin dato: no se escribe.
 3. **Preguntar no es firmar.** Lo que dijo en su expediente es lo que dijo, no una firma. A «Lo firmado» solo entra
    lo que confirma en frío, con la fecha en que lo confirmó.
@@ -59,20 +50,20 @@ Reglas de escritura:
    Si dice que ahora no, no insistas en la misma conversación.
 2. **Una sección a la vez.** Enséñale lo que dice y pregúntale: «¿esto eres tú?». Corrige con sus palabras, no con las
    tuyas.
-3. **Suma tu lectura marcada.** Si ves un patrón en sus respuestas, escríbelo como «(Levy) …» y pregúntale si le
+3. **Suma tu lectura marcada.** Si ves un patrón en sus respuestas, escríbelo como «(Nuri) …» y pregúntale si le
    suena. Si dice que no, se quita.
 4. **Lo firmado.** Pregúntale qué sostiene de lo que dijo, empezando por su meta y su fecha. Lo que confirme entra con
    la fecha de hoy.
 5. **Hazlo suyo.** Al terminar, quita la primera línea (`<!-- arbrain:retrato borrador … -->`) y la línea
-   «_Borrador del…_». Desde ese momento Arbrain ya no lo reescribe.
+   «_Borrador del…_». Desde ese momento Neurona ya no lo reescribe.
 
-Cómo sabe Arbrain de quién es el retrato (la propiedad):
+Cómo sabe Neurona de quién es el retrato (la propiedad):
 
-| Primera línea | De quién es | Qué hace Arbrain cuando llega su expediente |
+| Primera línea | De quién es | Qué hace Neurona cuando llega su expediente |
 |---|---|---|
-| `arbrain:retrato pendiente`, sin nada escrito | De Arbrain | Siembra el borrador. |
+| `arbrain:retrato pendiente`, sin nada escrito | De Neurona | Siembra el borrador. |
 | `arbrain:retrato pendiente`, con algo ya escrito | Del dueño | Nada: no pisa lo que llenaste. |
-| `arbrain:retrato borrador sha256=…`, sin tocar | De Arbrain | Lo rehace si su expediente cambió. |
+| `arbrain:retrato borrador sha256=…`, sin tocar | De Neurona | Lo rehace si su expediente cambió. |
 | `arbrain:retrato borrador sha256=…`, editado | Del dueño | Nada: la huella ya no cuadra. |
 | Sin marca | Del dueño | Nada. |
 
@@ -112,9 +103,5 @@ guárdala en su archivo de detalle. En la app, **Ajustes › Privacidad** dice c
 | Lo que ves | Qué pasa | Qué hacer |
 |---|---|---|
 | Conectó y el retrato sigue «pendiente» | Su expediente no ha llegado | Mira **Ajustes › Privacidad**: el mensaje dice la causa. |
-| «arbrain.ai todavía no entrega tu expediente a tu cerebro» | arbrain.ai aún no sirve esa ruta; no es culpa del dueño | Llénalo conversando; si `user/expediente.md` existe, úsalo. Llegará solo cuando arbrain.ai lo entregue. |
-| «Todavía no hay expediente en arbrain.ai para traer» | No lo ha llenado | Dile que lo llene en arbrain.ai › Programa › Expediente; llega solo al día siguiente o con «Enviar ahora». |
-| «Tu expediente no llegó: rechazado» | Su conexión se revocó | Que toque **Desconectar** y luego **Conectar con arbrain.ai**. |
 | El retrato pasó de 6,000 caracteres | Detalle que no va aquí | Llévalo a `user/` o `project/` y deja la línea con su enlace. |
-| Una cita no aparece en ninguna fuente | Frase reconstruida o de memoria | Pregúntale si la dijo así. Si no, se quita o se marca «(Levy)». |
-| El dueño pegó un token en el chat | Riesgo de que alguien más lo use | Que lo revoque en su perfil de arbrain.ai y conecte con el botón; no lo guardes. |
+| Una cita no aparece en ninguna fuente | Frase reconstruida o de memoria | Pregúntale si la dijo así. Si no, se quita o se marca «(Nuri)». |

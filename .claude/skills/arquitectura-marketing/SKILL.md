@@ -1,6 +1,6 @@
 ---
 name: arquitectura-marketing
-description: "Decide con el dueño a quién le habla y cómo comunica y vende lo que ya ofrece: el mapa de su avatar (cómo piensa, qué sufre, cómo compra y a quién no le vende), su posicionamiento frente a la competencia, su mensaje central, sus enemigos comunes y sus ganchos, su escalera de valor, la urgencia que dura sin inventar escasez, el contenido que vende, su página o video de ventas y el copy escrito en su propia voz. Levy pregunta, propone y afila; el dueño decide. Usar ante «quién es mi cliente ideal», «mi avatar», «a quién le hablo», «cómo me diferencio», «mi competencia», «mi mensaje», «hazme ganchos», «un hook», «escríbelo como yo», «mi voz», «un post», «mi página de ventas», «mi video de ventas», «mi escalera de valor», «qué contenido hago para vender», «cómo vendo sin lanzamientos», «referidos», «objeciones» o «revisa este copy». Las 11 piezas de la oferta: oferta. Colores e imágenes: diseno-de-marca."
+description: "Decide con el dueño a quién le habla y cómo comunica y vende lo que ya ofrece: el mapa de su avatar (cómo piensa, qué sufre, cómo compra y a quién no le vende), su posicionamiento frente a la competencia, su mensaje central, sus enemigos comunes y sus ganchos, su escalera de valor, la urgencia que dura sin inventar escasez, el contenido que vende, su página o video de ventas y el copy escrito en su propia voz. Nuri pregunta, propone y afila; el dueño decide. Usar ante «quién es mi cliente ideal», «mi avatar», «a quién le hablo», «cómo me diferencio», «mi competencia», «mi mensaje», «hazme ganchos», «un hook», «escríbelo como yo», «mi voz», «un post», «mi página de ventas», «mi video de ventas», «mi escalera de valor», «qué contenido hago para vender», «cómo vendo sin lanzamientos», «referidos», «objeciones» o «revisa este copy». Las 11 piezas de la oferta: oferta. Colores e imágenes: diseno-de-marca."
 metadata:
   resumen: "Define contigo a quién le hablas y cómo lo dices: tu avatar, tu mensaje, tus ganchos y tu copy con tu voz."
 ---
@@ -24,7 +24,7 @@ Todo en `.claude/memory/project/mi-negocio/`. Si un archivo no existe, nace con 
 | `voz.md` | Cómo escribe él: aperturas, cierres, formatos, léxico, marcas humanas y su lista de control | `references/voz.md` |
 | `ventas/<fecha>-<pieza>.md` | Guion de su página o video de ventas | `references/pagina-de-ventas.md` |
 
-Dos archivos que ya lee el panel de Arbrain, y que esta skill alimenta en vez de duplicar:
+Dos archivos que ya lee el panel de Neurona, y que esta skill alimenta en vez de duplicar:
 `voz-del-cliente.json` (citas textuales de su mercado: `texto`, `tipo` dolor, deseo, objeción o pregunta, `tema`) y
 `mercado.json` (competidores y escalera de precios, cada dato con `fuente` y `fecha`; lo que decides va con
 `"estado": "borrador"` hasta que él firme). La primera vez que guardes uno de los `.md`, agrega su línea en
@@ -92,8 +92,8 @@ que diga en esta conversación manda sobre todo lo anterior.
 
 ## Fuentes
 
-Ideas contadas en palabras de Levy. Alex Hormozi, *$100M Offers* (la ecuación de valor, la escasez y la urgencia
+Ideas contadas en palabras de Nuri. Alex Hormozi, *$100M Offers* (la ecuación de valor, la escasez y la urgencia
 reales) y *$100M Leads* (contenido que da antes de pedir, lista propia y referidos). Russell Brunson, *Expert Secrets*
 y *DotCom Secrets* (la escalera de valor, el enemigo común, la nueva oportunidad y el guion de ventas). Eugene
 Schwartz, *Breakthrough Advertising* (niveles de conciencia y el deseo de masas). El método de destilar la voz del dueño
-de su propio corpus y los errores de la página de ventas vienen de la práctica del autor de Arbrain con su comunidad.
+de su propio corpus y los errores de la página de ventas vienen de la práctica del autor de Neurona con su comunidad.

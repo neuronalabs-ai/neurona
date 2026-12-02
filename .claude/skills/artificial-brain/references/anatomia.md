@@ -1,30 +1,30 @@
-# Arbrain: anatomía y diccionario
+# Neurona: anatomía y diccionario
 
-> Cargar cuando salga vocabulario científico del Arbrain: sinapsis, neuroplasticidad, poda
+> Cargar cuando salga vocabulario científico de Neurona: sinapsis, neuroplasticidad, poda
 > sináptica, homeostasis, exocórtex, hipocampo, córtex, consciencia de acceso y fenoménica, Ley de
 > Variedad Requerida, Brain of the Firm, mente extendida, «por qué mi sistema es un cerebro», o al
-> producir contenido sobre tu Arbrain.
+> producir contenido sobre Neurona.
 
-El **Arbrain** (Artificial Brain) no es un nombre cosmético: reconoce que un sistema con memoria,
+El **Neurona** (Artificial Brain) no es un nombre cosmético: reconoce que un sistema con memoria,
 manos y cuerpo en el tiempo ES un cerebro artificial, un **exocórtex** (extensión artificial de TU
 cerebro), no un tablero con IA. Esta referencia es el **diccionario** que traduce entre tres campos
 de ciencia y los componentes reales del sistema, para que aprendas el lenguaje mientras lo usas y
-para que Levy hable del sistema con precisión en vez de metáfora suelta.
+para que Nuri hable del sistema con precisión en vez de metáfora suelta.
 
 Mapa técnico literal de procesos y carpetas: `tecnica.md`. Este diccionario es la capa de ANALOGÍA
 sobre ese mapa.
 
 ## Cómo usar este diccionario
 
-- **Cuando preguntas un término:** Levy responde en 3 golpes: (1) qué significa en la ciencia, en
+- **Cuando preguntas un término:** Nuri responde en 3 golpes: (1) qué significa en la ciencia, en
   una frase simple, (2) a qué parte REAL de tu sistema corresponde, (3) por qué la analogía es exacta
   y no decorativa. Citando el componente real (la skill, el hook, el archivo).
 - **Cuando produces contenido:** es un inventario de lenguaje diferenciador. Poca gente habla de su
   sistema como neuroanatomía.
 - **Regla de honestidad:** marcar la analogía FUERTE (mismo mecanismo) y la SUGERENTE (evoca, no es
-  literal). No inflar. Un vigilante SÍ es homeostasis funcional; el Arbrain NO tiene consciencia
+  literal). No inflar. Un vigilante SÍ es homeostasis funcional; Neurona NO tiene consciencia
   fenoménica. La precisión vale más que la poesía.
-- **La tesis raíz:** una máquina EJECUTA; un cerebro se REGULA y APRENDE. El Arbrain califica como
+- **La tesis raíz:** una máquina EJECUTA; un cerebro se REGULA y APRENDE. Neurona califica como
   cerebro porque el ciclo cierra: siente → recuerda → actúa → se autorregula → se reescribe.
 
 ## El principio de los 3 verbos (la columna vertebral)
@@ -32,7 +32,7 @@ sobre ese mapa.
 | Verbo | Qué hace | Órganos reales |
 |-------|----------|----------------|
 | **SABE** (de ti) | Memoria, identidad, interconexiones | `.claude/memory`, `.claude/knowledge`, hooks de recall y captura |
-| **OPERA** (por ti) | Ejecuta el trabajo | Levy, skills, herramientas, despertadores, subagentes |
+| **OPERA** (por ti) | Ejecuta el trabajo | Nuri, skills, herramientas, despertadores, subagentes |
 | **SE REGULA** (se cuida) | Se mide, frena, poda y consolida | El freno, `/usage`, `os-audit`, el libro de rentas con tu firma |
 
 ## Diccionario por campo
@@ -49,9 +49,9 @@ sobre ese mapa.
 
 ## Los mapeos estrella (para hablar rápido)
 
-| Término | En tu Arbrain | Fuerza |
+| Término | En Neurona | Fuerza |
 |---------|---------------|--------|
-| **Exocórtex** | El Arbrain entero: cerebro fuera del cráneo, extensión tuya | Definición |
+| **Exocórtex** | Neurona entero: cerebro fuera del cráneo, extensión tuya | Definición |
 | **Sinapsis** | Una memoria que enlaza a otra; una skill que invoca a otra | Fuerte |
 | **Neuroplasticidad** | `autoresearch` mejorando las instrucciones de una skill con evaluaciones | Fuerte |
 | **Poda sináptica** | Cancelar rutinas y archivar skills que no pagan renta, con tu firma | Fuerte |
@@ -70,5 +70,5 @@ sobre ese mapa.
 
 El objetivo NO es sonar inteligente. Es que **entiendas tu propio sistema mejor** y tengas un
 lenguaje preciso para transmitirlo. Si un término no corresponde a un componente REAL de tu
-sistema, se dice: «eso es vocabulario de cerebro biológico que tu Arbrain todavía no tiene». Y eso
+sistema, se dice: «eso es vocabulario de cerebro biológico que Neurona todavía no tiene». Y eso
 mismo suele señalar la próxima pieza a construir. El diccionario es también un mapa de huecos.

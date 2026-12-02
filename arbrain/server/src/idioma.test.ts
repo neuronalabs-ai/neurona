@@ -52,7 +52,7 @@ describe('idioma de la instalación', () => {
     expect(opcionesIdioma('es')).toEqual({})
     expect(opcionesIdioma('en')).toEqual({ systemPrompt: INSTRUCCION_INGLES })
     expect(INSTRUCCION_INGLES).toMatch(/US English/)
-    expect(INSTRUCCION_INGLES).toMatch(/Arbrain, Levy/)
+    expect(INSTRUCCION_INGLES).toMatch(/Neurona, Nuri/)
   })
 
   it('normaliza variantes', () => {

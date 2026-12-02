@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CANDADO 4 · NO PELEAR LA PANTALLA — PreToolUse (Bash). FALLA ABIERTO.
 
-Origen: un relevo ejecutaba `open -b <app anterior>` cada vez que Arbrain quedaba al frente y le
+Origen: un relevo ejecutaba `open -b <app anterior>` cada vez que Neurona quedaba al frente y le
 quitaba la app a la persona cuando ella misma le daba clic. Regla: nunca un bucle que reactive apps.
 
 Bloquea: traer ventanas al frente dentro de un bucle (while/for/until … do … done, `watch`,

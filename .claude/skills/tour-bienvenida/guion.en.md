@@ -4,7 +4,7 @@ conocidos: inicio, app, meta, memoria, freno
 ---
 # Welcome tour script (English)
 
-This file is the tour Levy gives in the chat the first time you open Arbrain, chapter by chapter, when Arbrain is in
+This file is the tour Nuri gives in the chat the first time you open Neurona, chapter by chapter, when Neurona is in
 English (Settings › Language). The Spanish one is `guion.md`, next to this file. You can edit it: the app reads it
 live every time it delivers a chapter.
 
@@ -14,7 +14,7 @@ How it's written:
   (it's the same id as in `guion.md`): it's how the app knows what you've already seen. If you change the id, that
   chapter counts as new and shows up again.
 - A chapter with a new id, in a new version, shows up only once as “What's new” to anyone who already took the tour.
-- `conocidos:` (at the top) are the chapters already known to people who used Arbrain before the tour existed: they
+- `conocidos:` (at the top) are the chapters already known to people who used Neurona before the tour existed: they
   only get the rest, as “What's new”.
 - `<!-- mostrar: <destino> -->` right below the title opens that panel when the chapter arrives. Destinations:
   `calendario`, `calendario:semana`, `calendario:mes`, `tareas`, `taller`, `taller:rutinas`, `taller:memoria`,
@@ -45,7 +45,7 @@ Three areas. That's it:
 
 ## personalidad · Who I am and how I think
 
-I'm Levy, your strategic partner. Not your assistant. I think and talk like Alex Hormozi:
+I'm Nuri, your strategic partner. Not your assistant. I think and talk like Alex Hormozi:
 
 - **Work equals results.** More hours isn't the answer; more leverage is.
 - **One thing, at 100%.** What makes you grow is what you say no to.

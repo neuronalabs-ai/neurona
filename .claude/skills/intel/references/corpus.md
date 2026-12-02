@@ -7,7 +7,7 @@ Tus mentores y referentes hechos texto local, buscable con `rg` y citable al min
 
 ```
 contenido/intel/
-  INDICE.md                         el mapa maestro: campos, quién, carpeta, cobertura y fecha (lo mantiene Levy)
+  INDICE.md                         el mapa maestro: campos, quién, carpeta, cobertura y fecha (lo mantiene Nuri)
   <slug-del-referente>/youtube/     un corpus por fuente (también podcast/, eventos/, libros/…)
     transcripts/  fichas/  _index.json  INDICE.md
   _temas/                           opcional: un archivo por tema con los items de todos los corpus
@@ -78,7 +78,7 @@ link al minuto. Si la fuente no es video (libro, ensayo, discurso), cita su URL 
 
 ## Dos modos de acceso
 
-- **Destilado** («qué dice X sobre Y», «compara a X y Y»): Levy ubica el campo, busca y responde con cita y link.
+- **Destilado** («qué dice X sobre Y», «compara a X y Y»): Nuri ubica el campo, busca y responde con cita y link.
 - **Verbatim** («pásame el texto», «quiero leerlo yo»): la ruta local exacta del transcript y la URL de la fuente.
 
 ## Reglas

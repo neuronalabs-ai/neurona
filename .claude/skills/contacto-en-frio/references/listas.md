@@ -23,7 +23,7 @@
 **La pega:** Maps da correo pocas veces (del orden de 15 a 20%), y suele ser genérico (`hola@`, `contacto@`). Por eso
 importa enriquecer desde el sitio.
 
-**Cómo sacarlos sin infraestructura:** con la pantalla (computer use de Arbrain, `arbrain/cerebro/manuales/computer-use.md`)
+**Cómo sacarlos sin infraestructura:** con la pantalla (computer use de Neurona, `arbrain/cerebro/manuales/computer-use.md`)
 leyendo resultados de búsqueda y sitios, o con una herramienta de extracción que el dueño elija y pague. Respeta los
 términos de cada sitio y no fuerces volumen: en local, una lista de cientos se arma con calma.
 

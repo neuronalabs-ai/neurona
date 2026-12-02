@@ -84,5 +84,5 @@ description: "Arma el seguimiento semanal de cobros pendientes: lee mi-negocio/c
   textuales.
 - **Se enciende cuando no debe:** la descripción es demasiado amplia; di cuándo NO usarla.
 - **Dejó de aparecer:** el `name` no coincide con la carpeta, o el encabezado se rompió (corre `quick_validate.py`).
-- **Choca al actualizar Arbrain:** la skill no tiene prefijo propio. Renómbrala a `mi-…` (carpeta y `name`).
+- **Choca al actualizar Neurona:** la skill no tiene prefijo propio. Renómbrala a `mi-…` (carpeta y `name`).
 - **Hace cosas raras con casos nuevos:** reglas sin porqué. Explica la razón de cada una.

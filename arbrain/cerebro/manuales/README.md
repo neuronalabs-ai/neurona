@@ -1,11 +1,11 @@
 # Manuales de conexión: léelos antes de conectar cualquier cosa
 
-Esta carpeta es para ti, Levy, y para el dueño. Aquí está cómo conectar sus cuentas (calendario, correo,
+Esta carpeta es para ti, Nuri, y para el dueño. Aquí está cómo conectar sus cuentas (calendario, correo,
 tareas), cómo encender que uses su computadora (en Mac, Windows y Linux, desde Claude Code, Codex o la app
-Arbrain) y cómo funcionan tu personalidad, su retrato y su memoria. **El dueño conecta sus cuentas él mismo; tú lo
+Neurona) y cómo funcionan tu personalidad, su retrato y su memoria. **El dueño conecta sus cuentas él mismo; tú lo
 guías paso a paso.** Nunca le pidas una contraseña, un token o un código en el chat.
 
-Dónde vive esta carpeta: en la app Arbrain, `arbrain/cerebro/manuales/`; si el cerebro se instaló con el prompt de
+Dónde vive esta carpeta: en la app Neurona, `arbrain/cerebro/manuales/`; si el cerebro se instaló con el prompt de
 instalación, `cerebro/manuales/`. Es la misma carpeta con los mismos archivos.
 
 > **Privacidad:** las llaves, tokens y datos que conecte el dueño viven en su computadora (su llavero o sus
@@ -19,7 +19,7 @@ Responde estas tres preguntas sin preguntarle al dueño lo que puedes comprobar 
 2. **Desde qué herramienta te habla.**
    - **Claude Code** (terminal, VS Code o la app de escritorio de Claude): tienes `/mcp`, `/chrome` y `/status`.
    - **Codex** (terminal o la app de ChatGPT/Codex): tienes `/mcp` y `/plugins`.
-   - **La app Arbrain** (edición cliente): el chat de Arbrain. Cada comando con efecto le pide un clic al dueño.
+   - **La app Neurona** (edición cliente): el chat de Neurona. Cada comando con efecto le pide un clic al dueño.
 3. **Cómo inicia sesión.** Claude Code con cuenta de claude.ai (Pro o Max) o con llave de API (o OpenRouter).
    Varias funciones oficiales (conectores de claude.ai, Claude in Chrome, computer use) **solo existen con cuenta de
    claude.ai**, nunca con llave de API. En Claude Code, `/status` lo dice.
@@ -35,25 +35,25 @@ El texto de cada enlace es el título del manual: así se lo nombras al dueño (
 | Que su día (`now.md`) traiga su Google Calendar y su Todoist | [Tu día sincronizado con tu calendario y tus tareas](now-sincronizado.md) | sí | sí | sí |
 | Calendario de iPhone o iCloud | [Calendario de iPhone o iCloud](calendario-icloud.md) | sí | sí | sí |
 | Todoist | [Todoist](todoist.md) | sí | sí | sí |
-| Que Levy use el navegador o la computadora (computer use) | [Que Levy use tu computadora](computer-use.md) | navegador y escritorio (también la app Arbrain) | navegador y escritorio (también la app Arbrain) | navegador; escritorio solo con piezas de la comunidad |
+| Que Nuri use el navegador o la computadora (computer use) | [Que Nuri use tu computadora](computer-use.md) | navegador y escritorio (también la app Neurona) | navegador y escritorio (también la app Neurona) | navegador; escritorio solo con piezas de la comunidad |
 | Modo monje opcional (rutina, hábitos, lo que hay que dejar) | [Modo monje](modo-monje.md) | sí | sí | sí |
-| Rutinas: que Levy haga algo solo a una hora («cada mañana a las 7 resúmeme mi día») | [Tus rutinas](rutinas.md) | sí | sí | sí |
+| Rutinas: que Nuri haga algo solo a una hora («cada mañana a las 7 resúmeme mi día») | [Tus rutinas](rutinas.md) | sí | sí | sí |
 | Conectar el modelo sin filtro (DeepSeek abliterated) con su llave de abliteration.ai | [El modelo sin filtro](sin-filtro.md) | sí | sí | sí |
-| Cambiar el mentor o el tono de Levy, o regresar al de fábrica | [Tu estratega](estratega.md) | sí | sí | sí |
-| Que Levy lo conozca: su retrato, sembrado con su expediente | [Tu retrato](retrato.md) | sí | sí | sí |
-| Cómo recuerda Levy: qué se carga siempre, qué llega a demanda y cómo se mantiene corta | [Tu memoria](memoria.md) | sí | sí | sí |
-| Cambiar su Arbrain (marca, colores, skills, código) sin perder las actualizaciones | [El cirujano del cerebro](cirujano-del-cerebro.md) | sí | sí | sí |
+| Cambiar el mentor o el tono de Nuri, o regresar al de fábrica | [Tu estratega](estratega.md) | sí | sí | sí |
+| Que Nuri lo conozca: su retrato, sembrado con su expediente | [Tu retrato](retrato.md) | sí | sí | sí |
+| Cómo recuerda Nuri: qué se carga siempre, qué llega a demanda y cómo se mantiene corta | [Tu memoria](memoria.md) | sí | sí | sí |
+| Cambiar Neurona (marca, colores, skills, código) sin perder las actualizaciones | [El cirujano del cerebro](cirujano-del-cerebro.md) | sí | sí | sí |
 
 **Qué funciona en cada herramienta:**
 
-| Conexión | Claude Code | Codex | App Arbrain (esta versión) |
+| Conexión | Claude Code | Codex | App Neurona (esta versión) |
 |---|---|---|---|
 | Google con `gog` (la vía estándar) | sí | sí (pide permiso de red) | sí, con un clic por comando |
 | Conector oficial de Google | con claude.ai Pro o Max | plugin de Gmail en `/plugins` | no |
 | Todoist (servidor oficial) | sí (`/mcp`) | sí (`codex mcp`) | no todavía: úsalo desde Claude Code o Codex en esta misma carpeta |
 | Computer use | ver [computer-use.md](computer-use.md) | ver [computer-use.md](computer-use.md) | macOS y Windows: sí, apagado en cada apertura (Ajustes › Esta computadora); Linux: solo en tu servidor, con la pantalla virtual (`nube.sh pantalla`) |
 
-Lo que conectes desde Claude Code o Codex **no** aparece solo en la app Arbrain: la app usa su propia
+Lo que conectes desde Claude Code o Codex **no** aparece solo en la app Neurona: la app usa su propia
 configuración aislada. Tus archivos, tu memoria y tus tareas sí son los mismos, porque es la misma carpeta.
 
 ## 3. Reglas de oro (valen para todos los manuales)

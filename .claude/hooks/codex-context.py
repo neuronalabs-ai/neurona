@@ -61,7 +61,7 @@ def _agenda():
 def context(root=ROOT):
     notes = check_links(root)
     parts = [
-        "Memoria compartida de Levy. Fuente única: CLAUDE.md + .claude/. "
+        "Memoria compartida de Nuri. Fuente única: CLAUDE.md + .claude/. "
         "AGENTS.md y los directorios de compatibilidad son enlaces, no copias. "
         "Guardar memoria solo en .claude/memory/ mediante memory-manager. "
         "El índice apunta: abrir el archivo de detalle antes de opinar. "

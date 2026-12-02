@@ -2,7 +2,7 @@
 name: os-audit
 description: "Auditar en solo lectura Artificial Brain: rutas e índices rotos, instrucciones desactualizadas, duplicidades, trabajo sin publicar y órganos sin resultados recientes. Usar para auditoría, limpieza o verificación tras una migración. Para diagnosticar o reparar servicios, artificial-brain."
 metadata:
-  resumen: "Revisa tu Arbrain sin tocar nada y te dice qué está roto, viejo o repetido."
+  resumen: "Revisa Neurona sin tocar nada y te dice qué está roto, viejo o repetido."
 ---
 
 # OS Audit — ¿el sistema dice la verdad sobre si mismo?
@@ -38,9 +38,9 @@ Al ACTUAR sobre los hallazgos:
 
 | Tipo de fix | Quien lo hace |
 |---|---|
-| Aditivo (indexar un huerfano, corregir un puntero, documentar) | Levy, directo |
-| Mover / consolidar / archivar backstage | Levy, **con `mv` reversible** + tombstone-con-motivo |
-| Borrado irreversible, superficies visibles, poda de crons | **Firma del dueño.** Levy propone con evidencia, nunca ejecuta |
+| Aditivo (indexar un huerfano, corregir un puntero, documentar) | Nuri, directo |
+| Mover / consolidar / archivar backstage | Nuri, **con `mv` reversible** + tombstone-con-motivo |
+| Borrado irreversible, superficies visibles, poda de crons | **Firma del dueño.** Nuri propone con evidencia, nunca ejecuta |
 
 ## Los checks
 
@@ -73,7 +73,7 @@ reporte es una de estas — nombrarla es la mitad del fix.
 |---|---|---|---|
 | **Poisoning** | un dato FALSO entre los buenos; el agente lo repite con confianza | una memoria que afirma algo que ya no es cierto; un puntero fantasma en un indice | el mas facil: verificacion / human in the loop |
 | **Bloat** | tanta data que la aguja se pierde en el pajar | skills muertas, memorias sin podar, un CLAUDE.md que crecio a manual | segmentar, no acumular |
-| **Confusion** | el dato falta o es irrelevante, y el agente **rellena inventando** | una memoria huerfana que Levy nunca abre | routing correcto |
+| **Confusion** | el dato falta o es irrelevante, y el agente **rellena inventando** | una memoria huerfana que Nuri nunca abre | routing correcto |
 | **Clash** | dos fuentes que se contradicen y el agente no sabe cual mandar | el tombstone dice archivada, el disco dice viva | jerarquia explicita de quien manda |
 
 Poisoning y confusion se parecen: en **poisoning** agarra un hecho que esta ahi y es falso;
@@ -113,7 +113,7 @@ Dos wikis chicas y bien nombradas le ganan a una grande: el agente sabe **a cual
 barre 10x archivos para encontrar uno. Aplica a memorias, skills y references por igual.
 
 **5. BACKTRACK — el unico que cambia el comportamiento de verdad.**
-Cuando Levy falla (busco cinco minutos algo que estaba ahi, o dijo "no tengo acceso" cuando si
+Cuando Nuri falla (busco cinco minutos algo que estaba ahi, o dijo "no tengo acceso" cuando si
 lo tenia), **"no vuelvas a fallar" no sirve de nada.** Lo que sirve:
 
 > *"Reconstruye que hiciste: donde buscaste, en que orden, y por que NO encontraste ese dato.
@@ -126,7 +126,7 @@ existia — solo estaba en el lugar equivocado.
 ## El test de los 30 segundos
 
 Antes de defender cualquier organizacion de carpetas: **piensa en algo que hiciste y encuentralo
-a mano** — sin buscador, sin preguntarle a Levy, siguiendo carpetas. Si tu puedes seguir el
+a mano** — sin buscador, sin preguntarle a Nuri, siguiendo carpetas. Si tu puedes seguir el
 camino, un agente con routing tambien. Si tu te pierdes, el ya se perdio.
 
 No hay una forma correcta de organizar un OS. **La unica forma incorrecta es seguir recibiendo
@@ -140,7 +140,7 @@ El check de **organos** distingue tres cosas que se ven iguales en un dashboard:
 2. **ROJO** — el organo esta activo y lleva dias sin correr. Zombie.
 3. **AMBAR / SENSOR CIEGO** — no se puede medir desde aqui.
 
-El caso 3 es real, pero **casi nunca es la respuesta correcta.** El daemon de Arbrain corre en
+El caso 3 es real, pero **casi nunca es la respuesta correcta.** El daemon de Neurona corre en
 tu maquina y su scheduler vive en `arbrain/server/store/claudeclaw.db`; el check lo lee en solo
 lectura. Alternativa manual: `cd arbrain/server && npx tsx src/schedule-cli.ts list`. Si algun dia
 el daemon vive en otra maquina, el check debe preguntarle a ESE daemon, no a un disco vacio.

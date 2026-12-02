@@ -7,7 +7,7 @@
 ## La idea en tres líneas
 
 1. El **spec es el contrato**; el orquestador es su dueño y el único que integra a `mi-arbrain`, tu
-   rama de trabajo (nunca a `main`, que es la copia limpia del autor y solo recibe versiones de Arbrain).
+   rama de trabajo (nunca a `main`, que es la copia limpia del autor y solo recibe versiones de Neurona).
 2. Cada **nodo del grafo es un loop** que corre un subagente con su ficha: artefacto que posee, DoD verificable hoy,
    comando de validación y freno.
 3. **Nadie se auto-sella.** El orquestador vuelve a correr la prueba del nodo antes de aceptarlo; el reporte del

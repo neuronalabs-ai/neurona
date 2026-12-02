@@ -42,7 +42,7 @@ def plano(s: str) -> str:
 
 def guion(titulo: str, piezas: list) -> str:
     g = [f'# Guion · {titulo}', '',
-         '> GENERADO desde las notas de cada lámina: para cambiarlo, pídele a Levy que cambie la lámina. «[clic N]» es lo',
+         '> GENERADO desde las notas de cada lámina: para cambiarlo, pídele a Nuri que cambie la lámina. «[clic N]» es lo',
          '> que dices en ese clic.', '']
     for n, p in enumerate(piezas):
         h = leer(p)

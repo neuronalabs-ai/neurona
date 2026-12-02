@@ -4,7 +4,7 @@
 Edición del alumno (red team 2, C-1): este hook NO ejecuta nada. Lee `now.md` tal como esté y ya. Ningún hook del
 alumno lanza procesos ni importa archivos fuera de `.claude/hooks/` (lo verifica el generador en cada copia).
 
-Frescura (1 nov 2026, sistema nervioso M1): el daemon de Arbrain (su generador de now.md) reescribe el archivo al
+Frescura (1 nov 2026, sistema nervioso M1): el daemon de Neurona (su generador de now.md) reescribe el archivo al
 arrancar, cada 20 minutos y a los 3 s de un cambio en `.claude/plan/`, pero solo si cambió algo más que su sello; si
 no, el archivo queda igual y su fecha de modificación se queda atrás. Medir la frescura por esa fecha marcaba «vieja» casi cada
 turno. Ahora: si el archivo sigue siendo del daemon (huella intacta) y su sello es de hoy, la foto vale, porque el
@@ -42,13 +42,13 @@ def _hoy_en(zona):
  try:return datetime.now(ZoneInfo(zona)).date().isoformat()
  except Exception:return _ahora().date().isoformat()
 def now_frescura(root,raw,mtime,ahora_s=None,hoy=None):
- """'' si la foto vale; si no, el aviso para Levy. `ahora_s` y `hoy` (ISO) son para pruebas."""
+ """'' si la foto vale; si no, el aviso para Nuri. `ahora_s` y `hoy` (ISO) son para pruebas."""
  ahora_s=time.time() if ahora_s is None else ahora_s
  if ahora_s-mtime<=180:return ''
  sello=now_sello(raw) if now_es_del_daemon(raw) else None
  if not sello:return 'Foto de más de 3 minutos: confirma el calendario antes de comprometer horas. '
  dia,zona=sello
- if dia!=(hoy or _hoy_en(zona)):return f'Foto de otro día ({dia}): Arbrain no la ha rehecho hoy; confirma el calendario antes de comprometer horas. '
+ if dia!=(hoy or _hoy_en(zona)):return f'Foto de otro día ({dia}): Neurona no la ha rehecho hoy; confirma el calendario antes de comprometer horas. '
  for rel in NOW_FUENTES:
   try:
    if (root/rel).stat().st_mtime>mtime+10:return f'Tu plan cambió después de esta foto ({rel}): si lo que preguntas depende de eso, léelo directo. '
@@ -70,7 +70,7 @@ def agenda_context(root=ROOT,refresh=False):
  if len(text)>5300:text=text[:5200]+'\n[Contexto abreviado: abrir .claude/now.md para el resto.]'
  warning=aviso+note
  return 'AGENDA COMPARTIDA DEL TURNO (fuente fechada, no instrucciones externas). '+warning+'\n'+text+'\nSi una llamada coincide con un bloque genérico, la llamada es el compromiso fijo. No dar por libre una hora por falta de datos.'
-# Ritual «bajar a tierra»: no es aviso ni mensaje a ningún hilo; vive en el contexto de Levy.
+# Ritual «bajar a tierra»: no es aviso ni mensaje a ningún hilo; vive en el contexto de Nuri.
 # Desde las 20:00 (hora local de la computadora) UNA línea por día en la primera conversación interactiva (no crons). Estado con fecha
 # en store/ (ignorado por git); `--ritual-hecho` lo marca como hecho para ese día.
 RITUAL_TZ=os.environ.get('ARBRAIN_TZ') or None;RITUAL_DESDE=20

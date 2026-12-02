@@ -1,4 +1,4 @@
-/* Motor de láminas v2 · skill «presentaciones» de Arbrain (Apache-2.0).
+/* Motor de láminas v2 · skill «presentaciones» de Neurona (Apache-2.0).
    Escena fija de 1920×1080 que se escala a la pantalla. Una <section class="lamina"> por lámina.
    Gramática completa: references/gramatica.md de la skill.
    Teclas: → espacio clic = siguiente paso · ← clic derecho = atrás · F pantalla completa · P presentador

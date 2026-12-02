@@ -6,5 +6,5 @@ está dando? Libertad de tiempo, de dinero y de lugar.
 **Por qué importa:** sin meta, exprimir la IA se vuelve ruido: más cosas, más rápido, sin dirección. La meta
 decide qué mira el cerebro y qué hace.
 **Regla al lado:** sin quemar lo que te da de comer mañana. Rendir hoy a costa del futuro es una trampa.
-**Dónde se usa:** primera conversación con Levy; marcador de cada revisión semanal; criterio para decir que no.
+**Dónde se usa:** primera conversación con Nuri; marcador de cada revisión semanal; criterio para decir que no.
 **Estado:** semilla.

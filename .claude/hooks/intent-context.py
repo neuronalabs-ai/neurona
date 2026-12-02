@@ -24,7 +24,7 @@ def norm(text):
 # Exact canonical entrances, not copies of their instructions or inventories.
 # Earlier rules win ties; phrase matches beat generic single words.
 ROUTES = [
-    ('Actualizar Arbrain', ['jala los ultimos cambios', 'jala los cambios', 'actualiza arbrain', 'actualizar arbrain', 'version nueva de arbrain', 'nueva version de arbrain'],
+    ('Actualizar Neurona', ['jala los ultimos cambios', 'jala los cambios', 'actualiza arbrain', 'actualizar arbrain', 'version nueva de arbrain', 'nueva version de arbrain'],
      ['.claude/skills/actualizar-arbrain/SKILL.md']),
     ('Diario', ['diario', 'ultima nota', 'nuevo cuaderno'],
      ['.claude/skills/habit-system/SKILL.md', '.claude/skills/habit-system/references/diario.md']),
@@ -84,7 +84,7 @@ ROUTES = [
      ['.claude/skills/autoresearch/SKILL.md']),
     ('Sistema viable', ['sistema viable', 'stafford beer', 'vsm', 'mi negocio como sistema'],
      ['.claude/skills/sistema-viable/SKILL.md']),
-    ('Operación del sistema', ['arbrain', 'artificial brain', 'cerebro artificial', 'como funciona mi sistema', 'no responde levy', 'mis llaves', 'progressive disclosure', 'arbol de archivos'],
+    ('Operación del sistema', ['arbrain', 'neurona', 'artificial brain', 'cerebro artificial', 'como funciona mi sistema', 'no responde levy', 'no responde nuri', 'mis llaves', 'progressive disclosure', 'arbol de archivos'],
      ['.claude/skills/artificial-brain/SKILL.md', '.claude/references/operacion-por-intencion.md']),
     ('Auditoría', ['audita el sistema', 'os audit', 'punteros rotos', 'limpia el sistema'],
      ['.claude/skills/os-audit/SKILL.md']),

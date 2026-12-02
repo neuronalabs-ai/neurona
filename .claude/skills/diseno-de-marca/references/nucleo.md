@@ -77,7 +77,7 @@ usa, la imagen ancla en `referencias/estilos/` y las cláusulas del prompt que l
 
 ## 9. Cómo se pasa a cada medio
 
-- **App de Arbrain:** `mi-marca/tema.css`. Su principal va a `--primary` (y `--primary-rgb`, `--primary-hover` un poco
+- **App de Neurona:** `mi-marca/tema.css`. Su principal va a `--primary` (y `--primary-rgb`, `--primary-hover` un poco
   más oscuro), su acento de conversación a `--brand` y `--brand-ink`, su color cálido de un solo foco a `--gold`, sus
   fondos a `--background` y `--card`, en los dos bloques (claro y oscuro). Se descomenta la línea, se pone el valor y
   se cambia también su `-rgb`.

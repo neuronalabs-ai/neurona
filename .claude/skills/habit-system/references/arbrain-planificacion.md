@@ -1,15 +1,15 @@
-# Arbrain: qué ve el dueño y el registro estructurado de objetivos
+# Neurona: qué ve el dueño y el registro estructurado de objetivos
 
 ## Qué ve el dueño en la app (esta edición)
 
-La operación es **conversacional**: el dueño le habla a Levy en el chat y Levy escribe en las plumas
+La operación es **conversacional**: el dueño le habla a Nuri en el chat y Nuri escribe en las plumas
 de esta skill. La app muestra chat, panel, lienzo, Taller y el **Calendario** (primera pestaña del
 panel de la derecha, o el «+» del panel › Calendario): Día, Semana y Mes con los objetivos de
 `objetivos.md`, los eventos y tareas de `calendario.json` y los hábitos de `habitos.json`, en vivo. El
 dueño también puede abrir esos archivos en el Explorador del panel. La vista es espejo de esas
-fuentes, no una base nueva: Levy escribe en las fuentes y la vista las pinta.
+fuentes, no una base nueva: Nuri escribe en las fuentes y la vista las pinta.
 
-**Principio de latencia y verdad:** pintar no es confirmar. Levy no dice «guardado» hasta que la
+**Principio de latencia y verdad:** pintar no es confirmar. Nuri no dice «guardado» hasta que la
 pluma respondió bien, y si una fuente falla dice «no disponible», nunca «vacío».
 
 ## El registro estructurado de objetivos (opcional)
@@ -22,7 +22,7 @@ planificación: …»); en el Día se listan también las casillas y los demás 
 Un día puede tener varios objetivos en el registro: uno por objetivo, cada uno con su `id`.
 
 En esta edición no viaja `mc-event.py`: el registro lo escribe la vista Objetivos del Calendario (el
-dueño, con su clic) o Levy editando el comentario a mano con cuidado (JSON válido, `"version": 1`, un
+dueño, con su clic) o Nuri editando el comentario a mano con cuidado (JSON válido, `"version": 1`, un
 solo registro por archivo). Forma de cada objetivo dentro de `"goals"`:
 
 ```json

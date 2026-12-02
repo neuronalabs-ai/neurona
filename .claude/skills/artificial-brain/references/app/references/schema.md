@@ -1,10 +1,10 @@
-# Arbrain: datos locales
+# Neurona: datos locales
 
 Dónde guarda la app cada cosa en esta edición. Todo vive en tu máquina.
 
 | Qué | Dónde | Quién lo escribe |
 |---|---|---|
-| Tu cerebro: contrato de Levy, memoria, skills | `${ARBRAIN_HOME}` (`CLAUDE.md`, `.claude/`, `arbrain/cerebro/`) | Levy y tú, por conversación o editando archivos |
+| Tu cerebro: contrato de Nuri, memoria, skills | `${ARBRAIN_HOME}` (`CLAUDE.md`, `.claude/`, `arbrain/cerebro/`) | Nuri y tú, por conversación o editando archivos |
 | Base local de la web | Carpeta de datos de la app, `base/<tabla>.json` (un arreglo de filas por tabla) | Solo la app, por su API |
 | Datos del daemon | Carpeta de datos de la app: `store/` (SQLite), `config/` (panel, confirmaciones), `uploads/` (adjuntos), `claude/` (configuración del agente, aislada de la tuya), `cohorte/` (consentimiento del monitoreo) | Solo el daemon |
 | Llaves | Llavero del sistema | Ajustes › Llaves |

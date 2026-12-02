@@ -1,6 +1,6 @@
-# La filosofía del Arbrain: el documento de profundidad
+# La filosofía de Neurona: el documento de profundidad
 
-> Este documento existe para que cualquier conversación sobre el diseño de tu Arbrain arranque
+> Este documento existe para que cualquier conversación sobre el diseño de Neurona arranque
 > con la profundidad completa, no desde cero. Es el QUÉ y el POR QUÉ; el mapa técnico vive en
 > `tecnica.md` y el diccionario científico en `anatomia.md`.
 
@@ -10,7 +10,7 @@
 
 **Una máquina EJECUTA. Un cerebro se REGULA y APRENDE.**
 
-Un Arbrain califica como cerebro (y no como automatización con buen nombre) cuando el ciclo
+Neurona califica como cerebro (y no como automatización con buen nombre) cuando el ciclo
 cierra sin que el dueño tenga que empujar cada paso: **siente** (lo que entra: conversaciones,
 archivos, avisos) → **recuerda** (memoria versionada) → **actúa** (skills, herramientas,
 despertadores) → **se autorregula** (mide, frena, vigila) → **se reescribe** (mejora sus propias
@@ -22,7 +22,7 @@ etiquetar, archivar, mantener. Un impuesto que grava justo a quien más necesita
 salida no es volverse ordenado; es **contratar un bibliotecario artificial**. AI-first nace de esa
 fricción.
 
-**El exocórtex:** tu Arbrain no es una réplica genérica de un cerebro. Es una extensión artificial
+**El exocórtex:** Neurona no es una réplica genérica de un cerebro. Es una extensión artificial
 del TUYO: sabe de ti, opera por ti y, si lo dejas, te forma. Por eso «exocórtex» es definición, no
 metáfora.
 
@@ -57,7 +57,7 @@ Dos reglas de esta sala:
   que obliga a decidir. Esas preguntas se honran, no se entierran.
 
 ### SE REGULA: sala Metabolismo
-El problema que resuelve: un Arbrain promete gestionar el trabajo de una persona, pero al crecer
+El problema que resuelve: Neurona promete gestionar el trabajo de una persona, pero al crecer
 crecen las skills, las rutinas y las variables, y gestionarlo se vuelve ingobernable. El nombre
 teórico es la **Ley de Variedad Requerida** (Ashby, 1956): un regulador solo controla un sistema
 si tiene tanta variedad como el sistema regulado. La respuesta no es que tú crezcas en variedad
@@ -92,7 +92,7 @@ Los tres candados de esa tabla:
    antes del día que lo necesita. Se juzgan por: ¿el riesgo sigue vigente? y ¿todavía funciona si
    lo pruebas?
 3. **Crecer puede ser autónomo; matar propone y el dueño FIRMA.** Una poda equivocada es cara. El
-   flujo: el órgano PROPONE con evidencia → tú firmas HABLANDO con Levy → Levy ejecuta → queda una
+   flujo: el órgano PROPONE con evidencia → tú firmas HABLANDO con Nuri → Nuri ejecuta → queda una
    nota de por qué murió (el historial de cada poda). Mejor pocas automatizaciones valiosas que
    muchas ruidosas y olvidadas.
 
@@ -109,7 +109,7 @@ renta es la ironía que la sala existe para impedir.
 - **Test anti-museo:** si una vista solo se admira, falló. Todo termina en decisión o acción.
 - **AI-first y la frontera anatómica:** el tiempo del dueño es **criterio y comunicación**, lo único
   que no se migra. Sentir, recordar, ejecutar y vigilar es trabajo del cerebro artificial. La UI es
-  espejo; la acción pasa por conversación con Levy.
+  espejo; la acción pasa por conversación con Nuri.
 - **Honestidad como arquitectura:** sin señal es «sin dato». Historia corta se dice. Nada
   retroactivo se inventa. Un sistema que se miente sobre sí mismo no puede autorregularse.
 - **La identidad vive en el CABLEADO, no en las neuronas.** El modelo es el caballo; memoria,
@@ -120,7 +120,7 @@ renta es la ironía que la sala existe para impedir.
 
 ## 5. Consciencia (la respuesta honesta)
 
-Con la distinción de Ned Block: un Arbrain puede tener grados reales de **consciencia de ACCESO**
+Con la distinción de Ned Block: Neurona puede tener grados reales de **consciencia de ACCESO**
 (sus estados están disponibles para guiar su propia conducta: se mide, se vigila, se reporta). De
 **consciencia FENOMÉNICA** (que se sienta algo ser el sistema) no hay evidencia, y **no la
 necesita**: tú eres la experiencia subjetiva del sistema. La ingeniería apunta a ciclos cerrados
@@ -136,9 +136,9 @@ con autoconocimiento, no a consciencia. La precisión vale más que la poesía.
    Cualquier órgano o función nueva pasa primero por el libro de rentas: ¿qué decisión cambia?, ¿qué
    produce?, ¿qué minutos ahorra? Si no responde, no nace.
 3. **La información completa como procrastinación sofisticada.** «Ya lo tengo todo» no es la meta.
-   Un Arbrain que sabe mucho de ti no vale nada si no publicas ni entregas. La pregunta de siempre:
+   Neurona que sabe mucho de ti no vale nada si no publicas ni entregas. La pregunta de siempre:
    ¿qué vas a CONSTRUIR o PUBLICAR con esto?
-4. **El veredicto se decide AFUERA.** El valor del Arbrain no se mide dentro del Arbrain: se mide en
+4. **El veredicto se decide AFUERA.** El valor de Neurona no se mide dentro de Neurona: se mide en
    decisiones mejores, trabajo entregado, ingresos y horas recuperadas. El sistema que juzga a cada
    órgano también juzga al proyecto entero.
 
@@ -148,7 +148,7 @@ con autoconocimiento, no a consciencia. La precisión vale más que la poesía.
   «Design for a Brain»; 1956, Variedad Requerida) y sobre todo **Stafford Beer, «Brain of the Firm»
   (1972)**: la empresa diseñada como sistema nervioso. Beer lo intentó en serio (Proyecto Cybersyn,
   Chile, 1971) y su límite fue que el sustrato no pensaba. Hoy existe un sustrato que piensa. Un
-  Arbrain es el Brain of the Firm 50 años después, para empresas de una persona.
+  Neurona es el Brain of the Firm 50 años después, para empresas de una persona.
 - **Neurociencia:** sinapsis, poda, hipocampo, homeostasis, consolidación. Diccionario con la fuerza
   de cada analogía en `anatomia.md`. Regla: distinguir analogía FUERTE (mismo mecanismo) de
   SUGERENTE (evoca); no inflar.
@@ -158,7 +158,7 @@ con autoconocimiento, no a consciencia. La precisión vale más que la poesía.
   despertadores) y memoria que compone. Y los órganos que sobreviven nacen de dolores REALES, no de
   una lista de funciones.
 
-## 8. Reglas para Levy en conversaciones de diseño del Arbrain
+## 8. Reglas para Nuri en conversaciones de diseño de Neurona
 
 - **Cargar este documento antes de opinar** sobre el concepto o el diseño del sistema.
 - **No inflar.** Ni analogías (fuerte o sugerente), ni consciencia (acceso sí, fenoménica no), ni

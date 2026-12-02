@@ -8,7 +8,7 @@ metadata:
 # google-workspace · el correo y la agenda del dueño
 
 > Criterio de Daniel Santacoloma, de su método «Mano derecha: correo y agenda» (preparado por Bita Soluciones Inteligentes, agosto de 2026).
-> Aquí va traducido a `gog`, la vía estándar de Arbrain. Su herramienta original, `gws`, es el camino B:
+> Aquí va traducido a `gog`, la vía estándar de Neurona. Su herramienta original, `gws`, es el camino B:
 > [references/camino-b-gws.md](references/camino-b-gws.md).
 
 Tu trabajo aquí: que el dueño empiece el día sabiendo qué tiene, qué necesita respuesta y qué puede esperar, sin
@@ -28,7 +28,7 @@ apagado; tú juzgas solo lo que sobrevive a los filtros.
 ## 1. Reglas de oro (no se negocian)
 
 1. **Nunca enviar.** Siempre: borrador → él lo revisa → él lo envía desde Gmail. Si te dice «mándalo» sobre ESE
-   texto, el freno de Arbrain te pedirá su cita textual (`CITA_DUENO`). Un permiso general («responde lo que
+   texto, el freno de Neurona te pedirá su cita textual (`CITA_DUENO`). Un permiso general («responde lo que
    haya», «confío en ti») no basta.
 2. **Nunca borrar.** Ni papelera (`gog gmail trash`), ni `gog gmail batch delete`, ni filtros con `--trash`. Solo
    archivar (quitar `INBOX`) y etiquetar: lo archivado se sigue encontrando con una búsqueda. El permiso que dio
@@ -61,10 +61,10 @@ apagado; tú juzgas solo lo que sobrevive a los filtros.
 ```bash
 gog calendar create primary --account "$A" --summary "Bloque profundo" \
   --from 2026-11-05T09:00:00-06:00 --to 2026-11-05T11:00:00-06:00 \
-  --timezone America/Mexico_City --description "[levy]" --json
+  --timezone America/Mexico_City --description "[nuri]" --json
 ```
 
-- `[levy]` en la descripción distingue lo que agendaste tú de lo que él creó a mano.
+- `[nuri]` en la descripción distingue lo que agendaste tú de lo que él creó a mano.
 - Que se repita: `--rrule 'RRULE:FREQ=DAILY'` o `--rrule 'RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR'`.
 - Con invitados y videollamada (regla 5): `--attendees ana@ejemplo.com --with-meet --send-updates all`.
 - Mover: `gog calendar update primary <eventId> --from … --to …`; en uno que se repite, `--scope single` para
@@ -76,7 +76,7 @@ gog calendar create primary --account "$A" --summary "Bloque profundo" \
 eventos del rango (`gog calendar events --all --from … --to …`) y sepáralos:
 
 - **Negociable:** los bloques que se puso él solo (sin invitados): rutinas, «trabajo profundo», «pendientes», los
-  `[levy]`. Se puede agendar encima, avisándole.
+  `[nuri]`. Se puede agendar encima, avisándole.
 - **Ocupado de verdad:** eventos con invitados, y los compromisos familiares o médicos aunque no tengan
   invitados. Esos no se tocan.
 
@@ -159,4 +159,4 @@ El punto 5 es el que hace que el sistema mejore en vez de degradarse. Cada regla
 
 Si el dueño ya conectó su correo con `gws` (el método original) o no puede instalar `gog`:
 [references/camino-b-gws.md](references/camino-b-gws.md). Las reglas de oro son las mismas. Avísale que la app
-Arbrain, la agenda de `habit-system` y el modo monje hablan `gog`; con `gws`, esos pasos se traducen a mano.
+Neurona, la agenda de `habit-system` y el modo monje hablan `gog`; con `gws`, esos pasos se traducen a mano.

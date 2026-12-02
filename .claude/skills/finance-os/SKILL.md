@@ -1,6 +1,6 @@
 ---
 name: finance-os
-description: "Las finanzas del dueño (o de su casa y su negocio juntos) capturadas hablando, en archivos locales suyos: cuánto tiene, cuánto entró, cuánto salió, en qué se le va, cuántos meses aguanta y el cierre de cada mes. Levy anota, concilia y le enseña finanzas prácticas sin formularios. Usar ante «mis finanzas», «cuánto tengo», «registra un gasto», «gasté…», «me pagaron…», «le presté a…», «estos son mis saldos», «hagamos el cierre del mes», «en qué se me va el dinero», «cuántos meses aguanto», «mi runway», «mi patrimonio», «te paso mi estado de cuenta», «mis cobros fijos» o «explícame qué es el flujo de caja». Ventas, MRR y embudo del negocio: business-intelligence."
+description: "Las finanzas del dueño (o de su casa y su negocio juntos) capturadas hablando, en archivos locales suyos: cuánto tiene, cuánto entró, cuánto salió, en qué se le va, cuántos meses aguanta y el cierre de cada mes. Nuri anota, concilia y le enseña finanzas prácticas sin formularios. Usar ante «mis finanzas», «cuánto tengo», «registra un gasto», «gasté…», «me pagaron…», «le presté a…», «estos son mis saldos», «hagamos el cierre del mes», «en qué se me va el dinero», «cuántos meses aguanto», «mi runway», «mi patrimonio», «te paso mi estado de cuenta», «mis cobros fijos» o «explícame qué es el flujo de caja». Ventas, MRR y embudo del negocio: business-intelligence."
 metadata:
   resumen: "Lleva tus finanzas hablando: lo que tienes, lo que entró y lo que salió, sin formularios ni cifras inventadas."
 ---

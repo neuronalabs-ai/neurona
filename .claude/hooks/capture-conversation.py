@@ -33,7 +33,7 @@ def edicion(root=ROOT):
  except OSError:pass
  return ''
 def zona(root=ROOT):
- # ARBRAIN_TZ manda; la edición cliente usa la zona del equipo (p. ej. un fundador en Madrid); la de Daniel, Ciudad de México.
+ # ARBRAIN_TZ manda; la edición cliente usa la zona del equipo (p. ej. un fundador en Madrid); la del autor, Ciudad de México.
  # Sin base de zonas (Windows sin tzdata), la del equipo: nunca tumba la captura.
  nombre=os.environ.get('ARBRAIN_TZ') or (None if edicion(root)=='cliente' else 'America/Mexico_City')
  if nombre:
@@ -116,8 +116,8 @@ def capture(transcript,session,runtime,root=ROOT):
    if not out.exists() or out.read_text(encoding='utf-8')!=rendered:atomic(out,rendered)
   return {'added':added,'messages':len(known),'runtime':runtime,'session_hash':sid}
 def chat_de_la_app_cliente():
- # Instalación de Daniel: el chat del daemon no pasa por aquí (scan-conversations.py lo recoge aparte). En la edición
- # cliente no hay otro camino: sin esto, lo que se habla en la app de Arbrain nunca llegaba a .claude/daily. Las rutinas
+ # Instalación del autor: el chat del daemon no pasa por aquí (scan-conversations.py lo recoge aparte). En la edición
+ # cliente no hay otro camino: sin esto, lo que se habla en la app de Neurona nunca llegaba a .claude/daily. Las rutinas
  # (CLAUDECLAW_SOURCE=cron) no son conversación y siguen fuera.
  return edicion()=='cliente' and os.environ.get('CLAUDECLAW_SOURCE')!='cron'
 def main():

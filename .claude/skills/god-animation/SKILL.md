@@ -76,6 +76,6 @@ copiar): [references/galeria.md](references/galeria.md).
 - Decks, diapositivas y clases para presentar: `presentaciones`. Imágenes sueltas o miniaturas: `image-generation`.
 - Una pieza gasta mucho del plan de tu dueño. Antes de lanzar subagentes, de varios editores en paralelo o de
   cualquier trabajo que esperes de más de media hora, dile en una línea cuánto esperas que tarde y pide su «va».
-- Esta versión de Arbrain no trae edición de video: esta skill crea piezas nuevas por código, no edita las grabaciones
+- Esta versión de Neurona no trae edición de video: esta skill crea piezas nuevas por código, no edita las grabaciones
   de tu dueño. Si te pide editar una, díselo en una línea y ofrécele lo que sí puedes hacer (una intro, un video
   explicativo o sus cortos hechos por código).

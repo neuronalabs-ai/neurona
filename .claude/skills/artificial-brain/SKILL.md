@@ -1,17 +1,17 @@
 ---
 name: artificial-brain
 description: >
-  Operar y diagnosticar tu Arbrain: la app de escritorio, su daemon local, la memoria, el panel, el chat, las cuatro salas, el lienzo y las llaves (BYOK). Usar ante fallos («Levy no responde», «falta la llave», «no guarda»), preguntas de cómo está cableado o cambios de arquitectura. Para guardar memoria usar memory-manager; para agenda y hábitos, habit-system; para auditoría en solo lectura, os-audit.
+  Operar y diagnosticar Neurona: la app de escritorio, su daemon local, la memoria, el panel, el chat, las cuatro salas, el lienzo y las llaves (BYOK). Usar ante fallos («Nuri no responde», «falta la llave», «no guarda»), preguntas de cómo está cableado o cambios de arquitectura. Para guardar memoria usar memory-manager; para agenda y hábitos, habit-system; para auditoría en solo lectura, os-audit.
 metadata:
-  resumen: "Revisa y arregla tu Arbrain cuando algo falla: la app, la memoria, el chat, el lienzo o tus llaves."
+  resumen: "Revisa y arregla Neurona cuando algo falla: la app, la memoria, el chat, el lienzo o tus llaves."
 ---
 
 # Artificial Brain: entrada del sistema
 
-Arbrain es tu cerebro artificial: memoria, un agente (Levy), herramientas y una app que los muestra.
+Neurona es tu cerebro artificial: memoria, un agente (Nuri), herramientas y una app que los muestra.
 Todo corre en tu máquina. La app de escritorio lanza su propio daemon (el servidor del agente) y su
 web local, ambos en `127.0.0.1` con puertos elegidos al arrancar. Tus llaves viven en el llavero del
-sistema. La UI es espejo: tú pides el resultado y Levy opera por conversación.
+sistema. La UI es espejo: tú pides el resultado y Nuri opera por conversación.
 
 Sus cuatro salas son preguntas, no pantallas: Neuronas (qué sabe), Acciones (qué hizo),
 Plasticidad (qué patrón ve en ti) y Metabolismo (qué funciona y qué conviene podar).
@@ -20,7 +20,7 @@ Plasticidad (qué patrón ve en ti) y Metabolismo (qué funciona y qué conviene
 
 | Necesidad | Fuente |
 |---|---|
-| Algo falla: Levy no responde, llaves, daemon, memoria que no aparece | [Médula](references/medula.md): síntoma, fuente y sensor |
+| Algo falla: Nuri no responde, llaves, daemon, memoria que no aparece | [Médula](references/medula.md): síntoma, fuente y sensor |
 | Cómo está construido: procesos, carpetas, rutas, qué existe en tu edición | [Técnica](references/tecnica.md) |
 | El chat: turnos durables, modelo y esfuerzo, comandos, adjuntos, confirmaciones | [Chat](references/chat.md) |
 | Operar Neuronas, Acciones, Plasticidad o Metabolismo | [Procedimientos de salas](references/operar-salas.md); abrir solo la sección que toca |
@@ -45,7 +45,7 @@ Contrato del cerebro y sus cinco partes (meta, sentidos, memoria, manos, dolor):
   Windows, nace apagado en cada apertura y lo enciende el dueño en Ajustes › Esta computadora.
 - Las salas leen memoria y knowledge. La escritura conversacional de memoria es de
   `memory-manager`. La memoria se consolida, nunca se borra sin tu pedido explícito.
-- El órgano propone, tú decides, Levy ejecuta dentro de lo autorizado. Una propuesta automática no
+- El órgano propone, tú decides, Nuri ejecuta dentro de lo autorizado. Una propuesta automática no
   autoriza podar. Archivar una skill exige buscar quién la usa y dejar una nota de por qué murió.
 - Mantener cuatro salas. Toda idea de órgano o función nueva pasa primero por el libro de rentas
   de [Filosofía](references/filosofia.md).

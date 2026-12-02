@@ -1,19 +1,19 @@
 ---
 name: arbrain-app
-description: "Operar la app de escritorio Arbrain (el cuerpo visible del cerebro): chat con Levy, calendario y objetivos, lienzo, panel derecho (Calendario, Lienzo, Archivos, Taller), voz, avisos al teléfono, ajustes, llaves BYOK, freno y computer use. Detecta la sección y carga references/<seccion>.md. Diagramas y mapas: references/canvas/SKILL.md. Memoria: skill memory-manager."
+description: "Operar la app de escritorio Neurona (el cuerpo visible del cerebro): chat con Nuri, calendario y objetivos, lienzo, panel derecho (Calendario, Lienzo, Archivos, Taller), voz, avisos al teléfono, ajustes, llaves BYOK, freno y computer use. Detecta la sección y carga references/<seccion>.md. Diagramas y mapas: references/canvas/SKILL.md. Memoria: skill memory-manager."
 metadata:
-  author: levy
+  author: autor de la fuente (ver NOTICE)
   version: "5.1-alumno"
 ---
 
-# Arbrain, la app
+# Neurona, la app
 
-Arbrain es la superficie de tu cerebro artificial: una app de escritorio (macOS, Windows o Linux) que trae su
+Neurona es la superficie de tu cerebro artificial: una app de escritorio (macOS, Windows o Linux) que trae su
 propio daemon local y su propia web local. Todo corre en tu máquina, en `127.0.0.1`. No hay servidor remoto, ni
 base en la nube, ni cuenta que iniciar fuera de tus llaves.
 
 La mente vive en el repo de tu cerebro (`${ARBRAIN_HOME}`: `CLAUDE.md`, `.claude/`, `arbrain/cerebro/`). La app es
-el espejo: muestra y opera lo que el cerebro sabe. Operación AI-first: el dueño dice el resultado, Levy encuentra
+el espejo: muestra y opera lo que el cerebro sabe. Operación AI-first: el dueño dice el resultado, Nuri encuentra
 la fuente y ejecuta; los botones existen para mirar y retocar.
 
 ## Cómo está armada
@@ -21,10 +21,10 @@ la fuente y ejecuta; los botones existen para mirar y retocar.
 | Pieza | Qué es | Dónde |
 |---|---|---|
 | App de escritorio | Ventana Tauri. Al abrir elige puertos libres, genera un token por arranque y lanza el daemon y la web | Instalador de tu sistema |
-| Daemon | Node local: corre a Levy (Claude Agent SDK), la memoria, las rutinas, el freno y las herramientas del MCP `cabina` | `127.0.0.1:$MC_SERVER_PORT` |
+| Daemon | Node local: corre a Nuri (Claude Agent SDK), la memoria, las rutinas, el freno y las herramientas del MCP `cabina` | `127.0.0.1:$MC_SERVER_PORT` |
 | Web local | Next.js servido por la app: chat, lienzo, panel, ajustes | `$MISSION_CONTROL_ORIGIN` (p. ej. `http://127.0.0.1:<puerto>`) |
 | Datos de la app | SQLite del daemon, base local de la web (un JSON por tabla), configuración, adjuntos | Carpeta de datos de la app (`ARBRAIN_DATA_DIR`) |
-| Tu cerebro | Memoria, skills, contrato de Levy | `${ARBRAIN_HOME}` (es el `cwd` de los agentes) |
+| Tu cerebro | Memoria, skills, contrato de Nuri | `${ARBRAIN_HOME}` (es el `cwd` de los agentes) |
 | Llaves | Anthropic (o «Iniciar sesión con Claude») y OpenRouter opcional | Llavero del sistema (Keychain, Credential Manager o Secret Service), nunca en archivos |
 
 **Actualizar la app = instalar la versión nueva.** Cerrar y reabrir no cambia el código: la app corre el build
@@ -38,19 +38,19 @@ imprimen): `MC_SERVER_PORT`, `MISSION_CONTROL_ORIGIN`, `ARBRAIN_PASE_AGENTE` (Be
 
 | Sección | Qué hace | Referencia |
 |---|---|---|
-| Chat | Hablar con Levy; conversaciones recientes y fijadas; adjuntos; preguntas que Levy te hace; cuánto te pregunta Levy (Autónomo o Preguntar) y «Pausar todo» en el botón del modelo, abajo en el campo de escribir | [references/chat.md](references/chat.md) |
+| Chat | Hablar con Nuri; conversaciones recientes y fijadas; adjuntos; preguntas que Nuri te hace; cuánto te pregunta Nuri (Autónomo o Preguntar) y «Pausar todo» en el botón del modelo, abajo en el campo de escribir | [references/chat.md](references/chat.md) |
 | Calendario | Su plan y su agenda: objetivos del mes, la semana y el día, eventos, bloques, tareas con fecha y hábitos con su racha (se marcan en el Día). Vistas Día, Semana y Mes. Botón **Calendario** arriba a la derecha del chat y sección del «+» | Fuentes: `.claude/plan/calendario.json`, `.claude/plan/objetivos.md` y `.claude/plan/habitos.json` (cada una trae su instructivo); receta en `habit-system`, `references/tiempo-y-calendario.md`. Otro calendario: `arbrain/cerebro/manuales/` |
-| Lienzo | Lienzo infinito: diagramas compilados por Levy y dibujo a mano | [references/canvas-diagram/index.md](references/canvas-diagram/index.md) y [../canvas/SKILL.md](../canvas/SKILL.md) |
+| Lienzo | Lienzo infinito: diagramas compilados por Nuri y dibujo a mano | [references/canvas-diagram/index.md](references/canvas-diagram/index.md) y [../canvas/SKILL.md](../canvas/SKILL.md) |
 | Tu negocio | **El pulso**: seis órganos (marketing, venta, mente del comprador, entrega, finanzas y sistemas), cada uno con su número solo si tiene fuente; sin fuente dice «Conecta tu fuente» y qué la conectaría. El canal y el cuello salen de su embudo | `.claude/memory/project/mi-negocio/` (`embudo.json`, `voz-del-cliente.json`, `bi-fuentes.json`); `ayuda {tema:"negocio"}` |
 | Estrategia | Su investigación de mercado en cuatro pestañas: quién compra (segmentos con su número), contra quién (competidores con su imagen pública, audiencia y precio, y la escalera de precios), hacia dónde va (tendencias) y lo que decide (borradores sin firmar). Sin archivo dice «Conecta tu investigación» | `.claude/memory/project/mi-negocio/mercado.json`; `arbrain/docs/mercado/README.md`; `ayuda {tema:"estrategia"}` |
-| Business Intelligence | Le pregunta en español a su negocio y Levy contesta con una gráfica de un catálogo cerrado; corredor de lo normal, la alarma (dolor o placer) y el cuello. Lee sus fuentes: CSV, Excel, Postgres o Supabase | `arbrain/docs/bi/README.md`; `npm --prefix arbrain run bi -- fuentes`; `ayuda {tema:"bi"}` |
-| Extensiones | La tienda del catálogo curado de Arbrain: ver qué trae cada extensión y qué pide (carpetas, red, tareas que corren solas, llaves), instalarla, actualizarla o quitarla, y abrir su panel en una vista aislada. Cada extensión es un plugin de Claude Code en ámbito local: entra en la siguiente conversación. Sus datos viven en el cerebro (`.claude/memory/extensiones/<id>/`); quitarla no los borra. Una con tareas pide el «Sí» del dueño en la tienda | Sección «Extensiones» del «+»; por voz: `claude plugin` con el freno |
+| Business Intelligence | Le pregunta en español a su negocio y Nuri contesta con una gráfica de un catálogo cerrado; corredor de lo normal, la alarma (dolor o placer) y el cuello. Lee sus fuentes: CSV, Excel, Postgres o Supabase | `arbrain/docs/bi/README.md`; `npm --prefix arbrain run bi -- fuentes`; `ayuda {tema:"bi"}` |
+| Extensiones | La tienda del catálogo curado de Neurona: ver qué trae cada extensión y qué pide (carpetas, red, tareas que corren solas, llaves), instalarla, actualizarla o quitarla, y abrir su panel en una vista aislada. Cada extensión es un plugin de Claude Code en ámbito local: entra en la siguiente conversación. Sus datos viven en el cerebro (`.claude/memory/extensiones/<id>/`); quitarla no los borra. Una con tareas pide el «Sí» del dueño en la tienda | Sección «Extensiones» del «+»; por voz: `claude plugin` con el freno |
 | Panel derecho | Pestañas «+»: Calendario, Lienzo, Tu negocio, Estrategia, Business Intelligence, Archivos (el explorador del cerebro), Extensiones y Taller (Agentes, Rutinas y Memoria); «+ › Guardadas» es el archivero | Este archivo |
-| Memoria | Lo que Levy sabe de ti, en `.claude/memory/` | Skill `memory-manager` |
+| Memoria | Lo que Nuri sabe de ti, en `.claude/memory/` | Skill `memory-manager` |
 | Voz | **Dictar** con el micrófono (su llave gratis de Groq, en Ajustes › Voz) y **Escuchar** en cada respuesta: la lee en voz alta, con su llave de LemonFox si la tiene o con la mejor voz del sistema | Ajustes › Voz |
-| Teléfono | Su Arbrain en el celular por su red privada de Tailscale («Pon mi cerebro en mi teléfono») | Ajustes › Tu cerebro en el teléfono |
-| Avisos al teléfono | Con su Arbrain en el teléfono: le llega un aviso cuando Levy espera su decisión, cuando una rutina terminó sola y cuando una respuesta larga terminó con la app cerrada. Se activan **en el teléfono** (Ajustes › Notificaciones › Activar y «Enviarme una prueba») | Ajustes › Notificaciones |
-| Ajustes | Tú: Llaves, Voz, Tu cerebro en el teléfono, Notificaciones, Permisos y seguridad, Privacidad, Apariencia. Arbrain: Modelos, Panel, Atajos. Esta computadora (computer use y permisos del sistema) | Este archivo |
+| Teléfono | Neurona en el celular por su red privada de Tailscale («Pon mi cerebro en mi teléfono») | Ajustes › Tu cerebro en el teléfono |
+| Avisos al teléfono | Con Neurona en el teléfono: le llega un aviso cuando Nuri espera su decisión, cuando una rutina terminó sola y cuando una respuesta larga terminó con la app cerrada. Se activan **en el teléfono** (Ajustes › Notificaciones › Activar y «Enviarme una prueba») | Ajustes › Notificaciones |
+| Ajustes | Tú: Llaves, Voz, Tu cerebro en el teléfono, Notificaciones, Permisos y seguridad, Privacidad, Apariencia. Neurona: Modelos, Panel, Atajos. Esta computadora (computer use y permisos del sistema) | Este archivo |
 | Datos locales | Qué tablas guarda la app y dónde | [references/schema.md](references/schema.md) |
 
 Lo que **no** existe en esta edición (no lo prometas ni lo busques): tablero de tareas (las tareas con fecha van en
@@ -123,8 +123,8 @@ está en tu contexto. Para algo que solo toca esta conversación, usa `despertad
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| Levy no responde | Falta llave o la llave no sirve | Revisar Ajustes › Llaves (presente y últimos 4) |
-| Pantalla «Abre Arbrain desde la app» | Se abrió la web en un navegador suelto | Abrir desde la app: la sesión es un secreto por instalación |
+| Nuri no responde | Falta llave o la llave no sirve | Revisar Ajustes › Llaves (presente y últimos 4) |
+| Pantalla «Abre Neurona desde la app» | Se abrió la web en un navegador suelto | Abrir desde la app: la sesión es un secreto por instalación |
 | Una acción quedó «negada» | El freno no recibió confirmación | Pedirle al dueño que la apruebe en el diálogo, o no hacerla |
 | `/schedule` responde 401 | Falta el Bearer del daemon | Usar `$ARBRAIN_PASE_AGENTE` del entorno; no lo imprimas |
 | Una ruta responde 404 «No disponible en esta edición» | Esa sección no existe aquí | No insistir; ofrecer la alternativa |

@@ -30,7 +30,7 @@ mandando 300. Pero primero dimensiona con la lista (`listas.md` §7): en local c
 | **DKIM** | Firma criptográfica del correo | Vas a spam casi seguro |
 | **DMARC** | Qué hacer si SPF o DKIM fallan | Los grandes proveedores lo exigen para enviar |
 
-Se configuran una vez por dominio en el DNS. Levy puede guiar paso a paso o ponerlos si el dueño le da acceso a su
+Se configuran una vez por dominio en el DNS. Nuri puede guiar paso a paso o ponerlos si el dueño le da acceso a su
 proveedor de dominios; comprobarlos después con una herramienta pública de revisión de DNS.
 
 ## 3. El calentamiento (no se puede acelerar)

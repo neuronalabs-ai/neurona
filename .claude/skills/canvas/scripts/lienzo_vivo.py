@@ -139,7 +139,7 @@ def proporcion(ruta: Path | str) -> tuple[int, int]:
 
 
 def ruta_imagen(ruta: str | Path) -> tuple[Path, str]:
-    """Una imagen que el Lienzo puede leer: (ruta absoluta, ruta relativa a la raíz de Arbrain). Si no existe, error."""
+    """Una imagen que el Lienzo puede leer: (ruta absoluta, ruta relativa a la raíz de Neurona). Si no existe, error."""
     r = str(ruta)
     if r.startswith("doc:"):
         r = r[4:]
@@ -152,7 +152,7 @@ def ruta_imagen(ruta: str | Path) -> tuple[Path, str]:
     try:
         rel = p.relative_to(raiz().resolve()).as_posix()
     except ValueError as e:
-        raise ValueError(f"La imagen debe vivir dentro de la carpeta de Arbrain ({raiz()}): {ruta}") from e
+        raise ValueError(f"La imagen debe vivir dentro de la carpeta de Neurona ({raiz()}): {ruta}") from e
     return p, rel
 
 
@@ -180,7 +180,7 @@ def armar_pieza(id_: str, titulo: str, fuente_js: str, kit_js: str, datos: dict,
 
     `fuente_js` es un módulo `export default function montar(raiz, ctx, datos)` con `const W = …, H = …` (su tamaño lógico).
     La pieza no puede pedir nada a la red ni a la app: por eso los datos viajan escritos en el archivo.
-    `imagenes`: rutas (relativas a la raíz de Arbrain) de las imágenes que dibuja. Van en su ficha y el Lienzo se las
+    `imagenes`: rutas (relativas a la raíz de Neurona) de las imágenes que dibuja. Van en su ficha y el Lienzo se las
     entrega antes de montarla (`ctx.imagen(ruta)` en la pieza; en el kit, `imagen()` y `logo()`).
     """
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", id_):
@@ -546,7 +546,7 @@ class Pagina:
             if ensayo:
                 els, cuenta = self.fusionar([], man)
                 return {"lienzo": "ensayo", "elementos": len(els), **cuenta, "avisos": self.revisar()}
-            return {"lienzo": "sin_app", "detalle": "Solo dentro de la app Arbrain (falta MISSION_CONTROL_ORIGIN o el pase del "
+            return {"lienzo": "sin_app", "detalle": "Solo dentro de la app Neurona (falta MISSION_CONTROL_ORIGIN o el pase del "
                     "agente). Lo armado queda en su carpeta; el lienzo se dibuja al correrlo desde la app."}
         creada = False
         if not pagina_id:
@@ -680,7 +680,7 @@ def desde_spec(spec: dict, carpeta: Path) -> Pagina:
                 try:
                     liga = "doc:" + arch.resolve().relative_to(raiz().resolve()).as_posix()
                 except ValueError as e:
-                    raise ValueError(f"La pieza debe vivir dentro de la carpeta de Arbrain: {arch}") from e
+                    raise ValueError(f"La pieza debe vivir dentro de la carpeta de Neurona: {arch}") from e
                 ancho = cap.ancho * float(b.get("ancho") or 1)
                 P.pieza(f"{cid}-{j + 1}", cap.x0, cap.baja(ancho * ficha["alto"] / ficha["ancho"]), ancho, liga, ficha, tema=cap.tema)
             elif tipo == "imagen":

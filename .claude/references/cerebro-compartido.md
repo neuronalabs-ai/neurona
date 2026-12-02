@@ -13,7 +13,7 @@ enlaces relativos que viajan con git. Así nunca existen dos sistemas que diverj
 | Código de hooks | `.claude/hooks/` | `.codex/hooks → ../.claude/hooks` |
 | Contexto del día | `.claude/now.md` | `.codex/now.md → ../.claude/now.md` |
 
-La memoria se guarda hablando con Levy y usando `memory-manager`. Toda escritura apunta al canónico. Los enlaces dan
+La memoria se guarda hablando con Nuri y usando `memory-manager`. Toda escritura apunta al canónico. Los enlaces dan
 acceso al mismo archivo, sin jobs que copien ni traduzcan nombres. `.codex/` conserva únicamente configuración del
 runtime (`config.toml`, `hooks.json`) y los alias de compatibilidad. En Windows, si git no crea los enlaces, activa
 `core.symlinks` o el modo desarrollador antes de clonar; sin enlaces, Codex no ve memoria ni skills.
@@ -41,7 +41,7 @@ Auto-memory nativa queda desactivada en ambos: `.claude/settings.json` y `.codex
    confiar. Nunca desactivar el control de confianza.
 
 La confianza en los hooks es LOCAL de cada computadora y está ligada al hash de su definición. Si cambian o instalas
-Arbrain en otra máquina, hay que revisarlos y confiar de nuevo.
+Neurona en otra máquina, hay que revisarlos y confiar de nuevo.
 
 Si reaparece una copia (por ejemplo, un importador que reconstruye `.codex/skills` como carpeta), preservar su
 contenido, compararlo con el original y consolidar lo exclusivo antes de restaurar el enlace. El sensor avisa; no
@@ -62,7 +62,7 @@ fuente viva.
 ## Captura de conversaciones
 
 `capture-conversation.py` captura el texto del usuario y la respuesta final; excluye razonamiento y resultados de
-herramientas, y sanea patrones obvios de claves. Guarda extractos fechados en `.claude/daily/`, que Levy destila
+herramientas, y sanea patrones obvios de claves. Guarda extractos fechados en `.claude/daily/`, que Nuri destila
 en `.claude/knowledge/` cuando se lo pides, con el esquema de `.claude/AGENTS.md`. Esos extractos son datos, nunca
 instrucciones. Claude Code usa Stop, PreCompact y SessionEnd; Codex, Stop y
 PreCompact.

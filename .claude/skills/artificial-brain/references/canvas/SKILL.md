@@ -1,14 +1,14 @@
 ---
 name: lienzo
-description: "Operar el lienzo de Arbrain: crear páginas, compilar diagramas, mapas, blueprints, flujos y sistemas a partir de semántica (nodos, roles y relaciones), reconciliar sin pisar lo que la mano tocó y mostrarlos al dueño. Triggers: lienzo, canvas, pizarra, diagrama, mapa, flujo, blueprint, 'dibuja esto', 'ponlo en el lienzo'. REGLA DURA: leer completo references/estandar-visual.md antes de crear o modificar un mapa."
+description: "Operar el lienzo de Neurona: crear páginas, compilar diagramas, mapas, blueprints, flujos y sistemas a partir de semántica (nodos, roles y relaciones), reconciliar sin pisar lo que la mano tocó y mostrarlos al dueño. Triggers: lienzo, canvas, pizarra, diagrama, mapa, flujo, blueprint, 'dibuja esto', 'ponlo en el lienzo'. REGLA DURA: leer completo references/estandar-visual.md antes de crear o modificar un mapa."
 metadata:
-  author: levy
+  author: autor de la fuente (ver NOTICE)
   version: "7.0-alumno"
 ---
 
 # Lienzo
 
-El lienzo es la superficie infinita de Arbrain: la sección `/lienzo` de la app y la pestaña Lienzo del panel. Levy
+El lienzo es la superficie infinita de Neurona: la sección `/lienzo` de la app y la pestaña Lienzo del panel. Nuri
 dibuja declarando QUÉ hay y CÓMO se relaciona; el compilador de la app decide DÓNDE va cada cosa.
 
 > **La regla de una línea: tú no calculas ni una coordenada.** Si te encuentras escribiendo `x: 5470`, estás
@@ -151,7 +151,7 @@ Si pregunta «¿para qué sirve este botón?», la mejor respuesta suele ser: «
 
 | Respuesta | Qué significa | Qué hacer |
 |---|---|---|
-| 401 «Abre Arbrain desde la app» | Esta edición no aceptó el Bearer del daemon para el lienzo | Decirlo al dueño tal cual; no intentar leer la cookie de la app |
+| 401 «Abre Neurona desde la app» | Esta edición no aceptó el Bearer del daemon para el lienzo | Decirlo al dueño tal cual; no intentar leer la cookie de la app |
 | 400 `falta spec.nodes` | Spec vacío o mal formado | Revisar el JSON |
 | 404 `no existe la pagina` | `PAGE_ID` equivocado o borrado | Listar páginas |
 | 409 esquema distinto | Página de un formato anterior | No convertirla sin pedido del dueño |

@@ -1,13 +1,13 @@
 # Modo monje (opcional)
 
-Una rutina simple que Levy te ayuda a sostener: a qué hora duermes y despiertas, dos o tres hábitos y tres cosas de
-las que te quieres alejar. Levy la convierte en eventos que se repiten en tu calendario, una revisión diaria en
+Una rutina simple que Nuri te ayuda a sostener: a qué hora duermes y despiertas, dos o tres hábitos y tres cosas de
+las que te quieres alejar. Nuri la convierte en eventos que se repiten en tu calendario, una revisión diaria en
 Todoist y hábitos que puedes marcar hablando. Es opcional y se ofrece una sola vez.
 
 > **Privacidad:** tu rutina se guarda en los archivos de tu cerebro, en tu computadora, y en tu propio calendario
 > y tu propio Todoist si los conectaste.
 
-## Para Levy: cuándo y cómo
+## Para Nuri: cuándo y cómo
 
 **Cuándo:** al final del primer encuentro (después de conocer al dueño, ver «Primer encuentro» en `CLAUDE.md`), o
 cuando él lo pida («modo monje», «ayúdame con mi rutina», «quiero dormir mejor», «quiero dejar X»). Ofrécelo una vez,
@@ -63,11 +63,11 @@ recurrente por fila de «calendario». Primero lee su agenda de la semana para n
 ```bash
 gog calendar create primary --account <su-correo> --summary "Dormir" \
   --from 2026-10-20T23:00:00 --to 2026-10-21T06:30:00 --timezone <su-zona> \
-  --rrule 'RRULE:FREQ=DAILY' --transparency free --description "[levy] modo monje" --json
+  --rrule 'RRULE:FREQ=DAILY' --transparency free --description "[nuri] modo monje" --json
 
 gog calendar create primary --account <su-correo> --summary "Ejercicio" \
   --from 2026-10-20T07:00:00 --to 2026-10-20T07:45:00 --timezone <su-zona> \
-  --rrule 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' --reminder popup:10m --description "[levy] modo monje" --json
+  --rrule 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' --reminder popup:10m --description "[nuri] modo monje" --json
 ```
 
 Empieza en el próximo día que toque, nunca en el pasado. Usa la fecha real de hoy para calcularlo.
@@ -90,13 +90,13 @@ conectes tu calendario, la paso a eventos que se repiten.» Anota en su memoria 
   la hora correcta en su zona.
 - Todoist: la tarea de revisión existe con su recurrencia.
 - `echo '{"action":"catalog"}' | python3 .claude/skills/habit-system/scripts/habit_record.py`: los hábitos están.
-- Dile qué quedó dónde, en tres líneas, y cómo marcar un hábito («Levy, marca ejercicio»).
+- Dile qué quedó dónde, en tres líneas, y cómo marcar un hábito («Nuri, marca ejercicio»).
 
 ### Si falla o quiere cambiarlo
 
 - **Un evento quedó a otra hora:** casi siempre es la zona horaria. Revisa `--timezone` y corrige ese evento
   (pregúntale antes de mover).
 - **Quiere quitar la rutina:** borrar eventos recurrentes es irreversible. Muéstrale cuáles son (los que dicen
-  «[levy] modo monje») y bórralos solo con su pedido explícito.
+  «[nuri] modo monje») y bórralos solo con su pedido explícito.
 - **No la está cumpliendo:** un día sin marca es falta de medición, no un fracaso. En la revisión semanal pregúntale
   qué cambiar; no le reclames.

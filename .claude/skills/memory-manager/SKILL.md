@@ -1,16 +1,16 @@
 ---
 name: memory-manager
 description: >
-  Gestiona la memoria persistente curada de Levy en .claude/memory/. Usar siempre que el dueño pida recordar, guardar o consultar contexto; cuando pregunte si recuerdas algo; al inicio de sesiones donde el contexto historico importa; o cuando aparezca una correccion, decision, patron, bug resuelto o aprendizaje que el dueño podria querer versionar. Triggers: recuerda, remember, guarda esto, no olvides, memoria, contexto anterior, conversacion pasada, que sabes de, ultimo que hicimos.
+  Gestiona la memoria persistente curada de Nuri en .claude/memory/. Usar siempre que el dueño pida recordar, guardar o consultar contexto; cuando pregunte si recuerdas algo; al inicio de sesiones donde el contexto historico importa; o cuando aparezca una correccion, decision, patron, bug resuelto o aprendizaje que el dueño podria querer versionar. Triggers: recuerda, remember, guarda esto, no olvides, memoria, contexto anterior, conversacion pasada, que sabes de, ultimo que hicimos.
 metadata:
   resumen: "Guarda y recuerda lo que importa de ti y de tu negocio. Dile «recuerda esto» o «¿qué sabes de…?»."
 ---
 
-# Memory Manager — Sistema de Memoria Persistente de Levy
+# Memory Manager — Sistema de Memoria Persistente de Nuri
 
 > La memoria vive en `.claude/memory/` dentro de tu repo (`${ARBRAIN_HOME}`). Versionada en git. Tú, el dueño, tienes control total.
 > La auto-memory nativa de Claude Code queda DESACTIVADA. La via legitima de escritura es
-> CONVERSACIONAL, con esta skill: Levy propone y escribe, el dueño lo ve en el diff de git y puede
+> CONVERSACIONAL, con esta skill: Nuri propone y escribe, el dueño lo ve en el diff de git y puede
 > revertirlo. Si algun dia activas un proceso nocturno que destile memorias, debe limitarse a CREAR
 > archivos nuevos con su linea de indice; editar o consolidar memorias existentes sigue siendo
 > territorio de esta skill y lo firma el dueño. NADIE borra memorias: se consolidan.
@@ -48,11 +48,7 @@ es, su meta y su porqué, cómo decide, qué odia que hagas, lo firmado, abierto
 - **Al día:** cuando firme algo, te corrija o cambie su meta, actualiza la línea del retrato en el mismo turno en que
   guardas el archivo de detalle. Si una fuente cambia, manda la fuente.
 - **Corto:** máximo unas 60 líneas; el detalle va en `user/`, `project/` o `feedback/` y aquí solo la línea con su
-  enlace. Textual suyo entre «», tu lectura marcada «(Levy)». Nunca una frase, cifra o fecha inventada.
-- **Borrador sembrado:** si conectó su cerebro con arbrain.ai, al llegar su expediente Arbrain escribe un borrador
-  (primera línea `arbrain:retrato borrador sha256=…`) con sus respuestas textuales y nada firmado. Revísalo con él una
-  sección a la vez y, al terminar, quita esa primera línea: desde entonces es suyo y Arbrain no lo vuelve a tocar.
-  Paso a paso, la propiedad y la verificación: `arbrain/cerebro/manuales/retrato.md`.
+  enlace. Textual suyo entre «», tu lectura marcada «(Nuri)». Nunca una frase, cifra o fecha inventada.
 
 Las capas de la memoria, los disparadores y cómo rotar, explicados para el dueño: `arbrain/cerebro/manuales/memoria.md`.
 
@@ -126,7 +122,7 @@ Crear el archivo en la carpeta correcta segun el tipo:
 Formato del archivo: Markdown plano. Sin frontmatter. Empieza con `# Titulo`. Nombre en
 minúsculas con guiones y, si el tema es fechable, la fecha al final: `feedback/no-enviar-sin-revision-2026-03-12.md`.
 
-**Enlace a la conversación.** Toda memoria que nace de una conversación lleva, debajo del título, la línea `**Conversación completa:**` con el id de la conversación en la app Arbrain (si existe) y la ruta del transcript en `~/.claude/projects/<cwd-slug>/<session-id>.jsonl`. La memoria resume; la conversación es la fuente íntegra. Si alguna de las dos no existe, decirlo en esa línea.
+**Enlace a la conversación.** Toda memoria que nace de una conversación lleva, debajo del título, la línea `**Conversación completa:**` con el id de la conversación en la app Neurona (si existe) y la ruta del transcript en `~/.claude/projects/<cwd-slug>/<session-id>.jsonl`. La memoria resume; la conversación es la fuente íntegra. Si alguna de las dos no existe, decirlo en esa línea.
 
 ### Paso 3: Actualizar el indice (MEMORY-indice.md o MEMORY-user.md, NO MEMORY.md)
 
@@ -152,7 +148,7 @@ de recall y la descripcion es solo orientacion.
   "necesita" ese detalle, es senal de que el archivo esta mal escrito.
 - **Los TRIGGERS son lo unico que se conserva integro** (son el mecanismo de recall), pero
   deduplicados: 8-12 distintivos, no 30 sinonimos de lo mismo.
-- **Reglas Vivas:** si la memoria trae una directiva que gobierna el comportamiento de Levy sin
+- **Reglas Vivas:** si la memoria trae una directiva que gobierna el comportamiento de Nuri sin
   abrir el archivo (un "NO re-litigar", "no reconstruir sin firma", "no sermonear X"), agregarla
   ADEMAS a la seccion de reglas vivas de `MEMORY.md` (la esencia importada), a una linea con su puntero.
 - Organizar por tema, no cronologicamente.

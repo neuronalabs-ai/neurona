@@ -4,7 +4,7 @@ description: "Auto-optimizacion autonoma de skills con el patron Karpathy: defin
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Agent
 metadata:
   resumen: "Mejora una de tus habilidades por su cuenta: la prueba, la ajusta y se queda con la versión que mejor funciona."
-  author: Levy
+  author: autor de la fuente (ver NOTICE)
   version: "1.0"
   based_on: "karpathy/autoresearch + anthropic/skills/skill-creator"
 ---
@@ -65,7 +65,7 @@ git checkout mi-arbrain && git checkout -b autoresearch/<skill-name>
 ```
 
 Siempre desde `mi-arbrain`, tu rama de trabajo. `main` es la copia limpia del autor: ahí solo llegan las versiones de
-Arbrain, y un commit tuyo en `main` estorba la siguiente actualización.
+Neurona, y un commit tuyo en `main` estorba la siguiente actualización.
 
 - Leer el SKILL.md actual del skill target
 - Copiar el SKILL.md a `<skill>/SKILL.md.backup` (seguridad)

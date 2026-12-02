@@ -84,7 +84,7 @@ antes de la primera.
 **Qué construir:** algo que se vea caro, que resuelva algo que ese nicho sí tiene, que salga de datos públicos y que se
 entienda en menos de un minuto. Ideas del tipo correcto: la página que no tiene, hecha con sus datos reales; el
 análisis de lo que dicen sus reseñas; su ficha comparada con la de sus tres competidores más cercanos; lo que un cliente
-ve al buscarlo y dónde se pierde. Para el diseño, las skills visuales de Arbrain (`presentaciones`, `code-animation`).
+ve al buscarlo y dónde se pierde. Para el diseño, las skills visuales de Neurona (`presentaciones`, `code-animation`).
 
 **El esfuerzo percibido:** el valor vive en que crea que tomó trabajo. Nunca digas «ya está hecha» ni «toma dos
 minutos». Detalle en `nicho-profesionales.md` §5.

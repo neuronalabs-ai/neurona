@@ -1,11 +1,11 @@
-# Rutinas: lo que Levy hace solo, a la hora que digas
+# Rutinas: lo que Nuri hace solo, a la hora que digas
 
-Una rutina es un encargo que Levy repite sin que se lo pidas cada vez: «cada mañana a las 7 resúmeme mi día», «cada
-lunes revisa mis metas de la semana», «cada hora mira si llegó algo importante». Esta guía es para ti, Levy, y para el
+Una rutina es un encargo que Nuri repite sin que se lo pidas cada vez: «cada mañana a las 7 resúmeme mi día», «cada
+lunes revisa mis metas de la semana», «cada hora mira si llegó algo importante». Esta guía es para ti, Nuri, y para el
 dueño.
 
-> **Privacidad:** las rutinas viven en la base local de la app Arbrain, en esta computadora. Lo que hace cada una lo
-> decide su texto; corre con las mismas reglas y frenos que el chat. No sale nada a ningún servidor de Arbrain.
+> **Privacidad:** las rutinas viven en la base local de la app Neurona, en esta computadora. Lo que hace cada una lo
+> decide su texto; corre con las mismas reglas y frenos que el chat. No sale nada a ningún servidor de Neurona.
 
 ## Dónde se ven
 
@@ -15,7 +15,7 @@ próxima vez, la última y cómo le fue), la crea con un formulario de dos pregu
 
 Dos condiciones para que corran (dilas una vez, cuando creen la primera):
 
-1. **La computadora encendida** a esa hora. Si estaba apagada, la rutina corre una vez en cuanto Arbrain vuelva a
+1. **La computadora encendida** a esa hora. Si estaba apagada, la rutina corre una vez en cuanto Neurona vuelva a
    arrancar.
 2. **Con qué paga el modelo.** Si el chat corre con la suscripción de Claude (Pro o Max), las rutinas no corren solas:
    la suscripción es para uso directo. Hace falta una llave de **OpenRouter con tope de gasto**: en Ajustes › Llaves,
@@ -25,9 +25,9 @@ Dos condiciones para que corran (dilas una vez, cuando creen la primera):
    Si además tiene una llave de Anthropic, las rutinas prefieren la de OpenRouter con tope (es la que tiene techo). El
    chat sigue con su suscripción: la llave de OpenRouter no lo cambia.
 
-## Las rutinas «De Arbrain» (vienen en pausa)
+## Las rutinas «De Neurona» (vienen en pausa)
 
-La app trae rutinas listas, en la sección **De Arbrain** de la pestaña. Llegan en pausa porque corren con su llave y
+La app trae rutinas listas, en la sección **De Neurona** de la pestaña. Llegan en pausa porque corren con su llave y
 cuestan: el dueño decide cuáles enciende, con **Activar** (un clic), o las prueba antes con **Probar una vez** (siguen
 en pausa).
 
@@ -44,19 +44,19 @@ en pausa).
 Leen su `now.md`, sus objetivos (`.claude/plan/objetivos.md`), su meta (`.claude/memory/project/meta-90-dias.md`) y
 su retrato; las de clientes, sus fichas (`.claude/memory/project/clientes/`). Ninguna envía ni publica nada.
 
-La fecha y el archivo los pone Arbrain en cada corrida, no el modelo: al final del texto llega «Esta corrida» con el
+La fecha y el archivo los pone Neurona en cada corrida, no el modelo: al final del texto llega «Esta corrida» con el
 día de hoy en la zona del dueño y la ruta exacta (por ejemplo `.claude/reportes/diario/2026-11-02-manana.md`; el
 mensual, `.claude/reportes/mensual/2026-11.md`). La pestaña muestra esa ruta debajo de «Lo que hizo», y el resumen que
 le llega al dueño sale sin rutas. Si te pregunta por un reporte, búscalo ahí.
 
-**Cómo avisan.** Al terminar solas, Arbrain le avisa con su nombre y las dos primeras líneas del reporte: en su
+**Cómo avisan.** Al terminar solas, Neurona le avisa con su nombre y las dos primeras líneas del reporte: en su
 computadora (aviso del sistema), en su teléfono si lo conectó, y con **Nuevo** en Taller › Rutinas hasta que lo
 abre. Al probarlas no avisan (él está mirando). Si una no tiene nada que decir (sin reuniones, sin clientes que
 atender), responde «Sin novedad» y no suena.
 
 **Lo que hace el dueño con ellas se respeta.** Si borra una, no vuelve a aparecer; si la pausa o la activa, se queda
 así tras cada actualización. Las actualizaciones solo agregan rutinas nuevas, también en pausa. Si quiere otra hora u
-otro enfoque, créale una propia con el texto ajustado y que pause la de Arbrain.
+otro enfoque, créale una propia con el texto ajustado y que pause la de Neurona.
 
 Si te pregunta «¿qué rutinas me recomiendas?», empieza por el reporte de la mañana y el cierre del día: dile para qué
 sirve cada una en una frase y que las active en la pestaña. Tú no puedes activarlas.
@@ -102,7 +102,7 @@ curl -s "http://127.0.0.1:$MC_SERVER_PORT/schedule" -H "Authorization: Bearer $A
 ```
 
 Cada tarea trae `prompt`, `schedule`, `status` (`paused` hasta que la active), `next_run` y, después de correr,
-`last_run` y `last_result`. Las de id `arbrain-…` son las «De Arbrain»: `precargadas` trae su nombre y para qué.
+`last_run` y `last_result`. Las de id `arbrain-…` son las «De Neurona»: `precargadas` trae su nombre y para qué.
 Si `aviso` no viene vacío, díselo tal cual: es por qué no correría ahora. Cuéntale al dueño el resultado en
 palabras, no el JSON.
 
@@ -113,5 +113,5 @@ palabras, no el JSON.
 | 400 con un error | El texto o el horario no valen (vacío, más de 2000 caracteres, cron inválido o más seguido que cada 15 min) | Corrige y vuelve a intentar; el error dice qué |
 | 409 | Ya hay 30 rutinas | Que el dueño borre alguna en la pestaña |
 | 401 o 403 | Falta el pase o esa acción es solo de la app | Usa `$ARBRAIN_PASE_AGENTE`; activar, pausar o borrar lo hace él en la pestaña |
-| No conecta | No estás dentro de la app Arbrain (por ejemplo, Claude Code en esta carpeta) | Las rutinas viven en la app: que la abra y te lo pida desde su chat, o que la cree él en Taller › Rutinas |
+| No conecta | No estás dentro de la app Neurona (por ejemplo, Claude Code en esta carpeta) | Las rutinas viven en la app: que la abra y te lo pida desde su chat, o que la cree él en Taller › Rutinas |
 | La rutina «falló» | La pestaña muestra «Qué pasó» | Léelo con él; si es la suscripción o falta el tope, ve a Ajustes › Llaves y a openrouter.ai › Keys |

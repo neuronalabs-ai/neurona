@@ -1,4 +1,4 @@
-title = "arbrain gitleaks config"
+title = "gitleaks config"
 
 [extend]
 useDefault = true

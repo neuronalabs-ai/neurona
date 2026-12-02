@@ -1,7 +1,7 @@
 # Tu cerebro artificial: la plantilla estándar
 
 Esta carpeta es la forma que recibe cada dueño. Viene casi vacía a propósito: no trae el contenido de nadie.
-Tu Levy la llena contigo, conversación a conversación.
+Nuri la llena contigo, conversación a conversación.
 
 ## Qué es un cerebro artificial
 
@@ -31,7 +31,7 @@ decide qué miran los sentidos y qué hacen las manos.
 - `meta/libertad-medida-en-dinero.md`: la meta por defecto. La libertad es el fin; el dinero es cómo se mide.
 - `memoria/el-contexto-es-tuyo.md`: tu memoria vive en archivos de texto que son tuyos.
 - `manuales/`: cómo conectar tus cuentas (Google Calendar y Gmail, iCloud, Todoist), qué computer use existe en tu
-  sistema y el modo monje opcional. Tu Levy te guía con ellos; tú conectas.
+  sistema y el modo monje opcional. Nuri te guía con ellos; tú conectas.
 - `sentidos/` y `dolor/`: vacías. Se llenan cuando decidas qué debe vigilar tu cerebro y qué debe despertarte.
 
 ### Dónde vive cada parte en la práctica
@@ -40,7 +40,7 @@ decide qué miran los sentidos y qué hacen las manos.
   ideas sobre cómo se arma ese mapa.
 - **Meta:** tus objetivos de mes, semana y día en `.claude/plan/objetivos.md`; aquí, el porqué de fondo.
 - **Manos:** las skills de `.claude/skills/`, las herramientas de la app y lo que conectes siguiendo `manuales/`.
-  En macOS y Windows la app trae computer use (que Levy use tu pantalla y tus apps), apagado en cada apertura: lo
+  En macOS y Windows la app trae computer use (que Nuri use tu pantalla y tus apps), apagado en cada apertura: lo
   enciendes en Ajustes › Esta computadora. En tu servidor también, con la pantalla virtual (`nube.sh pantalla`); en un
   Linux de escritorio no: ahí el computer use oficial de Claude o de ChatGPT se enciende en sus propias apps
   (`manuales/computer-use.md`).

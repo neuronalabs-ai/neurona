@@ -83,7 +83,7 @@ logo(div, ctx, D.wa, { x: 800, y: 60, alto: 48, desde: 2 })        // un logo re
   de pruebas) se ve un hueco rotulado con su nombre, nunca un hueco mudo.
 - Con `clase: 'foto'` lleva esquinas redondas y sombra, y en tema oscuro se atenúa sola (el papel claro no deslumbra).
 - Las imágenes **no** se escriben adentro del `.html` (el Lienzo no lee una pieza de más de 512 KB; `armar_pieza` lo
-  impide). A lo sumo 24 por pieza, y viven dentro de la carpeta de Arbrain.
+  impide). A lo sumo 24 por pieza, y viven dentro de la carpeta de Neurona.
 - Los logos son archivos reales de la marca; una ilustración generada nunca trae logos dibujados (`capitulos.md`).
 
 ## Los estados

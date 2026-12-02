@@ -55,7 +55,7 @@ curl -s -X PATCH "$B/folders" "${H[@]}" -d '{"accion":"mover","paginaId":"PAGE_I
 
 Otras acciones de `PATCH /folders`: `renombrarPagina`, `anidar`, `archivar`, `borrar`.
 
-Si una llamada responde 401 «Abre Arbrain desde la app», esta edición no está aceptando el Bearer del daemon para
+Si una llamada responde 401 «Abre Neurona desde la app», esta edición no está aceptando el Bearer del daemon para
 el lienzo: dilo al dueño tal cual y pídele que haga el paso desde la sección Lienzo. No intentes leer ni copiar la
 cookie de la app.
 
