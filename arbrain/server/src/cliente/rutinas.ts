@@ -23,8 +23,9 @@ import { createTask, deleteTask, getDb, getTask, listTasks, updateTaskStatus, ty
 import { computeNextRun, CRON_TZ } from '../scheduler.js'
 import { ALLOWED_CHAT_ID } from '../config.js'
 import { faltaLlaveClaude, MENSAJE_FALTA_LLAVE } from './llaves.js'
-import { motorSuscripcion, MENSAJE_RUTINAS } from './suscripcion.js'
+import { motorSuscripcion } from './suscripcion.js'
 import { rutinasConLlaveTope } from './rutinas-llave.js'
+import { asegurarTopeRutinas, mensajeRutinasSinTope } from './rutinas-tope.js'
 import { MENSAJE_PAUSA, pausado } from './pausa.js'
 import { esPrecargada, metaPrecargadas } from './rutinas-precargadas.js'
 import { tr } from '../i18n/tr.js'
@@ -86,7 +87,11 @@ export function validarPrompt(prompt: unknown): { ok: true; prompt: string } | {
 /** Por qué las rutinas no correrían ahora mismo, en una frase; null si nada lo impide. */
 export function avisoRutinas(): string | null {
   if (faltaLlaveClaude()) return tr(MENSAJE_FALTA_LLAVE)
-  if (motorSuscripcion() && !rutinasConLlaveTope()) return tr(MENSAJE_RUTINAS)
+  if (motorSuscripcion() && !rutinasConLlaveTope()) {
+    // Una llave recién conectada aún sin comprobar: se pregunta a OpenRouter y la siguiente vista ya lo refleja.
+    void asegurarTopeRutinas()
+    return tr(mensajeRutinasSinTope())
+  }
   if (pausado()) return tr(MENSAJE_PAUSA)
   return null
 }

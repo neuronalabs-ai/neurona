@@ -35,8 +35,11 @@ describe('rutinasConLlaveTope', () => {
     expect(rutinasConLlaveTope(env(datos(10)), undefined)).toBe(false)
     expect(rutinasConLlaveTope(env(datos(10)), '  ')).toBe(false)
   })
-  it('con el motor de llave o fuera de la edición cliente no cambia nada', () => {
-    expect(rutinasConLlaveTope({ ...env(datos(10)), ARBRAIN_MOTOR_CLAUDE: 'llave' }, OR)).toBe(false)
+  it('con el motor de llave también gana OpenRouter con tope (Neurona: preferido sobre la llave de Anthropic)', () => {
+    expect(rutinasConLlaveTope({ ...env(datos(10)), ARBRAIN_MOTOR_CLAUDE: 'llave' }, OR)).toBe(true)
+    expect(rutinasConLlaveTope({ ...env(datos()), ARBRAIN_MOTOR_CLAUDE: 'llave' }, OR)).toBe(false)
+  })
+  it('fuera de la edición cliente no cambia nada', () => {
     expect(rutinasConLlaveTope({ ...env(datos(10)), ARBRAIN_EDICION: 'original' }, OR)).toBe(false)
   })
   it('lee la llave del cofre por defecto', () => {
