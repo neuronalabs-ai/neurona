@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/**
+ * Pieza A7: los compilados de una versión de Neurona para Mac con Apple Silicon, armados UNA vez en nuestra Mac.
+ *
+ *   node neurona/compilados.mjs <AA.M.N> [--salida <carpeta>] [--ref <commit>]
+ *
+ * Arma, desde una copia limpia del commit (por omisión HEAD; lo no guardado NO entra), con los guiones de Daniel:
+ *   arbrain-programa-v<V>-darwin-arm64.tar.gz     el programa/motor (web + daemon + su Node): `servidor.mjs empaquetar`
+ *   arbrain-escritorio-v<V>-darwin-arm64.tar.gz   la ventana Neurona.app: `arbrain/escritorio/empaquetar.mjs`
+ *   neurona-manos-<clave>-darwin-arm64.zip        Neurona Manos: `neurona/empaquetar-manos.mjs` (no se recompila si su
+ *                                                 código no cambió: mismo archivo, misma huella, permisos conservados)
+ * y `huellas.txt`, los tres renglones que van DENTRO del mensaje de la etiqueta firmada:
+ *   programa darwin-arm64 <sha256> <bytes> · escritorio darwin-arm64 <sha256> <bytes> · manos darwin-arm64 <clave> <sha256> <bytes>
+ *
+ * Por qué una copia limpia: la Mac del cliente usa el programa ya compilado solo si su código es IGUAL al de la etiqueta
+ * (`programa.mjs › fuenteIgualALaEtiqueta`). Armarlo desde lo guardado garantiza que lo que se firma es lo que se compiló.
+ * La VERSION se escribe solo en esa copia (la etiqueta la pone después `neurona/sello/etiquetar.mjs`).
+ *
+ * Después (no lo hace este guion; necesita el sello y subir):
+ *   node neurona/sello/etiquetar.mjs <V> --llave <sello> --extra <salida>/huellas.txt
+ *   candado + revisión de secretos → git push origin main v<V>
+ *   gh release create v<V> --repo neuronalabs-ai/neurona --verify-tag <salida>/*.tar.gz <salida>/*.zip
+ * El repo es público: la Mac del cliente baja los tres sin credencial y comprueba cada huella contra la etiqueta.
+ *
+ * Salida por omisión: ~/Development/neurona-compilados/v<V>/ (fuera de git).
+ */
+import { execFileSync, spawnSync } from 'node:child_process'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { esVersionNeurona } from './sello/etiquetar.mjs'
+import { huellasDelMensaje, nombreArchivo as nombrePrograma, sha256Archivo } from '../arbrain/scripts/servidor/programa.mjs'
+import { huellasManos, nombreArchivo as nombreManos } from './manos.mjs'
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const PLAT = 'darwin-arm64'
+export const nombreEscritorio = (version, plat = PLAT) => `arbrain-escritorio-v${version}-${plat}.tar.gz`
+
+/** Renglones `escritorio <plat> <sha256> <bytes>` de un texto. Puro (escritorio.mjs lee el mismo formato). */
+export function huellasEscritorio(texto) {
+  const o = {}
+  for (const l of String(texto).split(/\r?\n/)) {
+    const m = /^escritorio ([a-z0-9]+-[a-z0-9]+) ([0-9a-f]{64}) (\d+)$/.exec(l.trim())
+    if (m) o[m[1]] = { sha256: m[2], bytes: Number(m[3]) }
+  }
+  return o
+}
+
+/** Comprueba que cada archivo de `salida` mide y pesa lo que dicen los renglones. Devuelve la lista de problemas. */
+export async function revisarSalida(salida, version, texto) {
+  const malos = []
+  const p = huellasDelMensaje(texto)[PLAT], e = huellasEscritorio(texto)[PLAT], m = huellasManos(texto)[PLAT]
+  const pares = [
+    ['programa', p, p && nombrePrograma(version, PLAT)],
+    ['escritorio', e, e && nombreEscritorio(version)],
+    ['manos', m, m && nombreManos(m.clave, PLAT)],
+  ]
+  for (const [que, h, archivo] of pares) {
+    if (!h) { malos.push(`falta el renglón «${que} ${PLAT} …»`); continue }
+    const ruta = join(salida, archivo)
+    if (!existsSync(ruta)) { malos.push(`falta ${archivo}`); continue }
+    const sha = await sha256Archivo(ruta)
+    if (sha !== h.sha256 || statSync(ruta).size !== h.bytes) malos.push(`${archivo} no coincide con su renglón`)
+  }
+  return malos
+}
+
+function correr(cmd, args, cwd) {
+  console.log(`[compilados] $ ${cmd} ${args.join(' ')}`)
+  const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' } })
+  if (r.status !== 0) throw new Error(`${cmd} ${args[0] ?? ''} salió con ${r.status ?? r.error?.message}`)
+}
+
+async function main() {
+  const argv = process.argv.slice(2)
+  const valor = (b) => { const i = argv.indexOf(b); return i < 0 ? undefined : argv.splice(i, 2)[1] }
+  const salida = resolve(valor('--salida') ?? join(homedir(), 'Development', 'neurona-compilados', `v${argv[0] ?? 'x'}`))
+  const ref = valor('--ref') ?? 'HEAD'
+  const [version] = argv
+  if (!esVersionNeurona(version)) throw new Error(`«${version ?? ''}» no es AA.M.N (ej. 26.12.1)`)
+  if (`${process.platform}-${process.arch}` !== PLAT) throw new Error(`se arma en una Mac con Apple Silicon (esta es ${process.platform}-${process.arch})`)
+  const abi = JSON.parse(readFileSync(join(REPO, 'arbrain', 'scripts', 'node-embebido.json'), 'utf8')).abi
+  if (Number(process.versions.modules) !== Number(abi)) throw new Error(`hace falta Node ${abi === 127 ? 22 : `con ABI ${abi}`} (corre con ${process.version})`)
+  const commit = execFileSync('git', ['-C', REPO, 'rev-parse', `${ref}^{commit}`], { encoding: 'utf8' }).trim()
+  if (execFileSync('git', ['-C', REPO, 'status', '--porcelain'], { encoding: 'utf8' }).trim() && ref === 'HEAD') {
+    console.log('[compilados] Aviso: hay cambios sin guardar; no entran (se arma lo guardado en HEAD).')
+  }
+
+  const obra = join(tmpdir(), `neurona-compilados-${version}-${process.pid}`)
+  rmSync(obra, { recursive: true, force: true })
+  mkdirSync(salida, { recursive: true })
+  try {
+    execFileSync('git', ['clone', '-q', '--no-local', '--no-checkout', REPO, obra])
+    execFileSync('git', ['-C', obra, 'checkout', '-q', '--detach', commit])
+    writeFileSync(join(obra, 'VERSION'), `${version}\n`)
+    console.log(`[compilados] Neurona ${version} desde ${commit.slice(0, 12)} en ${obra}`)
+
+    // 1 · Programa/motor (receta de Daniel: compila web y daemon, mete su Node y prueba que el daemon carga).
+    correr(process.execPath, ['scripts/servidor.mjs', 'empaquetar', '--salida', salida, '--datos', join(obra, '.datos-empaquetar')], join(obra, 'arbrain'))
+    // 2 · Ventana Neurona.app (receta de Daniel: cargo build, firma ad hoc).
+    correr(process.execPath, ['arbrain/escritorio/empaquetar.mjs', '--version', version], obra)
+    const dist = join(obra, 'arbrain', 'escritorio', 'dist')
+    copyFileSync(join(dist, nombreEscritorio(version)), join(salida, nombreEscritorio(version)))
+    // 3 · Neurona Manos (se reutiliza la del almacén si su código no cambió).
+    correr(process.execPath, ['neurona/empaquetar-manos.mjs'], obra)
+    const lineaManos = execFileSync(process.execPath, ['neurona/empaquetar-manos.mjs', '--linea'], { cwd: obra, encoding: 'utf8' }).trim()
+    const clave = huellasManos(lineaManos)[PLAT]?.clave
+    const almacen = process.env.NEURONA_MANOS_ALMACEN?.trim() || join(homedir(), 'Development', 'neurona-manos-compiladas')
+    copyFileSync(join(almacen, nombreManos(clave, PLAT)), join(salida, nombreManos(clave, PLAT)))
+
+    const lineas = [
+      readFileSync(join(salida, `${nombrePrograma(version, PLAT)}.huella`), 'utf8').trim(),
+      readFileSync(join(dist, `escritorio-${PLAT}.huella`), 'utf8').trim(),
+      lineaManos,
+    ]
+    const texto = lineas.join('\n') + '\n'
+    const malos = await revisarSalida(salida, version, texto)
+    if (malos.length) throw new Error(`la salida no cuadra:\n  · ${malos.join('\n  · ')}`)
+    writeFileSync(join(salida, 'huellas.txt'), texto)
+    writeFileSync(join(salida, 'compilados.json'), JSON.stringify({ version, commit, plataforma: PLAT, armado: new Date().toISOString(), node: process.version, lineas }, null, 1) + '\n')
+    for (const f of readdirSync(salida)) if (f.endsWith('.huella')) rmSync(join(salida, f))
+    console.log(`\n[compilados] Listo en ${salida}`)
+    console.log(texto.trimEnd())
+    console.log(`SALIDA=${salida}`)
+    console.log(`SIGUIENTE=node neurona/sello/etiquetar.mjs ${version} --llave <sello> --extra ${join(salida, 'huellas.txt')}`)
+  } finally {
+    rmSync(obra, { recursive: true, force: true })
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(`[compilados] NO SE ARMÓ: ${e?.message ?? e}`); process.exit(1) })
+}

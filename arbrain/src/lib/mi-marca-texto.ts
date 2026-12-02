@@ -70,11 +70,18 @@ function cambiar(texto: string, palabra: Palabra, nombre: string, idioma: Idioma
   return t.replace(re(String.raw`(?<![/~\\._-])\b`), (_, i: number, todo: string) => poner(todo.slice(0, i)))
 }
 
+/**
+ * La app de manos que instala Neurona se llama «Neurona Manos» en la Mac (Ajustes del Sistema, avisos de permisos:
+ * neurona/manos.mjs). Los textos de la fuente la llaman «ArbrainManos»; se nombra igual que en la Mac, sea cual sea el
+ * nombre del sistema, para que la persona la encuentre en la lista de permisos.
+ */
+export const APP_MANOS = 'Neurona Manos'
+
 /** «Arbrain» → el nombre del sistema. */
 export function conMarca(texto: string, nombre: string, idioma: Idioma = idiomaActual()): string {
   if (!texto.includes('Arbrain')) return texto
   const guardados: string[] = []
-  const sinProtegidos = texto.replace(PROTEGIDOS, (p) => { guardados.push(p); return `\u0000${guardados.length - 1}\u0000` })
+  const sinProtegidos = texto.replace(/ArbrainManos/g, APP_MANOS).replace(PROTEGIDOS, (p) => { guardados.push(p); return `\u0000${guardados.length - 1}\u0000` })
   return cambiar(sinProtegidos, 'Arbrain', nombre, idioma).replace(/\u0000(\d+)\u0000/g, (_, i: string) => guardados[Number(i)])
 }
 

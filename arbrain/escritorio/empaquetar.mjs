@@ -5,7 +5,7 @@
  *   node arbrain/escritorio/empaquetar.mjs --version 0.2.7 [--objetivo x86_64-apple-darwin] [--sin-compilar]
  *
  * Deja en `arbrain/escritorio/dist/`:
- *   arbrain-escritorio-v<versión>-<plat>.tar.gz   macOS: Arbrain.app · Windows: Arbrain.exe · Linux: arbrain + ícono
+ *   arbrain-escritorio-v<versión>-<plat>.tar.gz   macOS: Neurona.app · Windows: Arbrain.exe · Linux: arbrain + ícono
  *   escritorio-<plat>.huella                      `escritorio <plat> <sha256> <bytes>` (va al mensaje de la etiqueta)
  * `<plat>` = `process.platform-process.arch` del binario (darwin-arm64, darwin-x64, win32-x64, linux-x64), el mismo
  * nombre que el programa ya compilado de `scripts/servidor/programa.mjs`.
@@ -50,7 +50,7 @@ mkdirSync(armado, { recursive: true })
 
 let raiz
 if (process.platform === 'darwin') {
-  raiz = 'Arbrain.app'
+  raiz = 'Neurona.app'
   const c = join(armado, raiz, 'Contents')
   mkdirSync(join(c, 'MacOS'), { recursive: true })
   mkdirSync(join(c, 'Resources'), { recursive: true })

@@ -45,6 +45,7 @@ import {
 } from './servidor/rutas.mjs'
 import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
 import { armarPaquete, programaYaCompilado } from './servidor/programa.mjs'
+import { asegurarManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
 import { apartarMarcadoresVacios } from './servidor/marcadores-sandbox.mjs'
 import * as telefono from './servidor/telefono.mjs'
 import * as conectar from './servidor/conectar.mjs'
@@ -403,6 +404,8 @@ function entornoComun() {
     ARBRAIN_VIGILAR_STDIN: '1',
     // Puente con arbrain.ai (21 oct 2026): la señal opcional dice qué versión corre (el daemon compilado vive fuera del repo).
     ARBRAIN_VERSION: versionArbrain(),
+    // Neurona (2-dic): las manos viven en un lugar fijo, ~/Applications/Neurona Manos.app (neurona/manos.mjs).
+    ...(process.platform === 'darwin' ? { MANOS_CASA_APP: rutaAppManos() } : {}),
   }
 }
 
@@ -783,6 +786,8 @@ async function iniciar() {
     await compilarWeb(bandera('--compilar'))
     S.daemonDir = compilarDaemon(bandera('--compilar'))
   }
+  // Neurona (2-dic): baja Neurona Manos ya compilada si la etiqueta firmada trae otra huella; si no, no la toca.
+  if (process.platform === 'darwin') await asegurarManos({ repo: REPO, version: versionRepo(), avisar: registrar })
   S.home = resolverCerebro()
   privada(S.home)
   // Igual que la app (`desktop_env::mark_client_edition`): la marca de edición vive en SU configuración, nunca en ~/.config/arbrain.

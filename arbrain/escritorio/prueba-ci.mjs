@@ -59,7 +59,7 @@ $bmp.Save('${f.replaceAll("'", "''")}', [System.Drawing.Imaging.ImageFormat]::Pn
 
 function appViva() {
   if (SO === 'win32') return /Arbrain\.exe/i.test(correr('tasklist', ['/FI', 'IMAGENAME eq Arbrain.exe'], { permitirFallo: true }).stdout)
-  return correr('pgrep', ['-f', SO === 'darwin' ? 'Arbrain.app/Contents/MacOS/arbrain' : 'arbrain-escritorio/arbrain'], { permitirFallo: true }).status === 0
+  return correr('pgrep', ['-f', SO === 'darwin' ? 'Neurona.app/Contents/MacOS/arbrain' : 'arbrain-escritorio/arbrain'], { permitirFallo: true }).status === 0
 }
 
 const estado = () => correr(process.execPath, ['scripts/servidor.mjs', 'estado'], { cwd: ARBRAIN, permitirFallo: true }).stdout ?? ''

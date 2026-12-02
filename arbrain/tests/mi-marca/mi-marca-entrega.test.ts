@@ -70,6 +70,14 @@ test('no toca lo que dejaría de ser cierto, ni crece si el nombre trae la palab
   assert.equal(conAsistente('Habla con Levy', 'Levy 2'), 'Habla con Levy')
 })
 
+test('la app de manos se nombra como en la Mac: «Neurona Manos», con cualquier nombre del sistema', () => {
+  const permiso = 'La primera vez, macOS te pide dos permisos para «ArbrainManos»: Accesibilidad y Grabación de pantalla.'
+  assert.equal(conMarca(permiso, N, 'es'), 'La primera vez, macOS te pide dos permisos para «Neurona Manos»: Accesibilidad y Grabación de pantalla.')
+  assert.equal(conMarca(permiso, 'Casa Coral', 'es'), 'La primera vez, macOS te pide dos permisos para «Neurona Manos»: Accesibilidad y Grabación de pantalla.')
+  assert.equal(conMarca('Arbrain no lo usa: computer use lo pide a nombre de «ArbrainManos».', F, 'es'), 'Tu cerebro no lo usa: computer use lo pide a nombre de «Neurona Manos».')
+  assert.equal(conMarca('ArbrainManos 0.2.2 · Accesibilidad OK · Grabación de pantalla OK', N, 'es'), 'Neurona Manos 0.2.2 · Accesibilidad OK · Grabación de pantalla OK')
+})
+
 test('asistente: nombre propio tal cual; «tu asistente» como frase', () => {
   assert.equal(conAsistente('Hablar con Levy', 'Luna'), 'Hablar con Luna')
   assert.equal(conAsistente('Levy terminó tu respuesta', 'Luna'), 'Luna terminó tu respuesta')
