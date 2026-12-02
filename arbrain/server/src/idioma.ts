@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIR_ARBRAIN, leerMarcador } from './edicion.js'
+import { ASISTENTE, SISTEMA_DE_FABRICA } from './neurona-asistente.js'
 
 export type Idioma = 'es' | 'en'
 
@@ -75,10 +76,10 @@ export function idiomaInstalacion(env: NodeJS.ProcessEnv = process.env, dir: str
  * sigue siendo la identidad del agente; esto solo fija el idioma de lo que la persona lee y oye.
  */
 export const INSTRUCCION_INGLES = [
-  'Language: the person using this Arbrain chose English in Settings.',
+  `Language: the person using this ${SISTEMA_DE_FABRICA} chose English in Settings.`,
   'Always write your replies to them in natural, fluent US English, even when your instructions, memory files, skills, hooks, tool results or earlier messages are in Spanish. Translate what you quote or summarize from Spanish sources.',
   'Files, notes, plans and messages you create for them are in English too, unless they ask for another language or the file is already in Spanish and you are editing it.',
-  'Keep brand and product names as they are: Arbrain, Levy, Claude, and the names of their tools, commands and folders.',
+  `Keep brand and product names as they are: ${SISTEMA_DE_FABRICA}, ${ASISTENTE}, Claude, and the names of their tools, commands and folders.`,
   'Messages from the app itself (welcome tour, routines, automatic prompts) may arrive in Spanish: still answer in English. Switch languages only if the person explicitly asks you to.',
 ].join(' ')
 

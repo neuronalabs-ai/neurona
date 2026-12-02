@@ -1,0 +1,31 @@
+/**
+ * Capa Neurona: el nombre del asistente y del sistema en lo que lee el modelo (contratos del Consejo, instrucción de
+ * idioma). De fábrica, Nuri y Neurona; si el dueño bautizó a su asistente en `mi-marca/marca.json` («asistente») con
+ * un nombre propio, ese. Vive aparte de los archivos del autor para no cambiar lo que devuelven ni sus pruebas.
+ */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { PROJECT_ROOT } from './config.js'
+
+export const ASISTENTE_DE_FABRICA = 'Nuri'
+export const SISTEMA_DE_FABRICA = 'Neurona'
+
+/** Un nombre propio, corto y de una línea; una frase en minúscula («tu asistente») no sirve para «Eres …». Pura. */
+export function nombrePropio(valor: unknown): string | null {
+  if (typeof valor !== 'string') return null
+  const n = valor.trim()
+  if (!n || n.length > 40 || /[\u0000-\u001f\u007f<>`]/.test(n) || !/^\p{Lu}/u.test(n)) return null
+  return n
+}
+
+/** El nombre del asistente: el que puso el dueño en `mi-marca/marca.json`, o Nuri. */
+export function nombreAsistente(raiz: string = PROJECT_ROOT): string {
+  try {
+    const j = JSON.parse(readFileSync(join(raiz, 'mi-marca', 'marca.json'), 'utf8')) as { asistente?: unknown } | null
+    return nombrePropio(j?.asistente) ?? ASISTENTE_DE_FABRICA
+  } catch {
+    return ASISTENTE_DE_FABRICA
+  }
+}
+
+export const ASISTENTE = nombreAsistente()
