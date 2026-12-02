@@ -250,8 +250,8 @@ avisa que «node» se agregó a los ítems de inicio, dile que es su Neurona, qu
 deje así.
 
 Después dale la bienvenida con el texto de **su idioma**, tal cual (si sabes su nombre, ponlo después de
-«Bienvenido» o «Welcome»). Es el final de la instalación: no ofrezcas nada más (ni respaldos ni cuentas nuevas; eso
-llega después, en la comunidad).
+«Bienvenido» o «Welcome»). Es el final de la instalación: fuera de las dos cosas opcionales de abajo, no ofrezcas
+nada más (ni respaldos ni cuentas nuevas; eso llega después, en las clases de la comunidad).
 
 Si habla español:
 
