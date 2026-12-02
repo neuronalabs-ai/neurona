@@ -57,9 +57,9 @@ test('4 · nombre: el que dio la persona; sin nombre, «Tú» en el pie y Levy s
   assert.equal(nombreVisible('Fulano de Tal'), 'Fulano')
   assert.equal(nombreVisible('  '), NOMBRE_SIN_DAR)
   assert.equal(nombreVisible(null), 'Tú')
-  assert.match(mensajeBienvenida('Fulano de Tal'), /^Hola, Fulano\. Soy Levy\./)
-  assert.match(mensajeBienvenida(null), /^Hola\. Soy Levy\./)
-  assert.match(mensajeBienvenida(''), /^Hola\. Soy Levy\./)
+  assert.match(mensajeBienvenida('Fulano de Tal'), /^Hola, Fulano\. Soy Nuri\./)
+  assert.match(mensajeBienvenida(null), /^Hola\. Soy Nuri\./)
+  assert.match(mensajeBienvenida(''), /^Hola\. Soy Nuri\./)
   const auth = fuente('src/shared/contexts/auth-context.tsx')
   // Solo en cliente: el nombre sale del primer arranque; la instalación original sigue leyendo /api/equipo.
   assert.match(auth, /if \(esEdicionCliente\(\)\) \{[\s\S]*?fetch\('\/api\/primer-arranque'[\s\S]*?full_name: nombreVisible\(d\?\.estado\?\.nombre\)[\s\S]*?return \(\) => \{ vivo = false \}\s*\}\s*fetch\('\/api\/equipo'/)

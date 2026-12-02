@@ -12,6 +12,7 @@ import { pantallaVirtualServidor } from '@/features/permisos/lib/pantalla-server
 import { entregarSiguiente } from '@/features/primer-arranque/lib/tour-servidor'
 import { publicarCapitulo } from '@/features/primer-arranque/lib/tour-chat'
 import { tr } from '@/shared/i18n'
+import { marcaParaGuardar, paraGuardar } from '@/lib/neurona-guardar'
 
 // Primer arranque de la edición cliente (11 oct 2026): aceptación de los textos legales, nombre y cierre con el
 // primer mensaje de Levy. Solo la app (cookie del secreto por instalación); en la instalación de Daniel no existe.
@@ -65,7 +66,10 @@ export async function POST(request: Request) {
         // El nivel que eligió en el paso de autonomía (0.2.15): lo dice el daemon; sin respuesta, el mensaje de siempre.
         let modo: 'preguntar' | 'carpeta' | 'autonomo' | undefined
         try { const r = await alDaemon('/permisos', { plazoMs: 2_000 }); if (r.ok) { const j = await r.json() as { modo?: unknown }; if (j.modo === 'preguntar' || j.modo === 'carpeta' || j.modo === 'autonomo') modo = j.modo } } catch { /* sin daemon: sin nivel */ }
-        const m = await db.from('chat_messages').insert({ session_id: sesion, role: 'assistant', content: mensajeBienvenida(estado.nombre, { computerUse: computerUseDisponible(true, plataformaServidor(process.env, process.platform), pantallaVirtualServidor()), servidor: process.env.ARBRAIN_SERVIDOR_NUBE === '1', ...(modo ? { modo } : {}) }), created_at: ahora, metadata: { source: FUENTE_BIENVENIDA } })
+        // Neurona: se guarda con el nombre del asistente de esta Neurona (lo lee el modelo; lib/neurona-guardar.ts).
+        const marca = await marcaParaGuardar()
+        const texto = mensajeBienvenida(estado.nombre, { computerUse: computerUseDisponible(true, plataformaServidor(process.env, process.platform), pantallaVirtualServidor()), servidor: process.env.ARBRAIN_SERVIDOR_NUBE === '1', ...(modo ? { modo } : {}), asistente: marca.asistente })
+        const m = await db.from('chat_messages').insert({ session_id: sesion, role: 'assistant', content: await paraGuardar(texto, marca), created_at: ahora, metadata: { source: FUENTE_BIENVENIDA } })
         if (m.error) throw new Error(m.error.message)
       }
       const nueva = !estado.sesionBienvenida

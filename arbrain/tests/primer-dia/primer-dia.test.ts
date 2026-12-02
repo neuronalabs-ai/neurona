@@ -139,7 +139,7 @@ test('se ofrece una sola vez, después del recorrido, y nunca si se ocultó', ()
   assert.deepEqual(estadoPrimerDia({ ofrecido: 3, oculto: '2026-11-05' }), { ofrecido: null, oculto: '2026-11-05' })
 })
 
-test('del disco: fichas, embudo y skills que existen; la guía se siembra una vez y no se pisa', () => {
+test('del disco: fichas, embudo y skills que existen; la guía se siembra una vez y no se pisa', async () => {
   const raiz = mkdtempSync(join(tmpdir(), 'arbrain-primer-dia-'))
   const escribir = (rel: string, texto: string) => { mkdirSync(join(raiz, rel, '..'), { recursive: true }); writeFileSync(join(raiz, rel), texto) }
   assert.deepEqual(leerSenales(null, raiz), { negocio: null, oferta: null, embudo: { estado: 'falta' }, rutinas: null, skillsEnDisco: [] })
@@ -153,9 +153,12 @@ test('del disco: fichas, embudo y skills que existen; la guía se siembra una ve
   assert.ok(leerSenales(null, raiz).oferta! >= MINIMO_FICHA, 'la oferta de 11 piezas (skill oferta) también cumple el paso 2')
   assert.equal(s.embudo.estado, 'ok')
   assert.deepEqual(s.skillsEnDisco, ['reporte-cliente'])
-  assert.equal(sembrarGuia(raiz), true)
+  assert.equal(await sembrarGuia(raiz), true)
+  // Neurona: la guía que lee el modelo nombra a su asistente, no al del autor.
+  assert.doesNotMatch(readFileSync(join(raiz, RUTA_GUIA), 'utf8'), /\bLevy\b|\bArbrain\b/)
+  assert.match(readFileSync(join(raiz, RUTA_GUIA), 'utf8'), /la guía de Nuri/)
   writeFileSync(join(raiz, RUTA_GUIA), 'mi versión')
-  assert.equal(sembrarGuia(raiz), false)
+  assert.equal(await sembrarGuia(raiz), false)
   assert.equal(readFileSync(join(raiz, RUTA_GUIA), 'utf8'), 'mi versión')
 })
 
