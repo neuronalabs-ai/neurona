@@ -29,3 +29,15 @@ export function nombreAsistente(raiz: string = PROJECT_ROOT): string {
 }
 
 export const ASISTENTE = nombreAsistente()
+
+/**
+ * Avisos que no pasan por la ventana (el Centro de notificaciones de la Mac): sin la capa de marca de la web, el
+ * texto del autor saldría con sus nombres. «Tu Arbrain»/«Arbrain» → Neurona, «Levy» → el asistente. Las rutas
+ * (`~/Arbrain`, `Arbrain.app`) no se tocan. Pura.
+ */
+export function conMarcaServidor(texto: string, asistente: string = ASISTENTE): string {
+  return texto
+    .replace(/\b[Tt]u Arbrain\b(?![/\\._-])/g, SISTEMA_DE_FABRICA)
+    .replace(/(?<![/~\\._-])\bArbrain\b(?![/\\_-]|\.\w)/g, SISTEMA_DE_FABRICA)
+    .replace(/\bLevy\b/g, asistente)
+}

@@ -20,3 +20,13 @@ describe('nombre del asistente (capa Neurona)', () => {
     expect(nombrePropio('<script>')).toBeNull()
   })
 })
+
+describe('avisos del sistema con la marca de Neurona', async () => {
+  const { conMarcaServidor } = await import('./neurona-asistente.js')
+  it('cambia los nombres del autor y deja las rutas', () => {
+    expect(conMarcaServidor('Levy quiere usar una app', 'Nuri')).toBe('Nuri quiere usar una app')
+    expect(conMarcaServidor('¿Puede Levy usar Notas? Decide en Arbrain: siempre.', 'Nuri')).toBe('¿Puede Nuri usar Notas? Decide en Neurona: siempre.')
+    expect(conMarcaServidor('Tu Arbrain te espera', 'Nuri')).toBe('Neurona te espera')
+    expect(conMarcaServidor('abre ~/Arbrain/arbrain o Arbrain.app', 'Nuri')).toBe('abre ~/Arbrain/arbrain o Arbrain.app')
+  })
+})

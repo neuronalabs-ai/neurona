@@ -8,6 +8,7 @@
  */
 import { spawn } from 'node:child_process'
 import { esEdicionCliente } from '../edicion.js'
+import { conMarcaServidor } from '../neurona-asistente.js'
 
 export interface ComandoAviso { cmd: string; args: string[] }
 
@@ -50,7 +51,8 @@ export function avisarSistema(clave: string, titulo: string, cuerpo: string, op:
   if (avisadas.has(clave)) return 'repetido'
   const ahora = op.ahora ?? Date.now()
   if (ahora - ultimo < SILENCIO_MS) return 'silencio'
-  const c = comandoAviso(titulo, cuerpo, op.plataforma)
+  // Capa Neurona: el Centro de notificaciones no pasa por la marca de la ventana (neurona-asistente.ts).
+  const c = comandoAviso(conMarcaServidor(titulo), conMarcaServidor(cuerpo), op.plataforma)
   if (!c) return 'sin_como'
   if (avisadas.size > 500) avisadas.clear()
   avisadas.add(clave)
