@@ -40,8 +40,8 @@ const TODAS: ReadonlyArray<DefSeccion> = [
   { id: 'llaves', nombre: trMarca('Llaves'), detalle: trMarca('Tu conexión con Claude y OpenRouter'), ajustes: trMarcas(['API key de Anthropic', 'Cuenta de Claude', 'Token', 'OpenRouter', 'Probar conexión', 'Llavero']) },
   // Voz del alumno (21 oct 2026): su llave de Groq (gratis) para dictar; «Escuchar» usa la voz del dispositivo.
   { id: 'voz', nombre: trMarca('Voz'), detalle: trMarca('Dictar con tu llave de Groq (gratis)'), ajustes: trMarcas(['Llave de Groq', 'Groq', 'Dictar', 'Micrófono', 'Nota de voz', 'Transcribir', 'Escuchar']) },
-  // Voz en vivo (Neurona Labs, 2 dic 2026): «Oye Neurona», llamada con Gemini con la llave de la persona (neurona/voz/motor.mjs).
-  { id: 'vozenvivo', nombre: trMarca('Voz en vivo'), detalle: trMarca('Háblale y te contesta con voz (Mac, con tu llave de Gemini)'), ajustes: trMarcas(['Voz en vivo', 'Oye Neurona', 'Llave de Gemini', 'Gemini', 'Hablar', 'Nombre para despertar', 'Código de la voz en vivo']) },
+  // Voz en vivo (Neurona Labs, 2 dic 2026): «Oye Nuri», llamada con Gemini con la llave de la persona (neurona/voz/motor.mjs).
+  { id: 'vozenvivo', nombre: trMarca('Voz en vivo'), detalle: trMarca('Háblale y te contesta con voz (Mac, con tu llave de Gemini)'), ajustes: trMarcas(['Voz en vivo', 'Oye Nuri', 'Llave de Gemini', 'Gemini', 'Hablar', 'Nombre para despertar', 'Código de la voz en vivo']) },
   // Sin filtro del alumno (v0.2.23, 4 nov 2026): SU llave de abliteration.ai para DeepSeek V4.1 Flash abliterated.
   { id: 'sinfiltro', nombre: trMarca('Sin filtro'), detalle: trMarca('DeepSeek abliterated con tu llave de abliteration.ai'), ajustes: trMarcas(['Sin filtro', 'Modelo sin filtro', 'DeepSeek abliterated', 'Abliterated', 'abliteration.ai', 'Llave de abliteration.ai', 'No es Claude']) },
   // Seguridad del alumno (12 oct 2026): freno general, bitácora, carpetas abiertas y tope de gasto.

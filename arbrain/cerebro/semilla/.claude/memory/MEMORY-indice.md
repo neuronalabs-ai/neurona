@@ -1,4 +1,4 @@
-# Memoria de Levy: índice completo (no se importa)
+# Memoria de Nuri: índice completo (no se importa)
 
 > Este archivo NO se carga en el contexto. El gancho `.claude/hooks/memory-recall.py` compara cada mensaje del
 > dueño con los disparadores (`**T:**`) y trae solo las líneas que coinciden. Búsqueda manual: grep aquí y en

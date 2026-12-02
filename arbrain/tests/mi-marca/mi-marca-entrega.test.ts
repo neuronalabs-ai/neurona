@@ -146,20 +146,20 @@ test('manifiesto del teléfono: nombre, asistente y logo del dueño; sin marca, 
   assert.equal(c.m.short_name, 'Neurona')
   assert.equal(JSON.stringify(c.m).includes('Arbrain'), false)
   assert.equal(JSON.stringify(c.m).includes('Levy'), false)
-  assert.equal(c.m.shortcuts[0].name, 'Hablar con tu asistente')
+  assert.equal(c.m.shortcuts[0].name, 'Hablar con Nuri')
   assert.deepEqual(c.m.icons.map((i: { src: string }) => i.src), ['/neurona/icon-192.png', '/neurona/icon-512.png', '/neurona/icon-512-maskable.png'])
   assert.ok(c.m.icons.every((i: { src: string }) => existsSync(new URL(`../../public${i.src}`, import.meta.url))), 'los iconos de Neurona existen')
 })
 
 // Capa Neurona (A5): sin marca del dueño, la ventana, el manifiesto y los avisos salen como Neurona; lo del dueño gana.
-test('marca de fábrica: Neurona y «tu asistente» en lo que falte, nunca encima de lo del dueño', () => {
-  assert.deepEqual(conFabrica(null), { nombre: 'Neurona', logo: '/neurona/icon-512.png', asistente: 'tu asistente', avatar: '/neurona/icon-512.png' })
-  assert.deepEqual(conFabrica({ nombre: null, logo: null }), { nombre: 'Neurona', logo: '/neurona/icon-512.png', asistente: 'tu asistente', avatar: '/neurona/icon-512.png' })
+test('marca de fábrica: Neurona y Nuri en lo que falte, nunca encima de lo del dueño', () => {
+  assert.deepEqual(conFabrica(null), { nombre: 'Neurona', logo: '/neurona/icon-512.png', asistente: 'Nuri', avatar: '/neurona/icon-512.png' })
+  assert.deepEqual(conFabrica({ nombre: null, logo: null }), { nombre: 'Neurona', logo: '/neurona/icon-512.png', asistente: 'Nuri', avatar: '/neurona/icon-512.png' })
   assert.equal(conFabrica<{ nombre: string | null; logo: string | null; avatar?: string }>({ nombre: 'Casa Coral', logo: '/api/mi-marca/logo?v=1' }).avatar, '/api/mi-marca/logo?v=1', 'sin foto propia, la cara es su logo')
   const propia = { nombre: 'Casa Coral', logo: '/api/mi-marca/logo?v=1', asistente: 'Coral', avatar: 'data:x' }
   assert.deepEqual(conFabrica(propia), propia)
   const m = conFabrica(null)
-  assert.equal(conNombres('Habla con Levy en tu Arbrain', m), 'Habla con tu asistente en tu Neurona')
+  assert.equal(conNombres('Habla con Levy en tu Arbrain', m), 'Habla con Nuri en tu Neurona')
   assert.equal(conNombres('Arbrain no pudo encenderse', m), 'Neurona no pudo encenderse')
   assert.equal(tituloConMarca('Chat · Arbrain', m.nombre, m.asistente), 'Chat · Neurona')
   assert.equal(tituloConMarca('Tu Arbrain', m.nombre, m.asistente), 'Neurona')

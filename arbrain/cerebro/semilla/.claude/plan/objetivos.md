@@ -13,7 +13,7 @@
     * nota libre           nota
 
   Lo lee `now-snapshot.py` para llenar «Hitos» de now.md, y la vista Objetivos de Arbrain.
-  Levy lo edita directo cuando le pides planear; tú lo editas aquí o en la app.
+  Nuri lo edita directo cuando le pides planear; tú lo editas aquí o en la app.
   La app puede agregar al final un bloque de registro (arbrain-objectives-v1): no lo edites a mano.
 
   Ejemplo:
@@ -31,4 +31,4 @@
 
 # Objetivos
 
-_(Vacío. Dile a Levy «planeemos el mes» y lo llenan juntos.)_
+_(Vacío. Dile a Nuri «planeemos el mes» y lo llenan juntos.)_

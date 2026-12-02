@@ -1,7 +1,7 @@
 # Memory Compiler — Schema & Rules
 
 > Este archivo define como el memory compiler transforma conversaciones en conocimiento estructurado.
-> Inspirado en LLM Knowledge Bases de Karpathy, adaptado al Arbrain de su dueño.
+> Inspirado en LLM Knowledge Bases de Karpathy, adaptado al Neurona de su dueño.
 
 ## Architecture
 
@@ -147,9 +147,9 @@ The synthesized answer with citations.
 - 2+ related concept links via [[wikilinks]]
 - Source citations to [[daily/YYYY-MM-DD]]
 
-## Context: Arbrain
+## Context: Neurona
 
-This knowledge base serves the owner of this Arbrain installation. The domains are
+This knowledge base serves the owner of this Neurona installation. The domains are
 whatever the owner talks about (personal, business, technical, strategic); the compiler
 discovers them from the conversations instead of assuming them.
 

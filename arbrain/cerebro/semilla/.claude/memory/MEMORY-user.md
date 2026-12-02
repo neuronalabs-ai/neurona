@@ -1,6 +1,6 @@
 # Quién es el dueño de este cerebro
 
-_Vacío. Levy lo llena en las primeras conversaciones; el dueño lo corrige cuando quiera._
+_Vacío. Nuri lo llena en las primeras conversaciones; el dueño lo corrige cuando quiera._
 
 Preguntas guía (una a la vez, sin interrogatorio):
 

@@ -92,7 +92,7 @@ export function SeccionVozEnVivo() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Mic className="size-4 text-brand-ink" aria-hidden /> {tr('Voz en vivo')}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted">{tr('Dices «Oye {nombre}» y tu asistente te contesta con voz. Lo interrumpes cuando quieras y cuelga solo cuando dejas de hablar. Viene apagada: mientras esté apagada no corre nada ni se usa el micrófono.', { nombre: estado?.nombre ?? 'Neurona' })}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">{tr('Dices «Oye {nombre}» y tu asistente te contesta con voz. Lo interrumpes cuando quieras y cuelga solo cuando dejas de hablar. Viene apagada: mientras esté apagada no corre nada ni se usa el micrófono.', { nombre: estado?.nombre ?? 'Nuri' })}</p>
           </div>
           <Interruptor activo={!!estado?.encendida} etiqueta={tr('Voz en vivo')} disabled={!!ocupado || !estado} onCambio={(a) => void accion('ajustes', { encendida: a })} />
         </div>

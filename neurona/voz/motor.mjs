@@ -28,10 +28,11 @@ export const LLAVE_VOZ = 'GEMINI_API_KEY'
 /** Repo abierto del módulo (AGPL-3.0). La app enlaza al commit exacto (src/lib/voz/modulo.ts). */
 export const REPO_MODULO = 'neuronalabs-ai/neurona-voz'
 /**
- * Nombre para despertar por defecto del cliente: «Neurona» (Fable, pre-mortem M2: 7 letras, sin el problema de los nombres
- * cortos). Cada persona lo cambia en Ajustes › Esta computadora › Voz en vivo.
+ * Nombre para despertar por defecto del cliente: «Nuri» («Oye Nuri» / «Hey Nuri»), el nombre de fábrica del asistente
+ * (decisión del 2-dic 16:49; manda sobre «Neurona» del pre-mortem M2). Cada persona lo cambia en Ajustes › Esta
+ * computadora › Voz en vivo.
  */
-export const NOMBRE_POR_DEFECTO = 'Neurona'
+export const NOMBRE_POR_DEFECTO = 'Nuri'
 /** Voces de Gemini Live que ofrece Ajustes (vacío = la de Gemini por defecto). */
 export const VOCES = ['', 'Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr']
 export const SILENCIO_S = 40

@@ -5,8 +5,8 @@
  * avisos salen como Neurona y no con los nombres del autor. Lo que el dueño ponga en `mi-marca/` siempre gana.
  * Vive aparte de `lib/mi-marca.ts` (del autor) para no cambiar lo que esa función devuelve ni sus pruebas.
  */
-/** El sistema se llama Neurona; el asistente, hasta que el dueño le ponga nombre, «tu asistente». */
-export const MARCA_DE_FABRICA = { nombre: 'Neurona', asistente: 'tu asistente' } as const
+/** El sistema se llama Neurona; el asistente, hasta que el dueño le ponga otro nombre, Nuri. */
+export const MARCA_DE_FABRICA = { nombre: 'Neurona', asistente: 'Nuri' } as const
 
 /** El logo de Neurona Labs (public/neurona/). También es la cara del asistente: el retrato del autor no se licencia. */
 export const LOGO_DE_FABRICA = '/neurona/icon-512.png'

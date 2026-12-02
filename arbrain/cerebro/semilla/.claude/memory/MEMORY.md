@@ -1,4 +1,4 @@
-# Memoria de Levy: esencia
+# Memoria de Nuri: esencia
 
 _Vacía a propósito. Este es el cerebro de su dueño y se llena conversando._
 
@@ -8,7 +8,7 @@ las reglas que nunca deben olvidarse. Todo lo demás vive en archivos de `user/`
 
 ## Quién es
 
-_(Levy lo escribe tras las primeras conversaciones, en dos o tres líneas: a qué se dedica, qué persigue, cómo
+_(Nuri lo escribe tras las primeras conversaciones, en dos o tres líneas: a qué se dedica, qué persigue, cómo
 prefiere trabajar. El detalle va en `MEMORY-user.md`.)_
 
 ## Reglas vivas

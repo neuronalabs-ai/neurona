@@ -6,5 +6,5 @@ casillas, tu siguiente paso, el siguiente hito y tu lección actual, cuando cone
 Privacidad › «Conectar con arbrain.ai». Se actualiza cada mañana mientras esta primera línea siga intacta; si lo editas
 tú, ya no se toca.
 
-Para Levy: sin camino no adivines el día ni las casillas. Si el dueño pregunta «¿qué sigo?» o «¿en qué voy?», usa el
+Para Nuri: sin camino no adivines el día ni las casillas. Si el dueño pregunta «¿qué sigo?» o «¿en qué voy?», usa el
 mapa de `.claude/skills/bajar-a-tierra/references/mi-camino.md` y pregúntale en qué va.

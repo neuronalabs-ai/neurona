@@ -1,13 +1,13 @@
 <!-- arbrain:retrato pendiente -->
 # Retrato del dueño
 
-_Pendiente. Levy lo llena contigo en las primeras conversaciones y lo mantiene al día; tú lo corriges cuando quieras._
+_Pendiente. Nuri lo llena contigo en las primeras conversaciones y lo mantiene al día; tú lo corriges cuando quieras._
 
-> Para Levy: este retrato existe para que respondas y decidas como el dueño lo haría aunque su mensaje no nombre el
+> Para Nuri: este retrato existe para que respondas y decidas como el dueño lo haría aunque su mensaje no nombre el
 > tema. Describe, no ordena. Se carga en cada conversación: máximo unas 60 líneas (unos 6,000 caracteres); el detalle
 > va en `user/`, `project/` y `feedback/` y aquí solo queda la línea con su enlace. Llénalo con su expediente
 > (`user/expediente.md`, `project/meta-90-dias.md`) y con lo que te diga; lo que pongas entre «» tiene que ser textual
-> suyo, y lo que sea lectura tuya se marca «(Levy)». Nunca inventes una frase, una cifra o una fecha. Si una fuente
+> suyo, y lo que sea lectura tuya se marca «(Nuri)». Nunca inventes una frase, una cifra o una fecha. Si una fuente
 > cambia, manda la fuente y corriges aquí. Cuando llenes una sección, borra su texto de guía en cursiva.
 > Si conecta su cerebro con arbrain.ai, Arbrain siembra aquí un borrador con su expediente mientras nadie haya
 > escrito en él; cómo revisarlo con él: `arbrain/cerebro/manuales/retrato.md`.
@@ -28,7 +28,7 @@ trae, enlázalo en vez de copiarla.)_
 _(Sus reglas para decidir: qué filtra primero, qué le pesa, cuándo decide mejor. Una línea por regla, con su frase si
 la tiene.)_
 
-## Qué odia que Levy haga
+## Qué odia que Nuri haga
 _(Las correcciones que te hizo y no quiere repetir, cada una con su fecha y su enlace a `feedback/`.)_
 
 ## Lo firmado

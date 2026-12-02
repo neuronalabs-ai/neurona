@@ -6,7 +6,7 @@
 > la fuente y se regenera._
 
 ## Hitos
-- **Mes:** _(sin objetivo del mes; pídeselo a Levy o escríbelo en Objetivos)_
+- **Mes:** _(sin objetivo del mes; pídeselo a Nuri o escríbelo en Objetivos)_
 - **Semana:** _(sin foco de la semana)_
 - **Hoy:** _(sin objetivo del día)_
 
