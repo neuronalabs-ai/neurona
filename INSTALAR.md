@@ -57,7 +57,7 @@ pide ayuda la persona si algo no sale, o se lo manda a quien le entregó su Neur
 ## Reglas que no se rompen
 
 - **Lo suyo no se borra ni se pisa.** Antes de tocar algo que ya existe, lo respaldas («Lo que ya tenía»). Copias, no
-  mueves (la única excepción es «Desinstalar», que mueve lo de Neurona a `~/Arbrain-respaldos` si la persona lo pidió).
+  mueves (la única excepción es «Desinstalar», que mueve lo de Neurona a `~/Neurona-respaldos` si la persona lo pidió).
   Prohibido: `rm -rf` fuera de `~/.arbrain` y de carpetas temporales que tú creaste, `git reset --hard`,
   `git push --force`, `git clean`, `git stash drop`, y sobrescribir un archivo suyo sin enseñarle la diferencia.
 - **Llaves fuera de tu vista.** Nunca pidas, leas, escribas ni muestres contraseñas, llaves, tokens o códigos, ni el
@@ -301,8 +301,8 @@ mande a quien le entregó su Neurona.
 ## Desinstalar
 
 Solo si la persona lo pidió («desinstala Neurona», «quítala», «quiero instalarla desde cero»). No borra nada: mueve
-Neurona, sus datos (conversaciones, lienzos, contraseña y llaves), la app y sus accesos a
-`~/Arbrain-respaldos/<fecha>-desinstalado/`. Node, Python, Git y Claude Code se quedan.
+Neurona, sus datos (conversaciones, lienzos, contraseña y llaves), la app, Neurona Manos, Neurona Voz y el servicio que
+arranca con la Mac a `~/Neurona-respaldos/<fecha>-desinstalado/`. Node, Python, Git y Claude Code se quedan.
 
 Dile en una línea qué vas a hacer y hazlo (no hace falta otra confirmación: ya lo pidió). Corre desde su carpeta
 personal, no desde `~/Arbrain`. Si a su copia le falta el desinstalador, el bloque lo toma de la última versión
@@ -324,7 +324,8 @@ if [ -n "$D" ]; then bash "$D"; else echo "DESINSTALAR_FALTA no pude verificar e
 ```
 
 - `DESINSTALADO <respaldo>`: dile que Neurona quedó desinstalada, que todo lo suyo está guardado en esa carpeta y que,
-  si quiere volver a instalarla, pegue el mensaje de instalación. Si pidió reinstalar desde cero, empieza este guion
+  si quiere volver a instalarla, pegue el mensaje de instalación. Si no va a reinstalar, recuérdale en una línea que sus
+  llaves siguen vivas en sus cuentas (OpenRouter, Gemini) y que puede borrarlas él ahí. Si pidió reinstalar desde cero, empieza este guion
   desde el PASO 0 en el mismo turno.
 - `DESINSTALAR_FALTA <motivo>`: dile el motivo con sus palabras (casi siempre, cerrar una ventana que tiene abierta la
   carpeta) y vuelve a correrlo cuando diga «listo».

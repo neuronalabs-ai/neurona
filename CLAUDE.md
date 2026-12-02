@@ -98,7 +98,7 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 | «Cambia mis colores, mi logo o el nombre» | Solo en `mi-marca/` (`tema.css`, `logo.png`, `marca.json`), nunca en archivos del autor: ni compila ni choca. `docs/PERSONALIZAR.md` |
 | Cambiar su Neurona (skills propias, código) sin romper las actualizaciones; «cirujano del cerebro» | `arbrain/cerebro/manuales/cirujano-del-cerebro.md` |
 | Instalar o abrir la app de escritorio («instala la app de Neurona», «abre Neurona») | `cd arbrain && node scripts/escritorio.mjs instalar` (verifica firma y huella y la abre; si ya hay otra app «Neurona», pregunta antes de usar `--reemplazar-app-vieja`) |
-| Desinstalar Neurona o reinstalarla desde cero («desinstala Neurona», «instálalo desde cero») | Sección «Desinstalar» de `INSTALAR.md`: `cd ~ && bash ~/Arbrain/arbrain/scripts/instalar/desinstalar.sh` (mueve todo a `~/Arbrain-respaldos`, no borra nada); para reinstalar, el prompt de instalación desde su carpeta personal |
+| Desinstalar Neurona o reinstalarla desde cero («desinstala Neurona», «instálalo desde cero») | Sección «Desinstalar» de `INSTALAR.md`: `cd ~ && bash ~/Arbrain/arbrain/scripts/instalar/desinstalar.sh` (mueve todo, también Neurona Manos y Neurona Voz, a `~/Neurona-respaldos`, no borra nada); para reinstalar, el prompt de instalación desde su carpeta personal |
 | Cambiar tu mentor o tu tono («háblame como X») | `arbrain/cerebro/manuales/estratega.md` |
 | Recordar, guardar o consultar memoria («recuerda esto», «qué sabes de») | `memory-manager` (cómo funciona: `arbrain/cerebro/manuales/memoria.md`) |
 | Buscar en lo aprendido de conversaciones pasadas («qué decidimos», «qué hablamos») | `knowledge-search` |
