@@ -11,11 +11,11 @@ const fuente = (r: string) => readFileSync(new URL(`../../${r}`, import.meta.url
 const huella = () => createHash('sha256').update(`${VERSION_TEXTOS}\n${DOCUMENTOS_LEGALES.map(d => `${d.titulo}\n${d.resumen}\n${d.cuerpo}`).join('\n\n')}`).digest('hex')
 
 test('la huella de los textos está fijada a su versión: cambiar una palabra exige subir VERSION_TEXTOS', () => {
-  assert.equal(VERSION_TEXTOS, 'neurona-prueba-2026-11-17')
-  assert.equal(huella(), 'd2b0d83ad9156c2df78cbcd5d10f15c90a7cbf3e5c85ecb351cf110e1350b24c', 'cambiaste un texto legal: sube VERSION_TEXTOS y actualiza esta huella')
+  assert.equal(VERSION_TEXTOS, 'neurona-local-prueba-2026-12-02')
+  assert.equal(huella(), 'ddac78fd471d3684fcc4d3719a27b04df676a715241848b658b4dcef87e6de5e', 'cambiaste un texto legal: sube VERSION_TEXTOS y actualiza esta huella')
 })
 
-// Capa de entrega (17 nov 2026): los textos son los de Neurona Labs, en versión de prueba y sin abogado todavía.
+// Capa Neurona (A5, 2 dic 2026): los textos son los de Neurona Labs para la Neurona LOCAL, en versión de prueba y sin abogado todavía.
 test('versión de prueba dicha en cada documento, sin huecos [COMPLETAR] ni aviso amarillo, y sin nombres del autor de la fuente', () => {
   assert.match(AVISO_VERSION, /^Versión de prueba /)
   for (const d of DOCUMENTOS_LEGALES) {
@@ -34,18 +34,18 @@ test('versión de prueba dicha en cada documento, sin huecos [COMPLETAR] ni avis
 test('aviso de privacidad: los seis elementos del art. 15 LFPDPPP', () => {
   const c = PRIVACIDAD.cuerpo
   assert.ok(c.includes(`${RESPONSABLE.nombre}${RESPONSABLE.domicilio ? `, con domicilio en ${RESPONSABLE.domicilio}` : ''} («Neurona Labs», «nosotros»), es responsable`), 'I. identidad y domicilio del responsable')
-  assert.match(c, /## Los datos de tu cuenta\n- tu nombre, tu correo/, 'II. datos')
+  assert.match(c, /## Lo que sí nos llega\nNada automático/, 'II. datos')
   assert.match(c, /## Datos sensibles\nNo te pedimos datos sensibles/, 'II. sensibles identificados')
   assert.match(c, /Finalidades necesarias: [^\n]+\n\nFinalidades secundarias: ninguna/, 'III. finalidades')
   assert.match(c, /## Cómo limitar su uso/, 'IV. limitar uso o divulgación')
   assert.match(c, /20 días hábiles[^\n]+15 días hábiles[^\n]+Es gratis/, 'V. derechos ARCO (arts. 31 y 34)')
   assert.match(c, /## Cambios a este aviso\nSi cambia, te mostramos la versión nueva/, 'VI. cambios')
   assert.match(c, /No transferimos tus datos a terceros/, 'art. 35')
-  // Cerebro alojado: quién guarda qué, y que el contenido no se lee.
-  assert.match(c, /Somos encargados de lo que tú guardas en tu cerebro/)
-  assert.match(c, /está fuera de México/)
-  assert.match(c, /Vemos el estado de tu cerebro, no su contenido/)
-  assert.match(c, /sin tu permiso expreso para una ayuda concreta, y cada entrada queda anotada/)
+  // Neurona local: todo se queda en su computadora; nada del alojado (servidor nuestro, respaldos nuestros, cuenta).
+  assert.match(c, /Tu Neurona corre en tu computadora/)
+  assert.match(c, /no hay una puerta de Neurona Labs a tu computadora/)
+  assert.match(c, /GitHub recibe la dirección IP/)
+  for (const d of DOCUMENTOS_LEGALES) assert.ok(!/nuestro servidor|alojad|Somos encargados|darte de alta|tu plan tiene costo/i.test(d.cuerpo), `${d.id}: texto del cerebro alojado`)
   if (RESPONSABLE.correo) assert.ok(c.includes(RESPONSABLE.correo), 'V. correo para derechos')
 })
 
@@ -57,5 +57,5 @@ test('términos y licencia: sin exención de dolo, sin tribunal inventado y sin 
   assert.ok(!/registrad[ao]|IMPI/.test(LICENCIA.cuerpo), 'LFPPI art. 386-XVI: no decir «registrada» sin registro')
   // Apache-2.0, sección 4: la licencia, los avisos y la lista de archivos cambiados viajan con el sistema.
   assert.match(LICENCIA.cuerpo, /Apache License 2\.0/)
-  assert.match(LICENCIA.cuerpo, /archivo LICENSE\.txt, archivo NOTICE y lista de archivos modificados/)
+  assert.match(LICENCIA.cuerpo, /archivo LICENSE, archivo NOTICE y el historial del repositorio/)
 })
