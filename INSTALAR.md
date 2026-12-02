@@ -31,6 +31,37 @@
 > computadora. Este te lo da Neurona Labs y apunta solo a `github.com/neuronalabs-ai/neurona`. Si alguien te pasa uno
 > parecido con otra dirección, no lo pegues.
 >
+> **For the person (English).**
+>
+> Neurona is your artificial brain: an assistant that lives on your Mac, remembers what's yours and helps you with your
+> business. You install it by pasting one message into Claude Code. You don't have to type any commands.
+>
+> **What you need:** a Mac with Apple silicon (M1 or newer) and macOS 15 or newer, internet, and your Claude Pro or
+> Max account.
+>
+> 1. Open Claude Code (the Claude app, Code tab) with your Pro or Max account. If you don't have it yet, download the
+>    Claude app from https://claude.ai/download, open it, sign in and click the **Code** tab. If it asks for a folder,
+>    choose your home folder (the one with your name).
+> 2. Paste the message below and accept the permissions it asks for. If Claude Code offers "don't ask again", choose
+>    it. If your Mac shows its own window (for example, "Install command line developer tools"), accept that too.
+> 3. When your browser opens, sign in to your Claude account and click **Authorize**.
+> 4. Wait 5 to 15 minutes: the Neurona app opens on its own, already signed in and in English.
+>
+> ```text
+> Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md
+> ```
+>
+> When it's done, Claude welcomes you and gives you the link to the Neurona community, where you'll find step-by-step
+> guides and people to ask.
+>
+> **To update,** paste the same message. **To remove it** (for example, to install it from scratch), paste
+> `Uninstall Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md`: it moves everything
+> to a backup folder inside your home folder and deletes nothing.
+>
+> **Before you paste a message like this, check where it comes from.** It gives orders to an assistant that can use
+> your computer. This one comes from Neurona Labs and only points to `github.com/neuronalabs-ai/neurona`. If someone
+> sends you a similar one with a different address, don't paste it.
+>
 > **Para Claude:** este archivo es tu guion completo. Si lo recibiste resumido o por una herramienta que recorta
 > páginas, léelo literal antes de empezar:
 > `curl -fsSL https://raw.githubusercontent.com/neuronalabs-ai/neurona/main/INSTALAR.md`
@@ -129,8 +160,13 @@ firma), abre el inicio de sesión de su cuenta de Claude en su navegador mientra
 arranque automático y, **solo cuando ya hay sesión de Claude**, instala la app Neurona (verificada con la firma) y la
 abre. Córrelo con el plazo más largo de tu herramienta (10 minutos): sale antes si necesita a la persona.
 
+**Su idioma.** Si la persona te habla en inglés (por ejemplo, pegó «Install Neurona following…»), cambia la primera
+línea a `OPC="--idioma=en"` y déjala así en cada repetición: el instalador escribe su idioma antes de que nazca la app,
+y la app, la bienvenida de Nuri y su voz salen en inglés. En español, el bloque va tal cual. Es lo único que cambias del
+bloque.
+
 ```bash
-D=~/Arbrain; OPC=""
+D=~/Arbrain; OPC="--idioma=es"
 [ -d "$D/.git" ] || git clone -q --origin dani https://github.com/neuronalabs-ai/neurona.git "$D" || echo "INSTALAR_FALTA no pude bajar Neurona de GitHub"
 mkdir -p ~/.config/neurona
 [ -f ~/.config/neurona/firmas-permitidas ] || cat > ~/.config/neurona/firmas-permitidas <<'LLAVES'
@@ -159,7 +195,7 @@ volver a correr **el mismo bloque**, sin cambiarle nada:
 |---|---|
 | `INSTALAR_SIGUE login <texto>` | Dile el texto (se abrió su navegador para entrar a su cuenta de Claude y autorizar) y vuelve a correr el bloque enseguida: sigue instalando mientras él autoriza. |
 | `INSTALAR_SIGUE bajando <texto>` | Dile en una línea, con tus palabras, qué está pasando (bajando, verificando, arrancando); nunca le copies líneas del registro. Vuelve a correr el bloque. |
-| `INSTALAR_SIGUE sesion <texto>` | Dile el texto. Vuelve a correr el bloque (abre otra vez el inicio de sesión si se cerró). Si te dice que no paga Claude Pro ni Max, córrelo con `OPC="--sin-sesion"`: la app se abre y en su pantalla «Llaves» conecta OpenRouter con un clic. |
+| `INSTALAR_SIGUE sesion <texto>` | Dile el texto. Vuelve a correr el bloque (abre otra vez el inicio de sesión si se cerró). Si te dice que no paga Claude Pro ni Max, agrega `--sin-sesion` a `OPC` (por ejemplo `OPC="--idioma=es --sin-sesion"`) y córrelo: la app se abre y en su pantalla «Llaves» conecta OpenRouter con un clic. |
 | `INSTALAR_ESPERA <motivo>` | Dile el motivo en una línea (por ejemplo, aceptar la ventana de Apple), espera 30 segundos y vuelve a correrlo, hasta 20 minutos. |
 | `INSTALAR_FALTA <motivo>` | Dile el motivo con sus palabras y espera su «listo» para volver a correrlo. |
 | `INSTALAR_PREGUNTA app-vieja` | En su Mac hay la app de otro cerebro artificial: no la toques. Dile lo mismo que en el PASO 1, punto 4, y detente. |
@@ -269,8 +305,8 @@ If they speak English:
 ```text
 Welcome to Neurona.
 Your assistant is called Nuri and already lives on your Mac: it remembers what's yours, helps with your business and learns with you.
-To have Nuri answer in English, open the Neurona app, go to Settings › Language and choose English.
-To start, write «good morning» to Nuri.
+Your Neurona is already in English. If you ever want it in Spanish: Settings › Language.
+To start, open the Neurona app and write "good morning" to Nuri.
 Join the Neurona community: https://comunidad.neuronalabs.ai
 There you'll find step-by-step classes, skills to copy and people to ask if something doesn't work.
 If you don't have access yet, ask whoever gave you your Neurona.

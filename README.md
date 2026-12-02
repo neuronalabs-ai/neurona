@@ -16,6 +16,23 @@ Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/IN
 La guía para personas está en [GUIA-INSTALACION.md](GUIA-INSTALACION.md). Para actualizar, pega el mismo mensaje:
 cada versión va firmada y tu Mac la comprueba antes de cambiar nada.
 
+## In English
+
+**Your artificial brain, on your Mac.** Neurona remembers what's yours, helps you with your business and learns with
+you. Your assistant is called **Nuri** (you can rename it) and answers in English or Spanish. Everything that's yours
+(memory, skills, routines) is files on your computer, and it works with your own Claude account. You need a Mac with
+Apple silicon (M1 or newer), macOS 15 or newer, and Claude Pro or Max.
+
+Open Claude Code on your Mac and paste:
+
+```text
+Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md
+```
+
+Claude installs it in English and the Neurona app opens on its own, in English. Step by step for people: the
+"For the person (English)" block at the top of [INSTALAR.md](INSTALAR.md). To update, paste the same message: every
+version is signed and your Mac checks it before changing anything.
+
 ## De dónde sale
 
 Neurona es una edición de [Arbrain](https://github.com/arbrain-ai/arbrain) (licencia Apache-2.0), con marca, voz y
