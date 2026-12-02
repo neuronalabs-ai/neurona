@@ -98,7 +98,7 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 | «Cambia mis colores, mi logo o el nombre» | Solo en `mi-marca/` (`tema.css`, `logo.png`, `marca.json`), nunca en archivos del autor: ni compila ni choca. `docs/PERSONALIZAR.md` |
 | Cambiar su Neurona (skills propias, código) sin romper las actualizaciones; «cirujano del cerebro» | `arbrain/cerebro/manuales/cirujano-del-cerebro.md` |
 | Instalar o abrir la app de escritorio («instala la app de Neurona», «abre Neurona») | `cd arbrain && node scripts/escritorio.mjs instalar` (verifica firma y huella y la abre; si ya hay otra app «Neurona», pregunta antes de usar `--reemplazar-app-vieja`) |
-| Desinstalar Neurona o reinstalarla desde cero («desinstala Neurona», «instálalo desde cero») | Sección «Desinstalar» de `INSTALAR.md`: `cd ~ && bash ~/Arbrain/arbrain/scripts/instalar/desinstalar.sh` (mueve todo a `~/Arbrain-respaldos`, no borra nada); para reinstalar, el prompt de instalación desde su carpeta personal |
+| Desinstalar Neurona o reinstalarla desde cero («desinstala Neurona», «instálalo desde cero») | Sección «Desinstalar» de `INSTALAR.md`: `cd ~ && bash ~/Arbrain/arbrain/scripts/instalar/desinstalar.sh` (mueve todo, también Neurona Manos y Neurona Voz, a `~/Neurona-respaldos`, no borra nada); para reinstalar, el prompt de instalación desde su carpeta personal |
 | Cambiar tu mentor o tu tono («háblame como X») | `arbrain/cerebro/manuales/estratega.md` |
 | Recordar, guardar o consultar memoria («recuerda esto», «qué sabes de») | `memory-manager` (cómo funciona: `arbrain/cerebro/manuales/memoria.md`) |
 | Buscar en lo aprendido de conversaciones pasadas («qué decidimos», «qué hablamos») | `knowledge-search` |
@@ -120,7 +120,9 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 | Volver un proceso tu skill («crea una skill») | `skill-creator` |
 | Mejorar una skill con evaluaciones | `autoresearch` |
 | Operar o diagnosticar tu Neurona (app, memoria, panel, chat) | `artificial-brain` |
-| «Manda diagnóstico», algo falla y hay que pedir ayuda a soporte o a la comunidad (sin llaves) | `manda-diagnostico` |
+| Algo falla («no funciona», «me sale un error», «ayuda», «manda diagnóstico»): revisar juntos y, si no sale, su diagnóstico sin llaves para la comunidad (clase 10, opcional) | `diagnostico` (el bloque para pegar de una vez, sin pasar por la revisión: `manda-diagnostico`) |
+| Las clases de la comunidad («Nuri, clase N», «Nuri, class N», «¿qué clase sigue?», «¿qué clases me faltan?») | `clase` (la tabla única es su `clases.json`) |
+| Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación | `respaldo-github` |
 | Auditar el sistema: rutas rotas, duplicados, pendientes | `os-audit` |
 | Ver tu negocio como un sistema viable (Stafford Beer) | `sistema-viable` |
 

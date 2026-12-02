@@ -18,7 +18,12 @@ Dos condiciones para que corran (dilas una vez, cuando creen la primera):
 1. **La computadora encendida** a esa hora. Si estaba apagada, la rutina corre una vez en cuanto Arbrain vuelva a
    arrancar.
 2. **Con qué paga el modelo.** Si el chat corre con la suscripción de Claude (Pro o Max), las rutinas no corren solas:
-   la suscripción es para uso directo. Hace falta una llave (Ajustes › Llaves). La pestaña lo avisa arriba cuando aplica.
+   la suscripción es para uso directo. Hace falta una llave de **OpenRouter con tope de gasto**: en Ajustes › Llaves,
+   «Conectar con OpenRouter» (o pegarla él ahí, nunca en el chat), y en openrouter.ai › Keys ponerle un «Credit limit»
+   (por ejemplo US$5). La app le pregunta a OpenRouter por ese tope al arrancar y antes de cada rutina (una vez al día):
+   con tope, las rutinas corren por esa llave con un Claude ligero; sin tope, no corren y la pestaña lo dice arriba.
+   Si además tiene una llave de Anthropic, las rutinas prefieren la de OpenRouter con tope (es la que tiene techo). El
+   chat sigue con su suscripción: la llave de OpenRouter no lo cambia.
 
 ## Las rutinas «De Arbrain» (vienen en pausa)
 
@@ -109,4 +114,4 @@ palabras, no el JSON.
 | 409 | Ya hay 30 rutinas | Que el dueño borre alguna en la pestaña |
 | 401 o 403 | Falta el pase o esa acción es solo de la app | Usa `$ARBRAIN_PASE_AGENTE`; activar, pausar o borrar lo hace él en la pestaña |
 | No conecta | No estás dentro de la app Arbrain (por ejemplo, Claude Code en esta carpeta) | Las rutinas viven en la app: que la abra y te lo pida desde su chat, o que la cree él en Taller › Rutinas |
-| La rutina «falló» | La pestaña muestra «Qué pasó» | Léelo con él; si es la suscripción, ve a Ajustes › Llaves |
+| La rutina «falló» | La pestaña muestra «Qué pasó» | Léelo con él; si es la suscripción o falta el tope, ve a Ajustes › Llaves y a openrouter.ai › Keys |

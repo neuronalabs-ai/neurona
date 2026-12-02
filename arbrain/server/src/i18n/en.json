@@ -4138,6 +4138,7 @@
  "Las reglas que gobiernan siempre": "The rules that always apply",
  "Las reglas que gobiernan siempre, más {memory} (la esencia de mi memoria sobre ti) y {now} (tu agenda generada).": "The rules that always govern, plus {memory} (the essence of my memory about you) and {now} (your generated schedule).",
  "Las rutinas automáticas no corren con tu suscripción de Claude (es para tu uso directo). Para que corran solas, conecta una llave en Ajustes › Llaves.": "Automatic routines don't run on your Claude subscription (it's for your direct use). To make them run on their own, connect a key in Settings › Keys.",
+ "Tu llave de OpenRouter no tiene tope de gasto, y sin tope las rutinas no corren solas. En openrouter.ai › Keys ponle un «Credit limit» (por ejemplo US$5) y vuelve a intentarlo.": "Your OpenRouter key has no spending cap, and without a cap routines don't run on their own. In openrouter.ai › Keys give it a «Credit limit» (for example US$5) and try again.",
  "Las sesiones nativas requieren acceso del propietario.": "Native sessions require owner access.",
  "Las sesiones que abren los cron jobs y procesos de fondo": "Sessions opened by cron jobs and background processes",
  "las skills": "the skills",

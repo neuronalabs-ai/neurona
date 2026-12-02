@@ -1,0 +1,542 @@
+{
+  "_porque": "Una sola tabla para la skill «clase» y para el cargador del curso «Beta Neurona» (conserje/beta). Número, títulos en los dos idiomas, qué abre Nuri dentro de la Neurona, cómo se comprueba «terminado» y si es opcional. Si cambia aquí, cambia en los dos lados.",
+  "version": 1,
+  "comunidad": {
+    "curso_es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001",
+    "curso_en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001",
+    "leccion_es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b00{10+n}",
+    "leccion_en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e00{10+n}",
+    "soporte": "https://comunidad.neuronalabs.ai",
+    "_nota": "leccion_*: el número de lección del cargador (bin/beta-neurona.mjs › NUMEROS.leccion: b00{10+n} en español, e00{10+n} en inglés). Verificado contra la carga del 2-dic (evidencia/2dic-lecciones-beta/cargar.json). soporte: el canal «Soporte Beta» todavía no existe; mientras tanto, la comunidad."
+  },
+  "estados": {
+    "lista": "Nuri ya puede guiarla de punta a punta en esta versión.",
+    "pronto": "La pieza todavía no está terminada en esta versión: Nuri no improvisa pasos, dice que llega pronto y ofrece avisar."
+  },
+  "clases": [
+    {
+      "n": 1,
+      "titulo": {
+        "es": "Instala tu Neurona",
+        "en": "Install your Neurona"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "INSTALAR.md (lo corre Claude Code antes de que exista Nuri)"
+      ],
+      "temas": {
+        "es": [
+          "instalar",
+          "instalación"
+        ],
+        "en": [
+          "install",
+          "setup"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "auto",
+          "id": "neurona-instalada"
+        },
+        {
+          "tipo": "pregunta",
+          "es": "¿La ventana dice «Neurona» arriba y en ningún lado ves otro nombre de programa?",
+          "en": "Does the window say «Neurona» at the top, with no other program name anywhere?"
+        },
+        {
+          "tipo": "prueba",
+          "es": "Pregúntame «¿qué sabes de mí?» y revisamos juntos la respuesta.",
+          "en": "Ask me «what do you know about me?» and we check the answer together."
+        }
+      ],
+      "nota": {
+        "es": "Esta clase la hace Claude Code, antes de que yo exista. Si ya me estás leyendo, solo la comprobamos.",
+        "en": "Claude Code runs this class before I exist. If you are reading me, we only check it."
+      }
+    },
+    {
+      "n": 2,
+      "titulo": {
+        "es": "Conoce a Nuri",
+        "en": "Meet Nuri"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "skill tour-bienvenida",
+        "manual retrato.md",
+        "manual memoria.md",
+        "manual estratega.md",
+        "primer encuentro de CLAUDE.md"
+      ],
+      "temas": {
+        "es": [
+          "el tour",
+          "el recorrido",
+          "conocerte",
+          "qué sabes de mí",
+          "mi retrato"
+        ],
+        "en": [
+          "the tour",
+          "get to know you",
+          "what do you know about me",
+          "my portrait"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "auto",
+          "id": "retrato"
+        },
+        {
+          "tipo": "auto",
+          "id": "tour"
+        },
+        {
+          "tipo": "prueba",
+          "es": "Pregúntame «¿qué sabes de mí?»: tengo que decirte 3 datos tuyos correctos.",
+          "en": "Ask me «what do you know about me?»: I must tell you 3 correct facts about you."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "titulo": {
+        "es": "Tu Claude conectado",
+        "en": "Your Claude connected"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "los pasos de esta ficha (el manual «Tu cuenta de Claude» está por escribir)"
+      ],
+      "temas": {
+        "es": [
+          "mi plan de claude",
+          "límite",
+          "volver a autorizar",
+          "se desconectó claude"
+        ],
+        "en": [
+          "my claude plan",
+          "usage limit",
+          "reauthorize",
+          "claude disconnected"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "pregunta",
+          "es": "En Ajustes › Llaves, ¿la tarjeta «Mi Claude Code» dice «En uso» y «Probar conexión» pasa?",
+          "en": "In Settings › Keys, does the «My Claude Code» card say «In use» and does «Test connection» pass?"
+        },
+        {
+          "tipo": "prueba",
+          "es": "Escríbeme «hola» y te contesto.",
+          "en": "Write me «hello» and I answer."
+        },
+        {
+          "tipo": "pregunta",
+          "es": "Dime con tus palabras dónde vuelves a entrar si un día se desconecta.",
+          "en": "Tell me in your own words where you sign in again if it ever disconnects."
+        }
+      ],
+      "pasos": {
+        "es": [
+          "En Ajustes › Llaves, la tarjeta «Mi Claude Code» debe decir «En uso».",
+          "En esa tarjeta, que toque «Probar conexión»: en unos segundos dice que su Claude respondió.",
+          "Si se desconecta: en la misma tarjeta aparece «Iniciar sesión con Claude»; lo toca, entra a su cuenta en el navegador y autoriza. No copia ni pega nada.",
+          "El límite de su plan: si lo alcanza, el chat se lo dice y vuelve a funcionar cuando se renueva (normalmente en pocas horas). No cobra de más. Si le pasa seguido, puede subir su plan en claude.ai."
+        ],
+        "en": [
+          "In Settings › Keys, the «My Claude Code» card must say «In use».",
+          "On that card, they tap «Test connection»: in a few seconds it says their Claude answered.",
+          "If it disconnects: on the same card, «Sign in with Claude» appears; they tap it, sign in in the browser and authorize. Nothing to copy or paste.",
+          "Their plan's limit: if they reach it, the chat says so and it works again when it renews (usually within a few hours). No extra charge. If it happens often, they can upgrade at claude.ai."
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "titulo": {
+        "es": "Manos y ojos",
+        "en": "Hands and eyes"
+      },
+      "estado": "pronto",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "manual computer-use.md (con el parche de manos ya compiladas)",
+        "app «Neurona Manos»"
+      ],
+      "temas": {
+        "es": [
+          "manos",
+          "usa mi computadora",
+          "abre una app",
+          "accesibilidad",
+          "grabación de pantalla"
+        ],
+        "en": [
+          "hands",
+          "use my computer",
+          "open an app",
+          "accessibility",
+          "screen recording"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "auto",
+          "id": "manos-app"
+        },
+        {
+          "tipo": "pregunta",
+          "es": "En Ajustes, el diagnóstico de manos ¿dice «Accesibilidad OK · Grabación de pantalla OK»?",
+          "en": "In Settings, does the hands check say «Accessibility OK · Screen Recording OK»?"
+        },
+        {
+          "tipo": "prueba",
+          "es": "Ahora abro Notas y escribo «hola». Dime si lo ves.",
+          "en": "Now I open Notes and type «hello». Tell me if you see it."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "titulo": {
+        "es": "Dale voz",
+        "en": "Give her a voice"
+      },
+      "estado": "pronto",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "skill voz-en-vivo"
+      ],
+      "temas": {
+        "es": [
+          "voz",
+          "háblame",
+          "quiero hablar contigo",
+          "llave de gemini",
+          "oye nuri"
+        ],
+        "en": [
+          "voice",
+          "talk to me",
+          "i want to talk to you",
+          "gemini key",
+          "hey nuri"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "pregunta",
+          "es": "En Ajustes › Esta computadora › Voz en vivo, ¿la línea de estado dice «Encendida y escuchando…»?",
+          "en": "In Settings › This computer › Live voice, does the status line say it is on and listening?"
+        },
+        {
+          "tipo": "prueba",
+          "es": "Di «Oye Nuri, ¿qué tengo hoy?» y espera mi respuesta hablada.",
+          "en": "Say «Hey Nuri, what do I have today?» and wait for my spoken answer."
+        },
+        {
+          "tipo": "prueba",
+          "es": "Interrúmpeme mientras hablo: tengo que callarme.",
+          "en": "Interrupt me while I talk: I must stop."
+        },
+        {
+          "tipo": "prueba",
+          "es": "Quédate en silencio: tengo que colgar sola.",
+          "en": "Stay silent: I must hang up by myself."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "titulo": {
+        "es": "Actualiza tu Neurona",
+        "en": "Update your Neurona"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "skill actualizar-arbrain (la de actualizar)"
+      ],
+      "temas": {
+        "es": [
+          "actualiza",
+          "versión nueva",
+          "qué versión tengo"
+        ],
+        "en": [
+          "update",
+          "new version",
+          "which version do i have"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "skill",
+          "id": "al-dia",
+          "es": "Corro «revisar» de la skill de actualizar: tiene que decir que ya está al día.",
+          "en": "I run «revisar» from the update skill: it must say you are up to date."
+        },
+        {
+          "tipo": "auto",
+          "id": "retrato"
+        },
+        {
+          "tipo": "prueba",
+          "es": "Te digo un dato tuyo de la clase 2, para ver que no olvidé nada.",
+          "en": "I tell you a fact about you from class 2, to show I forgot nothing."
+        },
+        {
+          "tipo": "pregunta",
+          "es": "Si ya tenías manos: ¿siguen en OK sin que hayas abierto Ajustes del Sistema?",
+          "en": "If you already had hands: are they still OK without opening System Settings?"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "titulo": {
+        "es": "Rutinas con tope",
+        "en": "Routines with a spending cap"
+      },
+      "estado": "pronto",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "manual rutinas.md (con el paso local de tope)"
+      ],
+      "temas": {
+        "es": [
+          "rutinas",
+          "tareas automáticas",
+          "openrouter",
+          "tope de gasto"
+        ],
+        "en": [
+          "routines",
+          "automatic tasks",
+          "openrouter",
+          "spending cap"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "auto",
+          "id": "tope-rutinas"
+        },
+        {
+          "tipo": "pregunta",
+          "es": "En OpenRouter, ¿tu llave muestra el tope de gasto que pusiste?",
+          "en": "In OpenRouter, does your key show the spending cap you set?"
+        },
+        {
+          "tipo": "pregunta",
+          "es": "En Taller › Rutinas, ¿ves la rutina de prueba como corrida?",
+          "en": "In Workshop › Routines, do you see the test routine as run?"
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "titulo": {
+        "es": "Tus cuentas: Google, correo y calendario",
+        "en": "Your accounts: Google, email and calendar"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "manual preparar-tu-computadora.md",
+        "manual google-calendar-gmail.md",
+        "manual calendario-icloud.md",
+        "manual now-sincronizado.md",
+        "skill google-workspace"
+      ],
+      "temas": {
+        "es": [
+          "gmail",
+          "calendario",
+          "correo",
+          "agenda",
+          "icloud",
+          "qué tengo hoy"
+        ],
+        "en": [
+          "gmail",
+          "calendar",
+          "email",
+          "icloud",
+          "what do i have today"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "prueba",
+          "es": "Pregúntame «¿qué tengo hoy?»: tengo que traer tus eventos reales.",
+          "en": "Ask me «what do I have today?»: I must bring your real events."
+        },
+        {
+          "tipo": "prueba",
+          "es": "Dejo un borrador de prueba en tu Gmail; dime si lo ves en Borradores.",
+          "en": "I leave a test draft in your Gmail; tell me if you see it in Drafts."
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "titulo": {
+        "es": "Respaldo en tu GitHub (opcional)",
+        "en": "Backup to your GitHub (optional)"
+      },
+      "estado": "lista",
+      "opcional": true,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "skill respaldo-github"
+      ],
+      "temas": {
+        "es": [
+          "respaldo",
+          "github",
+          "copia de seguridad",
+          "respalda"
+        ],
+        "en": [
+          "backup",
+          "github",
+          "back up"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "auto",
+          "id": "respaldo"
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "titulo": {
+        "es": "Si algo falla (opcional)",
+        "en": "If something fails (optional)"
+      },
+      "estado": "lista",
+      "opcional": true,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "skill diagnostico"
+      ],
+      "temas": {
+        "es": [
+          "algo falla",
+          "no funciona",
+          "error",
+          "ayuda",
+          "soporte",
+          "diagnóstico"
+        ],
+        "en": [
+          "something fails",
+          "not working",
+          "error",
+          "help",
+          "support",
+          "diagnostic"
+        ]
+      },
+      "comprobaciones": [
+        {
+          "tipo": "auto",
+          "id": "diagnostico"
+        },
+        {
+          "tipo": "pregunta",
+          "es": "¿Abriste el diagnóstico y lo leíste antes de mandarlo?",
+          "en": "Did you open the diagnostic and read it before sending it?"
+        },
+        {
+          "tipo": "pregunta",
+          "es": "¿Ya está publicado en la comunidad (lección «Si algo falla» o el canal de soporte)?",
+          "en": "Is it posted in the community (the «If something fails» lesson or the support channel)?"
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "titulo": {
+        "es": "Desinstalar o empezar de cero",
+        "en": "Uninstall or start from scratch"
+      },
+      "estado": "lista",
+      "opcional": true,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "abre": [
+        "INSTALAR.md › Desinstalar (lo corre Claude Code, no Nuri)"
+      ],
+      "temas": {
+        "es": [
+          "desinstalar",
+          "borrar neurona",
+          "empezar de cero"
+        ],
+        "en": [
+          "uninstall",
+          "remove neurona",
+          "start over"
+        ]
+      },
+      "comprobaciones": [],
+      "nota": {
+        "es": "Esta clase no la doy yo: se hace desde Claude Code, pegando la frase de la lección. Yo solo te doy el enlace.",
+        "en": "I don't run this class: it is done from Claude Code, pasting the sentence from the lesson. I only give you the link."
+      },
+      "sugerir": false
+    }
+  ]
+}

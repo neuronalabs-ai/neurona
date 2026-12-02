@@ -22,7 +22,7 @@ import { join } from 'node:path'
 import { esEdicionCliente } from '../edicion.js'
 import { NUNCA_EN_ENTORNO, RUTAS_CREDENCIALES_AJENAS, secreto } from './cofre.js'
 import { configurarProveedorClaude } from './proveedor.js'
-import { entornoSinApi, motorSuscripcion } from './suscripcion.js'
+import { entornoSinApi } from './suscripcion.js'
 
 export const MARCA_TOPE = 'nube-llave.json'
 /**
@@ -47,11 +47,13 @@ export function topeVerificado(configDir: string | undefined): number | null {
 }
 
 /**
- * ¿Las rutinas corren por la llave de OpenRouter con tope mientras el chat va con la suscripción? Solo en la edición
- * cliente, con el motor «Mi Claude Code», una llave de OpenRouter en el cofre y su tope verificado.
+ * ¿Las rutinas corren por la llave de OpenRouter con tope? Solo en la edición cliente, con una llave de OpenRouter en el
+ * cofre y su tope verificado (`nube.sh llave` en el servidor; cliente/rutinas-tope.ts en la computadora). Neurona
+ * (2 dic 2026): gana sobre cualquier otra vía, también sobre una llave de Anthropic del chat, porque es la única con
+ * techo de gasto comprobado; sin ella, el chat con la suscripción sigue sin correr rutinas y el de llave usa la suya.
  */
 export function rutinasConLlaveTope(env: NodeJS.ProcessEnv = process.env, llave: string | undefined = secreto('OPENROUTER_API_KEY')): boolean {
-  return esEdicionCliente(env) && motorSuscripcion(env) && !!llave?.trim() && topeVerificado(dirConfig(env)) !== null
+  return esEdicionCliente(env) && !!llave?.trim() && topeVerificado(dirConfig(env)) !== null
 }
 
 /**

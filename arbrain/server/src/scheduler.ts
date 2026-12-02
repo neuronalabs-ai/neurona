@@ -27,8 +27,9 @@ import { zonaDueno } from './zona.js'
 import { carpetaOriginal } from './dueno.js'
 import { faltaLlaveClaude, MENSAJE_FALTA_LLAVE } from './cliente/llaves.js'
 import { tr } from './i18n/tr.js'
-import { motorSuscripcion, MENSAJE_RUTINAS } from './cliente/suscripcion.js'
+import { motorSuscripcion } from './cliente/suscripcion.js'
 import { rutinasConLlaveTope } from './cliente/rutinas-llave.js'
+import { asegurarTopeRutinas, mensajeRutinasSinTope } from './cliente/rutinas-tope.js'
 import { MENSAJE_PAUSA, pausado } from './cliente/pausa.js'
 import { cercaEspejo, derivarEspejo } from './cliente/espejo.js'
 import { colaActiva, colaDelDaemon, DERIVAR_TRAS_MS, type ColaMemoria } from './cliente/cola-memoria.js'
@@ -163,7 +164,10 @@ export async function executeCronJob(task: ScheduledTask, opts?: { manual?: bool
     if (!rawScript && faltaLlaveClaude()) throw new Error(tr(MENSAJE_FALTA_LLAVE))
     // Motor «Mi Claude Code»: el plan de la persona es para su uso directo; las rutinas en segundo plano no lo gastan.
     // Salvo que haya una llave de OpenRouter con tope verificado (`nube.sh llave`): entonces la rutina va por ella.
-    if (!rawScript && motorSuscripcion() && !rutinasConLlaveTope()) throw new Error(tr(MENSAJE_RUTINAS))
+    // En la computadora nadie corre `nube.sh llave`: el daemon le pregunta a OpenRouter por el tope de la llave del cofre
+    // (si la marca falta o tiene más de un día) antes de decidir por dónde va la rutina (cliente/rutinas-tope.ts).
+    if (!rawScript && esEdicionCliente()) await asegurarTopeRutinas()
+    if (!rawScript && motorSuscripcion() && !rutinasConLlaveTope()) throw new Error(tr(mensajeRutinasSinTope()))
     if (esEdicionCliente() && pausado()) throw new Error(tr(MENSAJE_PAUSA))
     // Modo espejo (beta): ¿esta máquina sigue mandando en origin, la llave tiene tope, ya salió hoy? Apagado = sin efecto.
     if (!rawScript && esEdicionCliente()) {
@@ -511,6 +515,9 @@ export function _enCursoParaPruebas(): ReadonlySet<string> { return enCurso }
  * (TS puro, su llave). La consolidación de memoria y la limpieza de adjuntos ya corren en index.ts.
  */
 export function initSchedulerCliente(): void {
+  // Programador en la computadora (Neurona local): comprueba el tope de la llave de OpenRouter al arrancar, para que
+  // Taller › Rutinas diga la verdad desde el primer momento. Sin llave no hace nada; sin red, se reintenta en la rutina.
+  void asegurarTopeRutinas().then(r => { if (r) logger.info({ estado: r.estado }, 'rutinas: tope de OpenRouter comprobado') })
   // Rutinas precargadas «De Arbrain» (1 nov 2026): las que esta base nunca recibió llegan en pausa; lo ya sembrado no se
   // toca (borrada o editada por el dueño, se queda así). Cada arranque, y por lo tanto tras cada actualización.
   try {

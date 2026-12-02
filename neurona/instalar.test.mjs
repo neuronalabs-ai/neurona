@@ -57,6 +57,24 @@ test('pide Mac con chip Apple y macOS 15, y la bienvenida lleva a la comunidad',
   assert.ok(persona.includes('comunidad'))
 })
 
+test('la bienvenida presenta a Nuri en español y en inglés, y la instalación no ofrece respaldo en GitHub', () => {
+  const final = INSTALAR.slice(INSTALAR.indexOf('## Al terminar'), INSTALAR.indexOf('## Si algo falla'))
+  const textos = [...final.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1])
+  const es = textos.find((t) => t.startsWith('Bienvenido a Neurona.'))
+  const en = textos.find((t) => t.startsWith('Welcome to Neurona.'))
+  assert.ok(es && en, 'hay bienvenida en español y en inglés')
+  for (const t of [es, en]) {
+    assert.match(t, /\bNuri\b/)
+    assert.ok(t.includes(COMUNIDAD))
+    assert.doesNotMatch(t, /Levy/)
+  }
+  assert.match(en, /Settings › Language/)
+  assert.match(INSTALAR, /su idioma/)
+  // Decisión del 2-dic: el respaldo en su GitHub es una clase opcional de la comunidad, nunca parte de instalar.
+  assert.doesNotMatch(final, /GitHub|repositorio privado|respaldo en (tu|su) GitHub/i)
+  assert.doesNotMatch(INSTALAR, /iniciar sesión en su navegador \(Claude o GitHub\)/)
+})
+
 test('PASO 2: el bloque que corre el ensayo C2 y las dos copias del ancla que escribe poner-llaves', () => {
   const p2 = bloque('## PASO 2 ')
   assert.ok(p2.includes('bash "$S" "$D" $OPC'), 'el ensayo sustituye esta línea literal')
