@@ -136,6 +136,13 @@ export function SeccionVozEnVivo() {
             <a href={CONSOLA_GEMINI} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-brand-ink underline-offset-2 hover:underline">
               {tr('Crear mi llave en Google AI Studio')} <ExternalLink className="size-3" aria-hidden />
             </a>
+            {/* La llave va del portapapeles al archivo privado en el motor: no pasa por esta página, el chat ni el modelo. */}
+            <button type="button" className="btn-secondary mt-2 flex min-h-10 items-center gap-1.5 !px-3 text-[13px]" disabled={!!ocupado}
+              aria-label={tr('Pegar la llave copiada')} data-voz-llave-portapapeles
+              onClick={() => void accion('llave-portapapeles').then(async () => setLlaves(await llavesEstado().catch(() => null)))}>
+              {ocupado === 'llave-portapapeles' ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null} {tr('Pegar la llave copiada')}
+            </button>
+            <p className="mt-1 text-[12px] text-muted">{tr('Si la copiaste con el botón «Copiar» de Google, este botón la guarda sin mostrarla y vacía el portapapeles.')}</p>
           </form>
         )}
       </section>

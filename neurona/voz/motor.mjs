@@ -17,7 +17,7 @@
  *
  * Sin dependencias.
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -100,6 +100,19 @@ function escribirPrivado(ruta, texto) {
   renameSync(tmp, ruta)
 }
 
+/**
+ * ¿Parece una llave de Gemini (Google AI Studio)? `AIza…` (39) o las nuevas `AQ.…`. Pura. Sirve para no guardar por
+ * error lo que haya en el portapapeles (un texto, una contraseña): solo se toma algo con forma de llave de Gemini.
+ */
+export function pareceLlaveGemini(v) {
+  const t = String(v ?? '').trim().replace(/^['"`]+|['"`]+$/g, '')
+  return /^AIza[0-9A-Za-z_-]{35}$/.test(t) || /^AQ\.[0-9A-Za-z_.-]{20,300}$/.test(t)
+}
+
+/** El portapapeles de la Mac (texto). Nunca se registra ni se devuelve. */
+const leerPortapapelesMac = () => { const r = spawnSync('pbpaste', [], { encoding: 'utf8', timeout: 3000 }); return r.status === 0 ? r.stdout : '' }
+const vaciarPortapapelesMac = () => { spawnSync('pbcopy', [], { input: '', timeout: 3000 }) }
+
 /** Valida un cambio de ajustes que llega de la web. Devuelve `{ error }` o `{ ajustes }`. Pura. */
 export function aplicarCambio(actual, cambio) {
   const o = { ...actual }
@@ -127,6 +140,8 @@ export function aplicarCambio(actual, cambio) {
  *   token: () => string,            la credencial de /api/voz de este arranque
  *   registrar?: (texto: string) => void,
  *   plataforma?: string, home?: string, env?: Record<string,string|undefined>, lanzar?: typeof spawn,
+ *   guardarLlave?: (valor: string) => void,   guarda la llave de Gemini en el archivo privado (llaves.json, 0600)
+ *   portapapeles?: { leer: () => string, vaciar: () => void },   el de la Mac por omisión (pruebas: uno falso)
  * }} op
  */
 export function crearVozMotor(op) {
@@ -260,6 +275,20 @@ export function crearVozMotor(op) {
       if (!S.hijo) return [409, { error: estado().motivo ?? 'La voz no está corriendo.', ...estado() }]
       mandar('pedir_permisos')
       return [200, estado()]
+    }
+    // «Pegar la llave copiada»: la llave pasa del portapapeles al archivo privado aquí mismo, en el motor. No viaja por
+    // el chat, ni por el modelo, ni por la página: la respuesta solo dice si quedó. Así las manos de Nuri pueden
+    // copiarla en Google AI Studio (botón «Copiar») y dejarla puesta sin leerla ni escribirla nunca.
+    if (ruta === '/voz/llave-portapapeles') {
+      if (plataforma !== 'darwin' || !op.guardarLlave) return [409, { error: 'La voz en vivo por ahora solo está en Mac.' }]
+      const pp = op.portapapeles ?? { leer: leerPortapapelesMac, vaciar: vaciarPortapapelesMac }
+      const texto = String(pp.leer() ?? '').trim().replace(/^['"`]+|['"`]+$/g, '')
+      if (!pareceLlaveGemini(texto)) return [400, { error: 'Lo copiado no parece una llave de Gemini. Cópiala con el botón «Copiar» de Google AI Studio y vuelve a intentar.' }]
+      op.guardarLlave(texto)
+      try { if (String(pp.leer() ?? '').trim().replace(/^['"`]+|['"`]+$/g, '') === texto) pp.vaciar() } catch { /* */ }
+      registrar('Voz en vivo: llave de Gemini guardada desde el portapapeles (el portapapeles quedó vacío).')
+      await relanzar()
+      return [200, { ...estado(), guardada: true }]
     }
     if (ruta === '/voz/llamar' || ruta === '/voz/colgar') {
       if (!mandar(ruta === '/voz/llamar' ? 'llamar' : 'colgar')) return [409, { error: estado().motivo ?? 'La voz no está corriendo.', ...estado() }]

@@ -7712,5 +7712,8 @@
  "Oye Nuri": "Hey Nuri",
  "El nombre para despertar es una sola palabra, de 4 a 20 letras.": "The wake name is a single word, 4 to 20 letters long.",
  "Tope de minutos: {llamada} por llamada y {dia} al día. Al llegar, cuelga y te avisa.": "Minute limit: {llamada} per call and {dia} per day. When it's reached, it hangs up and tells you.",
- "Por hoy ya se usaron los minutos de voz. Mañana se renuevan.": "Today's voice minutes are used up. They renew tomorrow."
+ "Por hoy ya se usaron los minutos de voz. Mañana se renuevan.": "Today's voice minutes are used up. They renew tomorrow.",
+ "Pegar la llave copiada": "Paste the copied key",
+ "Si la copiaste con el botón «Copiar» de Google, este botón la guarda sin mostrarla y vacía el portapapeles.": "If you copied it with Google's “Copy” button, this button saves it without showing it and empties the clipboard.",
+ "Lo copiado no parece una llave de Gemini. Cópiala con el botón «Copiar» de Google AI Studio y vuelve a intentar.": "What you copied doesn't look like a Gemini key. Copy it with the “Copy” button in Google AI Studio and try again."
 }

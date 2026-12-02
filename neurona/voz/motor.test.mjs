@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import test from 'node:test'
-import { aplicarCambio, crearVozMotor, idiomaVoz, leerAjustes, LLAVE_VOZ, NOMBRE_POR_DEFECTO, sinLlavesDeVoz } from './motor.mjs'
+import { aplicarCambio, crearVozMotor, idiomaVoz, pareceLlaveGemini, leerAjustes, LLAVE_VOZ, NOMBRE_POR_DEFECTO, sinLlavesDeVoz } from './motor.mjs'
 
 const LLAVE = 'llave-de-prueba-que-no-es-real-0123456789'
 const TOKEN = 'a'.repeat(64)
@@ -165,4 +165,34 @@ l.on('close', () => process.exit(0))
   assert.deepEqual(motor.estado().aviso, { razon: 'tope_dia', t: '2026-12-02T20:00:00.000Z' })
   assert.deepEqual(motor.estado().topes, { llamadaMin: 15, diaMin: 60 })
   await motor.apagar()
+})
+
+test('«Pegar la llave copiada»: del portapapeles al archivo privado, sin devolverla; solo si parece llave de Gemini', async () => {
+  const BUENA = 'AIza' + 'Sy' + 'x'.repeat(33)
+  assert.equal(pareceLlaveGemini(BUENA), true)
+  assert.equal(pareceLlaveGemini('AQ.' + 'Ab3_-'.repeat(8)), true)
+  for (const mala of ['', 'hola mundo', 'mi-contraseña-123', 'sk-ant-api03-' + 'x'.repeat(40), 'AIza' + 'x'.repeat(10), `${BUENA} extra`]) assert.equal(pareceLlaveGemini(mala), false, mala)
+  let pp = 'texto cualquiera'
+  const guardadas = []
+  const portapapeles = { leer: () => pp, vaciar: () => { pp = '' } }
+  const dirConfig = mkdtempSync(join(tmpdir(), 'voz-config-'))
+  const motor = crearVozMotor({
+    dirConfig, plataforma: 'darwin', node: () => process.execPath, llave: () => guardadas.at(-1), puertoWeb: () => 1, token: () => TOKEN,
+    env: { NEURONA_VOZ_DIR: join(tmpdir(), 'no-existe-voz') }, home: tmpdir(), guardarLlave: (v) => guardadas.push(v), portapapeles,
+  })
+  let [st, j] = await motor.atenderControl({ metodo: 'POST', ruta: '/voz/llave-portapapeles', cuerpo: {} })
+  assert.equal(st, 400, 'lo copiado no es una llave: no se guarda')
+  assert.equal(guardadas.length, 0)
+  assert.equal(pp, 'texto cualquiera', 'y el portapapeles no se toca')
+  pp = `  ${BUENA}\n`
+  ;[st, j] = await motor.atenderControl({ metodo: 'POST', ruta: '/voz/llave-portapapeles', cuerpo: {} })
+  assert.equal(st, 200)
+  assert.deepEqual(guardadas, [BUENA])
+  assert.equal(j.guardada, true)
+  assert.equal(j.llave, true)
+  assert.ok(!JSON.stringify(j).includes(BUENA.slice(4)), 'la respuesta nunca lleva la llave')
+  assert.equal(pp, '', 'el portapapeles queda vacío')
+  const sinGuardar = crearVozMotor({ dirConfig, plataforma: 'win32', node: () => '', llave: () => '', puertoWeb: () => 1, token: () => TOKEN, portapapeles })
+  ;[st] = await sinGuardar.atenderControl({ metodo: 'POST', ruta: '/voz/llave-portapapeles', cuerpo: {} })
+  assert.equal(st, 409, 'fuera de Mac no existe')
 })

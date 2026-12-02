@@ -6,13 +6,14 @@ import { tr } from '@/shared/i18n'
 //   GET                                  estado (encendida, llave sí/no, módulo, corriendo, motivo)
 //   POST {accion:'ajustes', encendida?, nombre?, voz?}   guarda voz.json y arranca o apaga
 //   POST {accion:'probar' | 'llamar' | 'colgar'}
+//   POST {accion:'llave-portapapeles'}   el motor toma la llave de Gemini del portapapeles de la Mac (no pasa por aquí)
 // Exige la sesión de la web y, al cambiar algo, origen propio. No es /api/voz: esa es la puerta del módulo de voz, con
 // su credencial propia; esta es la de la persona. La llave de Gemini NO pasa por aquí (va por /api/llaves/servidor).
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const ACCIONES = new Set(['ajustes', 'probar', 'llamar', 'colgar'])
+const ACCIONES = new Set(['ajustes', 'probar', 'llamar', 'colgar', 'llave-portapapeles'])
 
 async function alControl(ruta: string, metodo: 'GET' | 'POST', cuerpo?: Record<string, unknown>) {
   const control = urlControl()
