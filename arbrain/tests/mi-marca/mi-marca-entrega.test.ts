@@ -2,7 +2,7 @@
 // (lib/mi-marca-texto.ts, lib/mi-marca.ts y /api/mi-marca/manifest). Carpetas temporales.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { conAgentes, conAsistente, conMarca, conNombres, esTextoLegal, nombreSuelto } from '../../src/lib/mi-marca-texto'
@@ -10,6 +10,7 @@ import { fijarIdiomaPrueba } from '../../src/shared/i18n/tr'
 import { AGENTES, OFICIOS, bautizarAgentes, contextoDeAgente, nombresDeAgentes } from '../../src/features/live/agents'
 import { tituloDeMarca as tituloConMarca } from '../../src/lib/mi-marca-texto'
 import { leerMiMarca } from '../../src/lib/mi-marca'
+import { conFabrica } from '../../src/lib/neurona-fabrica'
 import { apiPermitidaEnCliente } from '../../src/lib/edicion'
 import { decidirCliente } from '../../src/lib/proxy-cliente'
 
@@ -110,7 +111,7 @@ test('marca.json: el asistente y su foto solo vienen si existen', async () => {
   assert.equal((await leerMiMarca(grande)).avatar, undefined)
 })
 
-test('manifiesto del teléfono: nombre, asistente y logo del dueño; sin marca, el del autor', async () => {
+test('manifiesto del teléfono: nombre, asistente y logo del dueño; sin marca, el de Neurona (A5)', async () => {
   assert.equal(apiPermitidaEnCliente('/api/mi-marca/manifest'), true)
   assert.deepEqual(decidirCliente('/api/mi-marca/manifest', false, true), { tipo: 'pasa' })
   const { GET } = await import('../../src/app/api/mi-marca/manifest/route')
@@ -133,8 +134,27 @@ test('manifiesto del teléfono: nombre, asistente y logo del dueño; sin marca, 
   assert.equal(b.icons[0].type, 'image/svg+xml')
   const c = await conCliente(cerebro(), async () => { const r = await GET(); return { tipo: r.headers.get('content-type'), m: await r.json() } })
   assert.equal(c.tipo, 'application/manifest+json')
-  assert.equal(c.m.name, 'Tu Arbrain')
-  assert.equal(c.m.icons.length, 3)
+  assert.equal(c.m.name, 'Neurona')
+  assert.equal(c.m.short_name, 'Neurona')
+  assert.equal(JSON.stringify(c.m).includes('Arbrain'), false)
+  assert.equal(JSON.stringify(c.m).includes('Levy'), false)
+  assert.equal(c.m.shortcuts[0].name, 'Hablar con tu asistente')
+  assert.deepEqual(c.m.icons.map((i: { src: string }) => i.src), ['/neurona/icon-192.png', '/neurona/icon-512.png', '/neurona/icon-512-maskable.png'])
+  assert.ok(c.m.icons.every((i: { src: string }) => existsSync(new URL(`../../public${i.src}`, import.meta.url))), 'los iconos de Neurona existen')
+})
+
+// Capa Neurona (A5): sin marca del dueño, la ventana, el manifiesto y los avisos salen como Neurona; lo del dueño gana.
+test('marca de fábrica: Neurona y «tu asistente» en lo que falte, nunca encima de lo del dueño', () => {
+  assert.deepEqual(conFabrica(null), { nombre: 'Neurona', logo: '/neurona/icon-512.png', asistente: 'tu asistente', avatar: '/neurona/icon-512.png' })
+  assert.deepEqual(conFabrica({ nombre: null, logo: null }), { nombre: 'Neurona', logo: '/neurona/icon-512.png', asistente: 'tu asistente', avatar: '/neurona/icon-512.png' })
+  assert.equal(conFabrica<{ nombre: string | null; logo: string | null; avatar?: string }>({ nombre: 'Casa Coral', logo: '/api/mi-marca/logo?v=1' }).avatar, '/api/mi-marca/logo?v=1', 'sin foto propia, la cara es su logo')
+  const propia = { nombre: 'Casa Coral', logo: '/api/mi-marca/logo?v=1', asistente: 'Coral', avatar: 'data:x' }
+  assert.deepEqual(conFabrica(propia), propia)
+  const m = conFabrica(null)
+  assert.equal(conNombres('Habla con Levy en tu Arbrain', m), 'Habla con tu asistente en tu Neurona')
+  assert.equal(conNombres('Arbrain no pudo encenderse', m), 'Neurona no pudo encenderse')
+  assert.equal(tituloConMarca('Chat · Arbrain', m.nombre, m.asistente), 'Chat · Neurona')
+  assert.equal(tituloConMarca('Tu Arbrain', m.nombre, m.asistente), 'Neurona')
 })
 
 // Agentes por oficio (0004): los otros dos agentes nunca salen con su nombre de fábrica.

@@ -73,6 +73,8 @@ export function aplicarMarcaEnPagina(m: MarcaEnPagina) {
   }
   if (m.avatar) {
     for (const img of document.querySelectorAll<HTMLImageElement>('img[src*="levy"]')) { img.src = m.avatar; img.srcset = '' }
+    // El retrato ligero (shared/components/Retrato.tsx) es un <picture>: el navegador elige por sus <source>, no por el src.
+    for (const s of document.querySelectorAll<HTMLSourceElement>('picture source[srcset*="/retratos/levy"]')) { s.srcset = m.avatar; s.removeAttribute('sizes') }
     // La cara animada del asistente es un lienzo: se tapa con la foto del dueño.
     for (const cv of document.querySelectorAll<HTMLElement>('canvas')) {
       const cara = cv.closest('[class*="chat-vacio-sello"], [class*="levy"], [data-levy-face]')

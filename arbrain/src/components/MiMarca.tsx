@@ -8,6 +8,7 @@
 import { useEffect } from 'react'
 import { tituloDeMarca } from '@/lib/mi-marca-texto'
 import { aplicarMarcaEnCabeza, hayMarca, vigilarMarcaEnPagina, type MarcaEnPagina } from '@/lib/mi-marca-pagina'
+import { conFabrica } from '@/lib/neurona-fabrica'
 
 export function MiMarca() {
   useEffect(() => {
@@ -15,7 +16,9 @@ export function MiMarca() {
     let observador: MutationObserver | null = null
     fetch('/api/mi-marca', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((m: MarcaEnPagina | null) => {
+      // Capa Neurona (A5): sin marca del dueño, la de Neurona (lib/neurona-fabrica.ts).
+      .then((r: MarcaEnPagina | null) => {
+        const m = conFabrica(r)
         if (!vivo || !hayMarca(m)) return
         const aplicar = () => {
           const t = tituloDeMarca(document.title, m.nombre, m.asistente)
@@ -35,7 +38,7 @@ export function MiMarca() {
         const soltarCuerpo = vigilarMarcaEnPagina(m)
         observador = { disconnect: () => { cabeza.disconnect(); soltarCuerpo() } } as MutationObserver
       })
-      .catch(() => { /* sin marca propia: la de Arbrain */ })
+      .catch(() => { /* sin respuesta: queda lo que pintó el servidor */ })
     return () => { vivo = false; observador?.disconnect() }
   }, [])
   return null
