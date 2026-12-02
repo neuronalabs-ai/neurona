@@ -472,6 +472,7 @@ function lanzarWeb() {
     ARBRAIN_TOKEN_CONFIRMAR: S.secretos.confirmar,
     ARBRAIN_PASE_AGENTE: S.secretos.pase,
     ARBRAIN_MOTOR_TOKEN: S.secretos.motor,
+    ARBRAIN_VOZ_TOKEN: S.secretos.voz,
   })
   S.web = lanzarHijo('web', ['-e', PRELUDIO_WEB, 'server.js'], S.webDir, env, linea)
   vigilar('web', S.web)
@@ -790,7 +791,8 @@ async function iniciar() {
   const preferido = opcion('--puerto') ?? process.env.ARBRAIN_PUERTO
   S.puertoWeb = await elegirPuerto('puerto-web', preferido ? Number.parseInt(preferido, 10) : null)
   S.puertoDaemon = await elegirPuerto('puerto-daemon', null, [S.puertoWeb])
-  S.secretos = { daemon: secreto(), confirmar: secreto(), pase: secreto(), motor: secreto() }
+  // voz (Neurona Labs, 2 dic 2026): credencial de /api/voz para el módulo de voz en vivo; solo abre esa puerta (src/lib/voz/puerta.ts).
+  S.secretos = { daemon: secreto(), confirmar: secreto(), pase: secreto(), motor: secreto(), voz: secreto() }
   const primeraVez = !existsSync(R.acceso)
   S.contrasena = contrasena()
   // Solo en la terminal (nunca en el log): la primera vez, para guardarla en su gestor de contraseñas.
