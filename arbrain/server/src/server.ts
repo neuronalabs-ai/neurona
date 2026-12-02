@@ -79,6 +79,7 @@ import { logger } from './logger.js'
 import { validateInput, validateUrl, redactSecrets, MAX_DOWNLOAD_SIZE } from './security.js'
 import { opsLogger, type OpsEvent } from './ops-logger.js'
 import { computerUseDisponible, computerUseEncendido, estadoParaManos, marcarFuenteLocal, registrarDatosPropios, registrarModoManos, registrarVoz } from './manos/politica.js'
+import { cuentaComoCita } from './manos/cita-de-voz.js'
 import { datosPropios, modoPermisos } from './cliente/modo-permisos.js'
 import { avisarSistema } from './cliente/aviso-sistema.js'
 import { appObjetivo, permisosAppDelDaemon, turnosManos } from './cliente/permisos-app.js'
@@ -2051,8 +2052,8 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
       return
     }
     // Edición cliente: lo que la persona escribió de verdad es lo único que vale como «cita» del freno de manos
-    // (manos/politica.ts). En la instalación de Daniel no se guarda nada.
-    registrarVoz(message)
+    // (manos/politica.ts). En la instalación de Daniel no se guarda nada. Lo que llega por la voz en vivo no cuenta (cita-de-voz.ts).
+    if (cuentaComoCita(parsed)) registrarVoz(message)
 
     // Identidad de la conversación, ANTES de los interceptores: /model, /effort,
     // /fast y /ultracode son overrides POR CONVERSACIÓN (chat_overrides), así que

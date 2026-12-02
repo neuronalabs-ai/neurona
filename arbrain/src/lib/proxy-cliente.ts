@@ -30,7 +30,9 @@ import { tr, trMarca } from '@/shared/i18n'
 // `/api/cabina/conversacion`: la llama el daemon con su Bearer (como `chat/complete`); la ruta lo compara en tiempo constante.
 // `/api/notifications/send` (v0.2.18): lo llama el daemon con SU token, sin cookie; la ruta exige ese Bearer exacto y
 // rechaza la sesión y el pase de agente (features/notifications/lib/avisosAlumno.ts).
-const SIN_SESION_API = ['/api/desktop', '/api/chat/complete', '/api/cabina/conversacion', '/api/cabina/conversaciones', '/api/llaves/openrouter/callback', '/api/mi-marca', '/api/chat/archivo/f', '/api/cabina/documento/descargar', '/api/notifications/send']
+// `/api/voz` (Neurona Labs, voz en vivo, 2 dic 2026): la llama el módulo de voz con SU credencial por arranque; cada ruta la
+// compara en tiempo constante (lib/voz/puerta.ts). Esa credencial no es sesión: aquí no abre ninguna otra ruta.
+const SIN_SESION_API = ['/api/desktop', '/api/chat/complete', '/api/cabina/conversacion', '/api/cabina/conversaciones', '/api/llaves/openrouter/callback', '/api/mi-marca', '/api/chat/archivo/f', '/api/cabina/documento/descargar', '/api/notifications/send', '/api/voz']
 const NO_DISPONIBLE = trMarca('No disponible en esta edición.')
 const NOCACHE = { 'Cache-Control': 'no-store' }
 
