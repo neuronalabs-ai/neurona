@@ -120,7 +120,9 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 | Volver un proceso tu skill («crea una skill») | `skill-creator` |
 | Mejorar una skill con evaluaciones | `autoresearch` |
 | Operar o diagnosticar tu Neurona (app, memoria, panel, chat) | `artificial-brain` |
-| «Manda diagnóstico», algo falla y hay que pedir ayuda a soporte o a la comunidad (sin llaves) | `manda-diagnostico` |
+| Algo falla («no funciona», «me sale un error», «ayuda», «manda diagnóstico»): revisar juntos y, si no sale, su diagnóstico sin llaves para la comunidad (clase 10, opcional) | `diagnostico` (el bloque para pegar de una vez, sin pasar por la revisión: `manda-diagnostico`) |
+| Las clases de la comunidad («Nuri, clase N», «Nuri, class N», «¿qué clase sigue?», «¿qué clases me faltan?») | `clase` (la tabla única es su `clases.json`) |
+| Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación | `respaldo-github` |
 | Auditar el sistema: rutas rotas, duplicados, pendientes | `os-audit` |
 | Ver tu negocio como un sistema viable (Stafford Beer) | `sistema-viable` |
 

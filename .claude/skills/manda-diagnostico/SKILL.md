@@ -1,6 +1,6 @@
 ---
 name: manda-diagnostico
-description: "Arma un diagnóstico de Neurona para soporte, SIN llaves ni datos personales, cuando algo falla: versión y firma, Mac, motor, manos, voz y las últimas líneas de los registros, con todo lo que parezca llave, token, correo o teléfono tapado. Usar ante «manda diagnóstico», «mándale el diagnóstico a soporte», «algo falla», «no arranca», «no me funciona», «qué le mando a soporte», «pégalo en la comunidad» o después de un error que no se resolvió en dos intentos."
+description: "El bloque de diagnóstico para pegar, SIN llaves ni datos personales: versión y firma, Mac, motor, manos, voz y las últimas líneas de los registros, con todo lo que parezca llave, token, correo o teléfono tapado. Usar ante «dame el bloque del diagnóstico», «qué le pego a soporte», «pégalo en la comunidad», cuando la instalación (INSTALAR.md) se atora, o cuando la skill diagnostico lo pide. Si la persona dice «algo falla» o «no funciona», primero la skill diagnostico (revisar juntos)."
 ---
 
 # Manda diagnóstico
