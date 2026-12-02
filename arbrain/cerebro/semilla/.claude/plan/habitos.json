@@ -1,6 +1,6 @@
 {
   "_como_se_usa": [
-    "Tus hábitos en Arbrain. Los pinta Calendario › Día (fila «Hábitos», con racha y el tejido de 4 semanas).",
+    "Tus hábitos en Neurona. Los pinta Calendario › Día (fila «Hábitos», con racha y el tejido de 4 semanas).",
     "Nuri los crea cuando le dices «agrega el hábito X» (o los editas aquí). «objetivo_dia» es la estrella del objetivo del día: no le cambies la clave.",
     "habitos[]: { clave (minúsculas y guiones bajos, única y para siempre), nombre, seccion (ancla | cuerpo | mente | nutricion), icono (opcional), orden (número), activo (true/false), creado }.",
     "Para dejar de ver un hábito ponle activo:false: su historial se conserva. No borres claves con historial.",

@@ -1,20 +1,20 @@
 /* =============================================================================
-   MI MARCA · tus colores para Arbrain
+   MI MARCA · tus colores para Neurona
    =============================================================================
-   Esta carpeta (mi-marca/) es tuya: ninguna actualización la toca y Arbrain la
+   Esta carpeta (mi-marca/) es tuya: ninguna actualización la toca y Neurona la
    lee al abrir, sin compilar nada. Aquí cambias colores, logo y nombre; nunca en
    arbrain/src/ (eso es del autor y chocaría al actualizar).
 
    - Colores: este archivo. Lo más fácil: pídele a Nuri «pon mis colores» con
      tu color. A mano: en la línea que quieras, quita los signos de comentario
      que envuelven la --variable (la descripción de al lado se queda), pon tu
-     color y recarga Arbrain (Cmd+R o Ctrl+R).
+     color y recarga Neurona (Cmd+R o Ctrl+R).
    - Logo (opcional): pon aquí logo.svg, logo.png o logo.webp (cuadrado, fondo
      transparente). Es el icono de la pestaña.
    - Nombre (opcional): crea marca.json con  { "nombre": "Tu negocio" }  y la
-     pestaña o la ventana dirá ese nombre en vez de «Arbrain».
+     pestaña o la ventana dirá ese nombre en vez de «Neurona».
 
-   Cómo funciona: Arbrain carga este archivo después de sus propios estilos, así
+   Cómo funciona: Neurona carga este archivo después de sus propios estilos, así
    que lo que pongas aquí gana. Usa los dos bloques tal cual (claro y oscuro);
    cada --variable que no pongas se queda con el color del autor. Las que llevan
    «-rgb» son el mismo color en números (rojo, verde, azul) para transparencias:

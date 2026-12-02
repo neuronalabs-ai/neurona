@@ -12,7 +12,7 @@
     - [x] tarea            hecha
     * nota libre           nota
 
-  Lo lee `now-snapshot.py` para llenar «Hitos» de now.md, y la vista Objetivos de Arbrain.
+  Lo lee `now-snapshot.py` para llenar «Hitos» de now.md, y la vista Objetivos de Neurona.
   Nuri lo edita directo cuando le pides planear; tú lo editas aquí o en la app.
   La app puede agregar al final un bloque de registro (arbrain-objectives-v1): no lo edites a mano.
 

@@ -1,7 +1,7 @@
 <!-- arbrain:now pendiente -->
 # Ahora
 
-> _Todavía sin datos. Este archivo lo arma Arbrain solo (al arrancar, cada 20 minutos y cuando cambias tu plan) con tu
+> _Todavía sin datos. Este archivo lo arma Neurona sola (al arrancar, cada 20 minutos y cuando cambias tu plan) con tu
 > calendario, tus objetivos de `.claude/plan/objetivos.md`, tus hábitos y tu meta a 90 días. Si algo está mal, corrige
 > la fuente y se regenera._
 
