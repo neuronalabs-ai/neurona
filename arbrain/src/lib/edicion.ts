@@ -89,6 +89,8 @@ export const PAGINAS_CLIENTE = ['/chat', '/lienzo', '/calendar', '/panel', '/set
 export const APIS_CLIENTE = [
   // Voz en vivo (Neurona Labs, 2 dic 2026): los cuatro botones de la voz, con su credencial propia (lib/voz/puerta.ts).
   '/api/voz',
+  // Ajustes › Voz en vivo (Neurona Labs, 2 dic 2026): la de la persona, con su sesión (app/api/ajustes-voz).
+  '/api/ajustes-voz',
   // Chat con su Levy (daemon local + base local).
   '/api/chat/stream', '/api/chat/live', '/api/chat/turn', '/api/chat/interrupt', '/api/chat/answer', '/api/chat/ack',
   '/api/chat/active', '/api/chat/sessions', '/api/chat/complete', '/api/chat/commands', '/api/chat/model',

@@ -1,0 +1,239 @@
+/**
+ * Voz en vivo en el motor de Neurona (pieza V4, 2-dic 2026; diseño: DISENO-NEURONA-JARVIS «Ajuste 15:15 · A3»).
+ *
+ * Quién arranca la voz: el motor (`arbrain/scripts/servidor.mjs`), nunca la ventana (cerrar la ventana no apaga el
+ * motor, y la voz no debe morir con ella). Este archivo es todo lo nuestro; en `servidor.mjs` solo hay unos renglones
+ * que lo llaman (arrancar, apagar, relanzar al guardar la llave, y las rutas `/voz…` del control).
+ *
+ *   - APAGADA DE FÁBRICA. Sin `voz.json` con `encendida: true`, sin llave de Gemini o sin el módulo instalado no se
+ *     lanza ningún proceso, y por tanto la Mac no pide el micrófono. Recién instalada: nada.
+ *   - Solo Mac (la llamada con Gemini y la cancelación de eco del módulo existen solo en macOS).
+ *   - El módulo de voz (repo abierto neuronalabs-ai/neurona-voz, AGPL-3.0) vive aparte, en `dirModulo()`: su núcleo
+ *     (`nucleo/arrancar.mjs`) y la mini-app «Neurona Voz» (`NeuronaVoz.app`, a cuyo nombre la Mac pide el micrófono).
+ *     Aquí no hay código suyo: solo se lanza como un programa aparte, con el Node que Neurona ya trae.
+ *   - La llave de Gemini y la credencial de `/api/voz` viajan SOLO por la primera línea de su entrada; nunca por
+ *     argumentos, variables ni archivos. La llave no llega al cerebro (`sinLlavesDeVoz`).
+ *   - La entrada queda abierta como vigía: si el motor muere, el núcleo cuelga y se va solo.
+ *
+ * Sin dependencias.
+ */
+import { spawn } from 'node:child_process'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+/** La llave que usa la voz en vivo. Vive en el mismo archivo privado que las demás (llaves.json, 0600). */
+export const LLAVE_VOZ = 'GEMINI_API_KEY'
+/** Repo abierto del módulo (AGPL-3.0). La app enlaza al commit exacto (src/lib/voz/modulo.ts). */
+export const REPO_MODULO = 'neuronalabs-ai/neurona-voz'
+/**
+ * Nombre para despertar por defecto del cliente: «Neurona» (Fable, pre-mortem M2: 7 letras, sin el problema de los nombres
+ * cortos). Cada persona lo cambia en Ajustes › Esta computadora › Voz en vivo.
+ */
+export const NOMBRE_POR_DEFECTO = 'Neurona'
+/** Voces de Gemini Live que ofrece Ajustes (vacío = la de Gemini por defecto). */
+export const VOCES = ['', 'Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr']
+export const SILENCIO_S = 40
+const MAX_CAIDAS = 5
+
+export const dirModulo = (home = homedir(), env = process.env) => env.NEURONA_VOZ_DIR?.trim() || join(home, 'Library', 'Application Support', 'Neurona Voz')
+export const rutaNucleo = (dir) => join(dir, 'nucleo', 'arrancar.mjs')
+export const rutaMiniApp = (dir) => join(dir, 'NeuronaVoz.app')
+/** Los cuatro botones hacia el cerebro (puerta `/api/voz`). Es nuestro, vive junto a este archivo. */
+export const rutaCerebro = () => join(dirname(fileURLToPath(import.meta.url)), 'cerebro.mjs')
+
+/** Las llaves que sí viajan al cerebro: todas menos la de la voz. Pura. */
+export function sinLlavesDeVoz(llaves) {
+  const o = { ...llaves }
+  delete o[LLAVE_VOZ]
+  return o
+}
+
+/** Nombre para despertar válido: una palabra de 3 a 20 letras (con acentos). Puro. */
+export function nombreValido(n) {
+  return typeof n === 'string' && /^[\p{L}]{3,20}$/u.test(n.trim())
+}
+
+/** Lee `voz.json`. Sin archivo o ilegible: apagada, con los valores de fábrica. Pura salvo la lectura. */
+export function leerAjustes(ruta) {
+  let j = null
+  try { j = JSON.parse(readFileSync(ruta, 'utf8')) } catch { /* de fábrica */ }
+  return {
+    encendida: j?.encendida === true,
+    nombre: nombreValido(j?.nombre) ? j.nombre.trim() : NOMBRE_POR_DEFECTO,
+    voz: VOCES.includes(j?.voz) ? j.voz : '',
+  }
+}
+
+function escribirPrivado(ruta, texto) {
+  mkdirSync(dirname(ruta), { recursive: true, mode: 0o700 })
+  const tmp = `${ruta}.${process.pid}.tmp`
+  writeFileSync(tmp, texto, { mode: 0o600 })
+  chmodSync(tmp, 0o600)
+  renameSync(tmp, ruta)
+}
+
+/** Valida un cambio de ajustes que llega de la web. Devuelve `{ error }` o `{ ajustes }`. Pura. */
+export function aplicarCambio(actual, cambio) {
+  const o = { ...actual }
+  if ('encendida' in cambio) {
+    if (typeof cambio.encendida !== 'boolean') return { error: 'El interruptor no es válido.' }
+    o.encendida = cambio.encendida
+  }
+  if ('nombre' in cambio) {
+    if (!nombreValido(cambio.nombre)) return { error: 'El nombre para despertar es una sola palabra, de 3 a 20 letras.' }
+    o.nombre = cambio.nombre.trim()
+  }
+  if ('voz' in cambio) {
+    if (!VOCES.includes(cambio.voz)) return { error: 'Esa voz no está en la lista.' }
+    o.voz = cambio.voz
+  }
+  return { ajustes: o }
+}
+
+/**
+ * @param {{
+ *   dirConfig: string,              carpeta privada de configuración del motor (la de llaves.json)
+ *   node: () => string,             el Node que usa el motor
+ *   llave: () => string | undefined la llave de Gemini guardada (se lee al arrancar, nunca se guarda aquí)
+ *   puertoWeb: () => number,
+ *   token: () => string,            la credencial de /api/voz de este arranque
+ *   registrar?: (texto: string) => void,
+ *   plataforma?: string, home?: string, env?: Record<string,string|undefined>, lanzar?: typeof spawn,
+ * }} op
+ */
+export function crearVozMotor(op) {
+  const registrar = op.registrar ?? (() => {})
+  const plataforma = op.plataforma ?? process.platform
+  const env = op.env ?? process.env
+  const lanzar = op.lanzar ?? spawn
+  const rutaAjustes = join(op.dirConfig, 'voz.json')
+  const carpeta = join(op.dirConfig, 'voz-en-vivo')
+  const dir = dirModulo(op.home ?? homedir(), env)
+  const S = { hijo: null, caidas: 0, apagando: false, espera: null, ultimo: null, motivo: null }
+
+  const ajustes = () => leerAjustes(rutaAjustes)
+  const hayModulo = () => existsSync(rutaNucleo(dir)) && existsSync(rutaMiniApp(dir))
+
+  /** Por qué no corre (null = puede correr). Texto para la persona. */
+  function impedimento() {
+    if (plataforma !== 'darwin') return 'La voz en vivo por ahora solo está en Mac.'
+    if (!ajustes().encendida) return 'Está apagada.'
+    if (!op.llave()) return 'Falta tu llave de Gemini.'
+    if (!hayModulo()) return `Falta el módulo de voz en esta Mac (${dir}).`
+    return null
+  }
+
+  function arrancar() {
+    if (S.hijo || S.apagando) return false
+    const no = impedimento()
+    S.motivo = no
+    if (no) return false
+    mkdirSync(carpeta, { recursive: true, mode: 0o700 })
+    try { chmodSync(carpeta, 0o700) } catch { /* */ }
+    const a = ajustes()
+    // Entorno mínimo: nada de las llaves ni tokens del motor (no se heredan de la terminal).
+    const entorno = { PATH: env.PATH ?? '/usr/bin:/bin', HOME: op.home ?? homedir(), LANG: env.LANG ?? 'es_MX.UTF-8', TMPDIR: env.TMPDIR ?? '/tmp' }
+    const hijo = lanzar(op.node(), [rutaNucleo(dir)], { cwd: dir, env: entorno, stdio: ['pipe', 'ignore', 'pipe'] })
+    S.hijo = hijo
+    const conf = {
+      llave: op.llave(), app: rutaMiniApp(dir), carpeta,
+      cerebro: { modulo: rutaCerebro(), url: `http://127.0.0.1:${op.puertoWeb()}`, token: op.token() },
+      nombre: a.nombre, ...(a.voz ? { voz: a.voz } : {}), silencioS: SILENCIO_S,
+    }
+    hijo.stdin.on('error', () => {})
+    hijo.stdin.write(`${JSON.stringify(conf)}\n`)
+    let resto = ''
+    hijo.stderr?.on('data', (d) => {
+      resto += d.toString('utf8')
+      let i
+      while ((i = resto.indexOf('\n')) >= 0) {
+        const l = resto.slice(0, i); resto = resto.slice(i + 1)
+        // El núcleo registra una línea JSON por evento y nunca lo dicho. Se guarda el tipo del último.
+        try { S.ultimo = JSON.parse(l)?.tipo ?? S.ultimo } catch { /* */ }
+        if (l.trim()) registrar(`Voz en vivo: ${l.slice(0, 400)}`)
+      }
+    })
+    hijo.on('exit', (codigo, senal) => {
+      // Apagado a propósito (apagar): no es una caída y no se relanza.
+      if (S.hijo !== hijo || S.apagando) return
+      S.hijo = null
+      S.caidas += 1
+      registrar(`Voz en vivo: el módulo salió (${senal ?? codigo}).`)
+      if (codigo === 2) { S.motivo = 'El módulo de voz rechazó su configuración.'; return }
+      if (S.caidas > MAX_CAIDAS) { S.motivo = 'El módulo de voz se cayó varias veces; la apagué hasta el próximo arranque.'; return }
+      clearTimeout(S.espera)
+      S.espera = setTimeout(() => arrancar(), Math.min(30_000, 1000 * 2 ** S.caidas))
+      S.espera.unref?.()
+    })
+    hijo.on('error', (e) => registrar(`Voz en vivo: no pude lanzar el módulo (${e?.message ?? e}).`))
+    registrar(`Voz en vivo: encendida («Oye ${a.nombre}»).`)
+    return true
+  }
+
+  function apagar() {
+    clearTimeout(S.espera)
+    const h = S.hijo
+    S.hijo = null
+    if (!h) return Promise.resolve()
+    return new Promise((ok) => {
+      const t = setTimeout(() => { try { h.kill('SIGKILL') } catch { /* */ } ok() }, 4000)
+      t.unref?.()
+      h.once('exit', () => { clearTimeout(t); ok() })
+      try { h.stdin.end() } catch { /* */ }
+      try { h.kill('SIGTERM') } catch { /* */ }
+    })
+  }
+
+  async function relanzar() {
+    await apagar()
+    S.caidas = 0
+    return arrancar()
+  }
+
+  function mandar(cmd) {
+    if (!S.hijo) return false
+    try { S.hijo.stdin.write(`${JSON.stringify({ cmd })}\n`); return true } catch { return false }
+  }
+
+  function estado() {
+    const a = ajustes()
+    return {
+      plataforma: plataforma === 'darwin' ? 'mac' : 'otra',
+      encendida: a.encendida, nombre: a.nombre, voz: a.voz, voces: VOCES,
+      llave: !!op.llave(), modulo: hayModulo(), corriendo: !!S.hijo,
+      motivo: S.hijo ? null : (S.motivo ?? impedimento()), ultimo: S.ultimo,
+      repo: REPO_MODULO,
+    }
+  }
+
+  /** Rutas del control del motor: GET /voz · POST /voz/ajustes · /voz/probar · /voz/llamar · /voz/colgar. */
+  async function atenderControl({ metodo, ruta, cuerpo }) {
+    if (metodo === 'GET' && ruta === '/voz') return [200, estado()]
+    if (metodo !== 'POST') return [404, { error: 'No existe.' }]
+    if (ruta === '/voz/ajustes') {
+      const r = aplicarCambio(ajustes(), cuerpo ?? {})
+      if (r.error) return [400, { error: r.error }]
+      escribirPrivado(rutaAjustes, JSON.stringify(r.ajustes, null, 1) + '\n')
+      registrar(`Voz en vivo: ajustes guardados (${r.ajustes.encendida ? 'encendida' : 'apagada'}).`)
+      await apagar()
+      S.caidas = 0
+      if (r.ajustes.encendida) arrancar()
+      return [200, estado()]
+    }
+    if (ruta === '/voz/probar') {
+      if (!S.hijo) arrancar()
+      if (!S.hijo) return [409, { error: estado().motivo ?? 'La voz no está corriendo.', ...estado() }]
+      mandar('pedir_permisos')
+      return [200, estado()]
+    }
+    if (ruta === '/voz/llamar' || ruta === '/voz/colgar') {
+      if (!mandar(ruta === '/voz/llamar' ? 'llamar' : 'colgar')) return [409, { error: estado().motivo ?? 'La voz no está corriendo.', ...estado() }]
+      return [200, estado()]
+    }
+    return [404, { error: 'No existe.' }]
+  }
+
+  return { arrancar, apagar, relanzar, estado, atenderControl, mandar, rutaAjustes }
+}

@@ -46,6 +46,7 @@ import {
 import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
 import { armarPaquete, programaYaCompilado } from './servidor/programa.mjs'
 import { asegurarManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
+import { crearVozMotor, LLAVE_VOZ, sinLlavesDeVoz } from '../../neurona/voz/motor.mjs'
 import { apartarMarcadoresVacios } from './servidor/marcadores-sandbox.mjs'
 import * as telefono from './servidor/telefono.mjs'
 import * as conectar from './servidor/conectar.mjs'
@@ -435,7 +436,8 @@ function lanzarDaemon() {
     OPENCLAW_GATEWAY_TOKEN: S.secretos.daemon,
     ARBRAIN_TOKEN_CONFIRMAR: S.secretos.confirmar,
     ARBRAIN_PASE_AGENTE: S.secretos.pase,
-    ...llavesGuardadas(),
+    // Neurona (voz en vivo): la llave de Gemini solo la recibe el módulo de voz, nunca el cerebro.
+    ...sinLlavesDeVoz(llavesGuardadas()),
   })
   // v0.2 (capas): la capa del alumno (memoria, plan, now.md) no viaja en el repo; vive en arbrain/cerebro/semilla y el
   // daemon la siembra la primera vez, sin pisar nada y dejando la marca `.arbrain-sembrado.json` (cliente/arranque.ts).
@@ -595,6 +597,7 @@ async function apagarTodo(codigo = 0) {
   S.apagando = true
   S.espejo?.detener()
   S.conector?.detener()
+  await S.voz?.apagar()
   clearTimeout(S.espera.daemon); clearTimeout(S.espera.web)
   registrar('Apagando Arbrain…')
   await Promise.all([apagarHijo('web'), apagarHijo('daemon')])
@@ -701,18 +704,25 @@ function servidorControl() {
         const error = errorDeLlave(nombre, cuerpo.valor)
         if (error) return responder(400, { error })
         guardarLlaves({ ...llavesGuardadas(), [nombre]: limpiarLlave(cuerpo.valor) })
+        // Neurona: la llave de la voz en vivo relanza la voz, no el cerebro (el cerebro no la recibe).
+        if (nombre === LLAVE_VOZ) { registrar(`Llave guardada: ${nombre}. Relanzando la voz en vivo.`); void S.voz?.relanzar() } else {
         registrar(`Llave guardada: ${nombre}. Reiniciando el daemon para que la tome.`)
         void reiniciarDaemon()
+        }
         return responder(200, estadoLlaves(llavesGuardadas()))
       }
       if (req.method === 'POST' && ruta === '/llaves/borrar') {
         const nombre = String(cuerpo.nombre ?? '')
         if (!LLAVES.includes(nombre)) return responder(400, { error: 'Llave no permitida.' })
         const o = llavesGuardadas(); delete o[nombre]; guardarLlaves(o)
+        if (nombre === LLAVE_VOZ) { registrar(`Llave borrada: ${nombre}. Apagando la voz en vivo.`); void S.voz?.apagar() } else {
         registrar(`Llave borrada: ${nombre}. Reiniciando el daemon.`)
         void reiniciarDaemon()
+        }
         return responder(200, estadoLlaves(o))
       }
+      // Neurona (voz en vivo, V4): estado, ajustes, probar, llamar y colgar (neurona/voz/motor.mjs). Solo la web.
+      if ((ruta === '/voz' || ruta.startsWith('/voz/')) && S.voz) { const r = await S.voz.atenderControl({ metodo: req.method, ruta, cuerpo }); return responder(r[0], r[1]) }
       if (req.method === 'GET' && ruta === '/daemon') return responder(200, { ...daemonInfo(), ready: !S.reiniciando && !!S.daemon && (await daemonSano()) })
       if (req.method === 'POST' && ruta === '/daemon/reiniciar') { void reiniciarDaemon(); return responder(200, { ok: true }) }
       return responder(404, { error: 'No existe.' })
@@ -828,6 +838,9 @@ async function iniciar() {
   void telefono.alArrancar({ R, puertoWeb: S.puertoWeb, registrar }).catch((e) => registrar(`Teléfono: ${e?.message ?? e}`))
   if (conectar.leerEstado(R).encendido) conectorDe().arrancar()
   S.espejo = arrancarEspejo({ cerebro: S.home, registrar, alCambiarRol: () => void reiniciarDaemon() })
+  // Neurona (voz en vivo, V4): apagada de fábrica; solo arranca con voz.json encendida, llave de Gemini y el módulo.
+  S.voz = crearVozMotor({ dirConfig: dirname(R.llaves), node: () => S.node, llave: () => leerJson(R.llaves)?.[LLAVE_VOZ], puertoWeb: () => S.puertoWeb, token: () => S.secretos.voz, registrar })
+  S.voz.arrancar()
   const url = `http://${HOST}:${S.puertoWeb}`
   console.log(`
   Arbrain está corriendo en ${url}  (solo en esta computadora)

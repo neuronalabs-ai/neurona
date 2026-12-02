@@ -1,13 +1,14 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Bell, ChevronLeft, ChevronRight, Compass, Cpu, Gauge, Filter, Flame, KeyRound, Keyboard, Languages, Laptop, Lock, Mic, Palette, PanelRight, Radio, Search, Server, ShieldHalf, Sparkles, Smartphone, Tag, Target, UserCircle, Users, X, type LucideIcon } from 'lucide-react'
+import { AudioLines, Bell, ChevronLeft, ChevronRight, Compass, Cpu, Gauge, Filter, Flame, KeyRound, Keyboard, Languages, Laptop, Lock, Mic, Palette, PanelRight, Radio, Search, Server, ShieldHalf, Sparkles, Smartphone, Tag, Target, UserCircle, Users, X, type LucideIcon } from 'lucide-react'
 import { SeccionModelo } from '@/features/modelo/SeccionModelo'
 import { useAjustes } from '@/shared/stores/ajustes-store'
 import { useIsMobile } from '@/shared/hooks/useMediaQuery'
 import { buscarAjustes, defDe, type IdSeccion } from '../secciones'
 import { SeccionApariencia, SeccionAvisos, SeccionCuenta, SeccionEstilo, SeccionLevyLive, SeccionMac } from './Secciones'
 import { SeccionTelefono } from '@/features/telefono/SeccionTelefono'
+import { SeccionVozEnVivo } from '@/features/voz-en-vivo/SeccionVozEnVivo'
 import { SeccionMaquinas } from '@/features/telefono/SeccionMaquinas'
 import { SeccionAtajos } from './SeccionAtajos'
 import { SeccionIdioma } from './SeccionIdioma'
@@ -29,7 +30,7 @@ const CLIENTE_LIVE = esEdicionCliente()
 
 const ICONOS: Record<IdSeccion, LucideIcon> = {
   norte: Compass, equipo: Users, clientes: Target, oferta: Tag, embudo: Filter,
-  cuenta: UserCircle, apariencia: Palette, avisos: Bell, modelo: Cpu, panel: PanelRight, atajos: Keyboard, mac: Laptop, llaves: KeyRound, voz: Mic, sinfiltro: Flame, privacidad: Lock, seguridad: ShieldHalf, telefono: Smartphone, maquinas: Server, autonomia: Gauge, directo: Radio, idioma: Languages, mejoras: Sparkles,
+  cuenta: UserCircle, apariencia: Palette, avisos: Bell, modelo: Cpu, panel: PanelRight, atajos: Keyboard, mac: Laptop, llaves: KeyRound, voz: Mic, vozenvivo: AudioLines, sinfiltro: Flame, privacidad: Lock, seguridad: ShieldHalf, telefono: Smartphone, maquinas: Server, autonomia: Gauge, directo: Radio, idioma: Languages, mejoras: Sparkles,
 }
 
 const FOCOS = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
@@ -221,6 +222,7 @@ function Ventana({ seccion, enLista }: { seccion: IdSeccion; enLista: boolean })
                 {seccion === 'atajos' && <SeccionAtajos />}
                 {seccion === 'llaves' && <PanelLlaves />}
                 {seccion === 'voz' && <PanelVoz />}
+                {seccion === 'vozenvivo' && <SeccionVozEnVivo />}
                 {seccion === 'sinfiltro' && <PanelSinFiltro />}
                 {seccion === 'privacidad' && <SeccionPrivacidad />}
                 {seccion === 'seguridad' && <SeccionSeguridad />}

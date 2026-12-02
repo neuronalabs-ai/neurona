@@ -125,7 +125,8 @@ export function puertoValido(p) {
 
 /** Llaves que el modo servidor guarda y entrega al daemon por stdin. Nunca tokens de suscripción de claude.ai. */
 // ABLITERATION_AI_API_KEY (v0.2.23): el modelo sin filtro con la llave del alumno; como las de voz, no cuenta como «listo».
-export const LLAVES = ['ANTHROPIC_API_KEY', 'OPENROUTER_API_KEY', 'GROQ_API_KEY', 'LEMONFOX_API_KEY', 'ABLITERATION_AI_API_KEY']
+// GEMINI_API_KEY (Neurona Labs, voz en vivo, 2 dic 2026): solo la recibe el módulo de voz, nunca el daemon (neurona/voz/motor.mjs).
+export const LLAVES = ['ANTHROPIC_API_KEY', 'OPENROUTER_API_KEY', 'GROQ_API_KEY', 'LEMONFOX_API_KEY', 'ABLITERATION_AI_API_KEY', 'GEMINI_API_KEY']
 
 export function limpiarLlave(v) {
   return String(v ?? '').trim().replace(/^['"`]+|['"`]+$/g, '').trim()
@@ -181,7 +182,7 @@ export const PROHIBIDAS = [
   // Avisos al teléfono (v0.2.18): las llaves de cada instalación salen de su `avisos.json`, nunca de la terminal.
   'VAPID_PRIVATE_KEY', 'VAPID_EMAIL', 'NEXT_PUBLIC_VAPID_PUBLIC_KEY', 'ARBRAIN_VAPID_PUBLICA',
   // Voz en vivo (Neurona Labs, 2 dic 2026): la credencial de /api/voz nace en cada arranque; nunca viene de la terminal.
-  'ARBRAIN_VOZ_TOKEN',
+  'ARBRAIN_VOZ_TOKEN', 'GEMINI_API_KEY',
   'ARBRAIN_COHORTE_URL', 'ARBRAIN_PERFIL', 'MC_SERVER_PORT', 'MISSION_CONTROL_ORIGIN', 'MISSION_CONTROL_URL',
   'CLAUDECLAW_ROLE', 'CLAUDECLAW_URL', 'CLAUDECLAW_URL_PINNED', 'CLAUDE_CONFIG_DIR', 'GOG_KEYRING_PASSWORD',
   'ARBRAIN_SANDBOX', 'ANTHROPIC_BASE_URL', 'ARBRAIN_PROVEEDOR_CLAUDE', 'ARBRAIN_PLANTILLA_DIR', 'MANOS_VOZ_VENTANA_MIN',
