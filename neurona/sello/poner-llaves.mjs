@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+/**
+ * Las llaves que firman las versiones de Neurona viven en TRES lugares que deben decir lo mismo:
+ *   .github/firmas-permitidas                          (el archivo que rota el ancla de cada persona)
+ *   .claude/skills/actualizar-arbrain/verificar.py     (HUELLAS_DE_FABRICA: crea el ancla de quien no la tiene)
+ *   INSTALAR.md                                        (los bloques <<'LLAVES' que crean el ancla al instalar)
+ *
+ *   node neurona/sello/poner-llaves.mjs <firmas-permitidas>   escribe las tres a partir de ese archivo
+ *   node neurona/sello/poner-llaves.mjs --revisar             comprueba que coinciden (sale con 1 si no)
+ *
+ * El archivo de entrada es allowed_signers de OpenSSH: un renglón por llave, «<nombre> namespaces="git" <tipo> <base64>»
+ * (publicación y reserva). Solo llaves PÚBLICAS: este guion nunca ve una privada.
+ * Nunca acepta las llaves del autor original (arbrain-ai): nuestras versiones no se firman con su sello ni al revés.
+ */
+import { spawnSync } from 'node:child_process'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const FIRMAS = '.github/firmas-permitidas'
+const VERIFICAR = '.claude/skills/actualizar-arbrain/verificar.py'
+const INSTALAR = 'INSTALAR.md'
+/** Las del autor original (publicación y reserva, públicas en su repo): nunca valen aquí. */
+export const HUELLAS_AJENAS = new Set([
+  'SHA256:4P8nBVDwu6QSpWvwbNtSqauB2uznLzx7ubE0tR6lNbg',
+  'SHA256:aUWS32K1l0qkStFPnCSMFmWu9QMQGCiZ6SwENG22Jy8',
+])
+const LLAVE = /^([\w.@-]+)\s+namespaces="git"\s+((?:ssh-ed25519|ecdsa-sha2-\S+|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)\s+[A-Za-z0-9+/=]+)\s*$/
+const BLOQUE_HUELLAS = /HUELLAS_DE_FABRICA: set\[str\] = \{\n[\s\S]*?\n?\}\n/
+const BLOQUE_LLAVES = /(<<'LLAVES'\n)([\s\S]*?)(\nLLAVES\n)/g
+
+const leer = (rel, raiz = REPO) => readFileSync(join(raiz, rel), 'utf8')
+
+export function huella(llavePublica) {
+  const r = spawnSync('ssh-keygen', ['-lf', '-'], { input: `${llavePublica}\n`, encoding: 'utf8' })
+  const h = /SHA256:[A-Za-z0-9+/]+/.exec(r.stdout ?? '')
+  if (r.status !== 0 || !h) throw new Error(`llave no válida: ${llavePublica.slice(0, 40)}…`)
+  return h[0]
+}
+
+/** Renglones de llave de un allowed_signers (los comentarios se ignoran). Falla con cualquier otro renglón. */
+export function llavesDe(texto) {
+  const out = []
+  for (const l of texto.split('\n').map((x) => x.trim())) {
+    if (!l || l.startsWith('#')) continue
+    const m = LLAVE.exec(l)
+    if (!m) throw new Error(`renglón que no es una llave pública con namespaces="git": ${l.slice(0, 60)}`)
+    out.push({ nombre: m[1], publica: m[2], renglon: `${m[1]} namespaces="git" ${m[2]}`, huella: huella(m[2]) })
+  }
+  return out
+}
+
+const conjunto = (xs) => [...new Set(xs)].sort().join(' ')
+
+/** Lo que dice cada uno de los tres lugares. */
+export function estado(raiz = REPO) {
+  const enFirmas = llavesDe(leer(FIRMAS, raiz)).map((k) => k.huella)
+  const bloque = BLOQUE_HUELLAS.exec(leer(VERIFICAR, raiz))
+  const enVerificar = bloque ? [...bloque[0].matchAll(/'(SHA256:[A-Za-z0-9+/]+)'/g)].map((m) => m[1]) : null
+  const enInstalar = [...leer(INSTALAR, raiz).matchAll(BLOQUE_LLAVES)].map((m) => llavesDe(m[2]).map((k) => k.huella))
+  return { enFirmas, enVerificar, enInstalar }
+}
+
+/** Motivos por los que las llaves NO están listas para una versión (vacío = listas). */
+export function revisar(raiz = REPO) {
+  const motivos = []
+  let e
+  try { e = estado(raiz) } catch (err) { return [err.message] }
+  if (!e.enVerificar) motivos.push(`${VERIFICAR}: no encuentro el bloque HUELLAS_DE_FABRICA`)
+  if (!e.enFirmas.length) motivos.push(`${FIRMAS}: sin llaves (sello pendiente)`)
+  if (e.enInstalar.length < 2) motivos.push(`${INSTALAR}: esperaba 2 bloques <<'LLAVES' y hay ${e.enInstalar.length}`)
+  const base = conjunto(e.enFirmas)
+  if (e.enVerificar && conjunto(e.enVerificar) !== base) motivos.push(`${VERIFICAR}: HUELLAS_DE_FABRICA no coincide con ${FIRMAS}`)
+  e.enInstalar.forEach((h, i) => { if (conjunto(h) !== base) motivos.push(`${INSTALAR}: el bloque de llaves ${i + 1} no coincide con ${FIRMAS}`) })
+  const todas = [...e.enFirmas, ...(e.enVerificar ?? []), ...e.enInstalar.flat()]
+  for (const h of todas) if (HUELLAS_AJENAS.has(h)) { motivos.push(`aparece una llave del autor original (${h}): nuestras versiones no se firman con su sello`); break }
+  if (e.enFirmas.length === 1) motivos.push(`${FIRMAS}: solo hay una llave; falta la de reserva (sin ella, perder la principal deja a todos sin actualizaciones)`)
+  return motivos
+}
+
+export function poner(archivo, raiz = REPO) {
+  const llaves = llavesDe(readFileSync(archivo, 'utf8'))
+  if (!llaves.length) throw new Error(`${archivo} no trae llaves`)
+  for (const k of llaves) if (HUELLAS_AJENAS.has(k.huella)) throw new Error(`${k.nombre} es una llave del autor original: no`)
+  const cabecera = leer(FIRMAS, raiz).split('\n').filter((l) => l.startsWith('#') && !/PENDIENTE|^# Huellas:|^#\s+\S+\s+SHA256:/.test(l))
+  const huellas = llaves.map((k) => `#   ${k.nombre}  ${k.huella}`)
+  writeFileSync(join(raiz, FIRMAS), [...cabecera, '# Huellas:', ...huellas, ...llaves.map((k) => k.renglon), ''].join('\n'))
+  const v = leer(VERIFICAR, raiz)
+  if (!BLOQUE_HUELLAS.test(v)) throw new Error(`${VERIFICAR}: no encuentro el bloque HUELLAS_DE_FABRICA`)
+  writeFileSync(join(raiz, VERIFICAR), v.replace(BLOQUE_HUELLAS, `HUELLAS_DE_FABRICA: set[str] = {\n${llaves.map((k) => `    '${k.huella}',  # ${k.nombre}`).join('\n')}\n}\n`))
+  const ins = leer(INSTALAR, raiz)
+  writeFileSync(join(raiz, INSTALAR), ins.replace(BLOQUE_LLAVES, (_, a, __, c) => `${a}${llaves.map((k) => k.renglon).join('\n')}${c}`))
+  return llaves
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  const [arg] = process.argv.slice(2)
+  if (arg === '--revisar') {
+    const m = revisar()
+    if (m.length) { console.log('LLAVES_NO_LISTAS'); for (const x of m) console.log(`  · ${x}`); process.exit(1) }
+    console.log(`LLAVES_OK ${conjunto(estado().enFirmas)}`)
+  } else if (arg && !arg.startsWith('-')) {
+    const ks = poner(resolve(arg))
+    for (const k of ks) console.log(`puesta ${k.nombre} ${k.huella}`)
+    const m = revisar()
+    for (const x of m) console.log(`  aviso: ${x}`)
+  } else {
+    console.error('uso: node neurona/sello/poner-llaves.mjs <firmas-permitidas> | --revisar'); process.exit(2)
+  }
+}
