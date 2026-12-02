@@ -7,6 +7,7 @@
  */
 import { useEffect } from 'react'
 import { tituloConMarca } from '@/lib/mi-marca-titulo'
+import { aplicarMarcaEnCabeza, hayMarca, vigilarMarcaEnPagina, type MarcaEnPagina } from '@/lib/mi-marca-pagina'
 
 export function MiMarca() {
   useEffect(() => {
@@ -14,20 +15,24 @@ export function MiMarca() {
     let observador: MutationObserver | null = null
     fetch('/api/mi-marca', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((m: { nombre: string | null; logo: string | null } | null) => {
-        if (!vivo || !m || (!m.nombre && !m.logo)) return
+      .then((m: MarcaEnPagina | null) => {
+        if (!vivo || !hayMarca(m)) return
         const aplicar = () => {
-          const t = tituloConMarca(document.title, m.nombre)
+          const t = tituloConMarca(document.title, m.nombre, m.asistente)
           if (t !== document.title) document.title = t
           if (m.logo) {
             for (const l of document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]')) {
               if (l.getAttribute('href') !== m.logo) l.setAttribute('href', m.logo)
             }
           }
+          aplicarMarcaEnCabeza(m)
         }
         aplicar()
-        observador = new MutationObserver(aplicar)
-        observador.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href'] })
+        const cabeza = new MutationObserver(aplicar)
+        cabeza.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href'] })
+        // Capa de entrega (lib/mi-marca-pagina.ts): el nombre del sistema y el del asistente en toda la ventana.
+        const soltarCuerpo = vigilarMarcaEnPagina(m)
+        observador = { disconnect: () => { cabeza.disconnect(); soltarCuerpo() } } as MutationObserver
       })
       .catch(() => { /* sin marca propia: la de Arbrain */ })
     return () => { vivo = false; observador?.disconnect() }

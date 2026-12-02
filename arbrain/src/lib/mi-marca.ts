@@ -70,16 +70,33 @@ export function nombreValido(valor: unknown): string | null {
   return n
 }
 
-export interface MiMarca { nombre: string | null; logo: string | null }
+/** Capa de entrega: `asistente` (el nombre visible del asistente) y `avatar` (su foto, `asistente.svg|png|webp`). Solo vienen si existen. */
+export interface MiMarca { nombre: string | null; logo: string | null; asistente?: string; avatar?: string }
+export const AVATARES = [
+  { archivo: 'asistente.svg', tipo: 'image/svg+xml' },
+  { archivo: 'asistente.png', tipo: 'image/png' },
+  { archivo: 'asistente.webp', tipo: 'image/webp' },
+] as const
+export const MAX_AVATAR = 512 * 1024
 
 /** Lo que la ventana necesita saber: el nombre y la URL del logo (con su versión para no quedarse con uno viejo). */
 export async function leerMiMarca(dir: string | null): Promise<MiMarca> {
   if (!dir) return { nombre: null, logo: null }
   let nombre: string | null = null
+  let asistente: string | null = null
   const m = await archivo(join(dir, MARCA), 16 * 1024)
   if (m) {
-    try { nombre = nombreValido((JSON.parse(m.buf.toString('utf8')) as { nombre?: unknown })?.nombre) } catch { /* JSON roto: sin nombre */ }
+    try {
+      const j = JSON.parse(m.buf.toString('utf8')) as { nombre?: unknown; asistente?: unknown } | null
+      nombre = nombreValido(j?.nombre)
+      asistente = nombreValido(j?.asistente)
+    } catch { /* JSON roto: sin nombre */ }
   }
   const logo = await leerLogo(dir)
-  return { nombre, logo: logo ? `/api/mi-marca/logo?v=${logo.mtime}` : null }
+  let avatar: string | null = null
+  for (const a of AVATARES) {
+    const f = await archivo(join(dir, a.archivo), MAX_AVATAR)
+    if (f) { avatar = `data:${a.tipo};base64,${f.buf.toString('base64')}`; break }
+  }
+  return { nombre, logo: logo ? `/api/mi-marca/logo?v=${logo.mtime}` : null, ...(asistente ? { asistente } : {}), ...(avatar ? { avatar } : {}) }
 }

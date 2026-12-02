@@ -1,0 +1,24 @@
+// Capa de entrega: el manifiesto del teléfono con el nombre del sistema, el del asistente y el logo de `mi-marca/`.
+// Sin `mi-marca/` devuelve el del autor tal cual. Un logo PNG o WebP debe ser cuadrado, de 512 px.
+import base from '../../../../../public/manifest-cliente.json'
+import { dirMiMarca, leerLogo, leerMiMarca } from '@/lib/mi-marca'
+import { conNombres, nombreSuelto } from '@/lib/mi-marca-texto'
+
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+
+export async function GET() {
+  const dir = dirMiMarca()
+  const m = await leerMiMarca(dir)
+  const logo = m.logo ? await leerLogo(dir) : null
+  const icono = m.logo && logo ? { src: m.logo, sizes: logo.tipo === 'image/svg+xml' ? 'any' : '512x512', type: logo.tipo } : null
+  const propio = m.nombre ? nombreSuelto(m.nombre) : base.name
+  return Response.json({
+    ...base,
+    name: propio,
+    short_name: propio,
+    description: conNombres(base.description, m),
+    icons: icono ? [{ ...icono, purpose: 'any' }] : base.icons,
+    shortcuts: base.shortcuts.map((s) => ({ ...s, name: conNombres(s.name, m), icons: icono ? [icono] : s.icons })),
+  }, { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' } })
+}
