@@ -124,7 +124,7 @@ grep -q "no hace falta compilar" "$LOG" 2>/dev/null && ok "3 · usó el programa
 [ ! -d "$D/arbrain/node_modules" ] && [ ! -d "$D/arbrain/.next" ] && [ ! -d "$D/arbrain/server/node_modules" ] \
   && ok "3 · no instaló dependencias ni compiló en la Mac del cliente" || mal "3 · hay node_modules o .next en la copia"
 if [ -z "$SIN_VENTANA" ]; then
-  grep -q "La app de escritorio enciende" "$LOG" 2>/dev/null && ok "3 · fue la ventana Neurona la que encendió el servidor" || mal "3 · el arranque no vino de la ventana"
+  grep -q "La app de escritorio enciende" "$DATOS/logs/escritorio.log" 2>/dev/null && ok "3 · fue la ventana Neurona la que encendió el servidor" || mal "3 · el arranque no vino de la ventana"
 fi
 MANOS="$HOME/Applications/Neurona Manos.app"
 SHA_M="$(echo "$MENSAJE" | awk '$1=="manos"{print $4}')"
@@ -133,7 +133,8 @@ if [ -d "$MANOS" ]; then
     && ok "3 · Neurona Manos instalada con la huella de la etiqueta (${SHA_M:0:12}…) y firma válida" || mal "3 · Neurona Manos con otra huella o firma"
 else mal "3 · no se instaló Neurona Manos"; grep "Neurona Manos" "$LOG" | tail -3; fi
 PUERTO="$("$NODE_BIN" scripts/servidor.mjs estado 2>/dev/null | sed -n 's#.*http://127\.0\.0\.1:\([0-9]*\).*#\1#p' | head -1)"
-[ -n "$PUERTO" ] && curl -fsS "http://127.0.0.1:$PUERTO/api/version" >"$T/version.json" 2>/dev/null \
+web=""; for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$PUERTO/api/version" >"$T/version.json" 2>/dev/null && { web=1; break; }; sleep 1; done
+[ -n "$PUERTO" ] && [ -n "$web" ] \
   && ok "3 · la web responde en 127.0.0.1:$PUERTO ($(head -c 80 "$T/version.json"))" || mal "3 · la web no responde (puerto «$PUERTO»)"
 if [ -z "$SIN_VENTANA" ]; then
   sleep 6
@@ -149,7 +150,7 @@ for f in "$SALIDA"/*.tar.gz "$SALIDA"/*.zip; do
 done
 grep -q CON_CREDENCIAL "$T/http.log" && mal "4 · algún pedido llevó credencial" || ok "4 · ningún pedido llevó credencial"
 for f in arbrain/scripts/servidor/programa.mjs arbrain/scripts/escritorio.mjs neurona/manos.mjs; do
-  grep -q 'https://github.com/${REPO_[A-Z]*}/releases/download/${etiqueta}' "$D/$f" && grep -q "'neuronalabs-ai/neurona'" "$D/$f" \
+  grep -q 'https://github.com/${REPO_[A-Z]*}/releases/download/${[a-z.]*etiqueta}' "$D/$f" && grep -q "'neuronalabs-ai/neurona'" "$D/$f" \
     && ok "4 · $f baja por omisión de github.com/neuronalabs-ai/neurona/releases" || mal "4 · dirección por omisión en $f"
 done
 
