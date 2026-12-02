@@ -35,14 +35,14 @@
 > Solo en tu servidor:
 >
 > ```text
-> Instala Arbrain solo en mi servidor siguiendo https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR.md
+> Instala Arbrain solo en mi servidor siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md
 > Mi servidor: root@IP-DE-TU-SERVIDOR
 > ```
 >
 > Los dos (espejo):
 >
 > ```text
-> Instala Arbrain en mi computadora y en mi servidor, en modo espejo, siguiendo https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR.md
+> Instala Arbrain en mi computadora y en mi servidor, en modo espejo, siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md
 > Mi servidor: root@IP-DE-TU-SERVIDOR
 > Que mande: mi servidor
 > ```
@@ -95,12 +95,12 @@
 > **Después, para pegar en Claude Code de tu computadora:**
 >
 > ```text
-> Dame un código para entrar a mi Arbrain siguiendo https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR-NUBE.md
+> Dame un código para entrar a mi Arbrain siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR-NUBE.md
 > Mi servidor: root@IP-DE-TU-SERVIDOR
 > ```
 >
 > ```text
-> Conecta mi cuenta de Claude en mi servidor siguiendo https://github.com/arbrain-ai/arbrain/blob/main/INSTALAR-NUBE.md
+> Conecta mi cuenta de Claude en mi servidor siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR-NUBE.md
 > Mi servidor: root@IP-DE-TU-SERVIDOR
 > ```
 

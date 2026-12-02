@@ -7675,5 +7675,8 @@
  "Zona horaria inválida.": "Invalid time zone.",
  "Zonas de mi vida": "Life zones",
  "Zoom": "Zoom",
- "Zoom con rueda": "Zoom with the wheel"
+ "Zoom con rueda": "Zoom with the wheel",
+ "Neurona vive en tu Mac. Tu Neurona usa tus apps; funciona mientras tu Mac esté prendida.": "Neurona lives on your Mac. Your Neurona uses your apps; it works while your Mac is on.",
+ "Pega el mensaje de abajo y acepta los permisos que te pida.": "Paste the message below and accept the permissions it asks for.",
+ "Espera de 5 a 15 minutos: la app Neurona se abre sola, ya con tu cuenta.": "Wait 5 to 15 minutes: the Neurona app opens on its own, already signed in with your account."
 }
