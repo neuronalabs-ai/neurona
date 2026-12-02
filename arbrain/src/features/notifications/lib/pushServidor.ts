@@ -9,6 +9,7 @@
 import { tr } from '@/shared/i18n'
 import { dirMiMarca, leerMiMarca, type MiMarca } from '@/lib/mi-marca'
 import { conNombres } from '@/lib/mi-marca-texto'
+import { conFabrica } from '@/lib/neurona-fabrica'
 
 export interface SuscripcionValida { endpoint: string; p256dh: string; auth: string }
 export interface FilaSuscripcion extends SuscripcionValida { id: string }
@@ -137,7 +138,7 @@ export function payloadConMarca(payload: string, m: MiMarca): string {
  */
 export async function entregar(opts: { usuario: string; subs: FilaSuscripcion[]; payload: string; jobId: string; titulo: string; almacen: AlmacenPush; enviar: Enviar; marca?: MiMarca }) {
   const { usuario, subs, jobId, almacen, enviar } = opts
-  const marca = opts.marca ?? await leerMiMarca(dirMiMarca())
+  const marca = conFabrica(opts.marca ?? await leerMiMarca(dirMiMarca()))
   const payload = payloadConMarca(opts.payload, marca)
   const titulo = conNombres(opts.titulo, marca)
   const intentos: IntentoPush[] = []
