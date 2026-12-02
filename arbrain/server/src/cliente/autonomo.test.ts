@@ -18,7 +18,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { aplicarAutonomo, borradoMasivo, contextoPolitica, cubiertoPorLaPersona, decidirHerramienta, destinosDe, fuenteExterna, fuenteLigera, MAX_BORRADO_AUTONOMO, type ContextoPolitica } from './politica-agentes.js'
 import { cambiarModoPermisos, cerrarMigracion, datosPropios, estadoPermisos, fijarModoPermisos, guardarMisDatos, MODOS, modoPermisos, retirarConsentimiento } from './modo-permisos.js'
-import { aceptacionCoincide, HUELLA_AUTONOMIA, TEXTO_AUTONOMIA, textoAutonomia, VERSION_AUTONOMIA } from './consentimiento-autonomia.js'
+import { aceptacionCoincide, HUELLA_AUTONOMIA, TEXTO_AUTONOMIA, textoAutonomia, TITULAR, VERSION_AUTONOMIA } from './consentimiento-autonomia.js'
 import { Confirmaciones } from './confirmaciones.js'
 import { _bitacoraParaPruebas, Bitacora } from './bitacora.js'
 import { modoPermisosSdk } from './permisos-sdk.js'
@@ -53,7 +53,7 @@ beforeEach(() => { rmSync(join(config, 'permisos.json'), { force: true }) })
 
 describe('el texto y la huella', () => {
   it('versión y huella son del texto empaquetado; cambiar una letra cambia la huella', () => {
-    expect(VERSION_AUTONOMIA).toBe('autonomia-v1-2026-10-31')
+    expect(VERSION_AUTONOMIA).toBe('autonomia-neurona-prueba-2026-11-17')
     expect(HUELLA_AUTONOMIA).toMatch(/^[0-9a-f]{64}$/)
     expect(aceptacionCoincide(VERSION_AUTONOMIA, HUELLA_AUTONOMIA)).toBe(true)
     expect(aceptacionCoincide(VERSION_AUTONOMIA, HUELLA_AUTONOMIA.replace(/^./, c => c === 'a' ? 'b' : 'a'))).toBe(false)
@@ -62,16 +62,27 @@ describe('el texto y la huella', () => {
     expect(t.casillas).toHaveLength(2)
     expect(t.cuerpo).toBe(TEXTO_AUTONOMIA)
     expect(t.cuerpo).toMatch(/Dinero: no paga/)
-    expect(t.aviso).toMatch(/^Versión del 31 de octubre de 2026\./)
+    expect(t.aviso).toMatch(/^Versión de prueba del 17 de noviembre de 2026/)
   })
 
-  it('versión final (revisión legal del 31 oct): sin borrador ni huecos, con la salvedad de dolo, y el borrador del 29 ya no vale', () => {
+  it('capa de entrega: versión de prueba de Neurona Labs LLC para un cerebro alojado, sin huecos ni nombres ajenos, con la salvedad de dolo; la del autor ya no vale', () => {
     // Fijar la huella obliga a subir VERSION_AUTONOMIA al cambiar una palabra: quien aceptó otra versión vuelve a pedirse.
-    expect(HUELLA_AUTONOMIA).toBe('a2b438f85de6d560701e18d586fec590e494f8e0046387fbb5abd544da8b45e2')
-    expect(`${textoAutonomia().aviso}\n${TEXTO_AUTONOMIA}`).not.toMatch(/revisión legal|pendiente de revisión|\[NOMBRE|\[COMPLETAR/i)
+    expect(HUELLA_AUTONOMIA).toBe('76657c44958645a508de1c4f47ca19f9fa6c139493c0c2a71989c3713261d416')
+    expect(TITULAR).toBe('Neurona Labs LLC')
+    expect(TEXTO_AUTONOMIA).toMatch(/^## Versión de prueba\n/)
+    expect(textoAutonomia().aviso).toMatch(/sin revisión de abogado/)
+    expect(`${textoAutonomia().aviso}\n${TEXTO_AUTONOMIA}`).not.toMatch(/\[NOMBRE|\[COMPLETAR|\$\{/i)
     expect(TEXTO_AUTONOMIA).toMatch(/Nada de esto excluye la responsabilidad por dolo o culpa grave/)
-    expect(TEXTO_AUTONOMIA).toMatch(/como titular de Arbrain/)
-    expect(aceptacionCoincide('autonomia-v1-borrador-2026-10-29', HUELLA_AUTONOMIA)).toBe(false)
+    expect(TEXTO_AUTONOMIA).toMatch(/Neurona Labs LLC, que aloja y mantiene tu cerebro,/)
+    // Un cerebro alojado: corre en nuestro servidor y ahí queda la constancia; ya no «en tu computadora» ni «no se nos envía».
+    expect(TEXTO_AUTONOMIA).toMatch(/corre en un espacio solo tuyo dentro del servidor de Neurona Labs LLC/)
+    expect(TEXTO_AUTONOMIA).toMatch(/Se guarda en tu espacio dentro de nuestro servidor/)
+    expect(TEXTO_AUTONOMIA).not.toMatch(/no se nos envía|En Windows no hay caja de arena|con tu llave/)
+    // Ni el autor de la fuente ni los nombres que la marca cambia en pantalla: lo que se lee es lo que se firma.
+    const archivo = readFileSync(new URL('./consentimiento-autonomia.ts', import.meta.url), 'utf8')
+    expect(archivo.match(/Daniel|Carre[oó]n|Jorge|saasfactory|arbrain|Levy/gi) ?? []).toEqual([])
+    expect(aceptacionCoincide('autonomia-v1-2026-10-31', HUELLA_AUTONOMIA)).toBe(false)
+    expect(aceptacionCoincide('autonomia-v1-2026-10-31', 'a2b438f85de6d560701e18d586fec590e494f8e0046387fbb5abd544da8b45e2')).toBe(false)
   })
 })
 
