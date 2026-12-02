@@ -1,5 +1,5 @@
 // Capa de entrega: el nombre del sistema y el del asistente como ajuste de `<cerebro>/mi-marca/marca.json`
-// (lib/mi-marca-texto.ts, lib/mi-marca-titulo.ts, lib/mi-marca.ts y /api/mi-marca/manifest). Carpetas temporales.
+// (lib/mi-marca-texto.ts, lib/mi-marca.ts y /api/mi-marca/manifest). Carpetas temporales.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { conAgentes, conAsistente, conMarca, conNombres, esTextoLegal, nombreSuelto } from '../../src/lib/mi-marca-texto'
 import { fijarIdiomaPrueba } from '../../src/shared/i18n/tr'
 import { AGENTES, OFICIOS, bautizarAgentes, contextoDeAgente, nombresDeAgentes } from '../../src/features/live/agents'
-import { tituloConMarca } from '../../src/lib/mi-marca-titulo'
+import { tituloDeMarca as tituloConMarca } from '../../src/lib/mi-marca-texto'
 import { leerMiMarca } from '../../src/lib/mi-marca'
 import { apiPermitidaEnCliente } from '../../src/lib/edicion'
 import { decidirCliente } from '../../src/lib/proxy-cliente'

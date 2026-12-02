@@ -103,3 +103,14 @@ export function esTextoLegal(texto: string, legales: string): boolean {
   const t = texto.trim()
   return t.length >= 12 && legales.includes(t)
 }
+
+/**
+ * El título de la pestaña con la marca. «Panel · Arbrain» → «Panel · Acme»; «Tu Arbrain» → «Acme». Con un nombre en
+ * minúscula («tu cerebro») sale «Tu cerebro» y «Panel · Tu cerebro», y «Levy» sale con el nombre del asistente.
+ * Vive aquí (y no en mi-marca-titulo.ts, que queda como salió de la fuente) para no tocar un archivo más.
+ */
+export function tituloDeMarca(titulo: string, nombre: string | null, asistente?: string | null): string {
+  let t = titulo
+  if (nombre) t = /^\p{Ll}/u.test(nombre) ? conMarca(t, nombre) : t.replace(/\bTu Arbrain\b/g, nombre).replace(/\bArbrain\b/g, nombre)
+  return asistente ? conAsistente(t, asistente) : t
+}

@@ -6,7 +6,7 @@
  * que un observador del <head> los vuelve a poner. Sin `mi-marca/`, no hace nada.
  */
 import { useEffect } from 'react'
-import { tituloConMarca } from '@/lib/mi-marca-titulo'
+import { tituloDeMarca } from '@/lib/mi-marca-texto'
 import { aplicarMarcaEnCabeza, hayMarca, vigilarMarcaEnPagina, type MarcaEnPagina } from '@/lib/mi-marca-pagina'
 
 export function MiMarca() {
@@ -18,7 +18,7 @@ export function MiMarca() {
       .then((m: MarcaEnPagina | null) => {
         if (!vivo || !hayMarca(m)) return
         const aplicar = () => {
-          const t = tituloConMarca(document.title, m.nombre, m.asistente)
+          const t = tituloDeMarca(document.title, m.nombre, m.asistente)
           if (t !== document.title) document.title = t
           if (m.logo) {
             for (const l of document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]')) {
