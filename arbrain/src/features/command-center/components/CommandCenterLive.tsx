@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Mic, Square, Maximize2, Minimize2, Loader2, Ear, EarOff, ScrollText } from 'lucide-react'
 import { useVoiceLoop } from '../hooks/useVoiceLoop'
 import { useWakeWord } from '../hooks/useWakeWord'
+import { useVozEnVivoPrendida } from '@/lib/voz/en-uso'
 import { TranscriptPanel } from './TranscriptPanel'
 import { Waveform } from './Waveform'
 import { useCommandBrief } from '../hooks/useCommandBrief'
@@ -114,7 +115,9 @@ export function CommandCenterLive({ headerAction }: { headerAction?: ReactNode }
     if (s === 'speaking' || s === 'thinking') void stopAndListen() // "Levy" mientras habla → calla pero sigue escuchando
     else void startListening(false)                            // idle → despertar y escuchar
   }, [interrupt, stopAndListen, startListening])
-  const wake = useWakeWord(onIntent, { enabled: wakeOn && status !== 'listening' })
+  // Neurona: con la voz en vivo prendida («Oye Nuri») este oído no abre el micrófono; no pelean por él.
+  const vozEnVivo = useVozEnVivoPrendida()
+  const wake = useWakeWord(onIntent, { enabled: wakeOn && status !== 'listening' && !vozEnVivo })
 
   // Reloj (solo cliente, evita hydration mismatch)
   useEffect(() => {
