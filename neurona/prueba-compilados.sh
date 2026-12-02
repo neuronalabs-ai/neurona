@@ -7,12 +7,14 @@
 #   bash neurona/prueba-compilados.sh <salida de neurona/compilados.mjs> [--sin-ventana]
 #
 # Comprueba (cada punto imprime OK o FALLA; sale con 1 si algo falla):
-#   1. La etiqueta firmada lleva las tres huellas (programa, escritorio, manos) y verifica con el ancla del cliente.
+#   1. La etiqueta firmada lleva las cuatro huellas (programa, escritorio, manos, voz) y verifica con el ancla del cliente.
 #   2. escritorio.mjs instalar: baja Neurona.app, la huella coincide, codesign estricto pasa.
 #   3. Se abre Neurona.app SIN servidor corriendo: la app lo enciende sola; el servidor usa el programa ya compilado
 #      («no hace falta compilar»), no instala dependencias ni compila la web; Neurona Manos queda en
-#      ~/Applications/Neurona Manos.app con la huella de la etiqueta; la web responde.
-#   4. Las tres descargas fueron sin credencial y a la ruta de releases de neuronalabs-ai/neurona; y la dirección por
+#      ~/Applications/Neurona Manos.app con la huella de la etiqueta; el módulo de voz queda en
+#      ~/Library/Application Support/Neurona Voz con la huella de la etiqueta, NeuronaVoz.app firmada ad hoc con hardened
+#      runtime y el permiso de micrófono, y la voz sigue APAGADA (ningún proceso del módulo); la web responde.
+#   4. Las cuatro descargas fueron sin credencial y a la ruta de releases de neuronalabs-ai/neurona; y la dirección por
 #      omisión en el código es la de GitHub (repo público).
 #   5. Una descarga alterada de la ventana no se instala (salida 4, «no coincide»).
 # Deja ENSAYO_DIR con los registros y una captura de pantalla de la ventana.
@@ -66,9 +68,10 @@ PREFIJO="/neuronalabs-ai/neurona/releases/download/v$V"
 "$NODE_BIN" "$T/http.mjs" "$T/release" "$PREFIJO" "$T/http.log" > "$T/http.port" & HTTP_PID=$!
 for _ in $(seq 1 50); do [ -s "$T/http.port" ] && break; sleep 0.1; done
 BASE="http://127.0.0.1:$(cat "$T/http.port")$PREFIJO"
-export ARBRAIN_PROGRAMA_BASE="$BASE" ARBRAIN_ESCRITORIO_BASE="$BASE" NEURONA_MANOS_BASE="$BASE"
+export ARBRAIN_PROGRAMA_BASE="$BASE" ARBRAIN_ESCRITORIO_BASE="$BASE" NEURONA_MANOS_BASE="$BASE" NEURONA_VOZ_BASE="$BASE"
+unset NEURONA_VOZ_DIR
 
-# ── Lado Neurona Labs: llaves de prueba y la etiqueta v<V> con las tres huellas ───────────────────────────────────────
+# ── Lado Neurona Labs: llaves de prueba y la etiqueta v<V> con las cuatro huellas ───────────────────────────────────────
 for k in publicacion reserva; do ssh-keygen -q -t ed25519 -N "" -C "neurona-$k" -f "$T/llaves/$k"; done
 { echo "neurona-publicacion namespaces=\"git\" $(cut -d' ' -f1,2 "$T/llaves/publicacion.pub")"
   echo "neurona-reserva namespaces=\"git\" $(cut -d' ' -f1,2 "$T/llaves/reserva.pub")"; } > "$T/llaves/firmas-permitidas"
@@ -77,7 +80,7 @@ git clone -q --no-local "$REPO" "$T/obra" && cd "$T/obra" || exit 2
 git checkout -q -B main "$FUENTE" && git remote remove origin
 node neurona/sello/poner-llaves.mjs "$T/llaves/firmas-permitidas" >/dev/null && git commit -qam "Llaves de prueba"
 node neurona/sello/etiquetar.mjs "$V" --llave "$T/llaves/publicacion" --extra "$SALIDA/huellas.txt" >"$T/etiquetar.log" 2>&1 \
-  && git push -q "$T/github/neurona.git" main "refs/tags/v$V" && ok "v$V firmada con las tres huellas y publicada en el «GitHub» de prueba" \
+  && git push -q "$T/github/neurona.git" main "refs/tags/v$V" && ok "v$V firmada con las cuatro huellas y publicada en el «GitHub» de prueba" \
   || { mal "no se pudo etiquetar"; cat "$T/etiquetar.log"; exit 1; }
 
 # ── Lado cliente: el bloque del PASO 2 de INSTALAR.md (solo sus pasos de git; el resto lo hace esta prueba) ─────────
@@ -93,7 +96,7 @@ cd "$HOME" && bash "$T/paso2.sh" >"$T/paso2.log" 2>&1
 D="$HOME/Arbrain"
 grep -q "^FIRMA_OK v$V" "$T/paso2.log" && ok "1 · el cliente verifica v$V con su ancla (FIRMA_OK)" || { mal "1 · sin FIRMA_OK"; cat "$T/paso2.log"; exit 1; }
 MENSAJE="$(git -C "$D" tag -l --format='%(contents)' "v$V")"
-for q in programa escritorio manos; do
+for q in programa escritorio manos voz; do
   echo "$MENSAJE" | grep -q "^$q darwin-arm64 " && ok "1 · la etiqueta trae «$q darwin-arm64 …»" || mal "1 · la etiqueta no trae $q"
 done
 
@@ -132,6 +135,18 @@ if [ -d "$MANOS" ]; then
   [ "$(node -p "require('$HOME/.config/neurona/manos.json').sha256" 2>/dev/null)" = "$SHA_M" ] && codesign --verify --strict "$MANOS" 2>/dev/null \
     && ok "3 · Neurona Manos instalada con la huella de la etiqueta (${SHA_M:0:12}…) y firma válida" || mal "3 · Neurona Manos con otra huella o firma"
 else mal "3 · no se instaló Neurona Manos"; grep "Neurona Manos" "$LOG" | tail -3; fi
+VOZ="$HOME/Library/Application Support/Neurona Voz"
+SHA_V="$(echo "$MENSAJE" | awk '$1=="voz"{print $4}')"
+for _ in $(seq 1 60); do [ -f "$HOME/.config/neurona/voz-modulo.json" ] && break; sleep 1; done
+if [ -d "$VOZ/NeuronaVoz.app" ]; then
+  [ "$(node -p "require('$HOME/.config/neurona/voz-modulo.json').sha256" 2>/dev/null)" = "$SHA_V" ] && [ -f "$VOZ/nucleo/arrancar.mjs" ] \
+    && ok "3 · módulo de voz instalado en «Neurona Voz» con la huella de la etiqueta (${SHA_V:0:12}…)" || mal "3 · módulo de voz con otra huella o incompleto"
+  codesign --verify --strict "$VOZ/NeuronaVoz.app" 2>/dev/null && codesign -dv "$VOZ/NeuronaVoz.app" 2>&1 | grep -q "flags=0x10002(adhoc,runtime)" \
+    && ok "3 · NeuronaVoz.app firmada ad hoc con hardened runtime" || mal "3 · firma de NeuronaVoz.app"
+  codesign -d --entitlements - --xml "$VOZ/NeuronaVoz.app" 2>/dev/null | grep -q "com.apple.security.device.audio-input" \
+    && ok "3 · NeuronaVoz.app trae el permiso de micrófono (audio-input)" || mal "3 · NeuronaVoz.app sin el permiso de micrófono"
+  pgrep -f "$VOZ/nucleo/arrancar.mjs" >/dev/null && mal "3 · la voz arrancó sin que la prendieran" || ok "3 · la voz sigue apagada (ningún proceso del módulo)"
+else mal "3 · no se instaló el módulo de voz"; grep "Voz en vivo" "$LOG" | tail -3; fi
 PUERTO="$("$NODE_BIN" scripts/servidor.mjs estado 2>/dev/null | sed -n 's#.*http://127\.0\.0\.1:\([0-9]*\).*#\1#p' | head -1)"
 web=""; for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$PUERTO/api/version" >"$T/version.json" 2>/dev/null && { web=1; break; }; sleep 1; done
 [ -n "$PUERTO" ] && [ -n "$web" ] \
@@ -149,8 +164,10 @@ for f in "$SALIDA"/*.tar.gz "$SALIDA"/*.zip; do
   grep -q "^GET $PREFIJO/$n sin_credencial$" "$T/http.log" && ok "4 · bajó $n sin credencial" || mal "4 · no bajó $n (o con credencial)"
 done
 grep -q CON_CREDENCIAL "$T/http.log" && mal "4 · algún pedido llevó credencial" || ok "4 · ningún pedido llevó credencial"
-for f in arbrain/scripts/servidor/programa.mjs arbrain/scripts/escritorio.mjs neurona/manos.mjs; do
-  grep -q 'https://github.com/${REPO_[A-Z]*}/releases/download/${[a-z.]*etiqueta}' "$D/$f" && grep -q "'neuronalabs-ai/neurona'" "$D/$f" \
+for f in arbrain/scripts/servidor/programa.mjs arbrain/scripts/escritorio.mjs neurona/manos.mjs neurona/voz/modulo.mjs; do
+  # La voz toma REPO_NEURONA de manos.mjs (import): el literal se busca allí.
+  r="$D/$f"; grep -q "REPO_NEURONA.*from '../manos.mjs'" "$r" && r="$D/neurona/manos.mjs"
+  grep -q 'https://github.com/${REPO_[A-Z]*}/releases/download/${[a-z.]*etiqueta}' "$D/$f" && grep -q "'neuronalabs-ai/neurona'" "$r" \
     && ok "4 · $f baja por omisión de github.com/neuronalabs-ai/neurona/releases" || mal "4 · dirección por omisión en $f"
 done
 
