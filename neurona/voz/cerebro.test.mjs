@@ -45,6 +45,6 @@ test('errores siempre hablables: credencial mala, cerebro apagado, botón descon
 })
 
 test('solo habla con esta computadora y con credencial', () => {
-  assert.throws(() => crearCerebro({ url: 'http://192.168.1.5:4399', token: TOKEN }), /solo vive en esta computadora/)
+  assert.throws(() => crearCerebro({ url: 'http://otra-maquina.ejemplo:4399', token: TOKEN }), /solo vive en esta computadora/)
   assert.throws(() => crearCerebro({ url: 'http://127.0.0.1:4399', token: 'corta' }), /Falta la credencial/)
 })

@@ -123,7 +123,7 @@ test('rechazos: credencial mala o ausente 401, cookie de la app 401, otro Host 4
   assert.equal((await llamada({ token: 'x'.repeat(44) })).status, 401)
   assert.equal((await llamada({ token: null })).status, 401)
   assert.equal((await llamada({ token: null, cookie: `arbrain_escritorio=${'s'.repeat(40)}` })).status, 401, 'la sesión de la app no abre la voz')
-  assert.equal((await llamada({ host: 'mi-mac.tail1234.ts.net' })).status, 421, 'por el teléfono no se llega a la voz')
+  assert.equal((await llamada({ host: 'telefono.ejemplo.net' })).status, 421, 'por el teléfono no se llega a la voz')
   assert.equal((await llamada({ host: 'atacante.com' })).status, 421)
   assert.equal((await llamada({ origin: 'http://127.0.0.1:4399' })).status, 403, 'una página web no habla con la voz')
   assert.equal((await P.atenderVoz(pedido('/api/voz/salud'), async () => ({ ok: true }), { ...process.env, ARBRAIN_EDICION: 'original' })).status, 404)
