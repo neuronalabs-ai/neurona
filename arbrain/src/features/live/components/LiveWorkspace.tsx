@@ -27,6 +27,7 @@ import {agenteActivo,fijarAgenteActivo} from '../agent-state'
 import styles from './live.module.css'
 import {LEVY_EN_VIVO_EVENTO,levyEnVivoActivo} from '../en-vivo/bandera'
 import {useEnVivo,type MarcasVoz} from '../en-vivo/useEnVivo'
+import {useVozEnVivoPrendida} from '@/lib/voz/en-uso'
 const labels={idle:'Aquí contigo',listening:'Te escucho',transcribing:'Transcribiendo',thinking:'Trabajando',speaking:'Conversando',error:'Necesita atención'}
 const OCUPADO=/trabajo en curso/i
 const REINTENTOS=3
@@ -70,7 +71,9 @@ export function LiveWorkspace({controller,onClose}:{controller:LiveChatControlle
  const voice=useLiveVoice(voiceController,agente),[respaldo,setRespaldo]=useState(false)
  // Levy en vivo (bandera `levyEnVivo`, apagada): manos libres con voz y oído locales. Sin ella no se abre el micrófono ni cambia nada.
  const [enVivoOn,setEnVivoOn]=useState(false)
- useEffect(()=>{const leer=()=>setEnVivoOn(levyEnVivoActivo());leer();window.addEventListener(LEVY_EN_VIVO_EVENTO,leer);return()=>window.removeEventListener(LEVY_EN_VIVO_EVENTO,leer)},[])
+ // Neurona: con la voz en vivo prendida («Oye Nuri», módulo Neurona Voz) esta se queda apagada; no pelean por el micrófono.
+ const vozEnVivo=useVozEnVivoPrendida()
+ useEffect(()=>{const leer=()=>setEnVivoOn(levyEnVivoActivo()&&!vozEnVivo);leer();window.addEventListener(LEVY_EN_VIVO_EVENTO,leer);return()=>window.removeEventListener(LEVY_EN_VIVO_EVENTO,leer)},[vozEnVivo])
  const draftRef=useRef('');draftRef.current=draft
  const submitRef=useRef<(o?:{texto:string;marcas?:MarcasVoz})=>Promise<void>>(async()=>{})
  const pendienteVoz=useRef<{texto:string;marcas?:MarcasVoz}|null>(null)

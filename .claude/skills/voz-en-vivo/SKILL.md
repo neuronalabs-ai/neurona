@@ -1,67 +1,90 @@
 ---
 name: voz-en-vivo
-description: "Darle voz a tu asistente en tu Mac: guiar a la persona, paso a paso, a sacar SU llave de Gemini en Google AI Studio, pegarla en Ajustes › Esta computadora › Voz en vivo, prender el interruptor, dar los dos permisos de «Neurona Voz» y hacer la primera prueba («Oye Nuri»). Usar ante «quiero hablar contigo», «dale voz», «dame voz», «voz en vivo», «no me contesta cuando le hablo», «cómo saco la llave de Gemini», «la llave de Gemini», «quiero platicar contigo» o «apaga la voz». NO para dictar mensajes con Groq (eso es Ajustes › Voz) ni para cómo se contesta un recado hablado (voz-respuestas)."
+description: "Darle voz a tu asistente en tu Mac, haciéndolo tú con tus manos: abrir Google AI Studio, crear SU llave de Gemini, copiarla con el botón «Copiar» y dejarla puesta en Ajustes › Esta computadora › Voz en vivo con «Pegar la llave copiada» (la llave nunca pasa por el chat), prender el interruptor, pedir los dos permisos de «Neurona Voz» y hacer la primera prueba («Oye Nuri» / «Hey Nuri»). La persona solo entra a su cuenta de Google y acepta los términos. Usar ante «quiero hablar contigo», «dale voz», «dame voz», «voz en vivo», «no me contesta cuando le hablo», «cómo saco la llave de Gemini», «la llave de Gemini», «quiero platicar contigo», «talk to me», «give yourself a voice» o «apaga la voz». NO para dictar mensajes con Groq (eso es Ajustes › Voz) ni para cómo se contesta un recado hablado (voz-respuestas)."
 metadata:
-  resumen: "De cero a «te escucho» en menos de 15 minutos, con tu propia llave de Gemini."
+  resumen: "De cero a «te escucho» en menos de 15 minutos: tus manos hacen todo; la persona solo entra a Google."
 ---
 
 # Voz en vivo
 
-La voz en vivo es un módulo aparte dentro de Neurona, **solo en Mac**. Dices «Oye Nuri» (o el nombre que elijas), te
-contesta con voz, la interrumpes cuando quieras y cuelga sola cuando dejan de hablar. Viene **apagada**: mientras esté
-apagada no corre nada y no se usa el micrófono. La llamada la hace Gemini (Google) con la llave **de la persona**.
+La voz en vivo es un módulo aparte dentro de Neurona, **solo en Mac**. La persona dice «Oye Nuri» (en inglés, «Hey
+Nuri»; o el nombre que elija), le contestas con voz, te interrumpe cuando quiera y cuelgas sola cuando dejan de hablar.
+Viene **apagada**. La llamada la hace Gemini (Google) con la llave **de la persona**, la gratuita.
 
-## Antes de empezar, dilo en tres líneas
+**Tú haces todo con tus manos** (decisión de Neurona Labs). La persona solo hace lo que Google exige en persona: entrar
+con su contraseña y aceptar los términos. Y los permisos de la Mac (dos clics de «Permitir»). Háblale en su idioma
+(español o inglés); los botones de Google pueden salir en cualquiera de los dos.
 
-1. Usa **su** cuenta de Google y **su** llave. Neurona no le cobra nada por la voz.
-2. Mientras la llamada está abierta, su voz, el resumen de su día y tus respuestas viajan a Google. «Oye Nuri» (el oído
-   que espera su nombre) corre dentro de la Mac y no manda nada a internet.
-3. Lo delicado (pagar, borrar, mandar algo a otra persona) **siempre** se confirma en la pantalla, nunca por voz.
+## La regla de la llave
 
-Si la persona trabaja con datos de pacientes o de terceros muy sensibles, dile que no use la voz en vivo para eso.
+La llave **nunca** pasa por el chat ni por ti: no la lees, no la escribes, no la repites, no la buscas en archivos.
+Viaja así: botón «Copiar» de Google → portapapeles de la Mac → botón **«Pegar la llave copiada»** de Ajustes, que la
+guarda en el archivo privado sin mostrarla y vacía el portapapeles.
+
+- Por eso **no** la tecleas con `actuar escribir`: el campo de la llave es un campo seguro y el freno de las manos lo
+  detiene (cuenta como contraseña), y además tendrías que conocerla.
+- En el cuadro de Google donde aparece la llave, busca **solo** el botón de copiar: `observar` con `consulta: "Copy"`
+  (o «Copiar»). Nada de `captura` ni `ocr` en ese cuadro, ni `observar` sin filtro: el texto de la llave entraría a tu
+  contexto. Si aun así la ves, no la repites y sigues.
+- Si la persona la pega en el chat: no la uses ni la repitas; dile que la borre en aistudio.google.com/apikey, crea
+  otra con ella y sigue con estos pasos.
 
 ## Paso a paso
 
-1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes › Voz).
-2. **Abre la página de llaves de Google** en su navegador: https://aistudio.google.com/apikey. Que entre con su cuenta de
-   Google (la que quiera usar para esto).
-3. **Crear la llave.** Si las manos están encendidas, puedes llevarlo hasta el botón «Create API key» / «Crear clave de
-   API». **El clic lo da la persona**, nunca tú. Si le pide elegir un proyecto, que acepte el que propone Google o cree
-   uno llamado «Neurona».
-4. **Gratis o de pago.** Por ahora vale la llave **gratuita** (decisión de Neurona Labs). Avísale en una frase: con la
-   llave gratuita, Google puede usar lo que se dice en la llamada para mejorar sus productos; si eso le importa, que
-   active la facturación en Google y le ponga **tope de gasto**. La tarjeta, si la pone, la pone ella.
-5. **Copiar y pegar en el lugar correcto.** Que copie la llave y la pegue en **Ajustes › Esta computadora › Voz en vivo ›
-   Llave de Gemini**, y pulse «Guardar». Es un campo que no la muestra.
-   - **Nunca en el chat.** Si la pega en el chat: no la uses ni la repitas, pídele que la borre en Google
-     (aistudio.google.com/apikey › borrar esa llave), que cree otra y que la pegue en Ajustes.
-   - Tú nunca ves la llave ni la pides. Tampoco la buscas en archivos.
-6. **Prender.** En esa misma pantalla, el interruptor «Voz en vivo». La línea de estado debe decir «Encendida y
-   escuchando…». Si dice otra cosa, ve a «Si algo falla».
-7. **Permisos.** Que pulse «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**:
-   micrófono y reconocimiento de voz. Que permita los dos. (Si los negó, se cambian en Ajustes del Sistema › Privacidad y
-   seguridad › Micrófono y › Reconocimiento de voz.)
-8. **Nombre y voz.** Por defecto despierta con «Oye Nuri». Puede cambiar el nombre (una palabra, de 3 a 20 letras) y la
-   voz en «Cómo te escucha». Los nombres cortos o muy comunes despiertan más fácil por error.
-9. **Prueba de tres frases**, con la persona:
-   - «Oye Nuri, ¿qué tengo hoy?» → contesta con el resumen del día.
-   - Mientras habla, interrúmpela con cualquier frase → se calla y escucha.
-   - «Gracias, es todo» → se despide y cuelga. También cuelga sola tras unos 40 segundos sin que nadie hable.
-10. **Cómo apagarla.** El mismo interruptor. Y la pastilla (la ventanita de «escuchando / hablando») aparece siempre que
-    el micrófono está abierto hacia Google, con su botón «Colgar».
+1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes ›
+   Voz). Termina aquí.
+2. **Tus manos.** Si computer use está apagado, pídele en una frase que lo encienda en **Ajustes › Esta computadora ›
+   Computer use** (solo ella puede; nace apagado en cada apertura) y espera. No busques otra vía.
+3. **Abre Google AI Studio** con `navegar` a https://aistudio.google.com/apikey (ventana nueva, tuya).
+   - Si pide entrar a Google: **eso lo hace ella**. Dile «Entra con tu cuenta de Google en la ventana que abrí; avísame
+     cuando estés dentro». Tú no escribes su correo ni su contraseña.
+   - Si Google pide aceptar términos o elegir país: también lo hace ella. Espera su «listo».
+4. **Crea la llave.** `observar` la ventana con `consulta: "API key"` (o «clave de API») y `actuar click` en
+   «Create API key» / «Crear clave de API». Si pide un proyecto, elige el que propone Google o «Create a new project»
+   / «Crear proyecto nuevo». Si el freno te para, dile en una línea «Voy a crear tu llave de Gemini en Google, ¿le doy?»
+   y sigue con su respuesta.
+5. **Cópiala.** En el cuadro con la llave, `observar` con `consulta: "Copy"` (o «Copiar») y `actuar click` en ese
+   botón. Cierra el cuadro de Google con su botón de cerrar si lo hay.
+6. **Déjala puesta.** Abre Neurona en **Ajustes › Esta computadora › Voz en vivo** y pulsa **«Pegar la llave
+   copiada»** (con tus manos; si no alcanzas esa ventana, pídele a ella ese único clic). La línea dice «Guardada».
+   - Si dice «Lo copiado no parece una llave de Gemini»: repite el paso 5 y vuelve a pulsar.
+7. **Prende** el interruptor «Voz en vivo» de esa pantalla. La línea de estado debe decir «Encendida y escuchando…».
+   Si dice otra cosa, ve a «Si algo falla».
+8. **Permisos.** Pulsa «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
+   reconocimiento de voz. Dile: «Te van a salir dos avisos de la Mac; dale Permitir a los dos». (Si los negó, se cambian
+   en Ajustes del Sistema › Privacidad y seguridad › Micrófono y › Reconocimiento de voz.)
+9. **Nombre y voz** (solo si lo pide). Por defecto despierta con «Oye Nuri» / «Hey Nuri». El nombre se cambia en «Cómo
+   te escucha»: una palabra, **de 4 a 20 letras**; los nombres muy comunes despiertan más fácil por error.
+10. **Prueba de tres frases**, con ella:
+    - «Oye Nuri, ¿qué tengo hoy?» (o «Hey Nuri, what's on today?») → contestas con el resumen del día.
+    - Mientras hablas, que te interrumpa con cualquier frase → te callas y escuchas.
+    - «Gracias, es todo» → te despides y cuelgas. También cuelgas sola tras unos 40 segundos sin que nadie hable.
+11. **Cómo apagarla.** El mismo interruptor. Y la pastilla (la ventanita de «escuchando / hablando») aparece siempre que
+    hay llamada, con su botón «Colgar».
+12. Cierra la ventana de Google que abriste.
+
+Con la voz en vivo prendida, la voz propia de la pantalla Live (el «en vivo» manos libres) se apaga sola, para que no
+peleen por el micrófono. Al apagar la voz en vivo vuelve.
+
+## Tope de minutos
+
+Para que la cuenta de Google no se dispare, cada llamada dura como máximo **15 minutos** y el día suma como máximo
+**60**. Al llegar, cuelga y lo avisa en la pastilla; con el día agotado, «Oye Nuri» avisa y no abre hasta mañana. Si
+pregunta, díselo así.
 
 ## Si algo falla
 
 | Lo que dice la línea de estado | Qué hacer |
 |---|---|
-| «Falta tu llave de Gemini.» | Volver al paso 5 |
-| «Falta el módulo de voz en esta Mac…» | El módulo no está instalado. Que diga «actualiza mi Neurona»; si sigue, que pida ayuda en la comunidad con el diagnóstico (sin llaves) |
-| «El módulo de voz rechazó su configuración.» / «se cayó varias veces» | Apagar y prender el interruptor. Si se repite, pedir ayuda en la comunidad |
-| «Se cortó la llamada con Gemini» (lo dice la voz) | La llave no sirve, se acabó la cuota gratuita o Google cambió el modelo. Probar con una llave nueva; lo demás de Neurona sigue igual |
-| No despierta con «Oye …» | Revisar los dos permisos (paso 7), hablar más cerca, o elegir un nombre más largo |
+| «Falta tu llave de Gemini.» | Pasos 4 a 6 |
+| «Falta el módulo de voz en esta Mac…» | El módulo no está instalado. Que diga «actualiza mi Neurona»; si sigue, `manda-diagnostico` |
+| «El módulo de voz rechazó su configuración.» / «se cayó varias veces» | Apagar y prender el interruptor. Si se repite, `manda-diagnostico` |
+| «Se cortó la llamada con Gemini» o «Gemini no tiene saldo o cupo» (lo dice la voz) | La llave no sirve o se acabó la cuota gratuita del día. Probar más tarde o con una llave nueva (pasos 4 a 6); lo demás de Neurona sigue igual |
+| «Por hoy ya se usaron los minutos de voz» | El tope del día (60 min). Se renueva a medianoche |
+| No despierta con «Oye …» | Revisar los dos permisos (paso 8), hablar más cerca, o elegir un nombre más largo |
 
-La voz no puede aprobar nada: si tu cerebro necesita un clic, la voz solo dice «te espera una confirmación en Neurona»
-y la persona confirma en la conversación «Voz en vivo» de la pantalla.
+La voz no puede aprobar nada: si tu cerebro necesita un clic, la voz solo dice «te espera una confirmación en Neurona» y
+la persona confirma en la conversación «Voz en vivo» de la pantalla.
 
 ## Código y créditos
 

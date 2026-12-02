@@ -12,6 +12,7 @@ import { ExternalLink, Loader2, Mic, PhoneCall, PhoneOff, Zap } from 'lucide-rea
 import { Interruptor } from '@/features/configuracion/components/Interruptor'
 import { Aviso, BotonQuitar, EstadoGuardada } from '@/features/primer-arranque/components/PanelLlaves'
 import { llaveGuardar, llavesEstado, limpiarLlave, type EstadoLlaves, type NombreLlave } from '@/features/primer-arranque/lib/llaves'
+import { avisarCambioVozEnVivo } from '@/lib/voz/en-uso'
 import { CONSOLA_GEMINI, LICENCIA_VOZ, URL_CODIGO_VOZ, URL_CREDITOS_VOZ } from '@/lib/voz/modulo'
 import { tr } from '@/shared/i18n'
 
@@ -26,6 +27,8 @@ interface EstadoVoz {
   modulo?: boolean
   corriendo?: boolean
   motivo?: string | null
+  aviso?: { razon: string; t: string } | null
+  topes?: { llamadaMin: number; diaMin: number }
   error?: string
 }
 
@@ -68,6 +71,7 @@ export function SeccionVozEnVivo() {
     try {
       const e = await pedir('POST', { accion: nombreAccion, ...cuerpo })
       setEstado(e)
+      avisarCambioVozEnVivo(e) // las otras voces de la app sueltan el micrófono (o lo recuperan)
       if (e.error) setError(e.error)
     } catch (e) { setError(e instanceof Error ? e.message : tr('No se pudo.')) } finally { setOcupado(null) }
   }
@@ -101,6 +105,12 @@ export function SeccionVozEnVivo() {
             {ocupado === 'leer' ? tr('Leyendo…') : estado.corriendo ? tr('Encendida y escuchando «Oye {nombre}».', { nombre: estado.nombre ?? '' }) : estado.motivo ? tr(estado.motivo) : ''}
           </p>
         )}
+        {estado?.topes && (
+          <p className="mt-1 text-[12.5px] text-muted">{tr('Tope de minutos: {llamada} por llamada y {dia} al día. Al llegar, cuelga y te avisa.', { llamada: estado.topes.llamadaMin, dia: estado.topes.diaMin })}</p>
+        )}
+        {estado?.aviso?.razon === 'tope_dia' && new Date(estado.aviso.t).toDateString() === new Date().toDateString() && (
+          <Aviso tono="alerta" className="mt-2">{tr('Por hoy ya se usaron los minutos de voz. Mañana se renuevan.')}</Aviso>
+        )}
         <Aviso tono="info" className="mt-3">{tr('Mientras la llamada está abierta, tu voz, el resumen de tu día y las respuestas de tu cerebro viajan a Google (Gemini). Lo delicado (pagar, borrar, mandar algo a otra persona) siempre se confirma en la pantalla, nunca por voz. No la uses con datos de pacientes.')}</Aviso>
       </section>
 
@@ -126,6 +136,13 @@ export function SeccionVozEnVivo() {
             <a href={CONSOLA_GEMINI} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-brand-ink underline-offset-2 hover:underline">
               {tr('Crear mi llave en Google AI Studio')} <ExternalLink className="size-3" aria-hidden />
             </a>
+            {/* La llave va del portapapeles al archivo privado en el motor: no pasa por esta página, el chat ni el modelo. */}
+            <button type="button" className="btn-secondary mt-2 flex min-h-10 items-center gap-1.5 !px-3 text-[13px]" disabled={!!ocupado}
+              aria-label={tr('Pegar la llave copiada')} data-voz-llave-portapapeles
+              onClick={() => void accion('llave-portapapeles').then(async () => setLlaves(await llavesEstado().catch(() => null)))}>
+              {ocupado === 'llave-portapapeles' ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null} {tr('Pegar la llave copiada')}
+            </button>
+            <p className="mt-1 text-[12px] text-muted">{tr('Si la copiaste con el botón «Copiar» de Google, este botón la guarda sin mostrarla y vacía el portapapeles.')}</p>
           </form>
         )}
       </section>

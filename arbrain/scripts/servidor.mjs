@@ -842,7 +842,8 @@ async function iniciar() {
   if (conectar.leerEstado(R).encendido) conectorDe().arrancar()
   S.espejo = arrancarEspejo({ cerebro: S.home, registrar, alCambiarRol: () => void reiniciarDaemon() })
   // Neurona (voz en vivo, V4): apagada de fábrica; solo arranca con voz.json encendida, llave de Gemini y el módulo.
-  S.voz = crearVozMotor({ dirConfig: dirname(R.llaves), node: () => S.node, llave: () => leerJson(R.llaves)?.[LLAVE_VOZ], puertoWeb: () => S.puertoWeb, token: () => S.secretos.voz, registrar })
+  S.voz = crearVozMotor({ dirConfig: dirname(R.llaves), node: () => S.node, llave: () => leerJson(R.llaves)?.[LLAVE_VOZ], puertoWeb: () => S.puertoWeb, token: () => S.secretos.voz, registrar,
+    guardarLlave: (v) => guardarLlaves({ ...llavesGuardadas(), [LLAVE_VOZ]: limpiarLlave(v) }) })
   S.voz.arrancar()
   const url = `http://${HOST}:${S.puertoWeb}`
   console.log(`
