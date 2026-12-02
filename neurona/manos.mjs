@@ -115,12 +115,12 @@ export function revisarApp(app) {
 }
 
 /** Descarga con http/https: sigue redirecciones (GitHub manda los adjuntos a su CDN) y corta si llega de más. */
-async function descargar(url, destino, bytesEsperados, saltos = 0) {
+export async function descargar(url, destino, bytesEsperados, saltos = 0) {
   const { get } = await import(url.startsWith('https:') ? 'node:https' : 'node:http')
   const res = await new Promise((ok, mal) => {
     // agent: false = conexión nueva. El supervisor acaba de bajar el programa del mismo sitio; reusar ese socket
     // ociosa daba «socket hang up» si el servidor ya lo había cerrado (prueba A7, 2-dic).
-    const req = get(url, { headers: { 'User-Agent': 'neurona-manos' }, timeout: 60_000, agent: false }, ok)
+    const req = get(url, { headers: { 'User-Agent': 'neurona' }, timeout: 60_000, agent: false }, ok)
     req.on('timeout', () => req.destroy(new Error('la descarga no respondió en 60 s')))
     req.on('error', mal)
   })

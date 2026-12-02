@@ -6,7 +6,7 @@
  */
 export const REPO_VOZ = 'neuronalabs-ai/neurona-voz'
 /** Commit del módulo, abreviado a 12 (GitHub lo resuelve igual; un hash entero de 40 parece llave al revisar secretos). */
-export const COMMIT_VOZ = '026c549efea2'
+export const COMMIT_VOZ = '3e911982130d'
 export const LICENCIA_VOZ = 'AGPL-3.0'
 /** El código exacto del módulo que trae esta versión. */
 export const URL_CODIGO_VOZ = `https://github.com/${REPO_VOZ}/tree/${COMMIT_VOZ}`

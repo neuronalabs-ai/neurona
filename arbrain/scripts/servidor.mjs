@@ -47,6 +47,7 @@ import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
 import { armarPaquete, programaYaCompilado } from './servidor/programa.mjs'
 import { asegurarManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
 import { crearVozMotor, LLAVE_VOZ, sinLlavesDeVoz } from '../../neurona/voz/motor.mjs'
+import { asegurarVoz } from '../../neurona/voz/modulo.mjs'
 import { apartarMarcadoresVacios } from './servidor/marcadores-sandbox.mjs'
 import * as telefono from './servidor/telefono.mjs'
 import * as conectar from './servidor/conectar.mjs'
@@ -798,6 +799,8 @@ async function iniciar() {
   }
   // Neurona (2-dic): baja Neurona Manos ya compilada si la etiqueta firmada trae otra huella; si no, no la toca.
   if (process.platform === 'darwin') await asegurarManos({ repo: REPO, version: versionRepo(), avisar: registrar })
+  // Neurona (pre-mortem M2): el módulo de voz, ya armado y con su huella en la etiqueta, igual que las manos. No lo prende.
+  if (process.platform === 'darwin') await asegurarVoz({ repo: REPO, version: versionRepo(), avisar: registrar })
   S.home = resolverCerebro()
   privada(S.home)
   // Igual que la app (`desktop_env::mark_client_edition`): la marca de edición vive en SU configuración, nunca en ~/.config/arbrain.

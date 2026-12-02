@@ -9,8 +9,11 @@
  *   arbrain-escritorio-v<V>-darwin-arm64.tar.gz   la ventana Neurona.app: `arbrain/escritorio/empaquetar.mjs`
  *   neurona-manos-<clave>-darwin-arm64.zip        Neurona Manos: `neurona/empaquetar-manos.mjs` (no se recompila si su
  *                                                 código no cambió: mismo archivo, misma huella, permisos conservados)
- * y `huellas.txt`, los tres renglones que van DENTRO del mensaje de la etiqueta firmada:
+ *   neurona-voz-<clave>-darwin-arm64.zip          el módulo de voz: `neurona/empaquetar-voz.mjs` (igual que las manos:
+ *                                                 no se rearma si no cambia el commit del módulo; micrófono conservado)
+ * y `huellas.txt`, los cuatro renglones que van DENTRO del mensaje de la etiqueta firmada:
  *   programa darwin-arm64 <sha256> <bytes> · escritorio darwin-arm64 <sha256> <bytes> · manos darwin-arm64 <clave> <sha256> <bytes>
+ *   · voz darwin-arm64 <clave> <sha256> <bytes>
  *
  * Por qué una copia limpia: la Mac del cliente usa el programa ya compilado solo si su código es IGUAL al de la etiqueta
  * (`programa.mjs › fuenteIgualALaEtiqueta`). Armarlo desde lo guardado garantiza que lo que se firma es lo que se compiló.
@@ -32,6 +35,7 @@ import { fileURLToPath } from 'node:url'
 import { esVersionNeurona } from './sello/etiquetar.mjs'
 import { huellasDelMensaje, nombreArchivo as nombrePrograma, sha256Archivo } from '../arbrain/scripts/servidor/programa.mjs'
 import { huellasManos, nombreArchivo as nombreManos } from './manos.mjs'
+import { huellasVoz, nombreArchivoVoz } from './voz/modulo.mjs'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PLAT = 'darwin-arm64'
@@ -50,11 +54,12 @@ export function huellasEscritorio(texto) {
 /** Comprueba que cada archivo de `salida` mide y pesa lo que dicen los renglones. Devuelve la lista de problemas. */
 export async function revisarSalida(salida, version, texto) {
   const malos = []
-  const p = huellasDelMensaje(texto)[PLAT], e = huellasEscritorio(texto)[PLAT], m = huellasManos(texto)[PLAT]
+  const p = huellasDelMensaje(texto)[PLAT], e = huellasEscritorio(texto)[PLAT], m = huellasManos(texto)[PLAT], v = huellasVoz(texto)[PLAT]
   const pares = [
     ['programa', p, p && nombrePrograma(version, PLAT)],
     ['escritorio', e, e && nombreEscritorio(version)],
     ['manos', m, m && nombreManos(m.clave, PLAT)],
+    ['voz', v, v && nombreArchivoVoz(v.clave, PLAT)],
   ]
   for (const [que, h, archivo] of pares) {
     if (!h) { malos.push(`falta el renglón «${que} ${PLAT} …»`); continue }
@@ -108,11 +113,18 @@ async function main() {
     const clave = huellasManos(lineaManos)[PLAT]?.clave
     const almacen = process.env.NEURONA_MANOS_ALMACEN?.trim() || join(homedir(), 'Development', 'neurona-manos-compiladas')
     copyFileSync(join(almacen, nombreManos(clave, PLAT)), join(salida, nombreManos(clave, PLAT)))
+    // 4 · El módulo de voz (se reutiliza el del almacén si el commit del módulo no cambió).
+    correr(process.execPath, ['neurona/empaquetar-voz.mjs'], obra)
+    const lineaVoz = execFileSync(process.execPath, ['neurona/empaquetar-voz.mjs', '--linea'], { cwd: obra, encoding: 'utf8' }).trim()
+    const claveVoz = huellasVoz(lineaVoz)[PLAT]?.clave
+    const almacenVoz = process.env.NEURONA_VOZ_ALMACEN?.trim() || join(homedir(), 'Development', 'neurona-voz-compiladas')
+    copyFileSync(join(almacenVoz, nombreArchivoVoz(claveVoz, PLAT)), join(salida, nombreArchivoVoz(claveVoz, PLAT)))
 
     const lineas = [
       readFileSync(join(salida, `${nombrePrograma(version, PLAT)}.huella`), 'utf8').trim(),
       readFileSync(join(dist, `escritorio-${PLAT}.huella`), 'utf8').trim(),
       lineaManos,
+      lineaVoz,
     ]
     const texto = lineas.join('\n') + '\n'
     const malos = await revisarSalida(salida, version, texto)
