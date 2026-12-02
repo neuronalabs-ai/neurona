@@ -6,9 +6,10 @@
  * Los textos legales no se tocan: dicen quién responde y no dependen de cómo bautice el dueño a su sistema.
  */
 import { AVISO_VERSION, DOCUMENTOS_LEGALES } from '@/features/primer-arranque/textos/legales'
+import { bautizarAgentes, type NombresDeAgentes } from '@/features/live/agents'
 import { conNombres, esTextoLegal, nombreSuelto } from './mi-marca-texto'
 
-export interface MarcaEnPagina { nombre: string | null; logo: string | null; asistente?: string | null; avatar?: string | null }
+export interface MarcaEnPagina { nombre: string | null; logo: string | null; asistente?: string | null; avatar?: string | null; agentes?: NombresDeAgentes | null }
 
 const LEGALES = [AVISO_VERSION, ...DOCUMENTOS_LEGALES.flatMap((d) => [d.resumen, d.cuerpo])].join('\n')
 const ATRIBUTOS = ['aria-label', 'title', 'alt', 'placeholder']
@@ -16,8 +17,9 @@ const NO_TOCAR = 'textarea, input, [contenteditable="true"], code, pre, script, 
 const IMAGENES_AUTOR = 'img[src*="icon-192"], img[src*="icon-512"], img[src$="/icon.svg"], img[src*="/brand/arbrain"]'
 const MANIFIESTO = '/api/mi-marca/manifest'
 
+/** Con cualquier respuesta hay algo que aplicar: los agentes salen por oficio aunque `marca.json` venga vacío. */
 export function hayMarca(m: MarcaEnPagina | null): m is MarcaEnPagina {
-  return !!m && !!(m.nombre || m.logo || m.asistente || m.avatar)
+  return !!m
 }
 
 /** El <head>: título, nombre en el teléfono, iconos y manifiesto. */
@@ -30,27 +32,25 @@ export function aplicarMarcaEnCabeza(m: MarcaEnPagina) {
 
 /** El <body>: textos, atributos que se leen, logo y foto del asistente. */
 export function aplicarMarcaEnPagina(m: MarcaEnPagina) {
-  if (m.nombre || m.asistente) {
-    const hay = (v: string | null | undefined) => !!v && ((!!m.nombre && v.includes('Arbrain')) || (!!m.asistente && v.includes('Levy')))
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
-      const p = n.parentElement
-      if (!p || p.closest(NO_TOCAR)) return NodeFilter.FILTER_REJECT
-      return hay(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
-    } })
-    const nodos: Node[] = []
-    for (let n = w.nextNode(); n; n = w.nextNode()) nodos.push(n)
-    for (const n of nodos) {
-      const v = n.nodeValue ?? ''
-      if (esTextoLegal(v, LEGALES)) continue
+  const hay = (v: string | null | undefined) => !!v && ((!!m.nombre && v.includes('Arbrain')) || (!!m.asistente && v.includes('Levy')) || v.includes('Trinity') || v.includes('Sensei'))
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+    const p = n.parentElement
+    if (!p || p.closest(NO_TOCAR)) return NodeFilter.FILTER_REJECT
+    return hay(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
+  } })
+  const nodos: Node[] = []
+  for (let n = w.nextNode(); n; n = w.nextNode()) nodos.push(n)
+  for (const n of nodos) {
+    const v = n.nodeValue ?? ''
+    if (esTextoLegal(v, LEGALES)) continue
+    const nuevo = conNombres(v, m)
+    if (nuevo !== v) n.nodeValue = nuevo
+  }
+  for (const at of ATRIBUTOS) {
+    for (const el of document.querySelectorAll(`[${at}*="Arbrain"], [${at}*="Levy"], [${at}*="Trinity"], [${at}*="Sensei"]`)) {
+      const v = el.getAttribute(at) ?? ''
       const nuevo = conNombres(v, m)
-      if (nuevo !== v) n.nodeValue = nuevo
-    }
-    for (const at of ATRIBUTOS) {
-      for (const el of document.querySelectorAll(`[${at}*="Arbrain"], [${at}*="Levy"]`)) {
-        const v = el.getAttribute(at) ?? ''
-        const nuevo = conNombres(v, m)
-        if (nuevo !== v) el.setAttribute(at, nuevo)
-      }
+      if (nuevo !== v) el.setAttribute(at, nuevo)
     }
   }
   if (m.logo) {
@@ -96,6 +96,7 @@ export function vigilarMarcaEnPagina(m: MarcaEnPagina): () => void {
       observador.observe(document.body, opciones)
     })
   })
+  bautizarAgentes(m.agentes)
   aplicarMarcaEnPagina(m)
   observador.observe(document.body, opciones)
   return () => observador.disconnect()

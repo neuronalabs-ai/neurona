@@ -71,7 +71,8 @@ export function nombreValido(valor: unknown): string | null {
 }
 
 /** Capa de entrega: `asistente` (el nombre visible del asistente) y `avatar` (su foto, `asistente.svg|png|webp`). Solo vienen si existen. */
-export interface MiMarca { nombre: string | null; logo: string | null; asistente?: string; avatar?: string }
+/** `agentes`: cómo bautizó el dueño a los otros dos agentes (por oficio: `soporte`, `tecnico`); sin bautizar salen por su oficio. */
+export interface MiMarca { nombre: string | null; logo: string | null; asistente?: string; avatar?: string; agentes?: { soporte?: string; tecnico?: string } }
 export const AVATARES = [
   { archivo: 'asistente.svg', tipo: 'image/svg+xml' },
   { archivo: 'asistente.png', tipo: 'image/png' },
@@ -84,12 +85,16 @@ export async function leerMiMarca(dir: string | null): Promise<MiMarca> {
   if (!dir) return { nombre: null, logo: null }
   let nombre: string | null = null
   let asistente: string | null = null
+  let agentes: { soporte?: string; tecnico?: string } | null = null
   const m = await archivo(join(dir, MARCA), 16 * 1024)
   if (m) {
     try {
-      const j = JSON.parse(m.buf.toString('utf8')) as { nombre?: unknown; asistente?: unknown } | null
+      const j = JSON.parse(m.buf.toString('utf8')) as { nombre?: unknown; asistente?: unknown; agentes?: { soporte?: unknown; tecnico?: unknown } | null } | null
       nombre = nombreValido(j?.nombre)
       asistente = nombreValido(j?.asistente)
+      const soporte = nombreValido(j?.agentes?.soporte)
+      const tecnico = nombreValido(j?.agentes?.tecnico)
+      if (soporte || tecnico) agentes = { ...(soporte ? { soporte } : {}), ...(tecnico ? { tecnico } : {}) }
     } catch { /* JSON roto: sin nombre */ }
   }
   const logo = await leerLogo(dir)
@@ -98,5 +103,5 @@ export async function leerMiMarca(dir: string | null): Promise<MiMarca> {
     const f = await archivo(join(dir, a.archivo), MAX_AVATAR)
     if (f) { avatar = `data:${a.tipo};base64,${f.buf.toString('base64')}`; break }
   }
-  return { nombre, logo: logo ? `/api/mi-marca/logo?v=${logo.mtime}` : null, ...(asistente ? { asistente } : {}), ...(avatar ? { avatar } : {}) }
+  return { nombre, logo: logo ? `/api/mi-marca/logo?v=${logo.mtime}` : null, ...(asistente ? { asistente } : {}), ...(avatar ? { avatar } : {}), ...(agentes ? { agentes } : {}) }
 }

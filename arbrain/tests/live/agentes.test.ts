@@ -10,7 +10,7 @@ test('Levy va fijado primero y sin enfoque extra: su turno queda igual que siemp
 test('Trinity y Sensei son caras del mismo cerebro: enfoque propio, misma memoria', () => {
   for (const id of ['trinity', 'sensei'] as const) {
     const ctx = contextoDeAgente(id)
-    assert.ok(ctx && /mismo cerebro de Levy/.test(ctx) && /misma memoria/.test(ctx), id)
+    assert.ok(ctx && /otra cara de este mismo cerebro/.test(ctx) && /misma memoria/.test(ctx), id)
   }
   assert.match(contextoDeAgente('trinity')!, /Gmail, Calendario, Drive/)
   assert.match(contextoDeAgente('sensei')!, /código/)

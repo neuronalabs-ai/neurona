@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { conAsistente, conMarca, conNombres, esTextoLegal } from '../../src/lib/mi-marca-texto'
+import { conAgentes, conAsistente, conMarca, conNombres, esTextoLegal } from '../../src/lib/mi-marca-texto'
+import { AGENTES, OFICIOS, bautizarAgentes, contextoDeAgente, nombresDeAgentes } from '../../src/features/live/agents'
 import { tituloConMarca } from '../../src/lib/mi-marca-titulo'
 import { leerMiMarca } from '../../src/lib/mi-marca'
 import { apiPermitidaEnCliente } from '../../src/lib/edicion'
@@ -133,4 +134,69 @@ test('manifiesto del teléfono: nombre, asistente y logo del dueño; sin marca, 
   assert.equal(c.tipo, 'application/manifest+json')
   assert.equal(c.m.name, 'Tu Arbrain')
   assert.equal(c.m.icons.length, 3)
+})
+
+// Agentes por oficio (0004): los otros dos agentes nunca salen con su nombre de fábrica.
+const DE_FABRICA = /Levy|Trinity|Sensei|YouTube|Arbrain/
+
+test('agentes con marca.json vacío: salen por su oficio, también en lo que viaja al modelo', async () => {
+  for (const json of ['{}', '{ "agentes": null }', '{ "agentes": "x" }', '{ "agentes": { "soporte": "<b>x", "tecnico": "" } }']) {
+    const m = await leerMiMarca(join(cerebro({ 'marca.json': json }), 'mi-marca'))
+    assert.equal(m.agentes, undefined, json)
+    assert.deepEqual(nombresDeAgentes(m.agentes), { trinity: 'Soporte', sensei: 'Técnico' })
+  }
+  assert.deepEqual(nombresDeAgentes((await leerMiMarca(join(cerebro(), 'mi-marca'))).agentes), { trinity: 'Soporte', sensei: 'Técnico' })
+  assert.deepEqual(OFICIOS, { trinity: 'Soporte', sensei: 'Técnico' })
+  // De fábrica, sin que nadie llame a bautizarAgentes:
+  assert.equal(AGENTES.trinity.nombre, 'Soporte')
+  assert.equal(AGENTES.sensei.nombre, 'Técnico')
+  assert.equal(AGENTES.trinity.saludo, 'Soporte, a tus órdenes')
+  assert.equal(AGENTES.sensei.saludo, 'Técnico, listo')
+  assert.match(contextoDeAgente('trinity')!, /la atiende ahora Soporte, otra cara de este mismo cerebro.*Responde como Soporte,/)
+  assert.match(contextoDeAgente('sensei')!, /la atiende ahora Técnico, .*Responde como Técnico,/)
+  for (const id of ['trinity', 'sensei'] as const) {
+    const a = AGENTES[id]
+    assert.equal(DE_FABRICA.test([a.nombre, a.rol, a.enfoque, a.saludo].join(' ')), false, id)
+  }
+})
+
+test('agentes con marca.json lleno: salen con el nombre que les puso el dueño, y vuelven al oficio si lo quita', async () => {
+  const m = await leerMiMarca(join(cerebro({ 'marca.json': '{ "nombre": "Casa Coral", "asistente": "Coral", "agentes": { "soporte": " Ana ", "tecnico": "Max" } }' }), 'mi-marca'))
+  assert.deepEqual(m, { nombre: 'Casa Coral', logo: null, asistente: 'Coral', agentes: { soporte: 'Ana', tecnico: 'Max' } })
+  assert.deepEqual(nombresDeAgentes(m.agentes), { trinity: 'Ana', sensei: 'Max' })
+  try {
+    bautizarAgentes(m.agentes)
+    assert.equal(AGENTES.trinity.nombre, 'Ana')
+    assert.equal(AGENTES.sensei.nombre, 'Max')
+    assert.equal(AGENTES.trinity.saludo, 'Ana, a tus órdenes')
+    assert.match(contextoDeAgente('trinity')!, /la atiende ahora Ana, .*Gmail, Calendario, Drive.*Responde como Ana,/)
+    assert.match(contextoDeAgente('sensei')!, /la atiende ahora Max, .*código.*Responde como Max,/)
+    assert.equal(/Soporte|Técnico/.test(contextoDeAgente('trinity')! + contextoDeAgente('sensei')!), false)
+    assert.equal(contextoDeAgente('levy'), undefined)
+    assert.equal(AGENTES.levy.nombre, 'Levy')
+    // Uno solo bautizado: el otro sigue por su oficio.
+    const uno = await leerMiMarca(join(cerebro({ 'marca.json': '{ "agentes": { "tecnico": "Max" } }' }), 'mi-marca'))
+    assert.deepEqual(uno.agentes, { tecnico: 'Max' })
+    bautizarAgentes(uno.agentes)
+    assert.equal(AGENTES.trinity.nombre, 'Soporte')
+    assert.equal(AGENTES.sensei.nombre, 'Max')
+    // Un nombre con «$» no se interpreta como patrón de reemplazo.
+    bautizarAgentes({ soporte: 'A$&B' })
+    assert.match(contextoDeAgente('trinity')!, /Responde como A\$&B,/)
+  } finally {
+    bautizarAgentes(null)
+  }
+  assert.equal(AGENTES.trinity.nombre, 'Soporte')
+  assert.match(contextoDeAgente('sensei')!, /la atiende ahora Técnico,/)
+})
+
+test('agentes en los textos de la ventana: los nombres de fábrica se cambian siempre', () => {
+  const oficio = nombresDeAgentes(null)
+  assert.equal(conAgentes('Trinity: Gmail, Calendario, Drive y Casa', oficio), 'Soporte: Gmail, Calendario, Drive y Casa')
+  assert.equal(conAgentes('los agentes Levy, Trinity y Sensei con su cara', oficio), 'los agentes Levy, Soporte y Técnico con su cara')
+  assert.equal(conAgentes('Mejora de Sensei', oficio), 'Mejora de Técnico')
+  for (const t of ['/agentes-3d/trinity.jpg', 'autoresearch-sensei', 'Sensei.glb', 'sin nombres']) assert.equal(conAgentes(t, oficio), t)
+  assert.equal(conNombres('Levy, Trinity y Sensei viven en tu Arbrain', { nombre: null, asistente: null }), 'Levy, Soporte y Técnico viven en tu Arbrain')
+  assert.equal(conNombres('Levy, Trinity y Sensei viven en tu Arbrain', { nombre: F, asistente: 'Luna', agentes: { soporte: 'Ana', tecnico: 'Max' } }), 'Luna, Ana y Max viven en tu cerebro')
+  assert.equal(conNombres('Trinity y Sensei', { nombre: N, agentes: { tecnico: 'Max' } }), 'Soporte y Max')
 })

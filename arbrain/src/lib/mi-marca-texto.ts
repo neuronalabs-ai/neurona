@@ -9,6 +9,8 @@
  * No se cambia lo que dejaría de ser cierto: rutas y nombres de archivo (`~/Arbrain`, `Arbrain.app`), la carpeta real
  * («tu carpeta Arbrain») ni el programa del autor («Acompañamiento Arbrain»).
  */
+import { nombresDeAgentes, type NombresDeAgentes } from '../features/live/agents'
+
 const PROTEGIDOS = /carpeta Arbrain|Acompañamiento Arbrain/g
 const FIN = String.raw`(?![/\\_-]|\.\w)`
 const INICIO_DE_ORACION = /(?:^|[.!?¿¡:·•|\n])\s*$/
@@ -20,7 +22,7 @@ export function nombreSuelto(nombre: string): string {
   return mayuscula(nombre)
 }
 
-function cambiar(texto: string, palabra: 'Arbrain' | 'Levy', nombre: string): string {
+function cambiar(texto: string, palabra: 'Arbrain' | 'Levy' | 'Trinity' | 'Sensei', nombre: string): string {
   // Un nombre que contiene la palabra que reemplaza crecería en cada pasada de la ventana.
   if (!texto.includes(palabra) || nombre.includes(palabra)) return texto
   const frase = /^\p{Ll}/u.test(nombre)
@@ -50,10 +52,19 @@ export function conAsistente(texto: string, asistente: string): string {
   return cambiar(texto, 'Levy', asistente)
 }
 
-/** Las dos cosas; lo que venga vacío no se toca. */
-export function conNombres(texto: string, m: { nombre?: string | null; asistente?: string | null }): string {
-  const t = m.nombre ? conMarca(texto, m.nombre) : texto
-  return m.asistente ? conAsistente(t, m.asistente) : t
+/**
+ * «Trinity» y «Sensei» → el nombre vigente de cada agente (features/live/agents.ts › nombresDeAgentes): su oficio
+ * o el que les puso el dueño. Siempre se cambian: los nombres de fábrica no salen nunca.
+ */
+export function conAgentes(texto: string, agentes: { trinity: string; sensei: string }): string {
+  return cambiar(cambiar(texto, 'Trinity', agentes.trinity), 'Sensei', agentes.sensei)
+}
+
+/** Todo junto. El sistema y el asistente, si vienen vacíos, no se tocan; los agentes salen siempre (por su oficio si `agentes` falta). */
+export function conNombres(texto: string, m: { nombre?: string | null; asistente?: string | null; agentes?: NombresDeAgentes | null }): string {
+  let t = m.nombre ? conMarca(texto, m.nombre) : texto
+  if (m.asistente) t = conAsistente(t, m.asistente)
+  return conAgentes(t, nombresDeAgentes(m.agentes))
 }
 
 /** ¿Este texto de la pantalla sale de un documento legal? Los trozos muy cortos no cuentan: caben en cualquier parte. */

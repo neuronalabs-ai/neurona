@@ -34,6 +34,42 @@ export interface AgenteLive {
   saludo: string
 }
 
+/**
+ * Capa de entrega: los otros dos agentes salen con el nombre de su oficio hasta que el dueño los bautiza en
+ * `mi-marca/marca.json` (`"agentes": { "soporte": "…", "tecnico": "…" }`, lib/mi-marca.ts). El enfoque que viaja al
+ * modelo no nombra al asistente ni a los agentes de fábrica: usa el nombre vigente.
+ */
+export const OFICIOS = { trinity: 'Soporte', sensei: 'Técnico' } as const
+export type NombresDeAgentes = { soporte?: string | null; tecnico?: string | null }
+
+const AREA = {
+  trinity: 'Su enfoque es Gmail, Calendario, Drive y la Casa: agenda, correo, archivos y lo doméstico. Responde como NOMBRE, con elegancia, curiosidad y precisión, en primera persona.',
+  sensei: 'Su enfoque es el código: repos, GitHub, cloud agents, depuración y arquitectura. Responde como NOMBRE, con serenidad, exigencia y brevedad, en primera persona.',
+} as const
+
+export function enfoqueDe(id: 'trinity' | 'sensei', nombre: string): string {
+  return `Esta conversación la atiende ahora ${nombre}, otra cara de este mismo cerebro: misma memoria, mismas herramientas y mismas reglas. ${AREA[id].replace('NOMBRE', () => nombre)} Si el pedido es de otra área, resuélvelo igual con el mismo criterio; no rechaces nada por no ser tu área.`
+}
+
+export function saludoDe(id: 'trinity' | 'sensei', nombre: string): string {
+  return id === 'trinity' ? `${nombre}, a tus órdenes` : `${nombre}, listo`
+}
+
+/** Nombre vigente de cada agente: el de `marca.json` o, si falta, su oficio. Pura. */
+export function nombresDeAgentes(n?: NombresDeAgentes | null): { trinity: string; sensei: string } {
+  return { trinity: n?.soporte || OFICIOS.trinity, sensei: n?.tecnico || OFICIOS.sensei }
+}
+
+/** Pone en `AGENTES` los nombres de `marca.json` (o vuelve al oficio). La llama la marca al cargar la ventana. */
+export function bautizarAgentes(n?: NombresDeAgentes | null): void {
+  const nombres = nombresDeAgentes(n)
+  for (const id of ['trinity', 'sensei'] as const) {
+    AGENTES[id].nombre = nombres[id]
+    AGENTES[id].enfoque = enfoqueDe(id, nombres[id])
+    AGENTES[id].saludo = saludoDe(id, nombres[id])
+  }
+}
+
 export const AGENTES: Record<AgenteId, AgenteLive> = {
   levy: {
     id: 'levy', nombre: 'Levy', rol: 'Estrategia y YouTube',
@@ -41,7 +77,7 @@ export const AGENTES: Record<AgenteId, AgenteLive> = {
     look: { paint: 0.78, hideLipStrips: true, lit: 0.6, stage: 'violeta', restClose: 0.6, jaw: 0.55, vis: 0.6, browInner: 1, browOuter: 0, lipPart: 0.9, lipUpper: 0, vowels: ['viseme_aa', 'viseme_E', 'viseme_O', 'viseme_I', 'viseme_aa', 'viseme_E'], rest: { eyeBlink: 0.12 }, blinkEvery: [1.8, 3.8], gestures: { endSmile: 0.2, emphasisBrow: 0.3 }, oral: { color: [0, 0, 0], emissive: [0.03, 0.008, 0.06] }, jawCurve: { gate: 0.08, gain: 0.48, max: 0.36, attack: 50, release: 12 }, blinkSnap: 1.6, sway: 0.4, smoothNod: true, eyes: { follow: 0.12, saccade: 0.05 }, breathe: { shoulders: 0.07, chest: 0.006 } }, voz: 'levy', enfoque: '', saludo: 'Aquí contigo',
   },
   trinity: {
-    id: 'trinity', nombre: 'Trinity', rol: 'Gmail, Calendario, Drive y Casa',
+    id: 'trinity', nombre: OFICIOS.trinity, rol: 'Gmail, Calendario, Drive y Casa',
     // Noche del 4 oct (docs/agents/levy-presencia-noche-2026-10-04/trinity-3d): cara amable redibujada con Sunburst
     // y re-proyectada (cejas suaves, sin ojeras rojas ni esquirlas en la boca), interior de boca rosa oscuro en vez
     // de la textura de rayas que se leía como dientes, escenario violeta del retrato y boca que abre poco.
@@ -57,11 +93,11 @@ export const AGENTES: Record<AgenteId, AgenteLive> = {
       // iter-12: mirada viva (los ojos adelantan a la cabeza y hacen microsacadas), como Levy.
       // iter-13: interior de boca con degradado (oscuro al fondo, rosa junto a los labios), apertura tope 0.30, filo más suave y parpadeo de 200 ms.
       smoothNod: true, eyes: { follow: 0.12, saccade: 0.05 }, vowels: ['viseme_aa', 'viseme_E', 'viseme_O', 'viseme_I', 'viseme_aa', 'viseme_E'], lipPart: 0.9, lipUpper: 0, blinkMs: 95, blinkSnap: 2.2, blinkSquash: 0.9 }, voz: 'trinity',
-    enfoque: 'Esta conversación la atiende ahora Trinity, otra cara del mismo cerebro de Levy: misma memoria, mismas herramientas y mismas reglas. Su enfoque es Gmail, Calendario, Drive y la Casa: agenda, correo, archivos y lo doméstico. Responde como Trinity, elegante, curiosa y precisa, en primera persona. Si el pedido es de estrategia o YouTube, resuélvelo igual con el mismo criterio; no rechaces nada por no ser tu área.',
-    saludo: 'Trinity, a tus órdenes',
+    enfoque: enfoqueDe('trinity', OFICIOS.trinity),
+    saludo: saludoDe('trinity', OFICIOS.trinity),
   },
   sensei: {
-    id: 'sensei', nombre: 'Sensei', rol: 'Código',
+    id: 'sensei', nombre: OFICIOS.sensei, rol: 'Código',
     // Noche del 4 oct (docs/agents/levy-presencia-noche-2026-10-04/sensei-3d): escenario violeta del retrato,
     // piel mate (sin brillo morado), interior de boca oscuro, apertura contenida al hablar y mirada firme;
     // n02: armadura de cuello y hombros limpia (Sunburst sobre el render frontal) y collar sin dientes de sierra;
@@ -118,8 +154,8 @@ export const AGENTES: Record<AgenteId, AgenteLive> = {
     modelo: '/agentes-3d/sensei-v3t-n38.glb', retrato: '/agentes-3d/sensei.jpg',
     look: { paint: 0.86, lit: 0.2, stage: 'violeta', hideLipStrips: true, jaw: 0.13, vis: 0.22, lipPart: 0.55, lipUpper: 0.3, restClose: 0.25, jawCurve: { gate: 0.1, gain: 0.85, max: 0.32, syllable: 0.75, attack: 60, release: 25 }, vowels: ['viseme_aa'], blinkEvery: [1.8, 3.8], gestures: { endSmile: 0.1, emphasisBrow: 0.2 }, breathe: { shoulders: 0.015, chest: 0.006 }, smoothNod: true, sway: 0.45, headFollow: 0.7, blinkMs: 200, blinkSnap: 1.6, eyes: { follow: 0.12, saccade: 0.05 }, browInner: 0, browOuter: 0,
       rest: { mouthSmile: 0.15, mouthPress: 0, speakSmile: 0.08, eyeSquint: 0.45, eyeBlink: 0.15, eyeWide: 0, browDown: 0 } }, voz: 'sensei',
-    enfoque: 'Esta conversación la atiende ahora Sensei, otra cara del mismo cerebro de Levy: misma memoria, mismas herramientas y mismas reglas. Su enfoque es el código: repos, GitHub, cloud agents, depuración y arquitectura. Responde como Sensei, sereno, exigente y breve, en primera persona. Si el pedido es de otra área, resuélvelo igual con el mismo criterio; no rechaces nada por no ser tu área.',
-    saludo: 'Sensei, listo',
+    enfoque: enfoqueDe('sensei', OFICIOS.sensei),
+    saludo: saludoDe('sensei', OFICIOS.sensei),
   },
 }
 
