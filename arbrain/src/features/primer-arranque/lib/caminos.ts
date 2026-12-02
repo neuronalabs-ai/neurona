@@ -31,13 +31,13 @@ export const CAMINOS: Record<Camino, DatosCamino> = {
   computadora: {
     id: 'computadora',
     titulo: trMarca('En tu computadora'),
-    resumen: trMarca('Arbrain vive en tu Mac, Windows o Linux. Levy usa tus apps y la voz de tu sistema; funciona mientras tu computadora esté prendida.'),
+    resumen: trMarca('Neurona vive en tu Mac. Tu Neurona usa tus apps; funciona mientras tu Mac esté prendida.'),
     pasos: trMarcas([
       'Abre Claude Code (la app de Claude, pestaña Code) con tu cuenta Pro o Max.',
-      'Pega el prompt de abajo y acepta los permisos que te pida.',
-      'Espera de 5 a 15 minutos: la app Arbrain se abre sola, ya con tu cuenta.',
+      'Pega el mensaje de abajo y acepta los permisos que te pida.',
+      'Espera de 5 a 15 minutos: la app Neurona se abre sola, ya con tu cuenta.',
     ]),
-    prompt: `Instala Arbrain siguiendo ${GUIA_INSTALAR}`,
+    prompt: `Instala Neurona siguiendo ${GUIA_INSTALAR}`,
     despues: [{ para: trMarca('Después: tu Arbrain en el teléfono (con tu computadora prendida)'), prompt: 'Pon mi cerebro en mi teléfono' }],
   },
   servidor: {
