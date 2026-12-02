@@ -276,8 +276,9 @@ Luego ofrece, **en un solo mensaje y sin insistir**, lo opcional:
 - Claude Code en `~/Arbrain` no la reconoce: revisa que `.claude/memory/MEMORY.md` tenga su contenido y que la sesión
   sea nueva.
 
-En cualquier otro caso: detente, dile qué viste con las palabras exactas del error y que lo pegue en la comunidad o se
-lo mande a quien le entregó su Neurona.
+En cualquier otro caso: detente, dile qué viste con las palabras exactas del error y arma su diagnóstico sin llaves con
+`node neurona/diagnostico.mjs` (desde `~/Arbrain`; skill `manda-diagnostico`) para que lo pegue en la comunidad o se lo
+mande a quien le entregó su Neurona.
 
 ## Desinstalar
 

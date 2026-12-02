@@ -120,6 +120,7 @@ Carga solo la skill que el pedido necesita y, dentro de ella, solo las referenci
 | Volver un proceso tu skill («crea una skill») | `skill-creator` |
 | Mejorar una skill con evaluaciones | `autoresearch` |
 | Operar o diagnosticar tu Neurona (app, memoria, panel, chat) | `artificial-brain` |
+| «Manda diagnóstico», algo falla y hay que pedir ayuda a soporte o a la comunidad (sin llaves) | `manda-diagnostico` |
 | Auditar el sistema: rutas rotas, duplicados, pendientes | `os-audit` |
 | Ver tu negocio como un sistema viable (Stafford Beer) | `sistema-viable` |
 
