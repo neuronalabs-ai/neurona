@@ -88,7 +88,7 @@ import { esEdicionCliente } from './edicion.js'
 import { estadoLlaves, faltaLlaveClaude, faltaLlaveTrasConectar, MENSAJE_FALTA_LLAVE, CODIGO_FALTA_LLAVE } from './cliente/llaves.js'
 import { hostLocalValido, rutaCanonica, rutaSoloDaniel, MENSAJE_NO_DISPONIBLE } from './cliente/rutas.js'
 import { confirmacionesDelDaemon, iniciarConfirmaciones, pedidoManos, vistaParaPase } from './cliente/confirmaciones.js'
-import { avisarTelefono, retomarEnConversacion } from './cliente/cola.js'
+import { avisarTelefono, avisoSigueVigente, retomarEnConversacion } from './cliente/cola.js'
 import { anotarCaducada, asegurarSecretoDecidir, avisarTarjetaAlTelefono, rutasBandeja, secretoDecidirValido } from './autonomia/bandeja.js'
 import { alDecidirLoop, registrarCorredorLoops } from './cliente/loops.js'
 import type { Confirmacion, ConversacionConfirmacion } from './cliente/confirmaciones.js'
@@ -195,7 +195,8 @@ function getDurableChat(): ChatSupervisor {
       return outcome !== 'retry'
     },
     onError: error => logger.error({ err: error }, 'durable chat worker'),
-    onCede: info => logger.info(info, `chat: un aviso cedió su lugar a ${DUENO} y volvió a la fila`),
+    onCede: info => logger.info(info, info.reencolado ? `chat: un aviso cedió su lugar a ${DUENO} y volvió a la fila` : `chat: un aviso ya atendido cedió su lugar a ${DUENO} y no vuelve`),
+    avisoVigente: input => avisoSigueVigente(input, id => confirmacionesDelDaemon()?.get(id)?.estado),
     injections: chatInjections,
     // Con corredor este proceso no ejecuta turnos (sus jobs están vacíos): empuja el corredor.
     inject: inyectarEnMotor,
@@ -934,7 +935,7 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
     if (req.method === 'POST' && (ruta === '/confirmaciones/pedir' || ruta === '/confirmaciones/consumir') && (!computerUseDisponible() || (esEdicionCliente() && !computerUseEncendido()))) {
       // El único que pide es el MCP de manos. Sin computer use (Linux) o con el interruptor apagado, nadie fabrica
       // diálogos «Levy usando tu computadora» (un agente con el pase podía llenar la pantalla de pendientes falsos).
-      sendJSON(res, 403, { error: computerUseDisponible() ? tr('Computer use está apagado.') : tr('Computer use no está disponible en este sistema.'), code: computerUseDisponible() ? 'apagado' : 'no_disponible' })
+      sendJSON(res, 403, { error: computerUseDisponible() ? tr('Manos y ojos están apagados.') : tr('Manos y ojos no están disponibles en este sistema.'), code: computerUseDisponible() ? 'apagado' : 'no_disponible' })
       return true
     }
     if (req.method === 'POST' && ruta === '/confirmaciones/encolar') {
@@ -981,7 +982,7 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
     if (req.method === 'GET' && ruta === '/manos/apps') { sendJSON(res, 200, { pendientes: store.pendientes(), siempre: store.siempre() }); return true }
     if (req.method === 'POST' && ruta === '/manos/apps/pedir') {
       // Sin computer use (Linux) o con el interruptor apagado nadie fabrica tarjetas (como /confirmaciones/pedir).
-      if (!computerUseDisponible() || !computerUseEncendido()) { sendJSON(res, 403, { error: computerUseDisponible() ? tr('Computer use está apagado.') : tr('Computer use no está disponible en este sistema.'), code: computerUseDisponible() ? 'apagado' : 'no_disponible' }); return true }
+      if (!computerUseDisponible() || !computerUseEncendido()) { sendJSON(res, 403, { error: computerUseDisponible() ? tr('Manos y ojos están apagados.') : tr('Manos y ojos no están disponibles en este sistema.'), code: computerUseDisponible() ? 'apagado' : 'no_disponible' }); return true }
       const app = appObjetivo(cuerpo.app)
       if (!app) { sendJSON(res, 400, { error: tr('app ({ clave, nombre }) requerida.') }); return true }
       const antes = new Set(store.pendientes().map(p => p.id))
@@ -1023,7 +1024,7 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
   if (ruta === '/manos/interruptor' && !computerUseDisponible()) {
     // Linux cliente: no hay interruptor. Leer dice «apagado, no disponible»; cualquier POST, 403.
     if (req.method === 'GET') { sendJSON(res, 200, { encendido: false, disponible: false, decision: null }); return true }
-    sendJSON(res, 403, { error: tr('Computer use no está disponible en este sistema.'), code: 'no_disponible' })
+    sendJSON(res, 403, { error: tr('Manos y ojos no están disponibles en este sistema.'), code: 'no_disponible' })
     return true
   }
   if (ruta === '/manos/interruptor') {
@@ -1033,7 +1034,7 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
     if (req.method === 'GET') { sendJSON(res, 200, { encendido: computerUseEncendido(), disponible: true, decision: leerInterruptor() }); return true }
     if (req.method === 'POST') {
       if (typeof cuerpo.encendido !== 'boolean') { sendJSON(res, 400, { error: tr('encendido (boolean) requerido.') }); return true }
-      if (cuerpo.encendido && !secretoApp()) { sendJSON(res, 403, { error: tr('Solo la persona, desde la app, puede encender computer use.') }); return true }
+      if (cuerpo.encendido && !secretoApp()) { sendJSON(res, 403, { error: tr('Solo la persona, desde la app, puede encender manos y ojos.') }); return true }
       sendJSON(res, 200, { encendido: fijarInterruptor(cuerpo.encendido, 'app').encendido })
       return true
     }

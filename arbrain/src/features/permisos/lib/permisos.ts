@@ -58,7 +58,7 @@ export const FICHAS: Record<PermisoId, FichaPermiso> = {
  * Grabación de pantalla a su nombre la primera vez que lo enciendes. Por eso para Arbrain van a «Sin uso» y no se
  * ofrece «Permitir» (darlos aquí no enciende nada). La instalación original los ve como siempre.
  */
-export const PARA_OPERAR_EN_CLIENTE = trMarca('Arbrain no lo usa: computer use lo pide a nombre de «ArbrainManos» la primera vez que lo enciendes.')
+export const PARA_OPERAR_EN_CLIENTE = trMarca('Arbrain no lo usa: manos y ojos lo piden a nombre de «ArbrainManos» la primera vez que lo enciendes.')
 
 export function fichaEnEdicion(id: PermisoId, cliente: boolean): FichaPermiso {
   const f = FICHAS[id]

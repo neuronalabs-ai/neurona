@@ -354,7 +354,12 @@ export class ChatJournal {
    * aviso vuelve a la fila detrás de Daniel. Nunca toca un turno humano ni uno que espera respuesta
    * a una pregunta (`waiting`). Idempotente: un aviso ya cedido no se reencola dos veces.
    */
-  cederADaniel(human: TurnIdentity, newTurnId: () => string): { cedido: TurnRecord; reencolado: TurnRecord } | null {
+  /**
+   * A2 (26.12.5): `vuelve` decide si el aviso cedido regresa a la fila. Uno que ya se atendió (la aprobación que traía ya
+   * se usó) no vuelve: antes regresaba con cada mensaje de la persona y, como la aprobación ya no servía, abría otra
+   * tarjeta del mismo paso (cliente 4: 3 vueltas y una tarjeta duplicada).
+   */
+  cederADaniel(human: TurnIdentity, newTurnId: () => string, vuelve: (input: unknown) => boolean = () => true): { cedido: TurnRecord; reencolado: TurnRecord | null } | null {
     return this.db.transaction(() => {
       const turn = this.get(human)
       if (!turn || turn.status !== 'queued' || esTurnoSintetico(turn.input)) return null
@@ -365,6 +370,7 @@ export class ChatJournal {
       if (!row) return null
       const cedido = this.decode(row)
       this.db.prepare('INSERT OR IGNORE INTO chat_runtime_cancellations (turn_id, owner, account, conversation_id, created_at) VALUES (?, ?, ?, ?, ?)').run(...scope(cedido), this.clock())
+      if (!vuelve(cedido.input)) return { cedido, reencolado: null }
       const { turn: reencolado } = this.accept({ owner: cedido.owner, account: cedido.account, conversationId: cedido.conversationId, turnId: newTurnId() }, reencolarAviso(cedido))
       return { cedido, reencolado }
     }).immediate()

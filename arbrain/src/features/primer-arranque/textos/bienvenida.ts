@@ -51,9 +51,9 @@ export function mensajeBienvenida(nombre?: string | null, opciones: { computerUs
   const autonomo = opciones.modo === 'autonomo'
   const computerUse = opciones.computerUse
     ? (autonomo
-      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Computer use (que use tu pantalla y tus apps) viene apagado: lo enciendes en Ajustes › Esta computadora y en modo Autónomo queda como lo dejes.')
-      : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Computer use (que use tu pantalla y tus apps) viene apagado: lo enciendes en Ajustes › Esta computadora y se apaga cada vez que cierras la app.'))
-    : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Computer use (que use tu pantalla y tus apps) no está disponible en este sistema.')
+      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen apagados: los enciendes en Ajustes › Esta computadora y en modo Autónomo quedan como los dejes.')
+      : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen apagados: los enciendes en Ajustes › Esta computadora y se apagan cada vez que cierras la app.'))
+    : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) no están disponibles en este sistema.')
   const permisos = autonomo
     ? tr('- Elegiste el modo Autónomo: hago lo que me pides sin pedirte un clic en cada paso. Nunca toco tu dinero ni tus contraseñas, no borro en masa y te enseño antes lo que vaya a muchas personas o a alguien que no nombraste. En el botón del modelo, junto a donde escribes, lo cambias y está «Pausar todo».')
     : opciones.modo === 'carpeta'

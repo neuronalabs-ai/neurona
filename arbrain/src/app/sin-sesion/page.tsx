@@ -7,8 +7,11 @@ import { esEdicionCliente } from '@/lib/edicion'
 import { esModoServidor } from '@/lib/modo-servidor'
 import { tr, trMarca } from '@/shared/i18n'
 import { trNodos } from '@/shared/i18n'
+import { tituloConMarca } from '@/lib/titulo-marca'
 
-export const metadata: Metadata = { title: 'Arbrain' }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await tituloConMarca('Arbrain') }
+}
 // El modo servidor se sabe en tiempo de ejecución (`ARBRAIN_MODO_SERVIDOR`): la página no se congela al compilar.
 export const dynamic = 'force-dynamic'
 

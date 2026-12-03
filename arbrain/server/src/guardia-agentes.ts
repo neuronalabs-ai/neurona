@@ -16,6 +16,7 @@
  */
 import type { CanUseTool, HookCallbackMatcher, HookInput, Options, PermissionResult, SyncHookJSONOutput } from '@anthropic-ai/claude-agent-sdk'
 import { esEdicionCliente } from './edicion.js'
+import { marcaCliente, marcaSalidaGancho } from './neurona-asistente.js'
 import { confirmacionesDelDaemon, huellaGuardia, type Confirmaciones, type ConversacionConfirmacion } from './cliente/confirmaciones.js'
 import { haySecretoConfirmar } from './cliente/secreto.js'
 import { contextoPolitica, decidirHerramienta, type ContextoPolitica, type DecisionPolitica } from './cliente/politica-agentes.js'
@@ -157,7 +158,7 @@ async function confirmacionHumana(herramienta: string, input: unknown, d: Extrac
     return { ok: false, razon: `Arbrain necesita la confirmación de la persona para esto (${d.resumen}) y esta instalación no puede pedirla. No se ejecutó. Pídele que lo haga ella misma.` }
   }
   const origen = op.origen ?? 'agente'
-  const huella = huellaGuardia(origen, herramienta, input)
+  const huella = huellaGuardia(origen, herramienta, input, op.conversacion?.conversationId)
   if (store.consumir(huella)) { registrar({ herramienta, decision: 'permitido', motivo: 'confirmación humana', categoria: d.categoria }); anotar(herramienta, input, 'confirmado', { origen }); return { ok: true } }
   // Botón Play: la frase humana y, para lo rutinario de la conversación (nunca el freno ni una rutina), el patrón que
   // guardaría «Permitir siempre»: comando (Bash, PowerShell), herramienta MCP, carpeta donde escribe o dominio
@@ -196,7 +197,7 @@ async function correloTu(herramienta: string, input: unknown, motivo: string, op
   const cmd = input && typeof input === 'object' && typeof (input as Record<string, unknown>).command === 'string' ? (input as { command: string }).command : ''
   if (herramienta !== 'Bash' || !cmd || !store || !(op.hayQuienConfirme ?? haySecretoConfirmar)()) return null
   if (!(await (op.hayTerminal ?? terminalDisponible)())) { registrar({ herramienta, decision: 'sin_terminal_correlo' }); return null }
-  const huella = `${huellaGuardia('agente', herramienta, input)}:manos`
+  const huella = `${huellaGuardia('agente', herramienta, input, op.conversacion?.conversationId)}:manos`
   const c = store.pedir({ origen: 'agente', tipo: 'manos', categoria: 'otra', resumen: tr('Necesita tus manos: {motivo}', { motivo }), literal: cmd, detalle: cmd.slice(0, 2000), herramienta, huella, creadaPor: 'guardia', frase: fraseHumana(herramienta, cmd, motivo), ...(sesion ? { sesion } : {}), ...(op.conversacion ? { conversacion: op.conversacion } : {}) })
   registrar({ herramienta, decision: 'esperando_manos', confirmacion: c.id })
   const estado = await store.esperar(c.id, ESPERA_CLIC_MANOS_MS(op), 500, signal, ESPERA_CORRIDA_MS())
@@ -462,12 +463,14 @@ type Hooks = Partial<Record<string, HookCallbackMatcher[]>>
 export function conGuardia<T extends Hooks>(hooks: T, registrar?: (evento: Record<string, unknown>) => void, op?: OpcionesGuardia): T & { PreToolUse?: HookCallbackMatcher[]; PostToolUse?: HookCallbackMatcher[]; PostToolUseFailure?: HookCallbackMatcher[]; UserPromptSubmit?: HookCallbackMatcher[] } {
   if (!esEdicionCliente()) return hooks
   const g = guardiaHooks(registrar, op)
+  // E2 (26.12.5): lo que los ganchos le dicen al modelo sale con la marca («Guardia de Neurona», nunca «de Arbrain»).
+  const marcar = (ms: HookCallbackMatcher[]): HookCallbackMatcher[] => ms.map(m => ({ ...m, hooks: m.hooks.map(f => (async (...a: Parameters<typeof f>) => marcaSalidaGancho(await f(...a))) as typeof f) }))
   return {
     ...hooks,
-    PreToolUse: [...g.PreToolUse, ...(hooks.PreToolUse ?? [])],
-    PostToolUse: [...g.PostToolUse, ...(hooks.PostToolUse ?? [])],
-    PostToolUseFailure: [...g.PostToolUseFailure, ...(hooks.PostToolUseFailure ?? [])],
-    UserPromptSubmit: [...g.UserPromptSubmit, ...(hooks.UserPromptSubmit ?? [])],
+    PreToolUse: marcar([...g.PreToolUse, ...(hooks.PreToolUse ?? [])]),
+    PostToolUse: marcar([...g.PostToolUse, ...(hooks.PostToolUse ?? [])]),
+    PostToolUseFailure: marcar([...g.PostToolUseFailure, ...(hooks.PostToolUseFailure ?? [])]),
+    UserPromptSubmit: marcar([...g.UserPromptSubmit, ...(hooks.UserPromptSubmit ?? [])]),
   }
 }
 
@@ -480,15 +483,15 @@ export function conGuardia<T extends Hooks>(hooks: T, registrar?: (evento: Recor
 export function permisosCliente(base: CanUseTool, registrar: (evento: Record<string, unknown>) => void = () => {}, op: OpcionesGuardia = {}): CanUseTool {
   if (!esEdicionCliente()) return base
   return async (herramienta, input, opciones): Promise<PermissionResult | null> => {
-    if (pausado()) return { behavior: 'deny', message: MENSAJE_PAUSA }
+    if (pausado()) return { behavior: 'deny', message: marcaCliente(MENSAJE_PAUSA) }
     if (herramienta === 'AskUserQuestion') return base(herramienta, input, opciones)
     const base0 = (op.contexto ?? ((cwd?: string) => contextoGuardia(cwd ? { cwd } : {})))()
     const ctx = { ...base0, ...modoDelOrigen(op, base0) }
     const d = decidirHerramienta(herramienta, input, ctx)
-    if (d.tipo === 'negar') { registrar({ herramienta, decision: 'negado', motivo: d.motivo, capa: 'canUseTool' }); return { behavior: 'deny', message: mensajeNegado(d.motivo) } }
+    if (d.tipo === 'negar') { registrar({ herramienta, decision: 'negado', motivo: d.motivo, capa: 'canUseTool' }); return { behavior: 'deny', message: marcaCliente(mensajeNegado(d.motivo)) } }
     if (d.tipo === 'confirmar' && !tomarAprobada(opciones?.toolUseID)) {
       const r = await confirmacionHumana(herramienta, input, d, op, registrar, opciones?.signal, undefined, ctx)
-      if (!r.ok) return { behavior: 'deny', message: r.razon }
+      if (!r.ok) return { behavior: 'deny', message: marcaCliente(r.razon) }
       if (r.comentario && opciones?.toolUseID) { if (comentariosPorId.size > 500) comentariosPorId.clear(); comentariosPorId.set(opciones.toolUseID, r.comentario) }
       aprobadaPorLaPersona(herramienta, input)
       const cambiado = fueraDelSandbox(herramienta, input)

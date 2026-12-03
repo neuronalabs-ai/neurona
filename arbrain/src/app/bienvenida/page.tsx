@@ -5,10 +5,11 @@ import { isDesktopAuthBypassFromHeaders } from '@/lib/desktop-auth-server'
 import { irABienvenida, reaceptacionCorta } from '@/features/primer-arranque/lib/estado'
 import { PrimerArranque } from '@/features/primer-arranque/components/PrimerArranque'
 import { tr } from '@/shared/i18n'
+import { tituloConMarca } from '@/lib/titulo-marca'
 
 // Función (no constante): el título nace en el idioma de cada petición.
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: tr('Bienvenida · Arbrain') }
+  return { title: await tituloConMarca(tr('Bienvenida · Arbrain')) }
 }
 export const dynamic = 'force-dynamic'
 

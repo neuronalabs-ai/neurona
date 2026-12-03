@@ -197,8 +197,13 @@ const sinDescripcion = (input: unknown): unknown => {
   const { description: _d, ...resto } = input as Record<string, unknown>
   return resto
 }
-/** Huella de una acción interceptada por la guardia (chat o rutina). */
-export const huellaGuardia = (origen: 'agente' | 'cron', herramienta: string, input: unknown) => `${origen}:${huellaDe(herramienta, sinDescripcion(input))}`
+/**
+ * Huella de una acción interceptada por la guardia (chat o rutina). C6 (26.12.5): con conversación, la huella la lleva:
+ * el mismo comando pedido en dos conversaciones son dos tarjetas, y aprobar una no destraba la otra. Sin conversación
+ * (rutinas) queda como antes.
+ */
+export const huellaGuardia = (origen: 'agente' | 'cron', herramienta: string, input: unknown, conversacion?: string) =>
+  `${origen}:${conversacion ? huellaDe(herramienta, sinDescripcion(input), conversacion) : huellaDe(herramienta, sinDescripcion(input))}`
 /** Huella de una acción de manos pedida por HTTP. */
 export const huellaManos = (herramienta: string, partes: unknown) => `manos:${huellaDe(herramienta, partes)}`
 

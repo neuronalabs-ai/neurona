@@ -97,7 +97,7 @@ export const PLATAFORMAS_COMPUTER_USE = new Set<string>(['darwin', 'win32'])
 export const computerUseDisponible = (plataforma: string = process.env.ARBRAIN_PLATAFORMA_PRUEBA || process.platform, pantalla: boolean = pantallaVirtualInstalada(plataforma)): boolean =>
   !esEdicionCliente() || PLATAFORMAS_COMPUTER_USE.has(plataforma) || (plataforma === 'linux' && pantalla)
 
-export const MENSAJE_NO_DISPONIBLE = 'Computer use no está disponible en este sistema (Arbrain lo trae en macOS, en Windows y en un servidor Linux con la pantalla virtual instalada): las manos no observan, no hacen clic, no escriben ni navegan, y no hay forma de encenderlas. No intentes otra vía (AppleScript, osascript, cliclick, xdotool) para controlar apps o el navegador: dile a la persona qué haría falta y espera.'
+export const MENSAJE_NO_DISPONIBLE = 'Manos y ojos (computer use) no está disponible en este sistema (tu Neurona lo trae en macOS, en Windows y en un servidor Linux con la pantalla virtual instalada): las manos no observan, no hacen clic, no escriben ni navegan, y no hay forma de encenderlas. No intentes otra vía (AppleScript, osascript, cliclick, xdotool) para controlar apps o el navegador: dile a la persona qué haría falta y espera.'
 
 export function leerInterruptor(): Interruptor | null {
   if (!esEdicionCliente()) return leerArchivoInterruptor()
@@ -145,7 +145,8 @@ export function fijarInterruptor(encendido: boolean, por: string): Interruptor {
   return i
 }
 
-export const MENSAJE_APAGADO = 'Computer use está APAGADO en esta instalación: las manos no observan, no hacen clic, no escriben ni navegan. Solo la persona puede encenderlo en Arbrain › Ajustes › Mac y sistema › Computer use. No intentes otra vía (AppleScript, osascript, cliclick) para controlar apps o el navegador: díselo y espera.'
+// E4 (26.12.5): el menú real de la edición cliente (Ajustes › Esta computadora) y su nombre en la app, «Manos y ojos».
+export const MENSAJE_APAGADO = 'Manos y ojos (computer use) está APAGADO en esta instalación: las manos no observan, no hacen clic, no escriben ni navegan. Solo la persona puede encenderlo en Ajustes › Esta computadora › Manos y ojos. No intentes otra vía (AppleScript, osascript, cliclick) para controlar apps o el navegador: díselo y espera.'
 
 // ---------- 2. La voz del usuario ----------
 

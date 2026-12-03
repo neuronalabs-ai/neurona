@@ -39,7 +39,7 @@ test('2 · el primer mensaje y la plantilla de Levy no prometen video; el calend
   // 1 nov 2026 (integración del tour): la bienvenida ya no anuncia la edición de video «en una versión próxima» ni
   // otra promesa a futuro; computer use se nombra solo como límite o como cómo se enciende.
   assert.doesNotMatch(m, /video|versión próxima|agenda/i, 'no promete lo que esta versión no trae')
-  assert.match(m, /Computer use[^\n]*no está disponible en este sistema/)
+  assert.match(m, /Manos y ojos[^\n]*no están disponibles en este sistema/)
   // v0.2.6: el calendario local existe y se dice dónde abrirlo (un fundador no lo encontraba).
   assert.match(m, /tu calendario \(en el panel de la derecha\)/)
   assert.doesNotMatch(m, /botón «Calendario»/)

@@ -44,7 +44,8 @@ const MARCA = /^<!-- arbrain:now (pendiente|sha256=([0-9a-f]{64})) -->\r?\n/
 const MANUAL = /^[ \t]*<!--\s*manual\s*-->[ \t]*$/im
 /** La semilla vieja (hasta la 0.2.15) no tenía marca: se reconoce por su texto y se considera nuestra. */
 const SEMILLA_VIEJA = /Todavía sin datos[\s\S]*Auto-generado por `now-snapshot\.py`/
-const SELLO = /^> Generado por Arbrain el .*$/m
+// E5 (26.12.5): el sello dice «tu Neurona»; el de «Arbrain» de versiones anteriores se sigue reconociendo.
+const SELLO = /^> Generado por (?:Arbrain|tu Neurona) el .*$/m
 const MAX_EVENTOS_DIA = 10
 const DIAS_SEMANA = 6
 
@@ -349,14 +350,14 @@ export function generarNow(raiz: string, ahora = new Date(), tz = zonaDelSistema
     `# ${tr('Ahora')}`,
     '',
     `> **${diaLargo(hoy)}** (${tz})`,
-    tr('> Lo arma Arbrain con tu calendario, tus objetivos y tus hábitos. Si algo está mal, corrige la fuente (Calendario u'),
-    tr('> Objetivos) y se regenera solo. Si prefieres escribirlo tú, pon `<!-- manual -->` en la primera línea y Arbrain ya no lo toca.'),
+    tr('> Lo arma tu Neurona con tu calendario, tus objetivos y tus hábitos. Si algo está mal, corrige la fuente (Calendario u'),
+    tr('> Objetivos) y se regenera solo. Si prefieres escribirlo tú, pon `<!-- manual -->` en la primera línea y tu Neurona ya no lo toca.'),
     ...lineasFuentes(fuentes, tz),
     '',
     `## ${tr('Hitos')}`,
     ...(meta ? [tr('- **Meta a 90 días:** {meta}', { meta })] : []),
     ...(camino ? [tr('- **Dónde voy en el programa:** {camino}', { camino })] : []),
-    hitos.mes ? tr('- **Mes:** {mes}', { mes: hitos.mes }) : tr('- **Mes:** _(sin objetivo del mes; pídeselo a Levy: «planeemos el mes»)_'),
+    hitos.mes ? tr('- **Mes:** {mes}', { mes: hitos.mes }) : tr('- **Mes:** _(sin objetivo del mes; pídelo en el chat: «planeemos el mes»)_'),
     hitos.semana ? tr('- **Semana:** {semana}', { semana: hitos.semana }) : tr('- **Semana:** _(sin foco de la semana)_'),
     ...(hitos.dia.length ? [tr('- **Hoy:**'), ...hitos.dia.slice(0, 8).map(d => `    - [${d.hecho ? 'x' : ' '}] ${d.texto}`)] : [tr('- **Hoy:** _(sin objetivo del día)_')]),
     '',
@@ -384,7 +385,7 @@ export function generarNow(raiz: string, ahora = new Date(), tz = zonaDelSistema
   if (!alguno) l.push(tr('_Nada agendado._'))
   const w = paredEn(ahora, tz)
   // El sello se queda en español en los dos idiomas: lo leen `SELLO` (aquí) y agenda-context.py para juzgar la frescura.
-  l.push('', '---', `> Generado por Arbrain el ${Number(w.dia.slice(8))} ${MESES[Number(w.dia.slice(5, 7)) - 1].slice(0, 3)} ${w.dia.slice(0, 4)}, ${w.hora.slice(0, 5)} (${tz}).`)
+  l.push('', '---', `> Generado por tu Neurona el ${Number(w.dia.slice(8))} ${MESES[Number(w.dia.slice(5, 7)) - 1].slice(0, 3)} ${w.dia.slice(0, 4)}, ${w.hora.slice(0, 5)} (${tz}).`)
   return l.join('\n') + '\n'
 }
 

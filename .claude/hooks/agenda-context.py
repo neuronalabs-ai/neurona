@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 NOW_MARCA=re.compile(r'^<!-- arbrain:now (pendiente|sha256=([0-9a-f]{64})) -->\r?\n')
 NOW_MANUAL=re.compile(r'^[ \t]*<!--\s*manual\s*-->[ \t]*$',re.I|re.M)
-NOW_SELLO=re.compile(r'^> Generado por Arbrain el (\d{1,2}) ([a-zé]{3}) (\d{4}), (\d{1,2}):(\d{2}) \(([^)]+)\)\.',re.M)
+NOW_SELLO=re.compile(r'^> Generado por (?:Arbrain|tu Neurona) el (\d{1,2}) ([a-zé]{3}) (\d{4}), (\d{1,2}):(\d{2}) \(([^)]+)\)\.',re.M)
 MESES3=('ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic')
 # Lo que lee el daemon de la máquina para armar now.md (además de lo que traiga de fuera).
 NOW_FUENTES=('.claude/plan/calendario.json','.claude/plan/objetivos.md','.claude/plan/habitos.json',

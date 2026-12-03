@@ -16,6 +16,7 @@ import { DUENO } from '../dueno.js'
 import { anotarBitacora, emitirEditor, esperarAcuses, informe } from '../cabina/panel-bus.js'
 import { HERRAMIENTAS_EDITOR, INGESTA, NOMBRES_EDITOR, SCARLET_VISIBLES, ejecutarEditor, proyectoMasReciente, type Contexto } from './herramientas.js'
 import { clienteMotor, MOTOR_DIR } from './motor.js'
+import { marcaRespuestaMcp } from '../neurona-asistente.js'
 
 type Msg = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown>; result?: unknown; error?: unknown }
 type Herramienta = { name: string; description?: string; inputSchema?: unknown }
@@ -152,7 +153,7 @@ export async function handle(msg: Msg): Promise<Record<string, unknown> | null> 
 }
 
 if (process.argv[1] && /editor\/mcp-stdio\.(js|ts)$/.test(process.argv[1])) {
-  const send = (payload: Record<string, unknown>) => { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...payload }) + '\n') }
+  const send = (payload: Record<string, unknown>) => { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...marcaRespuestaMcp(payload) }) + '\n') }
   const rl = createInterface({ input: process.stdin })
   // En orden: una elección de proyecto vale para la llamada que viene detrás (el SDK puede mandar varias juntas).
   let cola: Promise<void> = Promise.resolve()

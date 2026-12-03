@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { tituloConMarca } from '@/lib/titulo-marca'
 import { Inter, JetBrains_Mono, Roboto_Slab, Montserrat } from 'next/font/google'
 import './globals.css'
 import '@/shared/movimiento/movimiento.css'
@@ -83,7 +84,7 @@ const CLIENTE = esEdicionCliente()
 export async function generateMetadata(): Promise<Metadata> {
   await connection()
   return {
-    title: 'Arbrain',
+    title: await tituloConMarca('Arbrain'),
     description: 'AI-powered business dashboard',
     manifest: CLIENTE ? '/manifest-cliente.json' : '/manifest.json',
     icons: {
@@ -93,7 +94,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       statusBarStyle: 'black-translucent',
-      title: CLIENTE ? tr('Tu Arbrain') : 'Arbrain',
+      title: CLIENTE ? await tituloConMarca(tr('Tu Arbrain')) : 'Arbrain',
     },
   }
 }

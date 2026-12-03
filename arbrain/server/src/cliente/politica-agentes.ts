@@ -23,7 +23,8 @@
  */
 import { computerUseDisponible, vozReciente } from '../manos/politica.js'
 import { nombraAccion } from '../manos/cubre.js'
-import { existsSync, globSync, realpathSync } from 'node:fs'
+import { existsSync, globSync, realpathSync, statSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { DIR_ARBRAIN } from '../edicion.js'
@@ -817,6 +818,8 @@ export function fuenteExterna(herramienta: string, input: unknown, ctx: Contexto
     const PROGRAMAS_RED = /^(curl|wget|gh|git|npx|npm|pnpm|yarn|pip|pip3|lynx|w3m|ssh|scp|rsync|nc|ncat|node|python3?|deno|bun|yt-dlp|http|httpie)$/
     for (const c of a.comandos) {
       const base = basename(c.argv[0]?.texto ?? '')
+      // A2 (26.12.5): las lecturas de fábrica (clase.mjs ficha, memory-budget.sh) no traen nada de afuera.
+      if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd])) continue
       // Hallazgo 6: la salida de red solo cuenta por el PROGRAMA (argv[0]), no por una palabra suelta del comando
       // (`grep npx notas` leía notas, no la red). git solo con fetch/pull/clone.
       if (base === 'git' ? c.argv.slice(1).some(w => /^(fetch|pull|clone)$/.test(w.texto)) : PROGRAMAS_RED.test(base)) return tr('la salida de un comando con internet')
@@ -966,7 +969,7 @@ function decidirSinContexto(herramienta: string, input: unknown, ctx: ContextoPo
     if (servidor === 'live') return { tipo: 'permitir' }
     // 0.1.2: computer use en macOS y Windows. El MCP de manos trae su propio freno (freno-cliente.ts, juicio-url.ts,
     // cita + clic I8) y su interruptor; aquí solo se niega donde no existe (Linux), como segunda capa del MCP vacío.
-    if (servidor === 'manos') return computerUseDisponible() ? { tipo: 'permitir' } : negar(tr('computer use no está disponible en este sistema'))
+    if (servidor === 'manos') return computerUseDisponible() ? { tipo: 'permitir' } : negar(tr('manos y ojos no están disponibles en este sistema'))
     // Un servidor de terceros lee lo que se le pasa por ruta (adjuntos, «subir archivo»): una ruta a un secreto se niega,
     // ni con clic ni con el freno quitado (red team del freno quitado, 23 oct 2026).
     const secretoMcp = rutaSecretaEnInput(input, ctx)
@@ -1376,6 +1379,53 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
   return { tipo: 'permitir' }
 }
 
+/**
+ * A1 y A2 (26.12.5, clientes de mentira): «Nuri, clase N» pedía un clic para `clase.mjs ficha N`, que solo lee la tabla
+ * de clases y el avance; y como `node` cuenta como «comando con internet», esa lectura dejaba la conversación marcada y
+ * cada «recuerda que…» posterior pedía 2 o 3 clics más (archivo e índice), y la verificación de la memoria
+ * (`bash .claude/hooks/memory-budget.sh`) se negaba. Estas lecturas de fábrica corren sin clic y no marcan la
+ * conversación, solo si el script es el de la versión firmada: idéntico al de `main` en git (las skills viven en una
+ * carpeta que el agente puede escribir; un script cambiado vuelve a pedir el clic). Lo demás sigue como cualquier comando.
+ */
+export const SCRIPT_CLASE = join('.claude', 'skills', 'clase', 'clase.mjs')
+const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto: string[]) => boolean }> = [
+  { programa: 'node', script: SCRIPT_CLASE, args: (resto) => {
+    const [orden, ...mas] = resto
+    if (!/^(ver|ficha|enlace)$/.test(orden ?? '')) return false
+    const k = mas.indexOf('--idioma')
+    if (k >= 0 && !/^(es|en)$/.test(mas[k + 1] ?? '')) return false
+    const sueltos = mas.filter((_, n) => k < 0 || (n !== k && n !== k + 1))
+    return sueltos.length <= (orden === 'ver' ? 0 : 1) && sueltos.every(x => /^\d{1,2}$/.test(x))
+  } },
+  { programa: 'bash', script: join('.claude', 'hooks', 'memory-budget.sh'), args: (resto) => resto.length === 0 },
+]
+const cacheFirmadas = new Map<string, boolean>()
+/** ¿El archivo es idéntico al de `main` (la versión firmada)? Se guarda por tamaño y fecha para no preguntarle a git en cada turno. */
+function igualAlFirmado(home: string, rel: string, real: string): boolean {
+  let st: ReturnType<typeof statSync>
+  try { st = statSync(real) } catch { return false }
+  const clave = `${real}:${st.size}:${st.mtimeMs}`
+  const guardado = cacheFirmadas.get(clave)
+  if (guardado !== undefined) return guardado
+  const git = (a: string[]) => spawnSync('git', ['-C', home, ...a], { encoding: 'utf8', timeout: 5000 })
+  const firmado = git(['rev-parse', '--verify', '-q', `main:${rel.split(sep).join('/')}`])
+  const actual = git(['hash-object', '--', real])
+  const ok = firmado.status === 0 && actual.status === 0 && !!firmado.stdout.trim() && firmado.stdout.trim() === actual.stdout.trim()
+  if (cacheFirmadas.size > 50) cacheFirmadas.clear()
+  cacheFirmadas.set(clave, ok)
+  return ok
+}
+export function esLecturaFirmada(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[]): boolean {
+  const l = LECTURAS_FIRMADAS.find(x => x.programa === nombre)
+  if (!l || !args.length || !l.args(args.slice(1))) return false
+  let real: string
+  try { real = realpathSync(join(ctx.home, l.script)) } catch { return false }
+  for (const cwd of cwds) {
+    try { if (realpathSync(isAbsolute(args[0]) ? args[0] : resolve(cwd, args[0])) !== real) return false } catch { return false }
+  }
+  return igualAlFirmado(ctx.home, l.script, real)
+}
+
 function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[]): { tipo: 'negar'; motivo: string } | { tipo: 'ok'; clase: Clase } {
   // Redirecciones: leer de un archivo se revisa como lectura; escribir solo a /dev/null es de solo lectura.
   let clase: Clase = { tipo: 'lectura' }
@@ -1454,6 +1504,7 @@ function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[])
       if (s) return { tipo: 'negar', motivo: MOTIVO_ANCESTRO(p, s) }
     }
   }
+  if (clase.tipo === 'lectura' && esLecturaFirmada(nombre, args, ctx, cwds)) return { tipo: 'ok', clase }
   const validar = base === 'git' ? claseGit : SOLO_LECTURA[base]
   if (!validar) return { tipo: 'ok', clase: { tipo: 'otro', motivo: base } }
   const mv = validar(args)

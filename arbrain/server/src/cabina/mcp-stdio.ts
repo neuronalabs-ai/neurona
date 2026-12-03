@@ -9,10 +9,11 @@
  */
 import { createInterface } from 'node:readline'
 import { cabinaToolsVisibles, ejecutarCabina } from './tools.js'
+import { marcaRespuestaMcp } from '../neurona-asistente.js'
 
 type Msg = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
 
-const send = (payload: Record<string, unknown>) => { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...payload }) + '\n') }
+const send = (payload: Record<string, unknown>) => { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...marcaRespuestaMcp(payload) }) + '\n') }
 
 export async function handle(msg: Msg): Promise<Record<string, unknown> | null> {
   const { id, method, params } = msg

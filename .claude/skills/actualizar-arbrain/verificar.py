@@ -173,6 +173,20 @@ def verificar(raiz: str, traer: bool) -> dict:
     return {'ESTADO': estado, 'ETIQUETA': etiqueta, 'COMMIT': commit, 'HUELLA': huella.group(0)}
 
 
+def ingles() -> bool:
+    """D3a (26.12.5): el rótulo del error en el idioma de la instalación. actualizar.mjs pasa ARBRAIN_IDIOMA; corrido
+    solo, se lee el marcador arbrain/IDIOMA de la copia."""
+    v = os.environ.get('ARBRAIN_IDIOMA', '').strip().lower()
+    if not v:
+        try:
+            raiz = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip()
+            lineas = (Path(raiz) / 'arbrain' / 'IDIOMA').read_text(encoding='utf-8').lstrip('\ufeff').splitlines()
+            v = next((l.strip().lower() for l in lineas if l.strip() and not l.strip().startswith('#')), '')
+        except (OSError, ValueError):
+            v = ''
+    return v in ('en', 'english', 'ingles', 'inglés') or v.startswith('en-')
+
+
 def main() -> int:
     traer = '--sin-fetch' not in sys.argv[1:]
     try:
@@ -182,11 +196,11 @@ def main() -> int:
         comprobar_entorno(raiz)
         datos = verificar(raiz, traer)
     except Falla as e:
-        print(f'NO VERIFICADO: {e}')
+        print(f'{"NOT VERIFIED" if ingles() else "NO VERIFICADO"}: {e}')
         print('ESTADO=FALLA')
         return 1
     except Entorno as e:
-        print(f'NO SE PUDO VERIFICAR: {e}')
+        print(f'{"COULD NOT VERIFY" if ingles() else "NO SE PUDO VERIFICAR"}: {e}')
         print('ESTADO=ENTORNO')
         return 2
     if datos['ESTADO'] == 'AL_DIA':

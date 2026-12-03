@@ -95,12 +95,12 @@ chequeo "nube pasa a full" test "$(E "$N" rol)" = full
 chequeo "laptop sigue en chat" test "$(E "$L" rol)" = chat
 
 seccion "3 · Archivos por máquina no chocan"
-mkdir -p "$L/.claude/daily" "$N/.claude/daily"
-printf 'nota de la laptop\n' > "$L/$(E "$L" por-maquina .claude/daily/2026-10-23.md)"
-printf 'nota de la nube\n' > "$N/$(E "$N" por-maquina .claude/daily/2026-10-23.md)"
+mkdir -p "$L/.claude/diario" "$N/.claude/diario"
+printf 'nota de la laptop\n' > "$L/$(E "$L" por-maquina .claude/diario/2026-10-23.md)"
+printf 'nota de la nube\n' > "$N/$(E "$N" por-maquina .claude/diario/2026-10-23.md)"
 E "$L" sincronizar >/dev/null; E "$N" sincronizar >/dev/null; E "$L" sincronizar >/dev/null
-chequeo "laptop tiene la nota de la nube" grep -q 'nota de la nube' "$L/.claude/daily/2026-10-23.nube-dc.md"
-chequeo "nube tiene la nota de la laptop" grep -q 'nota de la laptop' "$N/.claude/daily/2026-10-23.laptop-dc.md"
+chequeo "laptop tiene la nota de la nube" grep -q 'nota de la nube' "$L/.claude/diario/2026-10-23.nube-dc.md"
+chequeo "nube tiene la nota de la laptop" grep -q 'nota de la laptop' "$N/.claude/diario/2026-10-23.laptop-dc.md"
 chequeo "sin copias de conflicto" test -z "$(find "$L/.claude" "$N/.claude" -name '*.conflicto-*')"
 
 seccion "4 · Choque real: las dos editan la misma línea"

@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import type { ChatJournal } from './journal.js'
 import type { ChatJobInput } from './chat-job.js'
 import { tr } from '../i18n/tr.js'
+import { marcaCliente } from '../neurona-asistente.js'
 
 /**
  * Despertadores de Levy (chat vivo, 3 oct 2026).
@@ -203,7 +204,8 @@ export class Despertadores {
       const tarde = ahora - actual.dueAt > TOPES.retrasoAvisoMs
       const zona = zonaDueno(), hora = fechaHoraCivil(actual.dueAt, zona).slice(11, 16)
       const disparo = actual.disparos + 1
-      const message = actual.tipo === 'confirmacion' ? [
+      // E2 (26.12.5): el aviso entra a la conversación con la marca («Aviso de Neurona», nunca «de Arbrain»).
+      const message = marcaCliente(actual.tipo === 'confirmacion' ? [
         `[Aviso de Arbrain ${actual.id} · tu cola de aprobaciones: la persona decidió algo que te quedó pendiente${tarde ? ' · llega TARDE: el servidor no estaba disponible' : ''}]`,
         `${DUENO_M} no escribió este mensaje: lo escribe Arbrain con su decisión.`,
         actual.texto,
@@ -215,7 +217,7 @@ export class Despertadores {
         `[Despertador ${actual.id}${actual.cadaMs ? ` · recurrente, disparo ${disparo}${actual.restantes ? ` de ${actual.disparos + actual.restantes}` : ''}` : ''} · programado para las ${hora} (${etiquetaZona(zona)})${tarde ? ' · llega TARDE: el servidor no estaba disponible a esa hora' : ''}]`,
         `Lo programaste tú en esta conversación. ${DUENO_M} no escribió este mensaje. Lo que te pediste hacer al despertar:`,
         actual.texto,
-      ].join('\n')
+      ].join('\n'))
       const input: ChatJobInput = {
         message, source: previo?.source ?? 'desktop',
         overrides: previo?.overrides ?? { model: null, effort: null, fast: false, ultracode: false },

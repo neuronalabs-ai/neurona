@@ -99,6 +99,12 @@ export const esSecreto = (ruta) => SECRETO.test(ruta.replace(/\\/g, '/')) && !/\
  * nube.sh los leía como «código distinto de la versión firmada»). Nunca se agrega; si ya estaba versionada, sale del índice.
  */
 export const esCache = (ruta) => /(^|\/)__pycache__\/|\.py[co]$/.test(ruta.replace(/\\/g, '/'))
+/**
+ * Diario de conversaciones (C1, 26.12.5): `.claude/daily/` lo escribe solo el gancho de cada turno con lo que la persona
+ * dijo en el chat, y ahí quedaban las llaves que pegaba. Sigue siendo suyo y vive en su computadora, pero nunca se
+ * guarda en git ni viaja a su respaldo; si ya estaba versionado (hasta 26.12.4), sale del índice.
+ */
+export const esDiario = (ruta) => /^\.claude\/daily\//.test(ruta.replace(/\\/g, '/'))
 
 /** Cambios sin guardar: [{ruta, estado}] (porcelain -z, con renombres). */
 export function pendientes(cwd = REPO) {
@@ -116,7 +122,7 @@ export function pendientes(cwd = REPO) {
 export function guardarLoMio(mensaje, cwd = REPO) {
   const lista = pendientes(cwd)
   const fuera = lista.filter(x => esSecreto(x.ruta) && x.estado === '??').map(x => x.ruta)
-  const rutas = lista.map(x => x.ruta).filter(r => !fuera.includes(r) && !esCache(r))
+  const rutas = lista.map(x => x.ruta).filter(r => !fuera.includes(r) && !esCache(r) && !esDiario(r))
   if (!rutas.length) return { guardados: 0, fuera }
   git(['add', '-A', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd, entrada: rutas.join('\0') + '\0' })
   if (git(['diff', '--cached', '--quiet'], { cwd, ok: false }).status === 0) return { guardados: 0, fuera }
@@ -184,17 +190,40 @@ function ubicarse({ arreglar }) {
   return {}
 }
 
+/**
+ * D3a (26.12.5): el idioma de la instalación, con la precedencia del daemon (server/src/idioma.ts): `ARBRAIN_IDIOMA` >
+ * `idioma.json` de Ajustes (carpeta de configuración del modo servidor) > marcador `arbrain/IDIOMA` > español.
+ */
+export function idiomaInstalacion(env = process.env, config = rutasDe(resolve(dirDatosPorDefecto(process.platform, env, homedir())), tmpdir()).config, repo = REPO) {
+  const norm = (v) => (typeof v === 'string' && /^(en|en-.*|english|ingl[eé]s)$/i.test(v.trim()) ? 'en' : 'es')
+  if (env.ARBRAIN_IDIOMA?.trim()) return norm(env.ARBRAIN_IDIOMA)
+  try { return norm(JSON.parse(readFileSync(join(config, 'idioma.json'), 'utf8').replace(/^\ufeff/, ''))?.idioma) } catch { /* sin Ajustes */ }
+  try {
+    const linea = readFileSync(join(repo, 'arbrain', 'IDIOMA'), 'utf8').replace(/^\ufeff/, '').split(/\r?\n/).map(l => l.trim()).find(l => l && !l.startsWith('#'))
+    if (linea) return norm(linea)
+  } catch { /* sin marcador */ }
+  return 'es'
+}
+/** El rótulo de la línea de error que lee la persona (y que cita la clase 6), en el idioma de su instalación. */
+export const ROTULOS = {
+  es: { FALLA: 'NO VERIFICADO / NO SE APLICÓ', ENTORNO: 'NO SE PUDO', DETENIDO: 'ME DETUVE', sinCambios: 'No se cambió nada', avisa: 'avísalo en el grupo con este texto' },
+  en: { FALLA: 'NOT VERIFIED / NOT APPLIED', ENTORNO: 'COULD NOT', DETENIDO: 'I STOPPED', sinCambios: 'Nothing was changed', avisa: 'report it in the group with this text' },
+}
+export const rotuloAlto = (estado, idioma = 'es') => { const r = ROTULOS[idioma] ?? ROTULOS.es; return estado === 'FALLA' ? r.FALLA : estado === 'ENTORNO' ? r.ENTORNO : r.DETENIDO }
+
 /** PASO 3: la firma. Devuelve {ESTADO, ETIQUETA, COMMIT, HUELLA}. */
 function verificar() {
   const script = join(REPO, SKILL, 'verificar.py')
   if (!existsSync(script)) throw new Alto('ENTORNO', `falta ${SKILL}/verificar.py`)
   const [cmd, pre] = python()
-  const r = spawnSync(cmd, [...pre, script], { cwd: REPO, encoding: 'utf8', env: ENV_GIT, windowsHide: true, timeout: 5 * 60_000 })
+  const idioma = idiomaInstalacion()
+  const r = spawnSync(cmd, [...pre, script], { cwd: REPO, encoding: 'utf8', env: { ...ENV_GIT, ARBRAIN_IDIOMA: idioma }, windowsHide: true, timeout: 5 * 60_000 })
   const texto = `${r.stdout ?? ''}${r.stderr ?? ''}`
   const k = claves(texto)
-  const linea = texto.split(/\r?\n/).find(l => /^(NO VERIFICADO|NO SE PUDO VERIFICAR)/.test(l)) ?? texto.trim().split(/\r?\n/).pop() ?? ''
-  if (r.status === 1 || k.ESTADO === 'FALLA') throw new Alto('FALLA', `${linea} · No se cambió nada; avísalo en el grupo con este texto.`)
-  if (r.status !== 0 || !k.ESTADO) throw new Alto('ENTORNO', `${linea || 'verificar.py no respondió'} · No se cambió nada.`)
+  const linea = texto.split(/\r?\n/).find(l => /^(NO VERIFICADO|NO SE PUDO VERIFICAR|NOT VERIFIED|COULD NOT VERIFY)/.test(l)) ?? texto.trim().split(/\r?\n/).pop() ?? ''
+  const t = ROTULOS[idioma]
+  if (r.status === 1 || k.ESTADO === 'FALLA') throw new Alto('FALLA', `${linea} · ${t.sinCambios}; ${t.avisa}.`)
+  if (r.status !== 0 || !k.ESTADO) throw new Alto('ENTORNO', `${linea || 'verificar.py no respondió'} · ${t.sinCambios}.`)
   for (const l of texto.split(/\r?\n/)) if (/^(Ancla|Rotación|Aviso)/.test(l)) di(l)
   return k
 }
@@ -571,6 +600,14 @@ const GENERADOS = ['.claude/now.md']
 export function espejoEncendido(repo = REPO) {
   try { return JSON.parse(readFileSync(join(repo, '.arbrain-espejo', 'maquina.json'), 'utf8')).activo === true } catch { return false }
 }
+/** C1: el diario sale del índice con su propio commit; los archivos se quedan en su lugar. Devuelve cuántos sacó. */
+export function sacarDiarioDelIndice(cwd = REPO) {
+  const diario = git(['-c', 'core.quotepath=off', 'ls-files', '-z', '--', '.claude/daily'], { cwd, ok: false }).stdout.split('\0').filter(r => r && esDiario(r))
+  if (!diario.length) return 0
+  git(['rm', '-q', '--cached', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd, entrada: diario.join('\0') + '\0' })
+  git(['commit', '-q', '--no-verify', '-m', `Tu diario de conversaciones (${diario.length} archivo${diario.length === 1 ? '' : 's'}) deja de guardarse en git: sigue en tu computadora`], { cwd })
+  return diario.length
+}
 function dejarDeVersionarGenerados() {
   const ignora = (r) => git(['check-ignore', '-q', '--no-index', '--', r], { ok: false }).status === 0
   const generados = espejoEncendido() ? [] : GENERADOS.filter(r => git(['ls-files', '--error-unmatch', '--', r], { ok: false }).status === 0 && ignora(r))
@@ -588,6 +625,7 @@ async function ordenReiniciar({ sembrar = true, version } = {}) {
   ubicarse({ arreglar: false })
   const out = {}
   const fuera = dejarDeVersionarGenerados()
+  if (sacarDiarioDelIndice()) di('Tu diario de conversaciones se queda en tu computadora: ya no se guarda en git ni va a tu respaldo.')
   if (fuera.generados) di('Tu resumen del día (now.md) se rehace solo: ya no se guarda en git.')
   if (fuera.caches) di(`Saqué de git la caché de Python (${fuera.caches} archivo(s) .pyc): se rehace sola y no es tuya.`)
   if (sembrar && existsSync(join(ARBRAIN, 'cerebro', 'sembrar.py'))) {
@@ -597,7 +635,7 @@ async function ordenReiniciar({ sembrar = true, version } = {}) {
     const g = guardarLoMio(`Semilla de la versión ${version ?? versionDe('HEAD')}`)
     if (g.guardados) di(`Sembré ${g.guardados} archivo(s) nuevos de la plantilla (nada tuyo se pisó).`)
   }
-  const sucio = pendientes().filter(x => !esSecreto(x.ruta) && !esCache(x.ruta))
+  const sucio = pendientes().filter(x => !esSecreto(x.ruta) && !esCache(x.ruta) && !esDiario(x.ruta))
   out.GIT_LIMPIO = sucio.length ? 'no' : 'si'
   if (sucio.length) di(`Aviso: quedan cambios sin guardar: ${sucio.slice(0, 6).map(x => x.ruta).join(', ')}`)
   Object.assign(out, await reiniciar())
@@ -625,7 +663,7 @@ async function main(argv) {
     else throw new Alto('ENTORNO', 'uso: node arbrain/scripts/actualizar.mjs revisar | aplicar vX.Y.Z | reiniciar | estado')
   } catch (e) {
     if (!(e instanceof Alto)) e = new Alto('FALLA', e?.stack ?? String(e))
-    di(`${e.estado === 'FALLA' ? 'NO VERIFICADO / NO SE APLICÓ' : e.estado === 'ENTORNO' ? 'NO SE PUDO' : 'ME DETUVE'}: ${e.message}`)
+    di(`${rotuloAlto(e.estado, idiomaInstalacion())}: ${e.message}`)
     k = { ESTADO: e.estado, ...e.claves }
   }
   for (const [c, v] of Object.entries(k)) if (v !== undefined && v !== '') console.log(`${c}=${String(v).replace(/\r?\n/g, ' ')}`)

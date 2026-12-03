@@ -49,3 +49,42 @@ export function conMarcaServidor(texto: string, asistente: string = ASISTENTE): 
     .replace(/(?<![/~\\._-])\bArbrain\b(?![/\\_-]|\.\w)/g, SISTEMA_DE_FABRICA)
     .replace(/\bLevy\b/g, asistente)
 }
+
+/**
+ * E2-E6 (26.12.5, clientes de mentira): lo que el daemon le dice al modelo o pinta fuera de la ventana (razones de la
+ * guardia, avisos que entran a la conversación, resultados de las manos) traía «Arbrain», «ARBRAIN ·» y «Levy», y Nuri
+ * los repetía. En la edición cliente pasan por la marca; las rutas y los nombres de archivo no se tocan. Pura salvo por
+ * la edición (se puede fijar en pruebas).
+ */
+export function marcaCliente(texto: string, cliente: boolean = esEdicionCliente()): string {
+  if (!cliente || !texto) return texto
+  return conMarcaServidor(texto).replace(/\bARBRAIN(?= ·)/g, SISTEMA_DE_FABRICA.toUpperCase())
+}
+
+/** Los campos de texto que una salida de gancho del SDK le pasa al modelo. Lo demás (p. ej. `updatedInput`) no se toca. */
+export function marcaSalidaGancho<T>(salida: T, cliente: boolean = esEdicionCliente()): T {
+  if (!cliente || !salida || typeof salida !== 'object') return salida
+  const s = { ...(salida as Record<string, unknown>) }
+  for (const k of ['systemMessage', 'reason', 'stopReason']) if (typeof s[k] === 'string') s[k] = marcaCliente(s[k] as string, true)
+  const h = s.hookSpecificOutput
+  if (h && typeof h === 'object') {
+    const o = { ...(h as Record<string, unknown>) }
+    for (const k of ['permissionDecisionReason', 'additionalContext']) if (typeof o[k] === 'string') o[k] = marcaCliente(o[k] as string, true)
+    s.hookSpecificOutput = o
+  }
+  return s as T
+}
+
+/**
+ * Respuesta JSON-RPC de un servidor MCP propio (manos, cabina, editor): instrucciones, descripciones de herramientas y
+ * cada texto de un resultado salen con la marca. Imágenes y datos no se tocan.
+ */
+export function marcaRespuestaMcp(payload: Record<string, unknown>, cliente: boolean = esEdicionCliente()): Record<string, unknown> {
+  const r = payload.result as { instructions?: unknown; content?: unknown; tools?: unknown } | undefined
+  if (!cliente || !r || typeof r !== 'object') return payload
+  const result: Record<string, unknown> = { ...r }
+  if (typeof r.instructions === 'string') result.instructions = marcaCliente(r.instructions, true)
+  if (Array.isArray(r.content)) result.content = r.content.map(c => c && typeof c === 'object' && (c as { type?: unknown }).type === 'text' && typeof (c as { text?: unknown }).text === 'string' ? { ...c, text: marcaCliente((c as { text: string }).text, true) } : c)
+  if (Array.isArray(r.tools)) result.tools = r.tools.map(t => t && typeof t === 'object' && typeof (t as { description?: unknown }).description === 'string' ? { ...t, description: marcaCliente((t as { description: string }).description, true) } : t)
+  return { ...payload, result }
+}
