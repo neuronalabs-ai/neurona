@@ -36,7 +36,9 @@ export class ChatSupervisor {
     /** false = no entrega resultados (el corredor deja la entrega al agent-server, que ve los acks del cliente). */
     deliveries?: boolean
     /** Un aviso cedió su lugar a Daniel: se interrumpió y volvió a la fila detrás de él. */
-    onCede?: (info: { cedido: string; reencolado: string; conversationId: string }) => void
+    onCede?: (info: { cedido: string; reencolado: string | null; conversationId: string }) => void
+    /** A2 (26.12.5): ¿el aviso cedido sigue pendiente? Uno ya atendido no vuelve a la fila. Sin esto, todos vuelven. */
+    avisoVigente?: (input: unknown) => boolean
     /** Inyección a mitad de turno (7 oct 2026). Sin estas dos, todo mensaje nuevo espera en la fila como antes. */
     injections?: ChatInjections
     /** Empuja el mensaje al proceso vivo del motor de ESTE worker. Síncrono: true = el motor lo tomó. */
@@ -87,11 +89,11 @@ export class ChatSupervisor {
    * cancel) y vuelve a la fila detrás de él. Un turno de Daniel nunca se interrumpe por un aviso. */
   private cederADaniel(turn: TurnIdentity): void {
     try {
-      const cesion = this.journal.cederADaniel(turn, randomUUID)
+      const cesion = this.journal.cederADaniel(turn, randomUUID, this.options.avisoVigente)
       if (!cesion) return
       // Si el aviso corre en este proceso se aborta ya; si corre en un corredor, lo lee de la cancelación en su pulso.
       this.jobs.get(cesion.cedido.turnId)?.abort()
-      this.options.onCede?.({ cedido: cesion.cedido.turnId, reencolado: cesion.reencolado.turnId, conversationId: turn.conversationId })
+      this.options.onCede?.({ cedido: cesion.cedido.turnId, reencolado: cesion.reencolado?.turnId ?? null, conversationId: turn.conversationId })
     } catch (error) { this.options.onError?.(error) }
   }
 

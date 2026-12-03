@@ -818,6 +818,8 @@ export function fuenteExterna(herramienta: string, input: unknown, ctx: Contexto
     const PROGRAMAS_RED = /^(curl|wget|gh|git|npx|npm|pnpm|yarn|pip|pip3|lynx|w3m|ssh|scp|rsync|nc|ncat|node|python3?|deno|bun|yt-dlp|http|httpie)$/
     for (const c of a.comandos) {
       const base = basename(c.argv[0]?.texto ?? '')
+      // A2 (26.12.5): las lecturas de fábrica (clase.mjs ficha, memory-budget.sh) no traen nada de afuera.
+      if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd])) continue
       // Hallazgo 6: la salida de red solo cuenta por el PROGRAMA (argv[0]), no por una palabra suelta del comando
       // (`grep npx notas` leía notas, no la red). git solo con fetch/pull/clone.
       if (base === 'git' ? c.argv.slice(1).some(w => /^(fetch|pull|clone)$/.test(w.texto)) : PROGRAMAS_RED.test(base)) return tr('la salida de un comando con internet')
@@ -1378,40 +1380,50 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
 }
 
 /**
- * A1 (26.12.5, clientes de mentira): «Nuri, clase N» pedía un clic para `clase.mjs ficha N`, que solo lee la tabla de
- * clases y el avance. De fábrica corren sin clic `node .claude/skills/clase/clase.mjs ver | ficha N | enlace N`
- * (con `--idioma es|en`), y solo si el script es el de la versión firmada: idéntico al de `main` en git (la skill vive
- * en una carpeta que el agente puede escribir; un script cambiado vuelve a pedir el clic). `marcar`, `comprobar` y lo
- * demás siguen como cualquier comando.
+ * A1 y A2 (26.12.5, clientes de mentira): «Nuri, clase N» pedía un clic para `clase.mjs ficha N`, que solo lee la tabla
+ * de clases y el avance; y como `node` cuenta como «comando con internet», esa lectura dejaba la conversación marcada y
+ * cada «recuerda que…» posterior pedía 2 o 3 clics más (archivo e índice), y la verificación de la memoria
+ * (`bash .claude/hooks/memory-budget.sh`) se negaba. Estas lecturas de fábrica corren sin clic y no marcan la
+ * conversación, solo si el script es el de la versión firmada: idéntico al de `main` en git (las skills viven en una
+ * carpeta que el agente puede escribir; un script cambiado vuelve a pedir el clic). Lo demás sigue como cualquier comando.
  */
 export const SCRIPT_CLASE = join('.claude', 'skills', 'clase', 'clase.mjs')
-const ORDENES_CLASE = /^(ver|ficha|enlace)$/
-let cacheClase: { clave: string; ok: boolean } | null = null
-export function esLecturaDeClase(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[]): boolean {
-  if (nombre !== 'node' || args.length < 2 || args.length > 5) return false
-  const [script, orden, ...resto] = args
-  if (!ORDENES_CLASE.test(orden)) return false
-  const sueltos = resto.filter((x, i) => !(x === '--idioma' || (i > 0 && resto[i - 1] === '--idioma')))
-  if (resto.includes('--idioma') && !/^(es|en)$/.test(resto[resto.indexOf('--idioma') + 1] ?? '')) return false
-  if (sueltos.length > (orden === 'ver' ? 0 : 1) || sueltos.some(x => !/^\d{1,2}$/.test(x))) return false
-  const esperado = join(ctx.home, SCRIPT_CLASE)
-  let real: string
-  try { real = realpathSync(esperado) } catch { return false }
-  if (real !== esperado && real !== realpathSync(ctx.home) + sep + SCRIPT_CLASE) return false
-  for (const cwd of cwds) {
-    try { if (realpathSync(isAbsolute(script) ? script : resolve(cwd, script)) !== real) return false } catch { return false }
-  }
-  // Idéntico al de la versión firmada (main). Se guarda por tamaño y fecha para no preguntarle a git en cada turno.
+const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto: string[]) => boolean }> = [
+  { programa: 'node', script: SCRIPT_CLASE, args: (resto) => {
+    const [orden, ...mas] = resto
+    if (!/^(ver|ficha|enlace)$/.test(orden ?? '')) return false
+    const k = mas.indexOf('--idioma')
+    if (k >= 0 && !/^(es|en)$/.test(mas[k + 1] ?? '')) return false
+    const sueltos = mas.filter((_, n) => k < 0 || (n !== k && n !== k + 1))
+    return sueltos.length <= (orden === 'ver' ? 0 : 1) && sueltos.every(x => /^\d{1,2}$/.test(x))
+  } },
+  { programa: 'bash', script: join('.claude', 'hooks', 'memory-budget.sh'), args: (resto) => resto.length === 0 },
+]
+const cacheFirmadas = new Map<string, boolean>()
+/** ¿El archivo es idéntico al de `main` (la versión firmada)? Se guarda por tamaño y fecha para no preguntarle a git en cada turno. */
+function igualAlFirmado(home: string, rel: string, real: string): boolean {
   let st: ReturnType<typeof statSync>
   try { st = statSync(real) } catch { return false }
   const clave = `${real}:${st.size}:${st.mtimeMs}`
-  if (cacheClase?.clave === clave) return cacheClase.ok
-  const git = (a: string[]) => spawnSync('git', ['-C', ctx.home, ...a], { encoding: 'utf8', timeout: 5000 })
-  const firmado = git(['rev-parse', '--verify', '-q', `main:${SCRIPT_CLASE.split(sep).join('/')}`])
+  const guardado = cacheFirmadas.get(clave)
+  if (guardado !== undefined) return guardado
+  const git = (a: string[]) => spawnSync('git', ['-C', home, ...a], { encoding: 'utf8', timeout: 5000 })
+  const firmado = git(['rev-parse', '--verify', '-q', `main:${rel.split(sep).join('/')}`])
   const actual = git(['hash-object', '--', real])
   const ok = firmado.status === 0 && actual.status === 0 && !!firmado.stdout.trim() && firmado.stdout.trim() === actual.stdout.trim()
-  cacheClase = { clave, ok }
+  if (cacheFirmadas.size > 50) cacheFirmadas.clear()
+  cacheFirmadas.set(clave, ok)
   return ok
+}
+export function esLecturaFirmada(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[]): boolean {
+  const l = LECTURAS_FIRMADAS.find(x => x.programa === nombre)
+  if (!l || !args.length || !l.args(args.slice(1))) return false
+  let real: string
+  try { real = realpathSync(join(ctx.home, l.script)) } catch { return false }
+  for (const cwd of cwds) {
+    try { if (realpathSync(isAbsolute(args[0]) ? args[0] : resolve(cwd, args[0])) !== real) return false } catch { return false }
+  }
+  return igualAlFirmado(ctx.home, l.script, real)
 }
 
 function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[]): { tipo: 'negar'; motivo: string } | { tipo: 'ok'; clase: Clase } {
@@ -1492,7 +1504,7 @@ function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[])
       if (s) return { tipo: 'negar', motivo: MOTIVO_ANCESTRO(p, s) }
     }
   }
-  if (clase.tipo === 'lectura' && esLecturaDeClase(nombre, args, ctx, cwds)) return { tipo: 'ok', clase }
+  if (clase.tipo === 'lectura' && esLecturaFirmada(nombre, args, ctx, cwds)) return { tipo: 'ok', clase }
   const validar = base === 'git' ? claseGit : SOLO_LECTURA[base]
   if (!validar) return { tipo: 'ok', clase: { tipo: 'otro', motivo: base } }
   const mv = validar(args)

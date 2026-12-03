@@ -88,7 +88,7 @@ import { esEdicionCliente } from './edicion.js'
 import { estadoLlaves, faltaLlaveClaude, faltaLlaveTrasConectar, MENSAJE_FALTA_LLAVE, CODIGO_FALTA_LLAVE } from './cliente/llaves.js'
 import { hostLocalValido, rutaCanonica, rutaSoloDaniel, MENSAJE_NO_DISPONIBLE } from './cliente/rutas.js'
 import { confirmacionesDelDaemon, iniciarConfirmaciones, pedidoManos, vistaParaPase } from './cliente/confirmaciones.js'
-import { avisarTelefono, retomarEnConversacion } from './cliente/cola.js'
+import { avisarTelefono, avisoSigueVigente, retomarEnConversacion } from './cliente/cola.js'
 import { anotarCaducada, asegurarSecretoDecidir, avisarTarjetaAlTelefono, rutasBandeja, secretoDecidirValido } from './autonomia/bandeja.js'
 import { alDecidirLoop, registrarCorredorLoops } from './cliente/loops.js'
 import type { Confirmacion, ConversacionConfirmacion } from './cliente/confirmaciones.js'
@@ -195,7 +195,8 @@ function getDurableChat(): ChatSupervisor {
       return outcome !== 'retry'
     },
     onError: error => logger.error({ err: error }, 'durable chat worker'),
-    onCede: info => logger.info(info, `chat: un aviso cedió su lugar a ${DUENO} y volvió a la fila`),
+    onCede: info => logger.info(info, info.reencolado ? `chat: un aviso cedió su lugar a ${DUENO} y volvió a la fila` : `chat: un aviso ya atendido cedió su lugar a ${DUENO} y no vuelve`),
+    avisoVigente: input => avisoSigueVigente(input, id => confirmacionesDelDaemon()?.get(id)?.estado),
     injections: chatInjections,
     // Con corredor este proceso no ejecuta turnos (sus jobs están vacíos): empuja el corredor.
     inject: inyectarEnMotor,

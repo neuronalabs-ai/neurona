@@ -96,3 +96,15 @@ export function retomarEnConversacion(deps: DepsRetomar) {
 export function avisarTelefono(c: Confirmacion, op: DestinoAvisos = {}): Promise<ResultadoAviso> {
   return mandarAviso(avisoCola(c), op)
 }
+
+/**
+ * A2 (26.12.5): ¿un aviso de la cola sigue vigente? El aviso de una aprobación trae su id (`cf_…`); si esa aprobación
+ * ya se usó (el agente repitió la acción y pasó), volver a mandarlo solo abre otra tarjeta del mismo paso. Cualquier
+ * otro turno, o sin la cola a mano, sigue vigente.
+ */
+export function avisoSigueVigente(input: unknown, estadoDe: (id: string) => string | null | undefined): boolean {
+  const d = (input as { despertador?: { texto?: unknown; tipo?: unknown } } | null)?.despertador
+  if (!d || d.tipo === 'subagente' || typeof d.texto !== 'string') return true
+  const id = /\b(cf_[0-9a-f]{12})\b/.exec(d.texto)?.[1]
+  return !id || estadoDe(id) !== 'usada'
+}
