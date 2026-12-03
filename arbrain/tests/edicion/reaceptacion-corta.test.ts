@@ -40,9 +40,9 @@ test('esReaceptacion: solo quien ya terminó y aceptó otra versión', () => {
 test('los pasos: corta = legal y autonomía; la completa no cambia', () => {
   assert.deepEqual([...PASOS_REACEPTACION], ['legal', 'autonomia'])
   for (const m of [false, true]) for (const cu of [false, true]) assert.deepEqual(pasosVisibles(m, cu, true), ['legal', 'autonomia'])
-  assert.deepEqual(pasosVisibles(false, true), PASOS.filter(p => p !== 'monitoreo' && p !== 'donde'))
-  assert.deepEqual(pasosVisibles(true, false), PASOS.filter(p => p !== 'donde'))
-  assert.deepEqual(pasosVisibles(true, false, false), PASOS.filter(p => p !== 'donde'))
+  assert.deepEqual(pasosVisibles(false, true), PASOS.filter(p => p !== 'monitoreo' && p !== 'donde' && p !== 'permisos'))
+  assert.deepEqual(pasosVisibles(true, false), PASOS.filter(p => p !== 'donde' && p !== 'permisos'))
+  assert.deepEqual(pasosVisibles(true, false, false), PASOS.filter(p => p !== 'donde' && p !== 'permisos'))
 })
 
 test('alumno nuevo: bienvenida completa, como siempre', () => {
@@ -85,7 +85,7 @@ test('la página decide en el servidor y la pantalla abre en «legal»; al guard
   assert.match(fuente('src/app/bienvenida/page.tsx'), /<PrimerArranque reaceptacion=\{reaceptacionCorta\(\)\} \/>/)
   const ui = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
   assert.match(ui, /useState<Paso>\(demo\?\.paso \?\? \(reaceptacion \? 'legal' : 'bienvenida'\)\)/)
-  assert.match(ui, /pasosVisibles\(conMonitoreo, cu\.disponible, reaceptacion\)/)
+  assert.match(ui, /pasosVisibles\(conMonitoreo, cu\.disponible, reaceptacion, conPermisosMac\)/)
   assert.match(ui, /if \(ultimo\) \{ window\.location\.replace\('\/chat'\); return \}/)
   // Quien estaba en Autónomo con el texto viejo ve Autónomo propuesto (con sus casillas vacías); «carpeta» elegida se respeta.
   assert.match(ui, /const tenia = j\.reaceptar \|\| j\.migracion \? 'autonomo' : j\.modo/)

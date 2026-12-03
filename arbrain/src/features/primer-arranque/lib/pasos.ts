@@ -9,9 +9,9 @@
  */
 import { trMarca } from '@/shared/i18n'
 
-export const PASOS = ['bienvenida', 'legal', 'llaves', 'autonomia', 'monitoreo', 'donde', 'listo'] as const
+export const PASOS = ['bienvenida', 'legal', 'llaves', 'autonomia', 'permisos', 'monitoreo', 'donde', 'listo'] as const
 export type Paso = typeof PASOS[number]
-export const ETIQUETA: Record<Paso, string> = { bienvenida: trMarca('Bienvenida'), legal: trMarca('Privacidad'), llaves: trMarca('Llaves'), autonomia: trMarca('Autonomía'), monitoreo: trMarca('Monitoreo'), donde: trMarca('Dónde vive'), listo: trMarca('Listo') }
+export const ETIQUETA: Record<Paso, string> = { bienvenida: trMarca('Bienvenida'), legal: trMarca('Privacidad'), llaves: trMarca('Llaves'), autonomia: trMarca('Autonomía'), permisos: trMarca('Permisos'), monitoreo: trMarca('Monitoreo'), donde: trMarca('Dónde vive'), listo: trMarca('Listo') }
 
 /**
  * Pasos que de verdad se muestran (v1.1, A/B del primer arranque › secundaria 4). El monitoreo solo pregunta cuando
@@ -20,11 +20,12 @@ export const ETIQUETA: Record<Paso, string> = { bienvenida: trMarca('Bienvenida'
  * El paso de autonomía se muestra siempre; computer use (0.1.2: macOS y Windows; `/api/manos/interruptor` lo reporta
  * como `disponible`) aparece dentro de ese paso solo donde existe (`conComputerUse` lo decide la pantalla, no la lista).
  */
-export function pasosVisibles(conMonitoreo: boolean, _conComputerUse = false, reaceptacion = false): Paso[] {
+export function pasosVisibles(conMonitoreo: boolean, _conComputerUse = false, reaceptacion = false, conPermisosMac = false): Paso[] {
   if (reaceptacion) return [...PASOS_REACEPTACION]
+  // 26.12.13 (decisión de producto, 3-dic 16:10): en Mac, un paso «Permisos» pide seguidos todos los avisos de macOS.
   // Capa de entrega: un cerebro alojado ya vive en el servidor del servicio. «Dónde vive» (rentar un servidor e instalar
   // desde el repositorio del autor) no aplica: el paso no se muestra.
-  return PASOS.filter(p => p !== 'donde' && (p !== 'monitoreo' || conMonitoreo))
+  return PASOS.filter(p => p !== 'donde' && (p !== 'monitoreo' || conMonitoreo) && (p !== 'permisos' || conPermisosMac))
 }
 
 /**

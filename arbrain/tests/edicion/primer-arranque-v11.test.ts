@@ -87,7 +87,7 @@ test('4 · el paso de monitoreo solo aparece si el build tiene a dónde enviar',
   // 0.2.15: el paso de autonomía siempre está (computer use vive dentro, solo donde existe).
   assert.deepEqual(pasosVisibles(false), ['bienvenida', 'legal', 'llaves', 'autonomia', 'listo'])
   assert.deepEqual(pasosVisibles(true), ['bienvenida', 'legal', 'llaves', 'autonomia', 'monitoreo', 'listo'])
-  assert.deepEqual(pasosVisibles(true, true), PASOS.filter(p => p !== 'donde'), 'con computer use (macOS y Windows, 0.1.2) la lista no cambia')
+  assert.deepEqual(pasosVisibles(true, true), PASOS.filter(p => p !== 'donde' && p !== 'permisos'), 'con computer use (macOS y Windows, 0.1.2) la lista no cambia')
   const c = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
   assert.match(c, /endpoint_configurado === true/)
   assert.match(c, /paso === 'monitoreo' && conMonitoreo\) await fijarConsentimiento/)

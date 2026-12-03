@@ -6,6 +6,11 @@ versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 ## v26.12.13 · 3 dic 2026 · Tu Chrome no se toca y los permisos se comprueban solos
 
 **Qué trae**
+- **Todos los permisos de tu Mac, seguidos, al instalar.** La bienvenida tiene un paso «Permisos»: uno detrás de otro
+  salen los avisos de macOS de «Neurona Manos» (Accesibilidad y Grabación de pantalla), de «Neurona Voz» (micrófono y,
+  en las Mac que lo necesitan, reconocimiento de voz) y un aviso de prueba de Neurona. Antes de cada uno, Nuri te dice
+  para qué es, y cada uno se comprueba solo. Si dices que no a alguno, esa parte queda apagada y la clase 4 o la 5 te lo
+  vuelve a pedir.
 - **Con tu Chrome abierto, Nuri ya no te pide cerrarlo** ni ninguna extensión: abre una ventana aparte de Chrome con
   su propio perfil. Tus ventanas, pestañas y sesiones no se tocan. Si la página pide entrar (Google, en la clase 5),
   entras tú en esa ventana.

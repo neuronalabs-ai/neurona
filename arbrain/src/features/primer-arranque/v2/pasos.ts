@@ -32,6 +32,7 @@ export const DESTINO_V1: Record<Paso, { en: PasoV2 | 'inicio' | 'ajustes'; como:
   legal: { en: 'entra', como: 'Casilla bajo el botón de entrar, con la misma versión de los textos (clickwrap).' },
   llaves: { en: 'agente', como: 'Tu suscripción por el login propio de Claude Code; OpenRouter y la llave quedan en «Otras formas».' },
   autonomia: { en: 'agente', como: '«Cómo trabaja tu socio»: Autónomo recomendado con sus dos casillas vacías, y que use tu pantalla.' },
+  permisos: { en: 'agente', como: 'Solo en Mac: los avisos de permiso de macOS, seguidos, cada uno con su frase (26.12.13).' },
   monitoreo: { en: 'negocio', como: 'Solo si el build tiene a dónde enviar; viene apagado.' },
   donde: { en: 'inicio', como: 'La casilla «Tu socio en tu teléfono» de «Empieza aquí»; los tres caminos siguen en Ajustes.' },
   listo: { en: 'inicio', como: 'La pantalla «Tu socio estratega» reemplaza a «Todo listo».' },

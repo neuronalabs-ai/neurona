@@ -18,8 +18,8 @@
  * Sin dependencias.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -48,6 +48,42 @@ const MAX_CAIDAS = 5
 export const dirModulo = (home = homedir(), env = process.env) => env.NEURONA_VOZ_DIR?.trim() || join(home, 'Library', 'Application Support', 'Neurona Voz')
 export const rutaNucleo = (dir) => join(dir, 'nucleo', 'arrancar.mjs')
 export const rutaMiniApp = (dir) => join(dir, 'NeuronaVoz.app')
+
+/**
+ * 26.12.13 (decisión de producto, 3-dic 16:10: todos los permisos seguidos en la instalación): la mini-app «Neurona Voz»
+ * ya trae `--perms` (imprime el estado) y `--request mic|speech` (pide y lo imprime). Se lanza con `open` (así macOS se lo
+ * atribuye a ella, no al motor) y su salida va a un archivo con `open --stdout`: sin tocar su binario.
+ * Estado: `granted` | `denied` | `unknown` (aún no se le preguntó). `speechNeeded` false = esta Mac no lo necesita.
+ */
+export function leerSalidaPermisos(texto) {
+  for (const l of String(texto ?? '').split('\n').reverse()) {
+    try { const j = JSON.parse(l); if (j && j.type === 'perms') return { mic: j.mic, speech: j.speech, speechNeeded: j.speechNeeded !== false } } catch { /* otra línea */ }
+  }
+  return null
+}
+
+const archivoSalida = () => join(tmpdir(), `neurona-voz-permisos-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`)
+
+/** Lee el estado de los permisos de la mini-app (espera a que termine; unos cientos de ms). */
+const leerPermisosMiniApp = (app) => new Promise((ok) => {
+  const salida = archivoSalida()
+  const h = spawn('open', ['-W', '-n', '-g', '--stdout', salida, app, '--args', '--perms'], { stdio: 'ignore' })
+  const t = setTimeout(() => { try { h.kill() } catch { /* ya terminó */ } }, 15_000)
+  h.on('close', () => {
+    clearTimeout(t)
+    let texto = ''
+    try { texto = readFileSync(salida, 'utf8') } catch { /* sin salida */ }
+    try { rmSync(salida, { force: true }) } catch { /* no estaba */ }
+    ok(leerSalidaPermisos(texto))
+  })
+  h.on('error', () => { clearTimeout(t); ok(null) })
+})
+
+/** Pide UN permiso (`mic` o `speech`) a nombre de la mini-app; no espera la respuesta de la persona. */
+const pedirUnPermisoMiniApp = (app, que) => {
+  const h = spawn('open', ['-W', '-n', '-g', app, '--args', '--request', que], { detached: true, stdio: 'ignore' })
+  h.unref()
+}
 /** Los cuatro botones hacia el cerebro (puerta `/api/voz`). Es nuestro, vive junto a este archivo. */
 export const rutaCerebro = () => join(dirname(fileURLToPath(import.meta.url)), 'cerebro.mjs')
 
@@ -279,6 +315,22 @@ export function crearVozMotor(op) {
     // 26.12.12 (decisión de producto, 3-dic): los permisos de macOS se piden al instalar, en la bienvenida, sin buscar nada
     // en Ajustes. La mini-app «Neurona Voz» los pide a SU nombre (`--request mic`, luego `--request speech`), lanzada por
     // LaunchServices (`open`), así el permiso queda en esa copia y no en el motor. No hace falta llave ni encender la voz.
+    // 26.12.13: el paso «Permisos» de la bienvenida lee el estado y pide uno por uno, con su frase antes.
+    if (ruta === '/voz/permisos-estado') {
+      if (plataforma !== 'darwin') return [409, { error: 'La voz en vivo por ahora solo está en Mac.' }]
+      if (!hayModulo()) return [409, { error: 'Falta el módulo de voz en esta Mac: actualiza Neurona (clase 6).' }]
+      const e = await (op.leerPermisosMac ?? leerPermisosMiniApp)(rutaMiniApp(dir))
+      return e ? [200, e] : [503, { error: 'No pude leer los permisos de «Neurona Voz».' }]
+    }
+    if (ruta === '/voz/pedir-permiso') {
+      if (plataforma !== 'darwin') return [409, { error: 'La voz en vivo por ahora solo está en Mac.' }]
+      if (!hayModulo()) return [409, { error: 'Falta el módulo de voz en esta Mac: actualiza Neurona (clase 6).' }]
+      const que = cuerpo?.que
+      if (que !== 'mic' && que !== 'speech') return [400, { error: 'que: mic | speech' }]
+      ;(op.pedirUnPermisoMac ?? pedirUnPermisoMiniApp)(rutaMiniApp(dir), que)
+      registrar(`Voz en vivo: pedí a «Neurona Voz» ${que === 'mic' ? 'el micrófono' : 'el reconocimiento de voz'} (aviso de macOS).`)
+      return [200, { pedido: true, que }]
+    }
     if (ruta === '/voz/pedir-permisos') {
       if (plataforma !== 'darwin') return [409, { error: 'La voz en vivo por ahora solo está en Mac.' }]
       if (!hayModulo()) return [409, { error: 'Falta el módulo de voz en esta Mac: actualiza Neurona (clase 6).' }]

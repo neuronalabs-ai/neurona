@@ -57,6 +57,9 @@ export async function POST(request: Request) {
       asegurarNombreEnMemoria(nombre)
       return Response.json({ estado: guardarPrimerArranque({ nombre: nombre || null }) }, { headers: NOCACHE })
     }
+    // 26.12.13 (paso «Permisos»): un aviso de prueba por el mismo camino que los avisos de verdad, para que macOS
+    // pregunte por las notificaciones ahora y no la primera vez que Levy espere un clic.
+    if (body.accion === 'aviso-prueba') return alDaemon('/avisos/prueba', { method: 'POST', body: '{}', plazoMs: 5_000 })
     if (body.accion === 'completar') {
       const estado = leerPrimerArranque()
       if (estado.aceptado?.version !== VERSION_TEXTOS) return Response.json({ error: tr('Falta aceptar el aviso de privacidad, los términos y la licencia.') }, { status: 409, headers: NOCACHE })

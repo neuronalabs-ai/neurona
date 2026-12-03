@@ -1053,6 +1053,12 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
     sendJSON(res, 400, { error: 'pedir | abrir' })
     return true
   }
+  // 26.12.13 (paso «Permisos» de la bienvenida): un aviso de prueba por el camino de siempre (aviso-sistema.ts), para que
+  // macOS pida ahí el permiso de notificaciones. Solo la app (el pase no abre esta ruta).
+  if (req.method === 'POST' && ruta === '/avisos/prueba') {
+    sendJSON(res, 200, { resultado: avisarSistema(`prueba-${Date.now()}`, tr('Así te aviso'), tr('Cuando Levy necesite tu clic y la ventana esté tapada, te llega un aviso como este.')) })
+    return true
+  }
   // «Lo que hizo Levy» y «Pausar todo» (seguridad del alumno, 12 oct 2026). Solo la app (el pase recibe 403 antes).
   if (req.method === 'GET' && ruta === '/bitacora') {
     const b = bitacoraDelDaemon()

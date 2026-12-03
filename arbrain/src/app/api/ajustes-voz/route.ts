@@ -7,6 +7,8 @@ import { tr } from '@/shared/i18n'
 //   POST {accion:'ajustes', encendida?, nombre?, voz?}   guarda voz.json y arranca o apaga
 //   POST {accion:'probar' | 'llamar' | 'colgar'}
 //   POST {accion:'pedir-permisos'}      la mini-app «Neurona Voz» pide micrófono y reconocimiento (bienvenida, 26.12.12)
+//   POST {accion:'permisos-estado'}     qué tiene «Neurona Voz» (mic, speech: granted | denied | unknown) (26.12.13)
+//   POST {accion:'pedir-permiso', que:'mic'|'speech'}   pide uno solo (paso «Permisos» de la bienvenida, 26.12.13)
 //   POST {accion:'llave-portapapeles'}   el motor toma la llave de Gemini del portapapeles de la Mac (no pasa por aquí)
 // Exige la sesión de la web y, al cambiar algo, origen propio. No es /api/voz: esa es la puerta del módulo de voz, con
 // su credencial propia; esta es la de la persona. La llave de Gemini NO pasa por aquí (va por /api/llaves/servidor).
@@ -14,7 +16,7 @@ import { tr } from '@/shared/i18n'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const ACCIONES = new Set(['ajustes', 'probar', 'llamar', 'colgar', 'llave-portapapeles', 'pedir-permisos'])
+const ACCIONES = new Set(['ajustes', 'probar', 'llamar', 'colgar', 'llave-portapapeles', 'pedir-permisos', 'permisos-estado', 'pedir-permiso'])
 
 async function alControl(ruta: string, metodo: 'GET' | 'POST', cuerpo?: Record<string, unknown>) {
   const control = urlControl()
@@ -50,6 +52,7 @@ export async function POST(request: Request) {
   const j = await request.json().catch(() => ({})) as Record<string, unknown>
   const accion = typeof j.accion === 'string' && ACCIONES.has(j.accion) ? j.accion : null
   if (!accion) return Response.json({ error: tr('Acción no permitida.') }, { status: 400, headers: NOCACHE })
+  if (accion === 'pedir-permiso') return j.que === 'mic' || j.que === 'speech' ? alControl('/voz/pedir-permiso', 'POST', { que: j.que }) : Response.json({ error: 'que: mic | speech' }, { status: 400, headers: NOCACHE })
   if (accion !== 'ajustes') return alControl(`/voz/${accion}`, 'POST')
   // Solo los tres campos de voz.json; nada más viaja al motor.
   const cambio: Record<string, unknown> = {}
