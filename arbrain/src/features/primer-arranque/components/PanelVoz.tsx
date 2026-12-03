@@ -22,6 +22,7 @@ import { ElegirVozLemonfox } from './ElegirVozLemonfox'
 import { mejorVozEspanol, mejorVozIngles } from '@/features/chat/lib/chat-speech'
 import { consejoSinVozEspanol, idiomaDeRespaldo, idiomaPreferido, idiomaPreferidoIngles, plataformaDe } from '@/features/chat/lib/voz-sistema'
 import { enIngles, tr, trMarca, trNodos } from '@/shared/i18n'
+import { esModoServidor } from '@/lib/modo-servidor'
 
 /**
  * La voz que usará el lector (chat-speech.ts › currentVoice): con English, la mejor voz inglesa también en Apple; en
@@ -98,7 +99,7 @@ export function PanelVoz() {
         <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <Mic className="size-4 text-brand-ink" aria-hidden /> {tr('Voz · llave de Groq')} <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-medium text-success">{tr('gratis')}</span>
         </h3>
-        <p className="mt-1 text-[13px] leading-relaxed text-muted">{tr('Con ella dictas tus mensajes desde el micrófono del chat y, si escuchas las respuestas con LemonFox, el resaltado sigue la voz palabra por palabra. Groq convierte la voz en texto; Arbrain solo usa la llave para eso y la guarda en el llavero de tu sistema, nunca en un archivo.')}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted">{esModoServidor() ? tr('Con ella dictas tus mensajes desde el micrófono del chat y, si escuchas las respuestas con LemonFox, el resaltado sigue la voz palabra por palabra. Groq convierte la voz en texto; Arbrain solo usa la llave para eso y la guarda en un archivo privado de la app en esta computadora.') : tr('Con ella dictas tus mensajes desde el micrófono del chat y, si escuchas las respuestas con LemonFox, el resaltado sigue la voz palabra por palabra. Groq convierte la voz en texto; Arbrain solo usa la llave para eso y la guarda en el llavero de tu sistema, nunca en un archivo.')}</p>
 
         {guardada ? (
           <div className="mt-3 space-y-2">
@@ -316,7 +317,7 @@ function CampoGroq({ onGuardada, onError }: { onGuardada: (e: EstadoLlaves) => v
         </button>
       </div>
       <p id="llave-groq-ayuda" className={`mt-1.5 min-h-[1.25rem] text-[12px] ${tocado && veredicto?.ok === false ? 'text-error' : 'text-muted'}`} aria-live="polite">
-        {tocado && veredicto && !veredicto.ok ? veredicto.error : veredicto?.ok ? tr('Formato correcto. Se guarda en el llavero, no aquí.') : ''}
+        {tocado && veredicto && !veredicto.ok ? veredicto.error : veredicto?.ok ? (esModoServidor() ? tr('Formato correcto. Se guarda en un archivo privado de la app en esta computadora, no aquí.') : tr('Formato correcto. Se guarda en el llavero, no aquí.')) : ''}
       </p>
     </form>
   )

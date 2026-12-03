@@ -23,7 +23,7 @@
  *
  * App 0.1.x junto a la nueva (29 oct 2026): `instalar` y `estado` buscan otra app «Arbrain» (la Tauri, que abre una
  * ventana en blanco). Sin --reemplazar-app-vieja solo avisan; con él, en Mac la cierran y la guardan en
- * ~/Arbrain-respaldos (nunca se borra). En Windows se indica desinstalarla desde Configuración.
+ * ~/Neurona-respaldos (nunca se borra). En Windows se indica desinstalarla desde Configuración.
  * `abrir` enfoca la ventana si la app ya está abierta en vez de crear otra.
  *
  * Salidas: 0 listo · 2 argumentos · 3 hay otra app «Arbrain» (la 0.1.x) y falta --reemplazar-app-vieja · 4 no se
@@ -150,7 +150,7 @@ function destinoMac() {
   return escribible('/Applications') ? '/Applications' : join(HOME, 'Applications')
 }
 
-const respaldo = () => join(HOME, 'Arbrain-respaldos', fecha())
+const respaldo = () => join(HOME, 'Neurona-respaldos', fecha())
 
 /** macOS: deja Neurona.app (APP_MAC) en su lugar. La app 0.1.x (otro bundle id) no se pisa sin permiso. */
 function instalarMac(armado) {
@@ -159,8 +159,8 @@ function instalarMac(armado) {
   if (existsSync(app)) {
     const id = correr('/usr/bin/plutil', ['-extract', 'CFBundleIdentifier', 'raw', join(app, 'Contents', 'Info.plist')]).stdout?.trim()
     if (id !== ID) {
-      if (!bandera('--reemplazar-app-vieja')) throw new Alto(`ya hay otra app «Arbrain» en ${app} (${id || 'sin id'}). Pregúntale a la persona si la guardo en ~/Arbrain-respaldos y pongo la nueva; si dice que sí, repite con --reemplazar-app-vieja`, 3)
-      const r = join(respaldo(), 'Arbrain-anterior.app')
+      if (!bandera('--reemplazar-app-vieja')) throw new Alto(`ya hay otra app «Neurona» en ${app} (${id || 'sin id'}). Pregúntale a la persona si la guardo en ~/Neurona-respaldos y pongo la nueva; si dice que sí, repite con --reemplazar-app-vieja`, 3)
+      const r = join(respaldo(), 'Neurona-anterior.app')
       mover(app, r)
       di(`La app anterior quedó guardada en ${r} (sus datos no se tocan).`)
     } else {
@@ -194,7 +194,7 @@ function instalarWindows(armado) {
     const r = powershell(`(New-Object -ComObject WScript.Shell).CreateShortcut(${psTexto(inicio)}).TargetPath`)
     const destino = (r.stdout || '').trim()
     if (destino && resolve(destino).toLowerCase() !== exe.toLowerCase()) {
-      if (!bandera('--reemplazar-app-vieja')) throw new Alto(`ya hay otra app «Arbrain» en el menú Inicio (${destino}). Pregúntale a la persona si guardo ese acceso en ~/Arbrain-respaldos y pongo el nuevo; si dice que sí, repite con --reemplazar-app-vieja`, 3)
+      if (!bandera('--reemplazar-app-vieja')) throw new Alto(`ya hay otra app «Arbrain» en el menú Inicio (${destino}). Pregúntale a la persona si guardo ese acceso en ~/Neurona-respaldos y pongo el nuevo; si dice que sí, repite con --reemplazar-app-vieja`, 3)
       const r2 = respaldo()
       mkdirSync(r2, { recursive: true })
       copyFileSync(inicio, join(r2, 'Arbrain-anterior.lnk'))
@@ -245,7 +245,7 @@ function abrirApp(ruta) {
 
 /**
  * ¿Sigue la app 0.1.x junto a la nueva? Sin --reemplazar-app-vieja, avisa. Con él (Mac): la cierra y la guarda en
- * ~/Arbrain-respaldos; nada se borra. `appNueva` excluye la recién instalada. `estado` solo avisa.
+ * ~/Neurona-respaldos; nada se borra. `appNueva` excluye la recién instalada. `estado` solo avisa.
  */
 function revisarAppsViejas(appNueva, retirar = bandera('--reemplazar-app-vieja')) {
   const viejas = buscarAppsViejas({ plataforma: SO, home: HOME, env: process.env, appNueva })

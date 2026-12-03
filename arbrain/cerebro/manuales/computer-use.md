@@ -4,8 +4,8 @@
 riesgosa, así que va al final de la fila: primero un comando o una API (`gog`, Todoist), después el navegador y solo
 al final el escritorio. Este manual dice qué existe hoy en cada sistema y cómo encenderlo.
 
-> **Privacidad:** cuando Nuri usa tu pantalla, toma capturas que se mandan al modelo de IA que uses (Claude o
-> ChatGPT) para decidir el siguiente clic. Tus llaves no viajan, pero lo que esté en la pantalla sí. Cierra lo que
+> **Privacidad:** cuando Nuri usa tu pantalla, toma capturas que se mandan al modelo con el que piensa tu Neurona
+> (tu cuenta de Claude) para decidir el siguiente clic. Tus llaves no viajan, pero lo que esté en la pantalla sí. Cierra lo que
 > no quieras que vea antes de pedirle algo así.
 
 ## Lo primero: la app Neurona opera tu pantalla en Mac y Windows (no en Linux, salvo en tu servidor)
@@ -21,11 +21,11 @@ servidor: la pantalla virtual»).
    pregunta; viene en «Dejarlo apagado».)
 2. **Viene apagado y se apaga cada vez que cierras Neurona.** En cada apertura lo enciendes de nuevo, solo cuando lo
    necesites. Nadie más lo puede encender: ni Nuri, ni un archivo, ni una página.
-3. **Mac, la primera vez:** macOS te pide dos permisos para **«ArbrainManos»** (la pieza de Neurona que mueve las
-   manos; no para la app Neurona ni para tu terminal):
-   - **Accesibilidad:** Ajustes del Sistema › Privacidad y seguridad › Accesibilidad › enciende «ArbrainManos».
+3. **Mac, la primera vez:** macOS te pide dos permisos para **«Neurona Manos»** (la pieza de Neurona que mueve las
+   manos, así sale en la lista de macOS; no para la app Neurona ni para tu terminal):
+   - **Accesibilidad:** Ajustes del Sistema › Privacidad y seguridad › Accesibilidad › enciende «Neurona Manos».
    - **Grabación de pantalla:** Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y audio del
-     sistema › enciende «ArbrainManos».
+     sistema › enciende «Neurona Manos».
    Si macOS te pide reabrir, cierra Neurona por completo y ábrelo de nuevo (y vuelve a encender computer use).
 4. **Windows:** no hay permisos extra que dar; se enciende al momento.
 
@@ -208,7 +208,7 @@ Con la app Neurona (Mac o Windows), primero enciende computer use en Ajustes ›
 | Ves | Qué hacer |
 |---|---|
 | Neurona: Nuri dice que computer use está apagado | Se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
-| Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «ArbrainManos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
+| Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «Neurona Manos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
 | Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic. Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
 | Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal, con un clic tuyo por comando. |
 | Neurona en Linux: no aparece el interruptor | En un Linux de escritorio esta versión no trae computer use: usa Claude in Chrome o un comando. En tu servidor falta la pantalla virtual: corre como root `bash ~arbrain/Arbrain/arbrain/scripts/instalar/nube.sh pantalla` (o la ruta de tu usuario de Neurona). |

@@ -114,7 +114,7 @@ test('dónde se busca, el aviso y el respaldo (nunca se borra)', () => {
   const aviso = avisoAppVieja([{ ruta: '/Users/alumno/Applications/Arbrain.app', id: ID_APP_VIEJA }], 'darwin')
   assert.match(aviso, /^ya hay otra app «Arbrain»/, 'la skill y el INSTALAR reconocen este inicio')
   assert.match(aviso, /--reemplazar-app-vieja/)
-  assert.match(aviso, /Arbrain-respaldos/)
+  assert.match(aviso, /Neurona-respaldos/)
   assert.match(avisoAppVieja([{ ruta: 'C:\\x', id: null }], 'win32'), /Desinstalar/)
   assert.equal(nombreRespaldo('/Applications/Arbrain.app'), 'Arbrain-anterior.app')
   assert.equal(patronProcesoBundle('/Users/usuario/Mis Apps/Arbrain.app'), '/Users/usuario/Mis Apps/Arbrain\\.app/Contents/MacOS/')

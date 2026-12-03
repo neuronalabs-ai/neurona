@@ -38,6 +38,7 @@ import { reprobarAlVolver } from '../lib/llaves'
 import { useTheme } from '@/shared/contexts/theme-context'
 import s from './bienvenida.module.css'
 import { tr } from '@/shared/i18n'
+import { esModoServidor } from '@/lib/modo-servidor'
 import { SelectorIdioma } from '@/features/configuracion/components/SeccionIdioma'
 
 
@@ -218,7 +219,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
               <p className="mx-auto mt-2 max-w-[440px] text-[15px] leading-relaxed text-muted">{enServidor ? tr('Tu cerebro artificial. Vive en tu servidor, aprende cómo trabajas y te ayuda a decidir y a ejecutar.') : tr('Tu cerebro artificial. Vive en tu computadora, aprende cómo trabajas y te ayuda a decidir y a ejecutar.')}</p>
               <ul className="mx-auto mt-6 grid max-w-[460px] gap-2.5 text-left">
                 <Punto icono={<HardDrive className="size-4" />} titulo={tr('Es tuyo')}>{enServidor ? tr('Tu memoria, tus conversaciones y tus archivos se quedan en tu servidor, rentado a tu nombre.') : tr('Tu memoria, tus conversaciones y tus archivos se quedan en esta computadora.')}</Punto>
-                <Punto icono={<KeyRound className="size-4" />} titulo={tr('Con tus llaves')}>{tr('Levy trabaja con tu propia cuenta: tu Claude Code (Pro o Max) o tu llave, que va al llavero del sistema.')}</Punto>
+                <Punto icono={<KeyRound className="size-4" />} titulo={tr('Con tus llaves')}>{esModoServidor() ? tr('Levy trabaja con tu propia cuenta: tu Claude Code (Pro o Max) o tu llave, que va a un archivo privado de la app en esta computadora.') : tr('Levy trabaja con tu propia cuenta: tu Claude Code (Pro o Max) o tu llave, que va al llavero del sistema.')}</Punto>
                 <Punto icono={<ShieldCheck className="size-4" />} titulo={tr('Bajo tu mando')}>{tr('Tú eliges cuánto te pregunta: desde un clic para todo hasta el modo Autónomo con una red mínima. Para cambiarlo o pausar todo, toca el botón del modelo, abajo junto a donde escribes.')}</Punto>
               </ul>
               <label className="mx-auto mt-6 block max-w-[320px] text-left">
