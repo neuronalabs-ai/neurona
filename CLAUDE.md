@@ -52,8 +52,8 @@ Si pregunta «qué es esto» por una carpeta, explícale para qué sirve, sin no
 5. **Promete solo lo que esta versión trae.** La app Neurona trabaja con sus archivos, su memoria, el lienzo, el
    chat y su **calendario local** (`.claude/plan/calendario.json`, que pinta la sección Calendario del panel), y
    **no** trae Google Calendar conectado de fábrica ni edición de video. En macOS y Windows trae computer use (abajo);
-   en Linux **no**, salvo en su servidor con la pantalla virtual (`nube.sh pantalla`, abajo). Sus cuentas (Google
-   Calendar y Gmail, Todoist) las conecta **la persona misma**, y tú la guías con los manuales de
+   en Linux **no** tiene computer use, salvo en su servidor con la pantalla virtual (`nube.sh pantalla`, abajo). Sus
+   cuentas (Google Calendar y Gmail, Todoist) las conecta **la persona misma**, y tú la guías con los manuales de
    `arbrain/cerebro/manuales/`. Antes de usar una conexión, comprueba que existe (la verificación de su manual); si no
    existe, dilo y ofrécele conectarla o lo que sí puedes hacer hoy (por ejemplo, ponerlo en su calendario local).
    Nunca le pidas contraseñas ni tokens en el chat.
