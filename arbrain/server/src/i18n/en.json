@@ -5120,6 +5120,7 @@
  "No pude leer las apps abiertas. Intenta de nuevo.": "I couldn't read your open apps. Try again.",
  "No pude leer los archivos: {error}": "I couldn't read the files: {error}",
  "No pude leer los avisos.": "I couldn't read the alerts.",
+ "No pude leer los permisos de «Neurona Voz».": "I couldn't read the permissions of «Neurona Voz».",
  "No pude leer los permisos de Neurona Manos.": "I couldn't read Neurona Manos's permissions.",
  "No pude leer tu calendario: {motivo}": "I couldn't read your calendar: {motivo}",
  "No pude leer tu cerebro. Cierra y vuelve a abrir Arbrain; si sigue igual, escríbele a Levy «actualiza mi Arbrain».": "I couldn't read your brain. Close and reopen Arbrain; if it keeps happening, write to Levy “update my Arbrain”.",
