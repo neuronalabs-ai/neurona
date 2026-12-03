@@ -114,7 +114,7 @@ test('lo que sabe Nuri: la tabla de clases de CLAUDE.md dice lo mismo que clases
 
 test('lo que sabe Nuri: contrato de 26.12.5 (privacidad, modos reales, quitar Neurona) y nada retirado', () => {
   const claude = readFileSync(new URL('../../CLAUDE.md', import.meta.url), 'utf8').replace(/\s+/g, ' ')
-  assert.ok(claude.includes('«Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas la voz, el audio va a Google con tu llave. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.»'), 'párrafo de privacidad del contrato')
+  assert.ok(claude.includes('«Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas el dictado, el audio va a Groq con tu llave; si usas la voz en vivo, va a Google con tu llave de Gemini. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.»'), 'párrafo de privacidad del contrato')
   for (const m of ['«Preguntar siempre»', '«Automático en mi carpeta»', '«Autónomo»']) assert.ok(claude.includes(m), m)
   for (const prohibido of [/Sin preguntar»/, /Quitar también el freno/, /Nada sale de ella/, /Todo queda en local/, /bash ~\/Arbrain/, /como-trabaja-levy/, /viven en el llavero del sistema, nunca/]) assert.doesNotMatch(claude, prohibido)
   assert.match(claude, /Desinstala Neurona siguiendo https:\/\/github\.com\/neuronalabs-ai\/neurona\/blob\/main\/INSTALAR\.md/)

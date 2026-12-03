@@ -29,7 +29,7 @@ import { trNodos } from '@/shared/i18n'
 import { tr, trMarca } from '@/shared/i18n'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleAlert, Clock, Hand, Loader2, LockKeyhole, Play, Repeat, Settings2, ShieldAlert, Terminal, X } from 'lucide-react'
-import { avisosDe, cuerpoDecision, desdeCuando, esClicHumano, fraseManos, literalVisible, piezasLiteral, resumenCorrida, sugerenciaModo, vaEnElHilo, type Confirmacion } from '@/features/permisos/lib/confirmacion'
+import { avisosDe, cuerpoDecision, desdeCuando, esClicHumano, fraseManos, literalParaVer, literalVisible, piezasLiteral, resumenCorrida, sugerenciaModo, vaEnElHilo, type Confirmacion } from '@/features/permisos/lib/confirmacion'
 import { useAjustes } from '@/shared/stores/ajustes-store'
 import { descartarTerminada, olvidar, registrarHilo, usePendientes } from '@/features/permisos/lib/pendientes'
 import { TarjetaPermisoApp } from '@/features/permisos/components/TarjetaPermisoApp'
@@ -76,7 +76,8 @@ function useEquipo(): string {
  * el renglón se corta solo en los espacios. Una pieza más ancha que la caja sí se parte, por dentro.
  */
 function Literal({ texto: crudo, bash, etiqueta, foco = false }: { texto: string; bash: boolean; etiqueta: string; foco?: boolean }) {
-  const texto = useTapar()(crudo)
+  // N16 (26.12.8): sin la carpeta interna de la Neurona (`…/retrato.md`); lo que corre no cambia.
+  const texto = useTapar()(literalParaVer(crudo))
   return <pre className={s.literal} tabIndex={foco ? 0 : undefined} aria-label={etiqueta}>
     {bash && <span className={s.prompt} aria-hidden>$ </span>}
     {piezasLiteral(texto).map((p, i) => /^\s+$/.test(p) ? p : <span key={i} className={s.pieza}>{p}</span>)}

@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { Check, ChevronDown, ChevronRight, CornerUpLeft, ExternalLink, MessageSquare, Repeat, X } from 'lucide-react'
 import { zonaDueno } from '@/shared/lib/zona-dueno'
 import { useBandeja } from './useBandeja'
+import { literalParaVer } from '@/features/permisos/lib/confirmacion'
 import { deshacible, enOrden, estadoDecidida, etiquetaCategoria, fraseEspera, hora, lineaRecomendacion, recomendadas, urlVistaPrevia, type HechoSolo, type Tarjeta } from './lib/bandeja'
 import s from './bandeja.module.css'
 import { localeIntl, tr, trn, trNodos } from '@/shared/i18n'
@@ -64,7 +65,8 @@ export function TarjetaDecision({ t, ocupado, onResponder }: { t: Tarjeta; ocupa
   const [texto, setTexto] = useState('')
   const [ver, setVer] = useState(false)
   const rec = lineaRecomendacion(t)
-  const exacto = t.detalle ?? t.literal, vista = urlVistaPrevia(t)
+  // N16 (26.12.8): un comando o permiso (no una decisión de negocio) se pinta sin la carpeta interna de la Neurona.
+  const exacto = t.tipo !== 'decision' && (t.detalle ?? t.literal) ? literalParaVer(t.detalle ?? t.literal ?? '') : t.detalle ?? t.literal, vista = urlVistaPrevia(t)
   return <article className={s.tarjeta} data-decision={t.id} data-recomienda={t.recomienda ?? ''}>
     <div className={s.tarjetaCabeza}>
       <span className={s.categoria} data-categoria={t.categoria}>{etiquetaCategoria(t.categoria)}</span>

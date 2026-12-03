@@ -45,7 +45,9 @@ test('el texto para pegar está en INSTALAR.md y en la guía, y cada dirección 
 test('no nombra al autor original, su asistente ni otros sistemas; la voz es solo de Mac', () => {
   for (const [nombre, t] of [['INSTALAR.md', INSTALAR], ['GUIA-INSTALACION.md', GUIA], ['GUION-INSTALAR.md', GUION]]) {
     assert.doesNotMatch(t, /\bLevy\b|\bDaniel\b|\bDani\b/, nombre) // el remoto interno se llama «dani», en minúsculas
-    assert.doesNotMatch(t, /windows|linux|\bwsl\b|winget|powershell|groq/i, nombre)
+    // 26.12.8 (N19): Groq sale solo en la frase del dictado del párrafo de privacidad (a dónde va el audio).
+    const sinDictado = t.replace(/Si usas el dictado, el audio va a Groq con tu llave;|If you use dictation, the audio goes to Groq with your key;/g, '')
+    assert.doesNotMatch(sinDictado, /windows|linux|\bwsl\b|winget|powershell|groq/i, nombre)
     // «Arbrain» solo como nombre interno de carpeta, rama, app ajena o servicio (no se le dice a la persona).
     const sinInternos = t.replace(/~\/Arbrain[\w/.-]*|\$HOME\/Arbrain[\w/.-]*|Arbrain-respaldos|\/Applications\/Arbrain\.app|ai\.arbrain\.\*|`Arbrain`|~\/\.arbrain|~\/\.config\/arbrain[\w/.-]*|arbrain-instalar\.sh/g, '')
     assert.doesNotMatch(sinInternos, /Arbrain/, `${nombre}: «Arbrain» fuera de un nombre interno`)
@@ -265,8 +267,8 @@ test('T1 · primero de dónde viene el mensaje y después los permisos, diciendo
 })
 
 test('B1/T2 · el párrafo de privacidad del contrato, tal cual, en los dos idiomas', () => {
-  assert.ok(INSTALAR.includes('Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas la voz, el audio va a Google con tu llave. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.'))
-  assert.ok(INSTALAR.includes('Your Neurona lives on your Mac: your memory, your notes and your conversations are your own files, on your computer. To think, Nuri sends your Claude account what you write to her and what she reads to help you. If you use voice, the audio goes to Google with your key. If you connect your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.'))
+  assert.ok(INSTALAR.includes('Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas el dictado, el audio va a Groq con tu llave; si usas la voz en vivo, va a Google con tu llave de Gemini. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.'))
+  assert.ok(INSTALAR.includes('Your Neurona lives on your Mac: your memory, your notes and your conversations are your own files, on your computer. To think, Nuri sends your Claude account what you write to her and what she reads to help you. If you use dictation, the audio goes to Groq with your key; if you use live voice, it goes to Google with your Gemini key. If you connect your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.'))
   assert.doesNotMatch(INSTALAR, /nada sale de tu Mac|nothing leaves your Mac|solo localhost|only localhost/i)
 })
 

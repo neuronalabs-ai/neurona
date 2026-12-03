@@ -1177,6 +1177,18 @@ function opcionPeligrosa(args: string[], o: OpcionesPeligrosas): string | null {
 const sinPeligrosas = (o: OpcionesPeligrosas) => (args: string[]) => opcionPeligrosa(args, o)
 const maxPosicionales = (n: number) => (args: string[]) => args.filter(a => !a.startsWith('-')).length > n ? tr('escribe un archivo de salida') : null
 const libre = () => null
+/**
+ * Ronda 4 (N18): Nuri leía sus manuales con `sed -n 36,52p archivo` y cada vez pedía un clic. Leer unas líneas es
+ * lectura; cualquier otra cosa de sed (`-i`, `w`, `e`, `s///w`, varias órdenes, `-e`/`-f`) sigue preguntando. Solo
+ * opciones `-n`, `-E`, `-r` y una sola orden de la forma «desde[,hasta]p» (número, `$` o `/texto/`).
+ */
+const ORDEN_SED_LECTURA = /^(\d+|\$|\/[^/\n]*\/)(,(\d+|\$|\/[^/\n]*\/))?p$/
+function sedSoloLee(args: string[]): string | null {
+  const mala = args.find(a => a.startsWith('-') && !/^-[nEr]+$/.test(a))
+  if (mala) return tr('opción {opcion}', { opcion: mala })
+  const orden = args.find(a => !a.startsWith('-'))
+  return orden && ORDEN_SED_LECTURA.test(orden) ? null : tr('una orden de sed que no es solo leer')
+}
 
 const SOLO_LECTURA: Record<string, (args: string[]) => string | null> = {
   cat: libre, head: libre, tail: libre, wc: libre, ls: libre, pwd: libre, echo: libre, printf: libre, true: libre, false: libre,
@@ -1185,7 +1197,7 @@ const SOLO_LECTURA: Record<string, (args: string[]) => string | null> = {
   date: sinPeligrosas({ cortas: 'sf', largas: ['set', 'file'], conArg: 'Ird' }), which: libre, basename: libre, dirname: libre, realpath: libre,
   readlink: libre, nl: libre, cut: libre, tr: libre, cmp: libre, comm: libre, column: libre, strings: libre, od: libre, hexdump: libre,
   md5: libre, md5sum: libre, shasum: libre, sha1sum: libre, sha256sum: libre, grep: libre, egrep: libre, fgrep: libre, diff: libre,
-  jq: libre, whoami: libre, uname: libre, test: libre, '[': libre,
+  sed: sedSoloLee, jq: libre, whoami: libre, uname: libre, test: libre, '[': libre,
   file: sinPeligrosas({ cortas: 'C', largas: ['compile'] }),
   // tree -R con -H escribe 00Tree.html en cada carpeta.
   tree: sinPeligrosas({ cortas: 'oR', largas: ['output'] }),
@@ -1238,7 +1250,7 @@ function rutasDe(nombre: string, args: string[]): string[] {
     // El primer posicional es el patrón, salvo que venga con -e/-f.
     if (!args.some(a => /^(-e|-f|--regexp|--file)(=|$)/.test(a))) return valores.slice(1)
   }
-  if (nombre === 'jq') return valores.slice(1)
+  if (nombre === 'jq' || nombre === 'sed') return valores.slice(1)
   if (nombre === 'find') {
     const idx = args.findIndex(a => a.startsWith('-') || a === '!' || a === '(')
     return (idx < 0 ? args : args.slice(0, idx))

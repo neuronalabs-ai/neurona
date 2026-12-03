@@ -241,6 +241,24 @@ export function fraseManos(c: Pick<Confirmacion, 'literal' | 'frase' | 'resumen'
   return tr('Este programa te pide iniciar sesión. Escribe lo que te pida en el recuadro negro de abajo y presiona Enter; Levy no lo ve.')
 }
 
+/**
+ * Ronda 4 de clientes (N16, 26.12.8): lo que se pinta del literal nunca enseña la carpeta interna de la Neurona
+ * (`~/Arbrain/…`, `arbrain/…`, `.claude/…`): esa ruta se queda en «…/» y su último nombre (`cat …/retrato.md`). Lo que
+ * corre no cambia (el daemon tiene el literal entero). Una ruta con `..`, comodines o variables (salvo `$HOME`) se
+ * deja tal cual: ahí la ruta completa es justo lo que hay que ver. Solo cambia lo que se pinta. Pura.
+ */
+const PIEZA_RUTA = /[^\s'"`;|&<>()]+/g
+const CARPETA_INTERNA = /(^|[\\/])(arbrain|\.claude)([\\/]|$)/i
+export function literalParaVer(texto: string): string {
+  return texto.replace(PIEZA_RUTA, pieza => {
+    const ruta = pieza.replace(/^--?[\w-]+=/, '')
+    if (!CARPETA_INTERNA.test(ruta) || /(^|[\\/])\.\.([\\/]|$)|[*?[\]{}$]/.test(ruta.replace(/^\$(HOME|\{HOME\})(?=\/)/, '~'))) return pieza
+    const ultimo = ruta.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '')
+    const corta = !ultimo || CARPETA_INTERNA.test(ultimo) ? '…' : `…/${ultimo}`
+    return pieza.slice(0, pieza.length - ruta.length) + corta
+  })
+}
+
 /** El literal en piezas que no se parten a media palabra: cada argumento es una pieza; los espacios, donde se corta. */
 export function piezasLiteral(texto: string): string[] {
   return texto.split(/(\s+)/).filter(p => p.length > 0)
