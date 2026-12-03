@@ -142,7 +142,7 @@ export function avisoAppVieja(viejas, plataforma) {
   if (plataforma === 'win32') {
     return `ya hay otra app «Arbrain» (la 0.1.x) en ${lista}. Puede abrir una ventana de más. Para quitarla: Configuración › Aplicaciones › Arbrain › Desinstalar (sus datos no se tocan).`
   }
-  return `ya hay otra app «Arbrain» (la 0.1.x) en ${lista}. Es la que abre una ventana en blanco junto a la nueva. Pregúntale a la persona si la guardo en ~/Arbrain-respaldos (no se borra); si dice que sí, repite con --reemplazar-app-vieja`
+  return `ya hay otra app «Arbrain» (la 0.1.x) en ${lista}. Es la que abre una ventana en blanco junto a la nueva. Pregúntale a la persona si la guardo en ~/Neurona-respaldos (no se borra); si dice que sí, repite con --reemplazar-app-vieja`
 }
 
 /** Patrón para `pkill -f` que solo toca procesos de ESE bundle (la ruta escapada para expresión regular). */

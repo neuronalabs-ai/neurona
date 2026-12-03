@@ -27,6 +27,7 @@ import {
 import { TopeDeGasto } from '@/features/seguridad/components/Seguridad'
 import { tr, trMarca, trMarcas } from '@/shared/i18n'
 import { trNodos } from '@/shared/i18n'
+import { esModoServidor } from '@/lib/modo-servidor'
 
 type Modo = 'openrouter' | 'api'
 
@@ -423,7 +424,7 @@ function ConectarOpenRouter({ principal, onGuardada, onError }: { principal: boo
         </div>
       ) : (
         <button type="button" className={`${principal ? 'btn-primary' : 'btn-secondary'} mt-3 min-h-11 w-full justify-center !px-5 text-[14.5px] sm:w-auto`} onClick={() => void conectar()} disabled={fase === 'guardando'}>
-          {fase === 'guardando' ? <><Loader2 className="size-4 animate-spin" aria-hidden /> {tr('Guardando en el llavero…')}</> : <><ExternalLink className="size-4" aria-hidden /> {tr('Conectar con OpenRouter')}</>}
+          {fase === 'guardando' ? <><Loader2 className="size-4 animate-spin" aria-hidden /> {esModoServidor() ? tr('Guardando en un archivo privado de la app en esta computadora…') : tr('Guardando en el llavero…')}</> : <><ExternalLink className="size-4" aria-hidden /> {tr('Conectar con OpenRouter')}</>}
         </button>
       )}
       {fallo && <Aviso tono="alerta" className="mt-3">{tr(fallo)}</Aviso>}
@@ -469,7 +470,7 @@ function CampoLlave({ placeholder, etiqueta, tipo, onGuardada, onError }: { plac
         </button>
       </div>
       <p id={`llave-${tipo}-ayuda`} className={`mt-1.5 min-h-[1.25rem] text-[12px] ${tocado && veredicto?.ok === false ? 'text-error' : 'text-muted'}`} aria-live="polite">
-        {tocado && veredicto?.ok === false ? veredicto.error : veredicto?.ok ? tr('Formato correcto. Se guarda en el llavero, no aquí.') : ''}
+        {tocado && veredicto?.ok === false ? veredicto.error : veredicto?.ok ? (esModoServidor() ? tr('Formato correcto. Se guarda en un archivo privado de la app en esta computadora, no aquí.') : tr('Formato correcto. Se guarda en el llavero, no aquí.')) : ''}
       </p>
     </form>
   )

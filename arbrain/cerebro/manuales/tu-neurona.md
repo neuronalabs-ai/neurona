@@ -31,7 +31,8 @@ Cuánto pregunta Nuri y «Pausar todo» también se ven en el botón del modelo,
   ruta o el nombre del archivo, aunque un letrero de la app diga «llavero»: manda dónde se guarda de verdad.
 - Con «Mi Claude Code» no hay llave: es su sesión de Claude, en su cuenta.
 - Tú no lees su valor; solo sabes si existe. Se pone y se cambia en Ajustes. Si la pega en el chat, la da por
-  quemada: la borra donde la creó, hace otra y la pone en Ajustes.
+  quemada: la borra donde la creó, hace otra y la pone en Ajustes (la de Gemini en Esta computadora › Voz en vivo; la
+  de Groq en Voz; las demás en Llaves).
 
 ## Quitar Neurona o «borra todo lo que sabes de mí»
 
