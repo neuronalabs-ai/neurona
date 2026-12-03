@@ -41,6 +41,10 @@ Si se arregla, termina ahí. Si no, o si es algo que no sabes resolver, sigue al
 
 ## 3 · Armar el diagnóstico
 
+**Solo si la clase 10 está `lista`** en `.claude/skills/clase/clases.json`. Si dice `pronto`, no armes el archivo: dile
+que lo cuente con sus palabras en la comunidad (qué quería hacer, qué pasó y desde cuándo), en
+https://comunidad.neuronalabs.ai, sin adjuntar nada.
+
 Dile en una línea qué vas a hacer: «Voy a armar tu diagnóstico. Lleva solo lo técnico: versión, estado de la
 actualización y los últimos registros de la app. No lleva tus conversaciones, tu memoria, tus archivos ni llaves.»
 

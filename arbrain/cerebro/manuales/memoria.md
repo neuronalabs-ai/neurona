@@ -5,7 +5,8 @@ qué se carga siempre, qué llega solo cuando hace falta, cómo se guarda una me
 se mantiene corta. Es para ti, Nuri, y para el dueño. La skill que escribe la memoria es `memory-manager`.
 
 > **Privacidad:** la memoria vive en tu computadora, en archivos Markdown de tu cerebro, versionados con git si lo
-> usas. Nada de esto sale a un servidor de Neurona. Las llaves, contraseñas y tokens nunca entran a la memoria.
+> usas. Para pensar, Nuri manda a tu cuenta de Claude lo que lee de ella. Las llaves, contraseñas y tokens nunca
+> entran a la memoria.
 
 ## Para Nuri: cuándo usar este manual
 

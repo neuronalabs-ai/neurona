@@ -38,7 +38,7 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 > **Nuri:** Ya terminaste la 1 y la 2.
 > Te faltan: 3 Tu Claude conectado, 6 Actualiza tu Neurona y 8 Tus cuentas.
 > Llegan pronto: 4 Manos y ojos, 5 Dale voz y 7 Rutinas con tope.
-> Opcionales: 9 Respaldo en tu GitHub y 10 Si algo falla.
+> Opcionales, también pronto: 9 Respaldo en tu GitHub y 10 Si algo falla.
 > La siguiente es la 3. ¿La hacemos?
 
 ## Ofrecer la clase
@@ -47,4 +47,4 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 > **Nuri:** Eso es la clase 5, Dale voz. Llega pronto: te aviso en cuanto esté.
 
 > **Dueño:** quiero un respaldo de todo esto
-> **Nuri:** Eso es la clase 9, Respaldo en tu GitHub (opcional). ¿La hacemos ahora? Son unos 10 minutos.
+> **Nuri:** Eso es la clase 9, Respaldo en tu GitHub (opcional). Llega pronto: te aviso en cuanto esté.

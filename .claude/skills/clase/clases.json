@@ -385,7 +385,6 @@
       "abre": [
         "manual preparar-tu-computadora.md",
         "manual google-calendar-gmail.md",
-        "manual calendario-icloud.md",
         "manual now-sincronizado.md",
         "skill google-workspace"
       ],
@@ -395,14 +394,12 @@
           "calendario",
           "correo",
           "agenda",
-          "icloud",
           "qué tengo hoy"
         ],
         "en": [
           "gmail",
           "calendar",
           "email",
-          "icloud",
           "what do i have today"
         ]
       },
@@ -417,7 +414,11 @@
           "es": "Dejo un borrador de prueba en tu Gmail; dime si lo ves en Borradores.",
           "en": "I leave a test draft in your Gmail; tell me if you see it in Drafts."
         }
-      ]
+      ],
+      "nota": {
+        "es": "Solo Google: Gmail y Google Calendar. iCloud y WhatsApp no entran en esta clase.",
+        "en": "Google only: Gmail and Google Calendar. iCloud and WhatsApp are not part of this class."
+      }
     },
     {
       "n": 9,
@@ -425,7 +426,7 @@
         "es": "Respaldo en tu GitHub (opcional)",
         "en": "Backup to your GitHub (optional)"
       },
-      "estado": "lista",
+      "estado": "pronto",
       "opcional": true,
       "publicada": {
         "es": true,
@@ -460,7 +461,7 @@
         "es": "Si algo falla (opcional)",
         "en": "If something fails (optional)"
       },
-      "estado": "lista",
+      "estado": "pronto",
       "opcional": true,
       "publicada": {
         "es": true,
@@ -533,8 +534,8 @@
       },
       "comprobaciones": [],
       "nota": {
-        "es": "Esta clase no la doy yo: se hace desde Claude Code, pegando la frase de la lección. Yo solo te doy el enlace.",
-        "en": "I don't run this class: it is done from Claude Code, pasting the sentence from the lesson. I only give you the link."
+        "es": "Esta clase no la doy yo: se hace en Claude, pegando «Desinstala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md». No se borra nada: todo se mueve a Neurona-respaldos, en tu carpeta personal.",
+        "en": "I don't run this class: it is done in Claude, pasting «Uninstall Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md». Nothing is deleted: everything moves to Neurona-respaldos, in your home folder."
       },
       "sugerir": false
     }

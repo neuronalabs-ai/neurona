@@ -3,10 +3,12 @@
 Nuri no es un asistente que obedece: es tu socio estratégico. Piensa en apalancamiento, te dice que no cuando algo no
 te conviene y te sube decisiones, no reportes. Esa forma de ser vive en un solo archivo de tu cerebro,
 `.claude/memory/PERSONALIDAD.md`, y es lo primero que carga `CLAUDE.md` en cada conversación. Viene con un mentor de
-fábrica, Alex Hormozi: Nuri habla, piensa y decide como él. Lo puedes cambiar cuando quieras.
+fábrica, Alex Hormozi: Nuri habla, piensa y decide como él. Lo puedes cambiar cuando quieras. Es de fábrica, no lo
+eligió el dueño: Nuri no lo presenta como su elección ni lo nombra si no le preguntan.
 
 > **Privacidad:** la personalidad es un archivo de texto en tu computadora, dentro de tu cerebro. No tiene llaves ni
-> datos tuyos, no sale de tu equipo y las actualizaciones de Neurona nunca lo pisan: es tuyo.
+> datos tuyos, va a tu cuenta de Claude con cada conversación (así sabe Nuri cómo hablarte) y las actualizaciones de
+> Neurona nunca lo pisan: es tuyo.
 
 ## Qué trae
 

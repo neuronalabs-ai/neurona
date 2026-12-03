@@ -11,8 +11,9 @@ la misma carpeta, así que el cirujano sigue unas reglas para no estorbar ni rom
 skills, `CLAUDE.md` o el código de la app (es una protección). Para una remodelación con muchos cambios, Claude Code
 en la terminal es más cómodo, y Nuri de la app no se distrae.
 
-> **Privacidad:** todo pasa en tu computadora, dentro de `~/Arbrain`. El cirujano no sube nada a ningún lado; tus
-> cambios viven en tu rama `mi-arbrain` y solo salen si tú decides respaldarlos en tu propio GitHub.
+> **Privacidad:** tus archivos se quedan en tu computadora, en tu carpeta de Neurona. Para pensar, el cirujano (Claude
+> Code) manda a tu cuenta de Claude lo que lee; tus cambios viven en tu rama `mi-arbrain` y solo salen si tú decides
+> respaldarlos en tu propio GitHub.
 
 ## Para Nuri: cuándo usar este manual
 
