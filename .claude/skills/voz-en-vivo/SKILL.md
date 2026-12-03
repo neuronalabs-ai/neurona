@@ -73,7 +73,7 @@ página de Google, nunca en este chat)». Nunca «tu cuenta de Google y tu contr
    - Si dice «Lo copiado no parece una llave de Gemini»: repite el clic 2 y el 3.
 7. **Prende** el interruptor «Voz en vivo» de esa pantalla. La línea de estado debe decir «Encendida y escuchando…».
    Si dice otra cosa, ve a «Si algo falla».
-8. **Permisos.** Si en la bienvenida ya le dio el micrófono a «Neurona Voz», no salen avisos: sigue. Si no, pulsa «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
+8. **Permisos.** Si en el paso «Permisos» de la bienvenida ya le dio el micrófono a «Neurona Voz», no salen avisos: sigue. Si no, pulsa «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
    reconocimiento de voz. Dile: «Te van a salir dos avisos de la Mac; dale Permitir a los dos». (Si los negó, se cambian
    en Ajustes del Sistema › Privacidad y seguridad › Micrófono y › Reconocimiento de voz.)
 9. **Nombre y voz** (solo si lo pide). Por defecto despierta con «Oye Nuri» / «Hey Nuri». El nombre se cambia en «Cómo
