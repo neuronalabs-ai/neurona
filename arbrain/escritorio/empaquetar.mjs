@@ -10,10 +10,14 @@
  * `<plat>` = `process.platform-process.arch` del binario (darwin-arm64, darwin-x64, win32-x64, linux-x64), el mismo
  * nombre que el programa ya compilado de `scripts/servidor/programa.mjs`.
  * Sin firma de Apple ni de Windows: en macOS, firma ad hoc (`codesign -s -`), la que pide Apple Silicon para ejecutar.
+ * Sin rutas de quien compila (2 dic 2026): `--remap-path-prefix` cambia la carpeta personal, CARGO_HOME (fuentes de las
+ * dependencias en `registry/src`), RUSTUP_HOME y esta carpeta por rutas neutras (`/home`, `/cargo`, `/rustup`,
+ * `/neurona/escritorio`) en los mensajes de pánico y en todo lo que rustc escribe con `file!()`.
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, chmodSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -37,8 +41,24 @@ function correr(cmd, args, extra = {}) {
   if (r.status !== 0) throw new Error(`${cmd} salió con ${r.status ?? r.error?.message}`)
 }
 
+/** Banderas de rustc para no dejar rutas de esta máquina. rustc aplica la ÚLTIMA que coincide: de lo general a lo particular. */
+function banderasSinRutas(env = process.env, aqui = AQUI) {
+  const casa = homedir()
+  const remapeos = [
+    [casa, '/home'],
+    [env.RUSTUP_HOME || join(casa, '.rustup'), '/rustup'],
+    [env.CARGO_HOME || join(casa, '.cargo'), '/cargo'],
+    [aqui, '/neurona/escritorio'],
+  ]
+  const previas = env.CARGO_ENCODED_RUSTFLAGS ? env.CARGO_ENCODED_RUSTFLAGS.split('\x1f') : (env.RUSTFLAGS || '').split(' ').filter(Boolean)
+  return [...previas, ...remapeos.map(([de, a]) => `--remap-path-prefix=${de}=${a}`)]
+}
+
 if (!argv.includes('--sin-compilar')) {
-  correr('cargo', ['build', '--release', '--locked', ...(objetivo ? ['--target', objetivo] : [])])
+  // CARGO_ENCODED_RUSTFLAGS (separadas por \x1f): admite rutas con espacios, como las de Windows.
+  const env = { ...process.env, CARGO_ENCODED_RUSTFLAGS: banderasSinRutas().join('\x1f') }
+  delete env.RUSTFLAGS
+  correr('cargo', ['build', '--release', '--locked', ...(objetivo ? ['--target', objetivo] : [])], { env })
 }
 const binario = join(AQUI, 'target', ...(objetivo ? [objetivo] : []), 'release', WIN ? 'arbrain.exe' : 'arbrain')
 if (!existsSync(binario)) throw new Error(`no encuentro ${binario}`)
