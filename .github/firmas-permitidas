@@ -4,4 +4,8 @@
 # Quien instala guarda una copia FUERA del repo (~/.config/neurona/firmas-permitidas) y desde entonces cada
 # actualización se verifica contra ESA copia, no contra la que venga en el repo: alguien que lograra escribir en el
 # repo no puede cambiar de llave sin firmar el cambio con una de estas.
-# PENDIENTE: sin llaves todavía (el sello se crea con neurona/sello/crear-sello.sh). Sin ellas nada verifica.
+# Huellas:
+#   neurona-publicacion  SHA256:7bTk0nuF6yKjJKUdQ/udVBWV0sJuTsxZWl+tRPVSk7A
+#   neurona-reserva  SHA256:/fgJ1rsdsRwH7ynpYfIPbL0gM8s2Yg2bTi7xrHec7sw
+neurona-publicacion namespaces="git" sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBE4ZSDarNN4ZG0AYMNQvaxzulBOezRHvBRcRcbFefwwMOMLvNj61PmwFNRnCEJ0gHdO3rfc5cPYV1BXTSGBIgTUAAAAEc3NoOg==
+neurona-reserva namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9kZAGYjSFJdCum8VirQq5hNSJYi77KjGpUWSZHgGX2

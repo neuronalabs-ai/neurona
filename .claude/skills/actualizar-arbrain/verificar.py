@@ -35,6 +35,8 @@ ARCHIVO_EN_REPO = '.github/firmas-permitidas'
 # Huellas de las llaves de publicación de Neurona Labs (publicación y reserva). Las escribe neurona/sello/poner-llaves.mjs
 # junto con .github/firmas-permitidas e INSTALAR.md; vacío = sin sello todavía: ninguna versión verifica (falla cerrado).
 HUELLAS_DE_FABRICA: set[str] = {
+    'SHA256:7bTk0nuF6yKjJKUdQ/udVBWV0sJuTsxZWl+tRPVSk7A',  # neurona-publicacion
+    'SHA256:/fgJ1rsdsRwH7ynpYfIPbL0gM8s2Yg2bTi7xrHec7sw',  # neurona-reserva
 }
 SEMVER = re.compile(r'^\d+\.\d+\.\d+$')
 

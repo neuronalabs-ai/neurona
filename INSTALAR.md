@@ -170,7 +170,8 @@ D=~/Arbrain; OPC="--idioma=es"
 [ -d "$D/.git" ] || git clone -q --origin dani https://github.com/neuronalabs-ai/neurona.git "$D" || echo "INSTALAR_FALTA no pude bajar Neurona de GitHub"
 mkdir -p ~/.config/neurona
 [ -f ~/.config/neurona/firmas-permitidas ] || cat > ~/.config/neurona/firmas-permitidas <<'LLAVES'
-# PENDIENTE: llaves de Neurona Labs (neurona/sello/poner-llaves.mjs)
+neurona-publicacion namespaces="git" sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBE4ZSDarNN4ZG0AYMNQvaxzulBOezRHvBRcRcbFefwwMOMLvNj61PmwFNRnCEJ0gHdO3rfc5cPYV1BXTSGBIgTUAAAAEc3NoOg==
+neurona-reserva namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9kZAGYjSFJdCum8VirQq5hNSJYi77KjGpUWSZHgGX2
 LLAVES
 cd "$D" && V="v$(cat VERSION)"
 F=(-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile="$HOME/.config/neurona/firmas-permitidas")
@@ -350,7 +351,8 @@ D="$HOME/Arbrain/arbrain/scripts/instalar/desinstalar.sh"
 if [ ! -f "$D" ]; then
   mkdir -p ~/.config/neurona
   [ -f ~/.config/neurona/firmas-permitidas ] || cat > ~/.config/neurona/firmas-permitidas <<'LLAVES'
-# PENDIENTE: llaves de Neurona Labs (neurona/sello/poner-llaves.mjs)
+neurona-publicacion namespaces="git" sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBE4ZSDarNN4ZG0AYMNQvaxzulBOezRHvBRcRcbFefwwMOMLvNj61PmwFNRnCEJ0gHdO3rfc5cPYV1BXTSGBIgTUAAAAEc3NoOg==
+neurona-reserva namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9kZAGYjSFJdCum8VirQq5hNSJYi77KjGpUWSZHgGX2
 LLAVES
   git -C ~/Arbrain fetch -q dani --tags; V="$(git -C ~/Arbrain tag -l 'v*' --sort=-v:refname | head -1)"; D="${TMPDIR:-/tmp}/desinstalar-neurona.sh"
   git -C ~/Arbrain -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile="$HOME/.config/neurona/firmas-permitidas" \
