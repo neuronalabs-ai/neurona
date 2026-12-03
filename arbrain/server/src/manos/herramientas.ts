@@ -112,6 +112,12 @@ export const MANOS_TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false, properties: { app: OBJETIVO.app, pid: OBJETIVO.pid } },
   },
   {
+    name: 'permisos',
+    description: `Lee si las manos tienen sus permisos del sistema (en Mac: Accesibilidad y Grabación de pantalla de «Neurona Manos»), preguntándoselo a la propia app de manos. Solo lee; no abre nada. Úsala SIEMPRE que necesites saber si las manos tienen sus permisos: nunca abras ni observes Configuración del Sistema / Ajustes del Sistema para eso (son los ajustes de seguridad de ${DUENO}). Si falta alguno, dile que pulse «Dar permisos a Neurona Manos» en Ajustes › Esta computadora de Neurona. Grabación de pantalla puede seguir diciendo FALTA justo después de darla, hasta que esa pantalla de Ajustes la vuelva a leer.`,
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} },
+  },
+  {
     name: 'verificar',
     description: 'Comprueba de forma determinista que una ventana cumple expectativas (elemento existe, valor, seleccionado, habilitado). Responde cumple true/false/desconocido; desconocido nunca significa éxito. Si existe un comando que lea el estado real (defaults, una API), es mejor verificador que la pantalla.',
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
@@ -313,6 +319,11 @@ export async function ejecutarManos(nombre: string, args: any, manos: Adaptador,
       }
       case 'apps': return { text: JSON.stringify(a.abrir ? await manos.abrir(a.abrir) : await manos.apps()) }
       case 'ventanas': return { text: JSON.stringify(await manos.ventanas(limpio)) }
+      // 26.12.13 (hallazgo 31): leer los permisos sin tocar Ajustes del Sistema (antes Nuri pedía manos sobre ellos «para solo leer»).
+      case 'permisos': {
+        const s = await manos.salud()
+        return { text: JSON.stringify({ ok: s.ok, detalle: s.detalle, ...(s.ok ? {} : { que_hacer: `Que ${DUENO} pulse «Dar permisos a Neurona Manos» en Ajustes › Esta computadora de Neurona y dé el permiso que macOS le pida.` }) }) }
+      }
       case 'verificar': return { text: JSON.stringify(await manos.verificar(limpio)) }
       case 'decidir': return { text: JSON.stringify(await decisor().decidir(a)) }
       case 'listar_recetas': return { text: JSON.stringify({ dir: almacen.dir, recetas: almacen.listar().map(resumen) }) }

@@ -62,7 +62,9 @@ La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites:
    - En la 8, si pregunta quién ve sus datos o si queda seguro: el párrafo de privacidad de `CLAUDE.md`, tal cual.
      Nunca «nadie más tiene acceso», «queda protegido» ni «encriptado».
 2. **Antes de empezar, en tres líneas:** qué va a lograr, qué necesita a la mano (cuenta, tarjeta si aplica) y
-   cuántos pasos son. Minutos, solo si la lección los dice; nunca de tu cuenta.
+   cuántos pasos son. Minutos, solo si la lección los dice; nunca de tu cuenta. Si necesita una cuenta, la contraseña
+   la escribe ella en la página del servicio, nunca en el chat: dilo así («tu cuenta de Google; la contraseña la
+   escribes tú en Google, nunca aquí»), nunca «tu cuenta y tu contraseña» a secas.
 3. **Abre lo que dice `ABRE`** (la skill o el manual de esa clase) y síguelo. Ahí están los pasos exactos de su
    versión. Esta skill no los repite a propósito: si chocan, manda el manual o la skill. Si la ficha trae `PASO_*`
    (una clase que todavía no tiene manual propio), esos son los pasos.

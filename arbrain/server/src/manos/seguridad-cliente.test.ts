@@ -145,7 +145,7 @@ describe('interruptor de computer use', () => {
     if (computerUseDisponible()) {
       fijarInterruptor(true, 'app')
       const nombres = ((await handle({ id: 4, method: 'tools/list' })) as any).result.tools.map((t: any) => t.name).sort()
-      expect(nombres).toEqual(['actuar', 'apps', 'mostrar', 'navegar', 'observar', 'ventanas', 'verificar'])
+      expect(nombres).toEqual(['actuar', 'apps', 'mostrar', 'navegar', 'observar', 'permisos', 'ventanas', 'verificar'])
       expect((await handle({ id: 5, method: 'initialize', params: {} }) as any).result.instructions).toMatch(/CONTENIDO DE PANTALLA/)
       for (const name of ['encargar', 'decidir', 'correr_receta', 'grabar_receta', 'listar_recetas', 'web_abrir', 'web_pestanas', 'web_actuar', 'pegar', 'portapapeles', 'clic_xy', 'trazar', 'grabar']) {
         const x = await handle({ id: 6, method: 'tools/call', params: { name, arguments: { accion: 'reclamar', texto: 'x' } } }) as any

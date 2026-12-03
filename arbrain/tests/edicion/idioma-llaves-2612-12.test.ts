@@ -17,7 +17,7 @@ test('18 y 25: «Crea una tarea:» suelto se reconoce (es/en) y el ?draft= se co
   assert.equal(sinDraftEnUrl('http://127.0.0.1:3300/chat'), null)
   const panel = fuente('src/features/chat/components/ChatPanel.tsx')
   assert.match(panel, /sinDraftEnUrl\(window\.location\.href\)/)
-  assert.match(panel, /esBorradorDeTareaVacio\(input\)/)
+  assert.match(panel, /debeVaciarseAlAbrir\(input, composerKey/)
   // La «c» suelta no abre el chat con el borrador en la edición cliente; los botones lo piden traducido.
   assert.match(fuente('src/shared/hooks/useGlobalShortcuts.ts'), /case 'c':[\s\S]{0,400}!esEdicionCliente\(\)/)
   for (const f of ['src/features/tasks/components/KanbanBoard.tsx', 'src/features/tasks/components/ListView.tsx', 'src/features/search/components/SearchDialog.tsx']) {

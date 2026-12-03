@@ -101,7 +101,7 @@ describe('aguantó · conjunto de 7 herramientas y esquemas', () => {
     fijarInterruptor(true, 'prueba')
     const lista = await handle({ id: 1, method: 'tools/list' })
     const nombres = (lista!.result as any).tools.map((t: any) => t.name).sort()
-    expect(nombres).toEqual(['actuar', 'apps', 'mostrar', 'navegar', 'observar', 'ventanas', 'verificar'])
+    expect(nombres).toEqual(['actuar', 'apps', 'mostrar', 'navegar', 'observar', 'permisos', 'ventanas', 'verificar'])
     const web = await handle({ id: 2, method: 'tools/call', params: { name: 'web_abrir', arguments: { url: 'https://x' } } })
     expect((web!.result as any).content[0].text).toMatch(/no existe en esta versión/)
     const enc = await handle({ id: 3, method: 'tools/call', params: { name: 'encargar', arguments: {} } })

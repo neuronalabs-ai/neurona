@@ -432,8 +432,8 @@ async function mainCliente(): Promise<void> {
   await paso('cliente: salud del helper (compila con el csc de Windows la primera vez)', async () => {
     const s = await win.salud(); afirmar(s.ok, s.detalle); return s.detalle
   })
-  await paso('cliente: tools/list trae SOLO observar, actuar, navegar, mostrar, apps, ventanas y verificar', async () => {
-    const esperadas = ['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'verificar']
+  await paso('cliente: tools/list trae SOLO observar, actuar, navegar, mostrar, apps, ventanas, permisos y verificar', async () => {
+    const esperadas = ['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'permisos', 'verificar']
     afirmar(/adaptador: windows/.test(ini?.result?.instructions ?? ''), `las instrucciones no dicen adaptador windows: ${String(ini?.result?.instructions).slice(0, 200)}`)
     afirmar(nombres.length === esperadas.length && esperadas.every(n => nombres.includes(n)), `herramientas: ${nombres.join(', ') || '(ninguna)'}`)
     const enc = await tool('encargar', { pedido: VOZ.calculadora, cita: VOZ.calculadora })

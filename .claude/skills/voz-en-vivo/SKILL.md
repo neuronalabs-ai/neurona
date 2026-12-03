@@ -17,7 +17,9 @@ Viene **apagada**. La llamada la hace Gemini (Google) con la llave **de la perso
 
 **Plan A, con tus manos:** tú pulsas los tres botones de la llave («Create API key», «Copiar» y «Pegar la llave
 copiada»), sin leerla nunca. La persona solo entra a Google con su contraseña, acepta los términos y da los permisos de
-la Mac (dos «Permitir»). **Plan B:** si tus manos están apagadas, si algo falla o si no puedes
+la Mac (dos «Permitir»). **Antes de ofrecerlo, compruébalo** (paso 2): manos encendidas y la herramienta `permisos`
+sin nada en FALTA. Si falta algo, no digas «yo pulso los botones»: dile qué falta o ve al plan B. Su Chrome abierto no
+lo impide: `navegar` abre una ventana aparte de Chrome (nunca le pidas cerrarlo ni instalar una extensión). **Plan B:** si tus manos están apagadas, si algo falla o si no puedes
 pulsar esos botones, abre (o dile dónde están) Google AI Studio y Ajustes › Voz en vivo, y guíala
 en esos mismos tres clics. Los dos planes llevan al mismo sitio; nunca digas que esto «llega pronto». Háblale en su idioma
 (español o inglés); los botones de Google pueden salir en cualquiera de los dos.
@@ -43,15 +45,23 @@ es lo único que haces con ella.
 la Mac, si no los dio en la bienvenida; (4) la prueba de tres frases. Di «Son 4 pasos», nunca la cuenta de esta lista
 (que es tu guion por dentro), y no cambies el número entre una vez y otra.
 
+**Qué necesita a la mano:** su cuenta de Google. Dilo así: «tu cuenta de Google (la contraseña la escribes tú en la
+página de Google, nunca en este chat)». Nunca «tu cuenta de Google y tu contraseña» a secas.
+
 1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes ›
    Voz). Termina aquí.
 2. **¿Ya hay llave?** En Neurona, Ajustes › Voz en vivo: si la línea de estado ya no dice «Falta tu
    llave de Gemini.», salta al paso 7. Si tus manos están apagadas, pídele en una frase que las encienda en Ajustes ›
-   Esta computadora (solo ella puede; nacen apagadas en cada apertura) para el plan A, o sigue con el plan B.
-3. **Abre Google AI Studio** en https://aistudio.google.com/apikey: con manos, `navegar` (ventana nueva, tuya); sin
+   Esta computadora (solo ella puede; nacen apagadas en cada apertura) para el plan A, o sigue con el plan B. Con las
+   manos encendidas, llama a `permisos` (solo lee; nunca abras Configuración del Sistema para esto): si dice FALTA,
+   pídele que pulse «Dar permisos a Neurona Manos» en Ajustes › Esta computadora, o sigue con el plan B. Ofrece «yo
+   pulso los botones» solo cuando las dos cosas estén bien.
+3. **Abre Google AI Studio** en https://aistudio.google.com/apikey: con manos, `navegar` (ventana nueva, tuya; si su
+   Chrome ya está abierto, es una ventana aparte de Chrome con el perfil de las manos y sus pestañas no se tocan); sin
    manos, dale el enlace para que lo abra.
    - Si pide entrar a Google, aceptar términos o elegir país: **eso lo hace ella**. «Entra con tu cuenta de Google en
-     la ventana que abrí; avísame cuando estés dentro». Tú no escribes su correo ni su contraseña.
+     la ventana que abrí; avísame cuando estés dentro». Tú no escribes su correo ni su contraseña. En la ventana aparte
+     casi siempre lo pedirá (ese perfil no tiene sus sesiones): es normal, no es un error.
 4. **Clic 1, «Create API key»** / «Crear clave de API». Plan A: `observar` con `consulta: "API key"` y `actuar click`.
    Plan B: lo pulsa ella. Si pide un proyecto, el que propone Google o «Create a new project» / «Crear proyecto nuevo».
    Si el freno te para, dile «Voy a crear tu llave de Gemini en Google, ¿le doy?» y sigue con su respuesta.

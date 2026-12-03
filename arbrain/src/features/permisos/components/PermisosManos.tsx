@@ -40,8 +40,17 @@ export function fraseManos(e: EstadoPermisosManos): string {
   return tr('Falta darle sus permisos a «Neurona Manos» en Ajustes del Sistema › Privacidad y seguridad.')
 }
 
-async function llamar(metodo: 'GET' | 'POST', cuerpo?: object): Promise<EstadoPermisosManos | null> {
-  const r = await fetch('/api/manos/permisos', metodo === 'GET'
+/**
+ * 26.12.13 (hallazgo 30): al volver de Ajustes del Sistema la pantalla seguía en «Falta» hasta pulsar «Ya los di:
+ * comprobar» (el aviso de foco de la ventana no siempre llega, o llega antes de que macOS guarde el permiso). Mientras
+ * falte algo se relee sola cada pocos segundos, en lectura ligera (sin reiniciar las manos), y otra vez un momento
+ * después de volver a la ventana.
+ */
+export const RELEER_CADA_MS = 3_000
+export const RELEER_HASTA_MS = 10 * 60_000
+
+async function llamar(metodo: 'GET' | 'POST', cuerpo?: object, ligero = false): Promise<EstadoPermisosManos | null> {
+  const r = await fetch(ligero ? '/api/manos/permisos?ligero=1' : '/api/manos/permisos', metodo === 'GET'
     ? { cache: 'no-store' }
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
   const j = await r.json().catch(() => null) as (EstadoPermisosManos & { error?: string }) | null
@@ -56,6 +65,8 @@ export function PermisosManos({ pedir = false, alCambiar }: { pedir?: boolean; a
   const [error, setError] = useState<string | null>(null)
   const avisar = useRef(alCambiar)
   avisar.current = alCambiar
+  const estadoRef = useRef(estado)
+  estadoRef.current = estado
 
   const correr = useCallback(async (que: 'leer' | 'pedir') => {
     setOcupado(que); setError(null)
@@ -65,14 +76,42 @@ export function PermisosManos({ pedir = false, alCambiar }: { pedir?: boolean; a
     } catch (e) { setError(e instanceof Error ? tr(e.message) : tr('No pude leer los permisos de Neurona Manos.')) } finally { setOcupado(null) }
   }, [])
 
+  // Lectura de fondo (hallazgo 30): sin ruedita ni errores a la vista; solo actualiza si cambió algo.
+  const releerCallado = useCallback(async () => {
+    try {
+      const e = await llamar('GET', undefined, true)
+      const antes = estadoRef.current
+      if (!e || (antes && antes.accesibilidad === e.accesibilidad && antes.pantalla === e.pantalla && antes.disponible === e.disponible)) return
+      setEstado(e); avisar.current?.(e)
+    } catch { /* la siguiente vuelta lo intenta otra vez */ }
+  }, [])
+
   useEffect(() => {
     void correr(pedir ? 'pedir' : 'leer')
-    // Al volver de Ajustes del Sistema: releer sin que la persona lo pida.
-    const alVolver = () => { if (document.visibilityState === 'visible') void correr('leer') }
+    // Al volver de Ajustes del Sistema: releer sin que la persona lo pida, y otra vez un momento después (macOS tarda
+    // en guardar el permiso que acaba de dar).
+    let tarde: ReturnType<typeof setTimeout> | undefined
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return
+      void correr('leer')
+      clearTimeout(tarde); tarde = setTimeout(() => void releerCallado(), 1_500)
+    }
     window.addEventListener('focus', alVolver)
     document.addEventListener('visibilitychange', alVolver)
-    return () => { window.removeEventListener('focus', alVolver); document.removeEventListener('visibilitychange', alVolver) }
-  }, [correr, pedir])
+    return () => { clearTimeout(tarde); window.removeEventListener('focus', alVolver); document.removeEventListener('visibilitychange', alVolver) }
+  }, [correr, pedir, releerCallado])
+
+  // Mientras falte algo, se relee sola (ligera: no reinicia las manos) hasta 10 minutos.
+  const falta = !!estado && estado.disponible && !estado.ok && !estado.error
+  useEffect(() => {
+    if (!falta) return
+    const desde = Date.now()
+    const t = setInterval(() => {
+      if (Date.now() - desde > RELEER_HASTA_MS) { clearInterval(t); return }
+      void releerCallado()
+    }, RELEER_CADA_MS)
+    return () => clearInterval(t)
+  }, [falta, releerCallado])
 
   const abrir = async (p: Permiso) => { try { await llamar('POST', { abrir: p }) } catch { /* el botón de dar permisos sigue ahí */ } }
 

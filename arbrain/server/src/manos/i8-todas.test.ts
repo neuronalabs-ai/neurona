@@ -119,6 +119,7 @@ const TABLA: Record<string, Caso[]> = {
   mostrar: [{ sinIrreversible: 'trae al frente una ventana con el pedido «ponme/muéstrame»; no cambia nada' }],
   apps: [{ sinIrreversible: 'lista apps o abre una en segundo plano (sus ventanas quedan propias)' }],
   ventanas: [{ sinIrreversible: 'solo lista' }],
+  permisos: [{ sinIrreversible: 'solo lee la salud de la app de manos (26.12.13, hallazgo 31)' }],
   verificar: [{ sinIrreversible: 'solo lee' }],
   decidir: [{ sinIrreversible: 'pide al decisor el siguiente paso; no actúa' }],
   listar_recetas: [{ sinIrreversible: 'solo lista' }],

@@ -130,7 +130,7 @@ export async function handle(msg: Msg, notificar: Notificar = () => {}): Promise
   if (method === 'tools/list') return { id, result: { tools: !computerUseEncendido() ? [] : esEdicionCliente() ? MANOS_TOOLS.filter(t => HERRAMIENTAS_CLIENTE.has(t.name)) : [ENCARGAR_TOOL, ...MANOS_TOOLS, ...MANOS_WEB_TOOLS, ...MANOS_LIENZO_TOOLS] } }
   if (method === 'tools/call' && !computerUseEncendido()) return { id, result: { content: [{ type: 'text', text: MENSAJE_APAGADO }], isError: true } }
   // Edición cliente 0.1.2: solo las herramientas del alumno; las demás no existen ni por nombre.
-  if (method === 'tools/call' && esEdicionCliente() && !HERRAMIENTAS_CLIENTE.has(String(params?.name ?? ''))) return { id, result: { content: [{ type: 'text', text: `La herramienta ${String(params?.name ?? '')} no existe en esta versión de Arbrain. Usa observar, actuar, navegar, mostrar, apps, ventanas o verificar.` }], isError: true } }
+  if (method === 'tools/call' && esEdicionCliente() && !HERRAMIENTAS_CLIENTE.has(String(params?.name ?? ''))) return { id, result: { content: [{ type: 'text', text: `La herramienta ${String(params?.name ?? '')} no existe en esta versión de Arbrain. Usa observar, actuar, navegar, mostrar, apps, ventanas, permisos o verificar.` }], isError: true } }
   if (method === 'tools/call') {
     // Autonomía v2: las palabras del dueño de este encargo dan la recomendación de una tarjeta si el freno pide su toque.
     const pedidoArg = (params?.arguments as { pedido?: unknown } | undefined)?.pedido

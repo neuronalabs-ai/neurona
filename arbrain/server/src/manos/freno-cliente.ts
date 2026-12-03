@@ -25,7 +25,7 @@ import { dominioProtegido } from './juicio-url.js'
 import { trMarca } from '../i18n/tr.js'
 
 /** Lo que el alumno tiene en 0.1.2 (sin encargar/decidir: salen a OpenRouter; sin recetas: pgrep/defaults; sin lienzo ni web). */
-export const HERRAMIENTAS_CLIENTE = new Set(['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'verificar'])
+export const HERRAMIENTAS_CLIENTE = new Set(['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'permisos', 'verificar'])
 
 export interface JuicioCliente { categoria: string; motivo: string; duro: boolean }
 

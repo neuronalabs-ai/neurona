@@ -11,7 +11,8 @@
  *     (regla de Daniel: investigar video por transcript; un watch abierto se pausa y se silencia).
  */
 import { DUENO } from '../dueno.js'
-import { esEdicionCliente } from '../edicion.js'
+import { DIR_ARBRAIN, esEdicionCliente } from '../edicion.js'
+import { join } from 'node:path'
 import { dominioProtegido } from './juicio-url.js'
 import { execFile } from 'node:child_process'
 import type { Adaptador, App, ContextoAccion, Expectativa, Objetivo, Observacion, PedidoActuar, PedidoNavegar, PedidoObservar, ResultadoAccion, ResultadoMedios, ResultadoNavegar, ResultadoVerificar, Ventana } from './contrato.js'
@@ -45,6 +46,41 @@ export function argumentosAbrir(app: string, url: string): string[] {
 export const abrirPorComando = (app: string, url: string): Promise<void> =>
   new Promise((ok, mal) => execFile('open', argumentosAbrir(app, url), { timeout: 15_000 }, e => (e ? mal(e) : ok())))
 
+/**
+ * 26.12.13 (prueba de cliente del 3-dic, hallazgos 33 y 34): en la edición cliente, con el Chrome de la persona abierto,
+ * `navegar` se negaba y Nuri le pedía cerrar Chrome o «la extensión de Neurona», que el cliente no tiene. Ahora abre
+ * un Chrome APARTE con el perfil propio de las manos (`--user-data-dir` en la carpeta de Neurona). El riesgo del 3 nov
+ * era una segunda instancia del MISMO perfil (la que espera al singleton del Chrome vivo y lo mata): con otro
+ * `--user-data-dir` Chrome no le habla al de la persona, no ve sus pestañas ni sus sesiones y no lo toca. En ese
+ * perfil la persona no tiene sesión: si una página pide entrar (Google), entra ella en esa ventana.
+ */
+export function perfilAparte(exe: string): string {
+  return join(DIR_ARBRAIN(), 'manos', `navegador-${exe}`)
+}
+
+export function argumentosAbrirAparte(app: string, url: string, perfil: string): string[] {
+  return ['-n', '-g', '-a', app, '--args', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--new-window', url]
+}
+
+const abrirAparteReal = (app: string, url: string, perfil: string): Promise<void> =>
+  new Promise((ok, mal) => execFile('open', argumentosAbrirAparte(app, url, perfil), { timeout: 15_000 }, e => (e ? mal(e) : ok())))
+
+const escaparRegex = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Pid del Chrome aparte de las manos, si ya corre (el proceso principal, no sus ayudantes). */
+const pidAparteReal = (app: string, perfil: string): Promise<number | null> => new Promise(ok => {
+  execFile('pgrep', ['-f', `/MacOS/${escaparRegex(app)} --user-data-dir=${escaparRegex(perfil)}( |$)`], { timeout: 5_000 }, (e, so) => {
+    const pid = Number(String(so ?? '').trim().split(/\s+/)[0])
+    ok(!e && Number.isInteger(pid) && pid > 0 ? pid : null)
+  })
+})
+
+export interface DepsAparte {
+  abrir: (app: string, url: string, perfil: string) => Promise<void>
+  pid: (app: string, perfil: string) => Promise<number | null>
+}
+const DEPS_APARTE: DepsAparte = { abrir: abrirAparteReal, pid: pidAparteReal }
+
 /** Por qué `navegar` no toca un navegador que ya corre (texto para el agente). */
 export const NAVEGADOR_VIVO = (app: string) => `${app} ya está abierto y es de ${DUENO}: navegar no abre otra instancia ni pestañas en sus ventanas (una segunda instancia puede matar a la suya: falla del 3 nov). Usa web_abrir (extensión Arbrain, ventana propia en segundo plano); si la extensión no está conectada en ese perfil, díselo a ${DUENO} en vez de reintentar.`
 
@@ -56,13 +92,15 @@ export function validarUrl(u: string): string {
 }
 
 /** Abre la URL y devuelve la ventana (propia) con la página ya cargada; si es un video, ya silenciado y pausado. */
-export async function navegar(manos: Adaptador & { adoptar?: (id: number) => void }, p: PedidoNavegar, abrir = abrirPorComando): Promise<ResultadoNavegar> {
+export async function navegar(manos: Adaptador & { adoptar?: (id: number) => void }, p: PedidoNavegar, abrir = abrirPorComando, aparte: DepsAparte = DEPS_APARTE): Promise<ResultadoNavegar> {
   if (manos.abrirUrl) return navegarConAdaptador(manos, p)
   const nav = NAVEGADORES[(p.navegador ?? 'chrome').toLowerCase()] ?? NAVEGADORES.chrome
   const url = validarUrl(p.url)
-  // Con el navegador vivo no hay forma segura por comando: `open -n` puede matarlo y `open <url>` abre una pestaña en
-  // la ventana de Daniel. La web con él abierto va por la extensión (ventana propia, sin foco).
+  // Con el navegador vivo no hay forma segura por comando con SU perfil: `open -n` puede matarlo y `open <url>` abre una
+  // pestaña en la ventana de Daniel. En la instalación de Daniel la web con él abierto va por la extensión; en la
+  // edición cliente, por un Chrome aparte con el perfil de las manos (hallazgos 33 y 34).
   const corriendo = (await manos.apps()).find(a => a.bundle === nav.bundle)
+  if (corriendo && esEdicionCliente()) return navegarAparte(manos, nav, url, aparte)
   if (corriendo) return { ok: false, pid: corriendo.pid, ventana: 0, detalle: NAVEGADOR_VIVO(nav.app) }
   await abrir(nav.app, url)
   let pid: number | undefined
@@ -74,6 +112,31 @@ export async function navegar(manos: Adaptador & { adoptar?: (id: number) => voi
     if (ventana == null) await dormir(100)
   }
   if (!pid || ventana == null) return { ok: false, pid: pid ?? 0, ventana: 0, detalle: `${nav.app} no mostró la ventana en 12 s` }
+  return terminarNavegar(manos, pid, ventana, url)
+}
+
+/** Chrome aparte (edición cliente con el navegador de la persona abierto): su ventana nueva es de las manos. */
+async function navegarAparte(manos: Adaptador & { adoptar?: (id: number) => void }, nav: { app: string; exe: string }, url: string, aparte: DepsAparte): Promise<ResultadoNavegar> {
+  const perfil = perfilAparte(nav.exe)
+  // Si el Chrome aparte ya corre (de un encargo anterior), la ventana nueva sale en él: se busca la que no estaba.
+  const yaCorria = await aparte.pid(nav.app, perfil).catch(() => null)
+  const antes = new Set(yaCorria ? (await manos.ventanas({ pid: yaCorria })).map(w => w.id) : [])
+  try { await aparte.abrir(nav.app, url, perfil) } catch (e) { return { ok: false, pid: 0, ventana: 0, detalle: `No pude abrir una ventana aparte de ${nav.app}: ${(e as Error).message.slice(0, 160)}` } }
+  let pid: number | null = yaCorria
+  let ventana: number | undefined
+  const fin = Date.now() + 15_000
+  while (Date.now() < fin && ventana == null) {
+    pid ??= await aparte.pid(nav.app, perfil).catch(() => null)
+    if (pid) ventana = (await manos.ventanas({ pid })).filter(w => !antes.has(w.id) && w.en_pantalla && w.marco.h > 150).sort((a, b) => (b.z ?? 0) - (a.z ?? 0))[0]?.id
+    if (ventana == null) await dormir(150)
+  }
+  if (!pid || ventana == null) return { ok: false, pid: pid ?? 0, ventana: 0, detalle: `La ventana aparte de ${nav.app} no apareció en 15 s. Tu Chrome no se tocó.` }
+  const r = await terminarNavegar(manos, pid, ventana, url)
+  return { ...r, detalle: `Ventana aparte de ${nav.app} (perfil propio de las manos; el Chrome de ${DUENO} y sus pestañas no se tocan). Si la página pide iniciar sesión, la inicia ${DUENO} en esa ventana.` }
+}
+
+/** Adopta la ventana, espera la página pedida y silencia un video. */
+async function terminarNavegar(manos: Adaptador & { adoptar?: (id: number) => void }, pid: number, ventana: number, url: string): Promise<ResultadoNavegar> {
   manos.adoptar?.(ventana)
   // Esperar a que la página sea la pedida (el host coincide). Sin `pagina` (Cua) se devuelve sin esperar.
   const host = new URL(url).host.replace(/^www\./, '')

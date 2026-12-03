@@ -55,7 +55,7 @@ describe('registro: la tecnología se elige por configuración', () => {
 
 describe('herramientas: contrato estable', () => {
   it('expone exactamente los verbos del contrato y los de recetas', () => {
-    expect(MANOS_TOOLS.map(t => t.name)).toEqual(['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'verificar', 'decidir', 'listar_recetas', 'correr_receta', 'grabar_receta'])
+    expect(MANOS_TOOLS.map(t => t.name)).toEqual(['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'permisos', 'verificar', 'decidir', 'listar_recetas', 'correr_receta', 'grabar_receta'])
   })
   it('observar devuelve cabecera y árbol con refs', async () => {
     const r = await ejecutarManos('observar', { app: 'X' }, adaptadorFalso(), () => decisorFijo('f', 'a'))
@@ -71,8 +71,8 @@ describe('herramientas: contrato estable', () => {
     const init = await handle({ id: 1, method: 'initialize', params: {} })
     expect((init as any).result.serverInfo.name).toBe('manos')
     const lista = await handle({ id: 2, method: 'tools/list' })
-    // 11 nativas + 7 web (extensión Arbrain, docs/builds/manos-web-extension-2026-10-02/INTEGRACION.md)
+    // 12 nativas (26.12.13: + permisos) + 7 web (extensión Arbrain, docs/builds/manos-web-extension-2026-10-02/INTEGRACION.md)
     // + 9 de lienzo (docs/builds/manos-lienzo-2026-10-02/) + encargar (el pedido completo al cerebro, nodo E)
-    expect((lista as any).result.tools).toHaveLength(28)
+    expect((lista as any).result.tools).toHaveLength(29)
   })
 })

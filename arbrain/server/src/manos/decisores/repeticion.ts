@@ -13,7 +13,7 @@
  * Vive por pedido (no por intento): el reintento de Sonnet y el escalado a Opus heredan lo que ya no sirvió.
  */
 
-const LECTURAS = new Set(['observar', 'web_observar', 'ventanas', 'apps', 'verificar', 'web_verificar', 'leer_ajuste', 'listar_recetas', 'web_pestanas'])
+const LECTURAS = new Set(['observar', 'web_observar', 'ventanas', 'permisos', 'apps', 'verificar', 'web_verificar', 'leer_ajuste', 'listar_recetas', 'web_pestanas'])
 
 /** El resultado sin lo que cambia en cada corrida aunque nada haya cambiado (tiempos, sellos). */
 export function normalizarResultado(texto: string): string {

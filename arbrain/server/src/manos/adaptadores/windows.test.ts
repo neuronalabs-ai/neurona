@@ -98,7 +98,7 @@ describe('adaptador windows: fuera de Windows y sin binario, el error dice qué 
 describe('registro', () => {
   it('MANOS_ADAPTADOR=windows crea el adaptador de Windows; las herramientas MCP no cambian de nombre', () => {
     expect(crearAdaptador('windows').nombre).toBe('windows')
-    expect(MANOS_TOOLS.map(t => t.name)).toEqual(['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'verificar', 'decidir', 'listar_recetas', 'correr_receta', 'grabar_receta'])
+    expect(MANOS_TOOLS.map(t => t.name)).toEqual(['observar', 'actuar', 'navegar', 'mostrar', 'apps', 'ventanas', 'permisos', 'verificar', 'decidir', 'listar_recetas', 'correr_receta', 'grabar_receta'])
   })
   it('sin MANOS_ADAPTADOR: windows en Windows, cua en el resto', () => {
     const antes = process.env.MANOS_ADAPTADOR

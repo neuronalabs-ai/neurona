@@ -27,7 +27,7 @@ import botonEnviar from './boton-enviar.module.css'
 import {resizeComposer} from '../lib/composer-size'
 import {useComposerDraft} from '../hooks/useComposerDraft'
 import {composerDraftKey,composerDrafts} from '../lib/composer-drafts'
-import { esBorradorDeTareaVacio, sinDraftEnUrl } from '../lib/borrador-tarea'
+import { debeVaciarseAlAbrir, draftDeUrlSeUsa, sinDraftEnUrl } from '../lib/borrador-tarea'
 import { useChat, ChatMessage, ToolCall, TurnExtras } from '../hooks/useChat'
 import { useChatHistory, ChatSession, PersistedMessage } from '../hooks/useChatHistory'
 import { cacheSnapshot, getCachedSnapshot, isOnline } from '@/lib/local-first'
@@ -828,14 +828,16 @@ export function ChatPanel({ headerAction, onConsejo, liveMode = false, onLiveCon
   useLayoutEffect(()=>{autoResizeTextarea()},[input,activeSession?.id,autoResizeTextarea])
 
   // Un «Crea una tarea:» suelto que quedó guardado de antes en la caja (hallazgos 18 y 25) se vacía al abrirla, salvo
-  // que la persona lo acabe de pedir con ?draft=.
-  const draftDeUrlRef = useRef(false)
+  // que la persona lo acabe de pedir con ?draft= (26.12.13, hallazgo 28: esa excepción vale una vez y solo para la caja
+  // que lo recibió; antes se quedaba encendida y ya no se vaciaba ningún chat nuevo).
+  const draftDeUrlRef = useRef<string | null>(null)
   const limpiadoRef = useRef<string | null>(null)
   useEffect(() => {
     if (!composerDraft.ready || limpiadoRef.current === composerKey) return
     limpiadoRef.current = composerKey
-    if (draftDeUrlRef.current) return
-    if (esBorradorDeTareaVacio(input)) setInput('')
+    const claveDelDraft = draftDeUrlRef.current
+    if (claveDelDraft === composerKey) draftDeUrlRef.current = null
+    if (debeVaciarseAlAbrir(input, composerKey, claveDelDraft)) setInput('')
   }, [composerDraft.ready, composerKey, input])
 
   // Deep-link AI-first (?draft=): otras superficies (ej. sala Acciones del
@@ -845,11 +847,12 @@ export function ChatPanel({ headerAction, onConsejo, liveMode = false, onLiveCon
     const params = new URLSearchParams(window.location.search)
     const draft = params.get('draft')
     if (!draft) return
-    draftDeUrlRef.current = true
-    restoreTextDraft(draft)
     // Se consume (hallazgo 25): si se queda en la dirección, cada chat nuevo lo vuelve a poner.
     const limpia = sinDraftEnUrl(window.location.href)
     if (limpia) window.history.replaceState(window.history.state, '', limpia)
+    if (!draftDeUrlSeUsa(draft, EDICION_CLIENTE)) return
+    draftDeUrlRef.current = composerKeyRef.current
+    restoreTextDraft(draft)
     requestAnimationFrame(() => {
       const el = textareaRef.current
       if (!el) return

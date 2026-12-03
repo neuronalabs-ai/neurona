@@ -1046,7 +1046,8 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
   if (ruta === '/manos/permisos') {
     if ((process.env.ARBRAIN_PLATAFORMA_PRUEBA || process.platform) !== 'darwin') { sendJSON(res, 200, { disponible: false, mac: false }); return true }
     const { abrirPanelManos, leerPermisosManos, pedirPermisosManos } = await import('./manos/permisos-mac.js')
-    if (req.method === 'GET') { sendJSON(res, 200, { mac: true, ...(await leerPermisosManos()) }); return true }
+    // `?ligero=1` (26.12.13, hallazgo 30): la relectura de fondo de Ajustes no reinicia las manos.
+    if (req.method === 'GET') { const ligero = new URL(req.url ?? '/', 'http://x').searchParams.get('ligero') === '1'; sendJSON(res, 200, { mac: true, ...(await leerPermisosManos(undefined, ligero ? { reiniciar: false } : {})) }); return true }
     if (req.method === 'POST' && (cuerpo.abrir === 'accesibilidad' || cuerpo.abrir === 'pantalla')) { sendJSON(res, 200, { abierto: await abrirPanelManos(cuerpo.abrir) }); return true }
     if (req.method === 'POST' && cuerpo.pedir === true) { sendJSON(res, 200, { mac: true, ...(await pedirPermisosManos()) }); return true }
     sendJSON(res, 400, { error: 'pedir | abrir' })

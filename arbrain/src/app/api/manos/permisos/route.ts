@@ -8,10 +8,12 @@ import { alDaemon, NOCACHE, soloAppCliente } from '@/lib/daemon-local'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(request: Request) {
   const no = await soloAppCliente()
   if (no) return no
-  return alDaemon('/manos/permisos', { plazoMs: 25_000 })
+  // `?ligero=1` (26.12.13, hallazgo 30): la relectura de fondo de Ajustes; no reinicia las manos.
+  const ligero = new URL(request.url).searchParams.get('ligero') === '1'
+  return alDaemon(ligero ? '/manos/permisos?ligero=1' : '/manos/permisos', { plazoMs: 25_000 })
 }
 
 export async function POST(request: Request) {

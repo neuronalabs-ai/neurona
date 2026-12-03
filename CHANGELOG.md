@@ -3,6 +3,24 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.13 · 3 dic 2026 · Tu Chrome no se toca y los permisos se comprueban solos
+
+**Qué trae**
+- **Con tu Chrome abierto, Nuri ya no te pide cerrarlo** ni ninguna extensión: abre una ventana aparte de Chrome con
+  su propio perfil. Tus ventanas, pestañas y sesiones no se tocan. Si la página pide entrar (Google, en la clase 5),
+  entras tú en esa ventana.
+- **Ajustes › Esta computadora se comprueba sola** cada pocos segundos mientras falte un permiso de «Neurona Manos»:
+  ya no hace falta pulsar «Ya los di: comprobar».
+- **Nuri lee los permisos de sus manos sin tocar tus ajustes:** se lo pregunta a «Neurona Manos» y ya no te pide
+  manos sobre Configuración del Sistema.
+- **Clase 5:** antes de ofrecerte «yo pulso los botones», Nuri comprueba que puede hacerlo; y te dice que la
+  contraseña de Google la escribes tú en Google, nunca en el chat.
+- **El campo del chat ya no trae «Crea una tarea:»** en cada chat nuevo (quedaba de una versión anterior y se volvía a
+  poner).
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.12 · 3 dic 2026 · Manos y ojos piden solos sus permisos de macOS
 
 **Qué trae**
