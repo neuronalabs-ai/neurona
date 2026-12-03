@@ -42,6 +42,8 @@ git clone -q --no-local "$REPO" "$T/obra" && cd "$T/obra" || exit 2
 git checkout -q -B main "$FUENTE"
 git branch -q daniel "$(git merge-base "$FUENTE" origin/daniel 2>/dev/null || git merge-base "$FUENTE" origin/main)"
 git remote remove origin
+# Las etiquetas reales (v26.*) y su VERSION vienen en el clon: sin quitarlas, etiquetar.mjs se niega («… no sube»).
+git tag -l 'v*' | xargs git tag -d >/dev/null 2>&1; echo 26.12.0 > VERSION
 node neurona/sello/poner-llaves.mjs "$T/llaves/firmas-permitidas" >/dev/null
 git commit -qam "Llaves de prueba del ensayo"
 publicar() { # <versión> [llave]
