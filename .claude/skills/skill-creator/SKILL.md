@@ -76,8 +76,8 @@ Llena la plantilla con lo del paso 1. Lo que hace buena a una skill:
 - **Un ejemplo de entrada y salida** cuando el formato importa.
 - **Corta.** Menos de 500 renglones. Lo largo (plantillas, listas de precios, guías) va en `references/` y el
   `SKILL.md` dice cuándo abrir cada archivo. Lo que se hace siempre igual con código va en `scripts/`.
-- **Rutas relativas** a la carpeta de Neurona y nada de llaves ni contraseñas en el texto: las llaves viven en el
-  llavero de la app.
+- **Rutas relativas** a la carpeta de Neurona y nada de llaves ni contraseñas en el texto: las llaves viven en un
+  archivo privado de la app (se ponen en Ajustes).
 
 Anatomía completa, campos del encabezado y un ejemplo terminado: `references/anatomia.md`.
 

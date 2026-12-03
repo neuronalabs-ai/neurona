@@ -3,8 +3,8 @@
 Para que Nuri instale y use herramientas (`gog`, Python, git) necesitas una terminal y un instalador de
 programas. Este manual se hace una sola vez y tarda de 10 a 20 minutos.
 
-> **Privacidad:** nada de lo que instales aquí manda tus datos a nadie. Son programas que corren en tu
-> computadora.
+> **Privacidad:** instalar estas herramientas no conecta ninguna de tus cuentas: son programas para tu computadora.
+> Qué sale de tu computadora al usar Neurona lo dice su párrafo de privacidad (Nuri te lo da tal cual).
 
 **Para Nuri:** revisa primero qué ya está instalado (sección «Verificación») y salta lo que ya exista. Si estás en
 la app Neurona, cada comando que instala algo le pide un clic al dueño: explícale qué hace antes de que lo apruebe.

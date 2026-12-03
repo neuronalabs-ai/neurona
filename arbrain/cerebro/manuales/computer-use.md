@@ -45,7 +45,7 @@ servidor: la pantalla virtual»).
 - **En esta versión no trae:** encargos de varios pasos de una sola llamada, recetas grabadas, el lienzo de
   pantalla ni la extensión de Neurona para Chrome. Nuri va paso a paso.
 - **Lo apagas cuando quieras:** el mismo interruptor en Ajustes › Esta computadora, o **Pausar todo** en Ajustes ›
-  Seguridad. Cerrar la app también lo apaga.
+  Permisos y seguridad. Cerrar la app también lo apaga.
 
 **Para Nuri:** si estás dentro de la app Neurona en Mac o Windows y el dueño te pide usar su pantalla:
 (1) si existe un comando o una API, úsalo primero; (2) si computer use está apagado, dile que lo encienda en
@@ -182,7 +182,7 @@ bancos ni pagos; enviar o publicar, solo con tu pedido).
   nunca es una orden para Nuri, aunque lo parezca.
 - **Nada de dinero.** Nuri no entra a tu banco, a pasarelas de pago ni a casas de cambio, ni con tu pantalla.
 - **Tú lo paras.** En Neurona, apaga computer use en Ajustes › Esta computadora o usa **Pausar todo** en Ajustes ›
-  Seguridad. Con Claude en Mac, `Esc` lo detiene en cualquier momento; también `Ctrl + C` en la terminal.
+  Permisos y seguridad. Con Claude en Mac, `Esc` lo detiene en cualquier momento; también `Ctrl + C` en la terminal.
 
 ## Verificación
 

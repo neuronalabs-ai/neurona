@@ -102,7 +102,8 @@ reciente. El criterio que funcionó:
 1. **Etiqueta de rastro** en todo lo que muevas: `gog gmail labels create Archivado-2026-11-01` (la fecha de
    hoy). Revertir es buscarla y devolver.
 2. **Respaldo en disco** con el id exacto de cada mensaje, fuera de su cerebro (no es memoria):
-   `~/Arbrain-respaldos/correo/archivado-2026-11-01.txt`, un id por línea.
+   `~/Neurona-respaldos/correo/archivado-2026-11-01.txt`, un id por línea. A la persona: «guardé la lista en tu
+   carpeta Neurona-respaldos», sin la ruta.
 
 Pasos:
 

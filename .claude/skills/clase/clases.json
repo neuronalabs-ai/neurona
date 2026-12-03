@@ -175,7 +175,7 @@
       "n": 4,
       "titulo": {
         "es": "Manos y ojos",
-        "en": "Hands and eyes"
+        "en": "Computer use"
       },
       "estado": "pronto",
       "opcional": false,
@@ -196,6 +196,7 @@
           "grabación de pantalla"
         ],
         "en": [
+          "computer use",
           "hands",
           "use my computer",
           "open an app",
@@ -211,7 +212,7 @@
         {
           "tipo": "pregunta",
           "es": "En Ajustes, el diagnóstico de manos ¿dice «Accesibilidad OK · Grabación de pantalla OK»?",
-          "en": "In Settings, does the hands check say «Accessibility OK · Screen Recording OK»?"
+          "en": "In Settings, does the computer use check say «Accessibility OK · Screen Recording OK»?"
         },
         {
           "tipo": "prueba",
@@ -320,7 +321,7 @@
         {
           "tipo": "pregunta",
           "es": "Si ya tenías manos: ¿siguen en OK sin que hayas abierto Ajustes del Sistema?",
-          "en": "If you already had hands: are they still OK without opening System Settings?"
+          "en": "If you already had computer use on: is it still OK without opening System Settings?"
         }
       ]
     },
