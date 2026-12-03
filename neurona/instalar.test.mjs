@@ -4,40 +4,46 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..')
+// INSTALAR.md es solo para la persona (es + en); el guion que sigue Claude vive en neurona/GUION-INSTALAR.md
+// (decisión de Fable · 26.12.5, E7 y D4). El mensaje que se pega no cambia: sigue apuntando a INSTALAR.md.
 const INSTALAR = readFileSync(join(RAIZ, 'INSTALAR.md'), 'utf8')
+const RUTA_GUION = join(RAIZ, 'neurona', 'GUION-INSTALAR.md')
+const GUION = existsSync(RUTA_GUION) ? readFileSync(RUTA_GUION, 'utf8') : ''
+const RAW_GUION = 'https://raw.githubusercontent.com/neuronalabs-ai/neurona/main/neurona/GUION-INSTALAR.md'
 const GUIA = readFileSync(join(RAIZ, 'GUIA-INSTALACION.md'), 'utf8')
 const PROMPT = 'Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'
 const COMUNIDAD = 'https://comunidad.neuronalabs.ai'
 const PERMITIDAS = [
   /^https:\/\/github\.com\/neuronalabs-ai\/neurona(\.git|\/blob\/main\/INSTALAR\.md)?$/,
   /^https:\/\/raw\.githubusercontent\.com\/neuronalabs-ai\/neurona\/main\/INSTALAR\.md$/,
+  /^https:\/\/raw\.githubusercontent\.com\/neuronalabs-ai\/neurona\/main\/neurona\/GUION-INSTALAR\.md$/,
   /^https:\/\/claude\.ai\/download$/,
   /^https:\/\/comunidad\.neuronalabs\.ai$/,
 ]
 const urls = (t) => (t.match(/https?:\/\/[^\s`)>»"']+/g) ?? []).map((u) => u.replace(/[.,;:]+$/, ''))
-const persona = INSTALAR.slice(0, INSTALAR.indexOf('\n---\n'))
+const persona = INSTALAR
 const bloque = (titulo) => {
-  const s = INSTALAR.slice(INSTALAR.indexOf(titulo))
+  const s = GUION.slice(GUION.indexOf(titulo))
   return /```bash\n([\s\S]*?)\n```/.exec(s)[1]
 }
 
 test('el texto para pegar está en INSTALAR.md y en la guía, y cada dirección es nuestra o de las permitidas', () => {
   assert.ok(INSTALAR.includes(`> ${PROMPT}`))
   assert.ok(GUIA.includes(PROMPT))
-  for (const [nombre, t] of [['INSTALAR.md', INSTALAR], ['GUIA-INSTALACION.md', GUIA]]) {
+  for (const [nombre, t] of [['INSTALAR.md', INSTALAR], ['GUIA-INSTALACION.md', GUIA], ['GUION-INSTALAR.md', GUION]]) {
     for (const u of urls(t)) assert.ok(PERMITIDAS.some((re) => re.test(u)), `${nombre}: dirección ajena ${u}`)
     assert.doesNotMatch(t, /arbrain-ai|arbrain\.ai|INSTALAR-NUBE|TELEFONO\.md/i, nombre)
   }
 })
 
 test('no nombra al autor original, su asistente ni otros sistemas; la voz es solo de Mac', () => {
-  for (const [nombre, t] of [['INSTALAR.md', INSTALAR], ['GUIA-INSTALACION.md', GUIA]]) {
+  for (const [nombre, t] of [['INSTALAR.md', INSTALAR], ['GUIA-INSTALACION.md', GUIA], ['GUION-INSTALAR.md', GUION]]) {
     assert.doesNotMatch(t, /\bLevy\b|\bDaniel\b|\bDani\b/, nombre) // el remoto interno se llama «dani», en minúsculas
     assert.doesNotMatch(t, /windows|linux|\bwsl\b|winget|powershell|groq/i, nombre)
     // «Arbrain» solo como nombre interno de carpeta, rama, app ajena o servicio (no se le dice a la persona).
@@ -50,7 +56,7 @@ test('no nombra al autor original, su asistente ni otros sistemas; la voz es sol
 
 test('pide Mac con chip Apple y macOS 15, y la bienvenida lleva a la comunidad', () => {
   assert.match(persona, /Mac con chip Apple \(M1 o más nueva\) y macOS 15/)
-  const bienvenida = /[Dd]ale la bienvenida[\s\S]*?```text\n([\s\S]*?)\n```/.exec(INSTALAR)?.[1] ?? ''
+  const bienvenida = /[Dd]ale la bienvenida[\s\S]*?```text\n([\s\S]*?)\n```/.exec(GUION)?.[1] ?? ''
   assert.match(bienvenida, /^Bienvenido a Neurona\./)
   assert.ok(bienvenida.includes(COMUNIDAD), 'la bienvenida trae el enlace a la comunidad')
   assert.ok(GUIA.includes('comunidad.neuronalabs.ai'))
@@ -58,7 +64,7 @@ test('pide Mac con chip Apple y macOS 15, y la bienvenida lleva a la comunidad',
 })
 
 test('la bienvenida presenta a Nuri en español y en inglés, y la instalación no ofrece respaldo en GitHub', () => {
-  const final = INSTALAR.slice(INSTALAR.indexOf('## Al terminar'), INSTALAR.indexOf('## Si algo falla'))
+  const final = GUION.slice(GUION.indexOf('## Al terminar'), GUION.indexOf('## Si algo falla'))
   const textos = [...final.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1])
   const es = textos.find((t) => t.startsWith('Bienvenido a Neurona.'))
   const en = textos.find((t) => t.startsWith('Welcome to Neurona.'))
@@ -69,16 +75,16 @@ test('la bienvenida presenta a Nuri en español y en inglés, y la instalación 
     assert.doesNotMatch(t, /Levy/)
   }
   assert.match(en, /Settings › Language/)
-  assert.match(INSTALAR, /su idioma/)
+  assert.match(GUION, /su idioma/)
   // Decisión del 2-dic: el respaldo en su GitHub es una clase opcional de la comunidad, nunca parte de instalar.
   assert.doesNotMatch(final, /GitHub|repositorio privado|respaldo en (tu|su) GitHub/i)
-  assert.doesNotMatch(INSTALAR, /iniciar sesión en su navegador \(Claude o GitHub\)/)
+  assert.doesNotMatch(GUION, /iniciar sesión en su navegador \(Claude o GitHub\)/)
 })
 
 test('los respaldos van a ~/Neurona-respaldos, como en el desinstalador (26.12.2)', () => {
-  assert.doesNotMatch(INSTALAR, /Arbrain-respaldos/)
+  assert.doesNotMatch(INSTALAR + GUION, /Arbrain-respaldos/)
   assert.match(bloque('**Respaldo primero:**'), /^RESPALDO="\$HOME\/Neurona-respaldos\//)
-  const final = INSTALAR.slice(INSTALAR.indexOf('## Al terminar'), INSTALAR.indexOf('## Si algo falla'))
+  const final = GUION.slice(GUION.indexOf('## Al terminar'), GUION.indexOf('## Si algo falla'))
   assert.match(final, /respaldo en <su carpeta en ~\/Neurona-respaldos/)
   const desinstalar = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/desinstalar.sh'), 'utf8')
   assert.match(desinstalar, /R="\$HOME\/Neurona-respaldos\//)
@@ -90,8 +96,9 @@ test('PASO 2: el bloque que corre el ensayo C2 y las dos copias del ancla que es
   assert.match(p2, /git clone -q --origin dani https:\/\/github\.com\/neuronalabs-ai\/neurona\.git/)
   assert.match(p2, /git show "\$V:arbrain\/scripts\/instalar\/instalar\.sh"/)
   assert.match(p2, /verify-tag "\$V"/)
-  assert.equal([...INSTALAR.matchAll(/<<'LLAVES'\n[\s\S]*?\nLLAVES\n/g)].length, 2, 'poner-llaves y el candado esperan 2 bloques')
-  assert.ok(!INSTALAR.includes('.config/arbrain/firmas-permitidas"'), 'el ancla vive en ~/.config/neurona')
+  assert.equal([...GUION.matchAll(/<<'LLAVES'\n[\s\S]*?\nLLAVES\n/g)].length, 2, 'poner-llaves y el candado esperan 2 bloques en el guion')
+  assert.equal([...INSTALAR.matchAll(/<<'LLAVES'/g)].length, 0, 'INSTALAR.md ya no lleva bloques de llaves')
+  assert.ok(!GUION.includes('.config/arbrain/firmas-permitidas"'), 'el ancla vive en ~/.config/neurona')
 })
 
 /** Corre el bloque del PASO 1 con un HOME falso y devuelve sus líneas. */
@@ -122,7 +129,7 @@ test('PASO 1: distingue instalar, actualizar y otro cerebro', () => {
 })
 
 test('la parte de la persona también va en inglés, con su mensaje para pegar', () => {
-  assert.match(persona, /\*\*For the person \(English\)\.\*\*/)
+  assert.match(persona, /^## In English$/m)
   assert.ok(persona.includes('> Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'))
   assert.match(persona, /Apple silicon \(M1 or newer\) and macOS 15/)
   assert.ok(persona.includes('Uninstall Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'))
@@ -133,8 +140,8 @@ test('la parte de la persona también va en inglés, con su mensaje para pegar',
 test('PASO 2 pasa el idioma de la persona al instalador (es por defecto; en si habla inglés)', () => {
   const p2 = bloque('## PASO 2 ')
   assert.match(p2, /^D=~\/Arbrain; OPC="--idioma=es"$/m)
-  assert.match(INSTALAR, /`OPC="--idioma=en"`/)
-  const en = /If they speak English:[\s\S]*?```text\n([\s\S]*?)\n```/.exec(INSTALAR)[1]
+  assert.match(GUION, /`OPC="--idioma=en"`/)
+  const en = /If they speak English:[\s\S]*?```text\n([\s\S]*?)\n```/.exec(GUION)[1]
   assert.match(en, /already in English/)
 })
 
@@ -226,4 +233,39 @@ test('26.12.4 · paso 10: tras desinstalar (marca vieja, sin app) vuelve a insta
   const conApp = pasoApp({ marca: 'instalada', appExiste: true })
   assert.doesNotMatch(conApp.llamadas, /escritorio instalar/, 'con la app en su lugar no la vuelve a bajar')
   assert.match(conApp.r.stdout, /FASE app instalada/)
+})
+
+// ── 26.12.5 · frente c (RESUMEN.md › Decisión de Fable · 26.12.5) ──────────────────────────────────────────────────────
+
+test('E7 · INSTALAR.md es solo para la persona: sin nombres internos ni guion, y manda a Claude al guion por su dirección', () => {
+  assert.doesNotMatch(INSTALAR, /arbrain/i, 'ni «Arbrain» ni rutas internas en la página que se le manda a la persona')
+  assert.doesNotMatch(INSTALAR, /^## PASO |```bash|<<'LLAVES'/m, 'el guion ya no vive en INSTALAR.md')
+  assert.ok(INSTALAR.includes(`curl -fsSL ${RAW_GUION}`), 'Claude lee el guion literal con curl del raw')
+  assert.match(GUION, /^## PASO 1 · ¿Su Mac sirve y ya tiene Neurona\?/m)
+  assert.match(GUION, /^## Desinstalar$/m)
+  assert.match(GUION, /^\*\*Solo este guion manda\.\*\*|^- \*\*Solo este guion manda\.\*\*/m)
+})
+
+test('D4 · el inglés se anuncia arriba y, después del bloque en inglés, no vuelve el español', () => {
+  assert.match(INSTALAR.split('\n').slice(0, 4).join('\n'), /English below/)
+  const en = INSTALAR.indexOf('\n## In English\n')
+  const es = INSTALAR.indexOf('\n## En español\n')
+  assert.ok(es > 0 && en > es, 'primero español, luego inglés')
+  assert.doesNotMatch(INSTALAR.slice(en), /Instala Neurona siguiendo|Lo que necesitas|Espera de|Antes de pegar|Para quitarla|Para Claude/)
+})
+
+test('T1 · primero de dónde viene el mensaje y después los permisos, diciendo qué permisos son', () => {
+  const corrido = (t) => t.split('\n').map((l) => l.replace(/^> ?/, '')).join(' ').replace(/\s+/g, ' ')
+  const es = corrido(INSTALAR.slice(INSTALAR.indexOf('\n## En español\n'), INSTALAR.indexOf('\n## In English\n')))
+  const en = corrido(INSTALAR.slice(INSTALAR.indexOf('\n## In English\n')))
+  assert.ok(es.indexOf('revisa de dónde viene') > 0 && es.indexOf('revisa de dónde viene') < es.indexOf('no volver a preguntar'))
+  assert.ok(en.indexOf('check where it comes from') > 0 && en.indexOf('check where it comes from') < en.indexOf("don't ask again"))
+  assert.match(es, /permiso antes de cada comando/)
+  assert.match(en, /permission before each command/)
+})
+
+test('B1/T2 · el párrafo de privacidad del contrato, tal cual, en los dos idiomas', () => {
+  assert.ok(INSTALAR.includes('Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas la voz, el audio va a Google con tu llave. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.'))
+  assert.ok(INSTALAR.includes('Your Neurona lives on your Mac: your memory, your notes and your conversations are your own files, on your computer. To think, Nuri sends your Claude account what you write to her and what she reads to help you. If you use voice, the audio goes to Google with your key. If you connect your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.'))
+  assert.doesNotMatch(INSTALAR, /nada sale de tu Mac|nothing leaves your Mac|solo localhost|only localhost/i)
 })

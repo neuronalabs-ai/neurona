@@ -3,7 +3,7 @@
  * Las llaves que firman las versiones de Neurona viven en CUATRO lugares que deben decir lo mismo:
  *   .github/firmas-permitidas                          (el archivo que rota el ancla de cada persona)
  *   .claude/skills/actualizar-arbrain/verificar.py     (HUELLAS_DE_FABRICA: crea el ancla de quien no la tiene)
- *   INSTALAR.md                                        (los bloques <<'LLAVES' que crean el ancla al instalar)
+ *   neurona/GUION-INSTALAR.md                          (los bloques <<'LLAVES' que crean el ancla al instalar; INSTALAR.md es solo de la persona)
  *   .github/SECURITY.md                                (la tabla de huellas que se publica, entre <!-- huellas --> y su cierre)
  *
  *   node neurona/sello/poner-llaves.mjs <firmas-permitidas>   escribe las tres a partir de ese archivo
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url'
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const FIRMAS = '.github/firmas-permitidas'
 const VERIFICAR = '.claude/skills/actualizar-arbrain/verificar.py'
-const INSTALAR = 'INSTALAR.md'
+const INSTALAR = 'neurona/GUION-INSTALAR.md'
 const SEGURIDAD = '.github/SECURITY.md'
 /** Las del autor original (publicación y reserva, públicas en su repo): nunca valen aquí. */
 export const HUELLAS_AJENAS = new Set([

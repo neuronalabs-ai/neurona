@@ -42,7 +42,9 @@ test('los prompts del primer arranque están, letra por letra, en INSTALAR.md e 
 })
 
 test('INSTALAR.md (Neurona): solo en su Mac, sin preguntar dónde vive ni mandar al servidor', () => {
-  const i = guia('INSTALAR')
+  // 26.12.5: el guion que sigue Claude vive aparte, en neurona/GUION-INSTALAR.md (INSTALAR.md es solo de la persona).
+  const guion = new URL('../../../neurona/GUION-INSTALAR.md', import.meta.url)
+  const i = guia('INSTALAR') + (existsSync(guion) ? readFileSync(guion, 'utf8') : '')
   assert.doesNotMatch(i, /¿Dónde vive su|MODO=solo|MODO=espejo|INSTALAR-NUBE/)
   assert.match(i, /## PASO 1 · ¿Su Mac sirve y ya tiene Neurona\?/)
 })
