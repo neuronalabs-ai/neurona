@@ -1,7 +1,7 @@
 /**
  * Qué viaja por el espejo y qué nunca (DISENO cerebro-24-7 §2.1). Puro: solo rutas relativas a la raíz del cerebro.
  *
- *   Viaja      la capa del alumno de CAPAS.json (memoria, plan, now.md, diario, daily, knowledge, mi-negocio, mi-marca…), sus
+ *   Viaja      la capa del alumno de CAPAS.json (memoria, plan, now.md, diario, knowledge, mi-negocio, mi-marca…; no .claude/daily), sus
  *              skills propias y las carpetas del cerebro (meta, sentidos, memoria, manos, dolor) más los archivos del
  *              espejo (lider.json, maquinas/, latidos/, enviados/, espejo.json).
  *   Nunca      llaves, .env, OAuth, sesiones, bases de datos, store/, identidad de la máquina (.host-slug,
@@ -50,6 +50,8 @@ export const SOLO_LIDER = ['.claude/now.md', '.claude/reportes/', '.claude/brief
  * desde ahí viaja como cualquier archivo del líder. Fuera del espejo sigue ignorado.
  */
 export const GENERADOS_QUE_VIAJAN = ['.claude/now.md']
+/** Diario de conversaciones (`.claude/daily/`): lo escribe el gancho de cada turno; vive en cada máquina, nunca en git. */
+export const DIARIO_LOCAL = '.claude/daily/'
 
 /** Nunca viajan, estén donde estén (aunque caigan dentro de una carpeta que sí viaja). */
 export const NUNCA = [
@@ -98,6 +100,8 @@ export function cargarCapas(cerebro) {
 export function viaja(ruta, capas) {
   if (!ruta || ruta.startsWith('/') || ruta.split('/').includes('..')) return false
   if (porQueNunca(ruta)) return false
+  // C1 (26.12.5): el diario de conversaciones es capa del alumno pero no entra en git: se queda en cada máquina.
+  if (prefijo(ruta, DIARIO_LOCAL)) return false
   if (capas.alumno.some((p) => prefijo(ruta, p))) return true
   if (CEREBRO.some((p) => prefijo(ruta, p))) return true
   const m = /^\.claude\/skills\/([^/]+)\//.exec(ruta)

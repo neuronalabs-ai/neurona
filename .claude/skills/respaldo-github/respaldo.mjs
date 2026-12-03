@@ -179,7 +179,9 @@ function respaldar(env = process.env) {
   // 1. Lo de antes (ya guardado en su rama): si trae una llave, no se sube; reescribir historia no lo hacemos solos.
   const antes = revisarAgregado(r)
   if (antes.historia.length) return { ESTADO: 'DETENIDO', MOTIVO: 'llave-en-la-historia', TIPOS: [...new Set(antes.historia)].join(',') }
-  // 2. Lo nuevo: se prepara, se revisa y, si trae algo, se deja como estaba (sin guardar nada).
+  // 2. Lo nuevo: se prepara, se revisa y, si trae algo, se deja como estaba (sin guardar nada). El diario de
+  // conversaciones (.claude/daily/) nunca viaja (C1, 26.12.5): si una copia vieja lo tenía en git, sale del índice aquí.
+  git(r, 'rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', '.claude/daily')
   git(r, 'add', '-A')
   const ahora = revisarAgregado(r)
   if (ahora.preparado.length) {

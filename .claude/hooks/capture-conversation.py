@@ -51,13 +51,22 @@ def atomic(path,text):
 def text_content(content):
  if isinstance(content,str):return content
  return '\n'.join(b.get('text','') for b in content if isinstance(b,dict) and str(b.get('type','')).lower() in ['text','input_text','output_text']) if isinstance(content,list) else ''
+# C1 (26.12.5): las llaves que pide la app (Anthropic, OpenRouter, Google/Gemini, Groq) y las que la gente pega a menudo
+# (GitHub, Slack, AWS, Stripe, Telegram, xAI, Hugging Face, npm, Resend, Supabase). Mismo criterio que el revisor de
+# llaves (.claude/skills/diagnostico/revisor.mjs) y que la Cabina (arbrain/server/src/cabina/directo-reglas.ts).
+LLAVES=re.compile(r'(?<![A-Za-z0-9_-])(?:sk-ant-[A-Za-z0-9_-]{10,}|sk-(?:proj-|or-v1-|or-|svcacct-)?[A-Za-z0-9_-]{20,}'
+ r'|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}'
+ r'|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}'
+ r'|[sr]k_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{16,}|gsk_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,}'
+ r'|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{30,}|tskey-[A-Za-z0-9-]{16,}|sbp_[A-Za-z0-9]{20,}|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}'
+ r'|\d{8,10}:AA[A-Za-z0-9_-]{30,})')
 def clean(text):
  for tag in ['codex_internal_context','recommended_plugins','environment_context']:
   text=re.sub(r'<'+tag+r'\b[^>]*>.*?</'+tag+r'>','',text,flags=re.S)
  if text.lstrip().startswith('# AGENTS.md instructions for '):return ''
  # Credentials are not knowledge; never transport obvious private keys/tokens.
  text=re.sub(r'-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----','[PRIVATE KEY REDACTED]',text,flags=re.S)
- text=re.sub(r'\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b','[TOKEN REDACTED]',text)
+ text=LLAVES.sub('[TOKEN REDACTED]',text)
  return text.strip()
 def record(entry,runtime):
  if runtime=='codex':
@@ -88,6 +97,8 @@ def capture(transcript,session,runtime,root=ROOT):
  path=base/f'{host}.{runtime}.{sid}.json'
  with candado(base/f'{host}.{runtime}.{sid}.lock'):
   state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'session':session,'runtime':runtime,'host':host,'offset':0,'messages':[]}
+  # C1: lo guardado antes de este saneado se vuelve a sanear (registro y diario se reescriben sin la llave).
+  for m in state['messages']:m['text']=LLAVES.sub('[TOKEN REDACTED]',m['text'])
   st=transcript.stat()
   if state.get('inode')!=st.st_ino or st.st_size<state['offset']:state['offset']=0
   known={m['id'] for m in state['messages']};added=0

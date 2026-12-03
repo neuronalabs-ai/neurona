@@ -18,7 +18,7 @@ target/
 arbrain/src-tauri/resources/
 arbrain/src-tauri/binaries/
 
-# Llaves y entorno: NUNCA en git (las llaves viven en el llavero del sistema)
+# Llaves y entorno: NUNCA en git (las llaves de la app viven fuera de esta carpeta, en su carpeta de datos: llaves.json, 0600)
 .env
 .env.*
 !.env.example
@@ -33,6 +33,10 @@ arbrain/src-tauri/binaries/
 
 # Generados por Arbrain: se rehacen solos cada pocos minutos (versionarlos ensucia git y choca en el espejo)
 .claude/now.md
+
+# Diario de conversaciones (26.12.5): lo escribe solo cada turno con lo que dijiste en el chat. Vive en tu computadora;
+# no entra en git ni en tu respaldo (al actualizar, si ya estaba versionado, sale del índice y se queda en su lugar).
+.claude/daily/
 
 # Caché de Python: la crean solos los ganchos de Claude Code al correr (no es tuya ni del autor)
 __pycache__/
