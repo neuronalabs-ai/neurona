@@ -75,6 +75,15 @@ test('la bienvenida presenta a Nuri en español y en inglés, y la instalación 
   assert.doesNotMatch(INSTALAR, /iniciar sesión en su navegador \(Claude o GitHub\)/)
 })
 
+test('los respaldos van a ~/Neurona-respaldos, como en el desinstalador (26.12.2)', () => {
+  assert.doesNotMatch(INSTALAR, /Arbrain-respaldos/)
+  assert.match(bloque('**Respaldo primero:**'), /^RESPALDO="\$HOME\/Neurona-respaldos\//)
+  const final = INSTALAR.slice(INSTALAR.indexOf('## Al terminar'), INSTALAR.indexOf('## Si algo falla'))
+  assert.match(final, /respaldo en <su carpeta en ~\/Neurona-respaldos/)
+  const desinstalar = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/desinstalar.sh'), 'utf8')
+  assert.match(desinstalar, /R="\$HOME\/Neurona-respaldos\//)
+})
+
 test('PASO 2: el bloque que corre el ensayo C2 y las dos copias del ancla que escribe poner-llaves', () => {
   const p2 = bloque('## PASO 2 ')
   assert.ok(p2.includes('bash "$S" "$D" $OPC'), 'el ensayo sustituye esta línea literal')

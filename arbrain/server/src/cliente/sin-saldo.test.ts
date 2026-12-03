@@ -49,3 +49,31 @@ describe('idioma: la web reconoce los avisos de llave en español y en inglés (
     expect(esLlaveRechazada({ error: true, diagnostic: mensajeFalloDeCuenta('llave_invalida', 'openrouter', 'API Error: 401') })).toBe(true)
   })
 })
+
+describe('Neurona 26.12.2: los avisos de la cuenta hablan de Nuri y de Neurona', () => {
+  const cat: Record<string, string> = JSON.parse(readFileSync(fileURLToPath(new URL('../i18n/en.json', import.meta.url)), 'utf8'))
+  const en = (es: string, vars?: Record<string, string | number>) => tr(cat[es] ?? es, vars)
+  const avisos = (t?: typeof en) => [
+    MENSAJE_FALTA_LLAVE,
+    ...(['llave_invalida', 'sin_saldo'] as const).flatMap(tipo => ['anthropic', 'openrouter', 'suscripcion'].map(p =>
+      mensajeFalloDeCuenta(tipo, p, 'API Error: 402', { openrouterGuardada: true, ...(t ? { tr: t } : {}) }))),
+  ]
+  it('ni en español ni en inglés dicen Levy o Arbrain', () => {
+    for (const t of [...avisos(), ...avisos(en), en(MENSAJE_FALTA_LLAVE)]) {
+      expect(t).not.toMatch(/\bLevy\b|\bArbrain\b/)
+      expect(t).toMatch(/\bNuri\b/)
+    }
+  })
+  it('la web sigue reconociendo el aviso: falta de llave y llave rechazada, en los dos idiomas', () => {
+    expect(esFaltaLlave({ error: true, diagnostic: MENSAJE_FALTA_LLAVE })).toBe(true)
+    expect(esFaltaLlave({ error: true, diagnostic: en(MENSAJE_FALTA_LLAVE) })).toBe(true)
+    expect(esLlaveRechazada({ error: true, diagnostic: mensajeFalloDeCuenta('llave_invalida', 'anthropic', 'API Error: 401') })).toBe(true)
+    expect(esLlaveRechazada({ error: true, diagnostic: mensajeFalloDeCuenta('llave_invalida', 'anthropic', 'API Error: 401', { tr: en }) })).toBe(true)
+    expect(esSinSaldo(mensajeFalloDeCuenta('sin_saldo', 'openrouter', 'API Error: 402'))).toBe(true)
+  })
+  it('y reconoce los avisos de antes de 26.12.2 que siguen en el historial', () => {
+    expect(esFaltaLlave({ error: true, diagnostic: 'Levy todavía no está conectado a un modelo. Abre Ajustes › Llaves.' })).toBe(true)
+    expect(esFaltaLlave({ error: true, diagnostic: "Levy isn't connected to a model yet. Open Settings › Keys." })).toBe(true)
+    expect(esFaltaLlave({ error: false, diagnostic: MENSAJE_FALTA_LLAVE })).toBe(false)
+  })
+})

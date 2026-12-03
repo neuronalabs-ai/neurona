@@ -312,7 +312,7 @@ async function recorridoSesion(base, cookie) {
 
   const sel = await fetch(`${base}/api/chat/selection?account=default`, { headers: { cookie } })
   const j = await sel.json().catch(() => ({}))
-  if (sel.status !== 409 || j.code !== 'falta_llave' || !/^Levy todavía no está conectado a un modelo\./.test(j.error ?? '')) return `sin llave, la selección respondió ${sel.status} ${JSON.stringify(j).slice(0, 240)} (se esperaba 409 falta_llave)`
+  if (sel.status !== 409 || j.code !== 'falta_llave' || !/^Nuri todavía no está conectado a un modelo\./.test(j.error ?? '')) return `sin llave, la selección respondió ${sel.status} ${JSON.stringify(j).slice(0, 240)} (se esperaba 409 falta_llave)`
   const turno = await fetch(`${base}/api/chat/stream`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json', Origin: base }, body: JSON.stringify({ message: '¿Quién eres?' }) })
   const cuerpo = await turno.text()
   if (!/falta_llave/.test(cuerpo) || /No se pudo confirmar el modelo/.test(cuerpo)) return `sin llave, «¿Quién eres?» respondió ${turno.status}: ${cuerpo.slice(0, 240)}`

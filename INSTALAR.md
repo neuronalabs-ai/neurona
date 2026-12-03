@@ -228,7 +228,7 @@ o «no traigas nada»), sigue en «Al terminar» sin respaldar ni traer nada.
 **Respaldo primero:**
 
 ```bash
-RESPALDO="$HOME/Arbrain-respaldos/$(date +%Y-%m-%d-%H%M)"; mkdir -p "$RESPALDO"
+RESPALDO="$HOME/Neurona-respaldos/$(date +%Y-%m-%d-%H%M)-traido"; mkdir -p "$RESPALDO"
 ```
 
 - Cada carpeta de trabajo: `tar -czf "$RESPALDO/<nombre>.tgz" -C "<ruta>" CLAUDE.md .claude`.
@@ -274,7 +274,7 @@ Dale este resumen (la versión y lo demás salen de la línea `INSTALAR_OK`):
 ```text
 Neurona instalada · versión <VERSION>
 Abre: la app Neurona (o tu navegador, si la app no se instaló); arranca sola al prender tu Mac
-Traje de antes: <copia / unificado / nada> · respaldo en <ruta o «no hizo falta»>
+Traje de antes: <copia / unificado / nada> · respaldo en <su carpeta en ~/Neurona-respaldos o «no hizo falta»>
 Tu Neurona piensa con: <tu cuenta de Claude / OpenRouter / pendiente>
 Para actualizar: pega el mismo mensaje de instalación
 ```

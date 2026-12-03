@@ -53,16 +53,18 @@ const sinTraducir: Traductor = (texto, vars) => !vars ? texto
 const trMarca = <T extends string>(texto: T): T => texto
 
 /** Inicio fijo del aviso de «falta conectar un modelo» (cliente/llaves.ts › MENSAJE_FALTA_LLAVE): la web lo reconoce. */
-export const INICIO_FALTA_LLAVE = trMarca('Levy todavía no está conectado a un modelo.')
+export const INICIO_FALTA_LLAVE = trMarca('Nuri todavía no está conectado a un modelo.')
 /**
  * El mismo inicio con English en Ajustes. Debe ser EXACTO el inicio de la traducción de `MENSAJE_FALTA_LLAVE` en el
  * catálogo (server/src/i18n/en.json; lo verifica sin-saldo.test.ts): la web reconoce el aviso en los dos idiomas.
  */
-export const INICIO_FALTA_LLAVE_EN = "Levy isn't connected to a model yet."
+export const INICIO_FALTA_LLAVE_EN = "Nuri isn't connected to a model yet."
+/** El inicio de antes de 26.12.2 («Levy …»): los avisos ya guardados en el historial se siguen reconociendo. */
+const INICIOS_FALTA_LLAVE_ANTES = ['Levy todavía no está conectado a un modelo.', "Levy isn't connected to a model yet."]
 
 /** ¿El turno no salió porque no hay llave ni sesión? Solo mira el aviso del daemon (diagnóstico de un error). */
 export function esFaltaLlave(msg: { error?: boolean; diagnostic?: string }): boolean {
-  return !!msg.error && typeof msg.diagnostic === 'string' && (msg.diagnostic.startsWith(INICIO_FALTA_LLAVE) || msg.diagnostic.startsWith(INICIO_FALTA_LLAVE_EN))
+  return !!msg.error && typeof msg.diagnostic === 'string' && [INICIO_FALTA_LLAVE, INICIO_FALTA_LLAVE_EN, ...INICIOS_FALTA_LLAVE_ANTES].some(i => msg.diagnostic!.startsWith(i))
 }
 
 /** Inicio fijo del aviso de llave rechazada: la web lo reconoce por aquí (no por el detalle del proveedor). */
@@ -81,18 +83,18 @@ export function mensajeFalloDeCuenta(tipo: FalloDeCuenta, proveedor: string | nu
   // 7 nov 2026 (duda de un fundador): con las dos llaves guardadas el chat usa SIEMPRE la de Anthropic
   // (cliente/proveedor.ts) y la de OpenRouter se queda sin usar. Si la de Anthropic falla, se dice cómo pasar a la otra.
   const otra = proveedor === 'anthropic' && op.openrouterGuardada
-    ? ` ${tr('Tu llave de OpenRouter también está guardada, pero mientras exista la de Anthropic Levy usa esa. Para hablar con OpenRouter, quita la de Anthropic en Ajustes › Llaves (Arbrain se reinicia solo).')}`
+    ? ` ${tr('Tu llave de OpenRouter también está guardada, pero mientras exista la de Anthropic Nuri usa esa. Para hablar con OpenRouter, quita la de Anthropic en Ajustes › Llaves (Neurona se reinicia sola).')}`
     : ''
   const cola = `${otra}${d ? `\n\n${tr('Detalle técnico: {detalle}', { detalle: d })}` : ''}`
   // Motor «Mi Claude Code» (cliente/suscripcion.ts): no hay llave que recargar ni pegar; la sesión es la de su terminal.
   if (proveedor === 'suscripcion') {
-    if (tipo === 'sin_saldo') return `${tr('Tu plan de Claude no dejó responder a Levy (límite de uso o plan inactivo). Espera a que se reinicie tu límite o revisa tu plan en claude.ai; también puedes conectar una llave en Ajustes › Llaves.')}${cola}`
-    return `${tr('Tu Claude Code no tiene la sesión iniciada (o venció), por eso Levy no pudo responder. Abre Ajustes › Llaves, pulsa «Iniciar sesión con Claude», entra con tu cuenta en el navegador y pulsa «Reintentar».')}${cola}`
+    if (tipo === 'sin_saldo') return `${tr('Tu plan de Claude no dejó responder a Nuri (límite de uso o plan inactivo). Espera a que se reinicie tu límite o revisa tu plan en claude.ai; también puedes conectar una llave en Ajustes › Llaves.')}${cola}`
+    return `${tr('Tu Claude Code no tiene la sesión iniciada (o venció), por eso Nuri no pudo responder. Abre Ajustes › Llaves, pulsa «Iniciar sesión con Claude», entra con tu cuenta en el navegador y pulsa «Reintentar».')}${cola}`
   }
   if (tipo === 'sin_saldo') {
-    return `${tr('Tu cuenta de {proveedor} se quedó sin crédito, por eso Levy no pudo responder. Recarga crédito en {proveedor} y pulsa «Reintentar»; tu mensaje sigue aquí.', { proveedor: donde })}${cola}`
+    return `${tr('Tu cuenta de {proveedor} se quedó sin crédito, por eso Nuri no pudo responder. Recarga crédito en {proveedor} y pulsa «Reintentar»; tu mensaje sigue aquí.', { proveedor: donde })}${cola}`
   }
-  return `${tr(INICIO_LLAVE_RECHAZADA)} ${tr('{proveedor} la rechazó (no es válida, venció o se revocó), por eso Levy no pudo responder. Abre Ajustes › Llaves y vuelve a «Conectar con OpenRouter» o pega una llave nueva; después pulsa «Reintentar».', { proveedor: donde })}${cola}`
+  return `${tr(INICIO_LLAVE_RECHAZADA)} ${tr('{proveedor} la rechazó (no es válida, venció o se revocó), por eso Nuri no pudo responder. Abre Ajustes › Llaves y vuelve a «Conectar con OpenRouter» o pega una llave nueva; después pulsa «Reintentar».', { proveedor: donde })}${cola}`
 }
 
 /** ¿El turno del chat falló porque la llave fue rechazada? Solo mira el aviso del daemon (diagnóstico de un error). */
