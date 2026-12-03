@@ -10,8 +10,8 @@ metadata:
 
 Neurona es tu cerebro artificial: memoria, un agente (Nuri), herramientas y una app que los muestra.
 Todo corre en tu máquina. La app de escritorio lanza su propio daemon (el servidor del agente) y su
-web local, ambos en `127.0.0.1` con puertos elegidos al arrancar. Tus llaves viven en el llavero del
-sistema. La UI es espejo: tú pides el resultado y Nuri opera por conversación.
+web local, ambos en `127.0.0.1` con puertos elegidos al arrancar. Tus llaves viven en un archivo
+privado de la app, en esta computadora (no en el llavero). La UI es espejo: tú pides el resultado y Nuri opera por conversación.
 
 Sus cuatro salas son preguntas, no pantallas: Neuronas (qué sabe), Acciones (qué hizo),
 Plasticidad (qué patrón ve en ti) y Metabolismo (qué funciona y qué conviene podar).

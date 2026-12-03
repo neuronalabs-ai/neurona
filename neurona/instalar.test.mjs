@@ -269,3 +269,26 @@ test('B1/T2 · el párrafo de privacidad del contrato, tal cual, en los dos idio
   assert.ok(INSTALAR.includes('Your Neurona lives on your Mac: your memory, your notes and your conversations are your own files, on your computer. To think, Nuri sends your Claude account what you write to her and what she reads to help you. If you use voice, the audio goes to Google with your key. If you connect your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.'))
   assert.doesNotMatch(INSTALAR, /nada sale de tu Mac|nothing leaves your Mac|solo localhost|only localhost/i)
 })
+
+// ── 26.12.6 · N2 (RONDA-2.md): lo que el instalador le dice a la persona, en su idioma y sin «Arbrain» ────────────────
+
+test('N2 · las líneas para la persona salen en su idioma y con la marca Neurona', () => {
+  const sh = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/instalar.sh'), 'utf8')
+  for (const l of sh.split('\n').filter((l) => !l.trimStart().startsWith('#'))) {
+    assert.doesNotMatch(l, /\b(di|dl)\b[^#]*Arbrain|INSTALAR_(SIGUE|FALTA)[^#]*Arbrain|~\/Arbrain/, l)
+  }
+  // Los ayudantes y el cierre (paso 11), con un HOME y una copia falsos y un cambio sin guardar.
+  const ayudantes = sh.slice(sh.indexOf('di() {'), sh.indexOf('quedan() {'))
+  const cierre = sh.slice(sh.indexOf('# ── 11. '))
+  const d = mkdtempSync(join(tmpdir(), 'neurona-n2-'))
+  spawnSync('git', ['init', '-q'], { cwd: d }); writeFileSync(join(d, 'suelto.txt'), 'x')
+  const correr = (idioma) => spawnSync('bash', ['-c', `fase() { :; }; IDIOMA=${idioma}; V=26.12.6; SES=si; APP=abierta; LLAVE=no\n${ayudantes}\n${cierre}`],
+    { cwd: d, encoding: 'utf8' })
+  const en = correr('en'); const es = correr('es')
+  assert.match(en.stdout, /^· 1 changes were left unsaved in your Neurona folder$/m, en.stdout + en.stderr)
+  assert.match(es.stdout, /^· Quedaron 1 cambios sin guardar en tu carpeta de Neurona$/m, es.stdout + es.stderr)
+  assert.doesNotMatch(en.stdout + es.stdout, /Arbrain/)
+  const req = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/requisitos.sh'), 'utf8')
+  assert.match(req, /tx\(\) \{ if \[ "\$\{NEURONA_IDIOMA:-\}" = en \]/)
+  assert.match(sh, /NEURONA_IDIOMA="\$IDIOMA" bash arbrain\/scripts\/instalar\/requisitos\.sh/)
+})

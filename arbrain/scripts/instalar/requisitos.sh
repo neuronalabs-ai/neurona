@@ -24,6 +24,8 @@ set -uo pipefail
 ARB="$HOME/.arbrain"
 mkdir -p "$ARB"
 di() { printf '· %s\n' "$*"; }
+# 26.12.6 (N2): las líneas «·» en el idioma de la instalación (instalar.sh pasa NEURONA_IDIOMA=en|es).
+tx() { if [ "${NEURONA_IDIOMA:-}" = en ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 espera() { printf 'REQUISITOS_ESPERA %s\n' "$*"; exit 3; }
 falta() { printf 'REQUISITOS_FALTA %s\n' "$*"; exit 4; }
 
@@ -68,7 +70,7 @@ node_mayor() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo
 if [ "$(node_mayor)" -lt 22 ]; then
   case "$SO" in mac) NP="darwin-$ARQ"; EXT=tar.gz ;; linux) NP="linux-$ARQ"; EXT=tar.gz ;; win) NP="win-$ARQ"; EXT=zip ;; esac
   BASE="https://nodejs.org/dist/latest-v22.x"
-  di "Instalando Node 22 para tu usuario (de nodejs.org, sin administrador)…"
+  di "$(tx 'Instalando Node 22 para tu usuario (de nodejs.org, sin administrador)…' 'Installing Node 22 for your user (from nodejs.org, no administrator needed)…')"
   LINEA="$(curl -fsSL "$BASE/SHASUMS256.txt" | grep -E "  node-v22\.[0-9]+\.[0-9]+-$NP\.$EXT\$" | head -1)"
   [ -n "$LINEA" ] || falta "no encontré Node 22 para $NP en nodejs.org (¿sin internet?)"
   SHA="${LINEA%% *}"; ARCHIVO="${LINEA##* }"
@@ -100,23 +102,23 @@ di "Node $(node -v)"
 if ! "$PY" -c 'import sys; assert sys.version_info >= (3, 8)' >/dev/null 2>&1; then
   case "$SO" in
     mac)
-      xcode-select -p >/dev/null 2>&1 || { xcode-select --install >/dev/null 2>&1; espera "macOS abrió una ventana para instalar sus herramientas de línea de comandos (traen Python y Git): pulsa «Instalar» y espera a que termine (5 a 15 minutos)"; }
+      xcode-select -p >/dev/null 2>&1 || { xcode-select --install >/dev/null 2>&1; espera "$(tx 'macOS abrió una ventana para instalar sus herramientas de línea de comandos (traen Python y Git): pulsa «Instalar» y espera a que termine (5 a 15 minutos)' 'macOS opened a window to install its command line tools (they bring Python and Git): press «Install» and wait until it finishes (5 to 15 minutes)')"; }
       ;;
     win)
-      di "Instalando Python 3.12 para tu usuario (winget, sin administrador)…"
+      di "$(tx 'Instalando Python 3.12 para tu usuario (winget, sin administrador)…' 'Installing Python 3.12 for your user (winget, no administrator needed)…')"
       winget.exe install --id Python.Python.3.12 -e --silent --scope user --accept-package-agreements --accept-source-agreements --disable-interactivity >/dev/null 2>&1 \
         || falta "winget no pudo instalar Python. Instálalo desde https://www.python.org/downloads/ (marca «Add python.exe to PATH») y vuelve a correr este script"
       ;;
     linux) falta "falta Python 3: corre en una terminal  sudo apt update && sudo apt install -y python3  y vuelve a correr este script" ;;
   esac
   . "$ARB/entorno.sh"
-  "$PY" -c 'import sys; assert sys.version_info >= (3, 8)' >/dev/null 2>&1 || espera "Python se está terminando de instalar; vuelve a correr este script en un minuto"
+  "$PY" -c 'import sys; assert sys.version_info >= (3, 8)' >/dev/null 2>&1 || espera "$(tx 'Python se está terminando de instalar; vuelve a correr este script en un minuto' 'Python is finishing its installation; run this script again in a minute')"
 fi
 di "Python $("$PY" -c 'import platform; print(platform.python_version())')"
 
 # ── Claude Code (programa de terminal) ────────────────────────────────────────────────────────────────────────────────
 if ! command -v claude >/dev/null 2>&1; then
-  di "Instalando Claude Code para la terminal (instalador oficial de claude.ai, sin administrador)…"
+  di "$(tx 'Instalando Claude Code para la terminal (instalador oficial de claude.ai, sin administrador)…' 'Installing Claude Code for the terminal (official installer from claude.ai, no administrator needed)…')"
   if [ "$SO" = win ]; then
     powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex" >/dev/null 2>&1
   else
@@ -128,6 +130,6 @@ fi
 CLAUDE_V="$(claude --version 2>/dev/null | head -1 | cut -d' ' -f1)"
 SESION=no
 claude auth status --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.exit(JSON.parse(s).loggedIn?0:1)}catch{process.exit(1)}})' && SESION=si
-di "Claude Code $CLAUDE_V · sesión: $SESION"
+di "Claude Code $CLAUDE_V · $(tx sesión session): $SESION"
 
 printf 'REQUISITOS_OK node=%s python=%s claude=%s sesion=%s\n' "$(node -v)" "$("$PY" -c 'import platform; print(platform.python_version())')" "$CLAUDE_V" "$SESION"

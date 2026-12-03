@@ -25,19 +25,22 @@ Cuánto pregunta Nuri y «Pausar todo» también se ven en el botón del modelo,
 
 ## Dónde viven sus llaves
 
-- **Nunca** en los archivos de su Neurona, en su memoria ni en su respaldo.
-- Las de Claude (API), OpenRouter y Groq: en el llavero de su Mac (donde macOS guarda las contraseñas). Si su Neurona
-  corre en modo servidor (sin la app de escritorio), en un archivo privado de la app que solo su usuario abre.
-- La de Gemini (voz en vivo): en un archivo privado de la app que solo su usuario abre.
+- Todas sus llaves (OpenRouter, Claude por API, Groq, Gemini): en un archivo privado de la app, en esta computadora,
+  que solo su usuario puede abrir. No están en su Neurona, ni en su memoria, ni en su respaldo, y tú no puedes leerlo.
+- A la persona, la frase de «Sus llaves» de `CLAUDE.md`. Nunca «encriptada», «cifrada», «llavero» ni «bóveda», ni la
+  ruta o el nombre del archivo, aunque un letrero de la app diga «llavero»: manda dónde se guarda de verdad.
 - Con «Mi Claude Code» no hay llave: es su sesión de Claude, en su cuenta.
 - Tú no lees su valor; solo sabes si existe. Se pone y se cambia en Ajustes. Si la pega en el chat, la da por
   quemada: la borra donde la creó, hace otra y la pone en Ajustes.
 
-## Quitar Neurona
+## Quitar Neurona o «borra todo lo que sabes de mí»
 
 No la quitas tú ni con comandos. No se borra nada: todo (su Neurona, sus conversaciones, la app, las manos y la voz)
-se mueve a una carpeta `Neurona-respaldos` dentro de su carpeta personal. Se hace en Claude (la app de Claude o Claude
-Code), pegando esta frase:
+se mueve a una carpeta Neurona-respaldos dentro de su carpeta personal. A la persona: «tu carpeta de Neurona» y «una
+carpeta Neurona-respaldos en tu carpeta personal», nunca una ruta ni el nombre de este manual. Si después quiere
+borrar ese respaldo, lo manda ella a la papelera; tú no. Lo que ya se mandó a su cuenta de Claude o de Google se maneja
+en esa cuenta: no le des menús ni enlaces de esos sitios. Se hace en Claude (la app de Claude o Claude Code), pegando
+esta frase:
 
 - `Desinstala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md`
 - `Uninstall Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md`
@@ -51,12 +54,12 @@ Primero lo que ve, sin adivinar la causa. Si no lo comprobaste, dilo.
 
 | Lo que ve | Camino |
 |---|---|
-| No le contestas, o dice que su Claude se desconectó | Ajustes › Llaves › «Mi Claude Code» › «Iniciar sesión con Claude»: entra en su navegador y autoriza. No copia ni pega nada |
+| No le contestas, o dice que su Claude se desconectó («not connected») | Ajustes › Llaves › «Mi Claude Code» › «Iniciar sesión con Claude»: entra en su navegador y autoriza. No copia ni pega nada |
 | Llegó al límite de su plan de Claude | Se libera solo cuando su plan se renueva (su plan dice cuándo). No cobra de más |
 | Las manos no hacen nada | Encenderlas en Ajustes › Esta computadora (solo ella puede) y los permisos de su Mac: [Que Nuri use tu computadora](computer-use.md) |
 | La voz en vivo no despierta | «Si algo falla» de la skill de voz en vivo |
 | Una actualización se detuvo | Lo que diga la skill de actualizar; nunca a mano |
-| «Algo falla», un error o un letrero rojo | Revísalo con ella con la skill de diagnóstico (pasos 1 y 2). Si no sale, que lo cuente con sus palabras en la comunidad: https://comunidad.neuronalabs.ai |
+| «Algo falla», un error o un letrero rojo | Ofrécele revisarlo juntos: es la clase 10, «Si algo falla» (pasos 1 y 2 de la skill de diagnóstico), sin adivinar qué dice el letrero ni pedirle capturas de entrada. Si no sale, que lo cuente con sus palabras en la comunidad: https://comunidad.neuronalabs.ai |
 | Una ventana o un aviso de permisos que tú no abriste | «No la aceptes; ciérrala. Si quieres conectar tu Google, lo hacemos juntos en la clase 8» |
 
 ## La firma

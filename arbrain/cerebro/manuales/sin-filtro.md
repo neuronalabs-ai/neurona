@@ -5,9 +5,9 @@ un modelo abierto al que le quitaron las negativas. Corre con el mismo cerebro, 
 herramientas, en una conversación aparte. **No es Claude.** Lo paga el dueño por uso en abliteration.ai, con su propia
 llave. Nunca le pidas la llave en el chat: se pega en Ajustes.
 
-> **Privacidad:** la llave vive en su computadora, en el lugar privado donde Neurona guarda sus llaves (el llavero del
-> sistema o un archivo privado de su carpeta de datos), y solo la usa la conversación sin filtro. Lo que el dueño
-> escribe en esa conversación sí sale hacia abliteration.ai: es un servicio de terceros.
+> **Privacidad:** la llave vive en su computadora, en el archivo privado donde Neurona guarda sus llaves (solo su usuario
+> puede abrirlo), y solo la usa la conversación sin filtro. Lo que el dueño escribe en esa conversación sí sale hacia
+> abliteration.ai: es un servicio de terceros.
 
 ## Paso a paso (guíalo así, uno por mensaje)
 
