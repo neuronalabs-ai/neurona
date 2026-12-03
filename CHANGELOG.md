@@ -1,8 +1,49 @@
-# Cambios de Arbrain
+# Cambios de Neurona
 
-Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, abre Claude Code en `~/Arbrain` y dile
-«jala los últimos cambios». Las versiones siguen `MAYOR.MENOR.PARCHE`: un cambio en MENOR trae funciones
-nuevas; uno en PARCHE, arreglos.
+Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
+versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
+
+## v26.12.5 · 2 dic 2026 · Nuri más claro y más cuidadoso
+
+**Qué trae**
+- **Lo que pegas en el chat se queda en tu computadora.** El diario de tus conversaciones ya no se guarda en git ni
+  sube al respaldo, y si pegas una llave (Google, Groq, OpenRouter, Anthropic y otras) queda tapada en el diario.
+- **Cada aprobación es de su conversación.** Si dos conversaciones piden lo mismo, cada una tiene su tarjeta y aprobar
+  una no destraba la otra.
+- **Menos clics.** «Nuri, clase N» abre la clase sin pedir permiso, y «recuerda que…» ya no pide varias aprobaciones
+  seguidas. Un aviso que ya atendiste no vuelve.
+- **Nuri dice lo que es.** Habla de los tres modos reales de Ajustes › Permisos y seguridad, explica con claridad qué
+  sale de tu Mac y a dónde, no da comandos de terminal ni cifras de memoria y te dice cuándo una clase todavía no está
+  lista.
+- **En español, «Manos y ojos»** en vez de «Computer use». Si tu Neurona está en inglés, los errores al actualizar
+  también salen en inglés.
+- **La página para instalar** queda solo para ti, en español y en inglés.
+
+**Qué tienes que hacer tú**
+- Si tenías el modo **Autónomo**, tu Neurona vuelve a «Automático en mi carpeta». El texto de Autónomo cambió: ahora
+  describe tu Mac (antes hablaba de un servidor) y trae su versión en inglés. Para volver a Autónomo, léelo y acéptalo
+  otra vez en Ajustes › Permisos y seguridad.
+
+## v26.12.4 · 2 dic 2026
+
+- Desinstalar y volver a instalar la misma versión vuelve a poner la app; la semilla de tu Neurona queda guardada
+  aunque el motor esté usando git; en inglés, Settings › Live voice y los textos legales ya salen en inglés.
+
+## v26.12.3 · 2 dic 2026
+
+- Seguridad: la web sube a Next.js 16.4.5.
+
+## v26.12.2 · 2 dic 2026
+
+- Los respaldos de la instalación van a `Neurona-respaldos` y los avisos de la cuenta hablan de Nuri y de Neurona.
+
+## v26.12.1 · 2 dic 2026
+
+- Primera versión pública de Neurona.
+
+---
+
+# Antes de Neurona
 
 ## v0.2.30 · 21 nov 2026 · La Radiografía de tu cliente, su mapa vivo, nueve habilidades nuevas y la tienda de Extensiones
 
