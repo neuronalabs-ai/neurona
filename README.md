@@ -13,8 +13,8 @@ Abre Claude Code en tu Mac y pega:
 Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md
 ```
 
-La guía para personas está en [GUIA-INSTALACION.md](GUIA-INSTALACION.md). Para actualizar, pega el mismo mensaje:
-cada versión va firmada y tu Mac la comprueba antes de cambiar nada.
+La guía para personas está en [GUIA-INSTALACION.md](GUIA-INSTALACION.md). Para actualizar, dile a Nuri «Nuri, clase
+6» (o pega el mismo mensaje si Nuri no abre): cada versión va firmada y tu Mac la comprueba antes de cambiar nada.
 
 ## In English
 
@@ -30,8 +30,8 @@ Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/IN
 ```
 
 Claude installs it in English and the Neurona app opens on its own, in English. Step by step for people: the
-"For the person (English)" block at the top of [INSTALAR.md](INSTALAR.md). To update, paste the same message: every
-version is signed and your Mac checks it before changing anything.
+"In English" part of [INSTALAR.md](INSTALAR.md). To update, tell Nuri "Nuri, class 6" (or paste the same message if
+Nuri doesn't open): every version is signed and your Mac checks it before changing anything.
 
 ## De dónde sale
 

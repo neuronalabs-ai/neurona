@@ -5,7 +5,7 @@
 #   bash neurona/ensayo-actualizar.sh [commit]        (por omisión, HEAD de este repo)
 #
 # Qué comprueba (cada punto imprime OK o FALLA; sale con 1 si algo falla):
-#   1. Instalar desde la etiqueta firmada A (el bloque literal del PASO 2 de INSTALAR.md): FIRMA_OK y rama mi-arbrain.
+#   1. Instalar desde la etiqueta firmada A (el bloque literal del PASO 2 de neurona/GUION-INSTALAR.md): FIRMA_OK y rama mi-arbrain.
 #   2. Pasar de A a B con «actualizar.mjs revisar / aplicar»: la memoria y el negocio del dueño quedan intactos y lo
 #      que él no había guardado se guarda solo.
 #   3. Volver atrás con la rama de respaldo: está la versión A con su memoria.
@@ -57,7 +57,7 @@ publicar() { # <versión> [llave]
 publicar 26.12.1 && ok "versión A (v26.12.1) firmada y publicada" || mal "no se pudo publicar A"
 git ls-remote --tags "$T/github/neurona.git" | grep -q 'v0\.' && mal "se subió una etiqueta del autor" || ok "el «GitHub» de prueba no tiene etiquetas del autor"
 
-# ── 1 · Instalar: el bloque literal del PASO 2 de INSTALAR.md de la versión A ──────────────────────────────────────────
+# ── 1 · Instalar: el bloque literal del PASO 2 de neurona/GUION-INSTALAR.md, versión A ───────────────────────────────
 cat > "$T/instalar-ensayo.sh" <<'EOS'
 # Sustituto del instalador para el ensayo: solo sus pasos de git (1 · rama mi-arbrain, 6 · semilla).
 set -e; cd "$1"
@@ -67,11 +67,11 @@ python3 arbrain/cerebro/sembrar.py >/dev/null
 git add -A; git diff --cached --quiet || git commit -qm "Mi capa: semilla de la versión $(cat VERSION)"
 echo "INSTALAR_OK ensayo"
 EOS
-awk '/^## PASO 2 /{p=1} p&&/^```bash$/{b=1;next} b&&/^```$/{exit} b' "$T/obra/INSTALAR.md" \
+awk '/^## PASO 2 /{p=1} p&&/^```bash$/{b=1;next} b&&/^```$/{exit} b' "$T/obra/neurona/GUION-INSTALAR.md" \
   | sed "s#bash \"\$S\" \"\$D\" \$OPC#bash \"$T/instalar-ensayo.sh\" \"\$D\"#" > "$T/paso2.sh"
-grep -q instalar-ensayo "$T/paso2.sh" || mal "no encontré el bloque del PASO 2 en INSTALAR.md"
+grep -q instalar-ensayo "$T/paso2.sh" || mal "no encontré el bloque del PASO 2 en neurona/GUION-INSTALAR.md"
 cd "$HOME" && bash "$T/paso2.sh" >"$T/paso2.log" 2>&1
-grep -q '^FIRMA_OK v26.12.1' "$T/paso2.log" && ok "instalar: FIRMA_OK v26.12.1 con el ancla de INSTALAR.md" || { mal "instalar sin FIRMA_OK"; cat "$T/paso2.log"; }
+grep -q '^FIRMA_OK v26.12.1' "$T/paso2.log" && ok "instalar: FIRMA_OK v26.12.1 con el ancla del guion de instalar" || { mal "instalar sin FIRMA_OK"; cat "$T/paso2.log"; }
 D="$HOME/Arbrain"; cd "$D" || exit 2
 [ "$(git branch --show-current)" = mi-arbrain ] && [ "$(cat VERSION)" = 26.12.1 ] && ok "instalado en mi-arbrain, VERSION 26.12.1" || mal "rama o versión inesperada tras instalar"
 [ "$(git config --get remote.dani.url)" = https://github.com/neuronalabs-ai/neurona.git ] && ok "remoto dani = https://github.com/neuronalabs-ai/neurona.git" || mal "remoto dani inesperado"

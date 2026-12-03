@@ -110,14 +110,14 @@ node neurona/sello/etiquetar.mjs "$V" --llave "$T/llaves/publicacion" --extra "$
   && git push -q "$T/github/neurona.git" main "refs/tags/v$V" && ok "v$V firmada con las cuatro huellas y publicada en el «GitHub» de prueba" \
   || { mal "no se pudo etiquetar"; cat "$T/etiquetar.log"; exit 1; }
 
-# ── Lado cliente: el bloque del PASO 2 de INSTALAR.md (solo sus pasos de git; el resto lo hace esta prueba) ─────────
+# ── Lado cliente: el bloque del PASO 2 de neurona/GUION-INSTALAR.md (solo sus pasos de git; el resto lo hace esta prueba) ─────────
 cat > "$T/instalar-ensayo.sh" <<'EOS'
 set -e; cd "$1"
 git switch -q mi-arbrain 2>/dev/null || git switch -q -c mi-arbrain
 git config --local user.name "Mi cerebro"; git config --local user.email "yo@mi-cerebro.local"
 echo "INSTALAR_OK ensayo"
 EOS
-awk '/^## PASO 2 /{p=1} p&&/^```bash$/{b=1;next} b&&/^```$/{exit} b' "$T/obra/INSTALAR.md" \
+awk '/^## PASO 2 /{p=1} p&&/^```bash$/{b=1;next} b&&/^```$/{exit} b' "$T/obra/neurona/GUION-INSTALAR.md" \
   | sed "s#bash \"\$S\" \"\$D\" \$OPC#bash \"$T/instalar-ensayo.sh\" \"\$D\"#" > "$T/paso2.sh"
 cd "$HOME" && bash "$T/paso2.sh" >"$T/paso2.log" 2>&1
 D="$HOME/Arbrain"
