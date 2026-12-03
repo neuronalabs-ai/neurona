@@ -7,8 +7,8 @@ versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
 **Qué trae**
 - **«Nuri, clase 4» (Manos y ojos) y «Nuri, clase 5» (Dale voz) ya funcionan.** Nuri ya no te dice que llegan pronto:
-  las dos están en la app. En la 5, Nuri te abre Google AI Studio y Ajustes › Esta computadora › Voz en vivo, y tú das
-  tres clics para tu llave de Gemini («Create API key», «Copiar» y «Pegar la llave copiada»).
+  las dos están en la app. En la 5, con Manos y ojos encendidos, Nuri saca tu llave de Gemini y la deja en Ajustes ›
+  Esta computadora › Voz en vivo; si no puede, te abre las dos pantallas y te guía en tres clics.
 - **Las clases 7 (Rutinas con tope) y 9 (Respaldo en tu GitHub) ya se pueden tomar, en beta.**
 - **«Nuri, compruébame la clase N»** revisa si ya la tienes, sin volver a darla desde el principio. En la clase 2, si
   ya le diste tu nombre en la bienvenida, Nuri no te lo vuelve a preguntar.

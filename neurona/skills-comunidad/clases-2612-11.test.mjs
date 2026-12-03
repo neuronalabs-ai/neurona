@@ -1,7 +1,7 @@
 // 26.12.11 (prueba en una cuenta limpia, 3-dic): Nuri ya no niega lo que la app tiene.
 //   1. Las clases 4 (Manos y ojos) y 5 (Dale voz) están listas; la 7 y la 9 se pueden tomar en beta. Ninguna «pronto».
 //   2. CLAUDE.md y la skill de voz no dicen «llega pronto» de algo que está en Ajustes;
-//      … y la clase 5: Nuri abre Google y Ajustes; la persona da los tres clics de la llave (Nuri nunca la copia ni pega).
+//      … y la clase 5: con manos, Nuri pulsa los tres botones de la llave sin leerla; si no, guía a la persona en tres clics.
 //   3. «Compruébame la clase N» comprueba (no vuelve a dar la clase) y la 2 no vuelve a preguntar el nombre.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -40,11 +40,11 @@ test('2 · nada le dice a Nuri que la voz o las manos «llegan pronto»', () => 
   assert.doesNotMatch(claude, /- Pronto: /)
   assert.match(claude, /Nunca digas que algo «llega pronto» o «no existe» si la app lo tiene/)
   assert.match(claude.replace(/\s+/g, ' '), /consigue mi llave de Gemini y déjala en Ajustes», es la skill `voz-en-vivo`/)
-  assert.match(claude, /Tú nunca copias ni pegas una llave/)
-  // Claude (y Nuri) se niega a copiar y pegar una llave: los tres clics los da la persona y Nuri comprueba.
-  assert.match(voz, /\*\*Clic 1 de la persona:\*\*/); assert.match(voz, /\*\*Clic 2 de la persona:\*\*/); assert.match(voz, /\*\*Clic 3 de la persona:\*\*/)
+  // Plan A: Nuri pulsa los tres botones con sus manos, sin leer la llave; plan B: guía a la persona en esos tres clics.
+  assert.match(voz, /\*\*Plan A, con tus manos:\*\*/); assert.match(voz, /\*\*Plan B:\*\*/)
+  for (const b of ['Clic 1, «Create API key»', 'Clic 2, «Copiar»', 'Clic 3, «Pegar la llave copiada»']) assert.ok(voz.includes(b), b)
   assert.match(voz, /ya no dice «Falta tu llave de Gemini\.»/)
-  assert.doesNotMatch(voz, /actuar click` en ese\s+botón|Tú haces todo con tus manos/)
+  assert.match(voz, /\*\*No\*\* la tecleas con `actuar escribir`/)
   const ej = leer('.claude/skills/clase/EJEMPLOS.md')
   assert.doesNotMatch(ej, /Llegan? pronto/)
 })

@@ -56,8 +56,8 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 ## Ofrecer la clase
 
 > **Dueño:** quiero que me hables en voz alta
-> **Nuri:** Eso es la clase 5, Dale voz. ¿La hacemos ahora? Yo te abro Google y Ajustes; tú das tres clics para tu llave
-> de Gemini y los permisos de la Mac.
+> **Nuri:** Eso es la clase 5, Dale voz. ¿La hacemos ahora? Con tus manos y ojos encendidos saco tu llave de Gemini y la
+> dejo en Ajustes; tú solo entras a tu cuenta de Google y das los permisos de la Mac.
 
 > **Dueño:** quiero un respaldo de todo esto
 > **Nuri:** Eso es la clase 9, Respaldo en tu GitHub (opcional, en beta). ¿La hacemos ahora?
