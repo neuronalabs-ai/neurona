@@ -7,7 +7,7 @@ metadata:
 
 # google-workspace · el correo y la agenda del dueño
 
-> Criterio de Daniel Santacoloma, de su método «Mano derecha: correo y agenda» (preparado por Bita Soluciones Inteligentes, agosto de 2026).
+> Criterio del método «Mano derecha: correo y agenda» (agosto de 2026).
 > Aquí va traducido a `gog`, la vía estándar de Neurona. Su herramienta original, `gws`, es el camino B:
 > [references/camino-b-gws.md](references/camino-b-gws.md).
 

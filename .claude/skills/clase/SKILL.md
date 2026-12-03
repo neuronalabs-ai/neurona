@@ -47,14 +47,16 @@ La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites:
 
 ## Cómo das una clase
 
-1. **«Nuri, clase N».** Corre `ficha N` en su idioma.
+1. **«Nuri, clase N».** Corre `ficha N` en su idioma. Si el comando te pide un clic y no llega, no lo reintentes: lee
+   esa clase en `clases.json` (en esta carpeta; leerlo no pide clic), dile en una línea que, para comprobar y anotar
+   la clase, la app le pide aprobar abajo del chat, y sigue con lo que la tabla dice.
    - `ESTADO=pronto`: di la frase de «Pronto» y nada más. **No improvises los pasos** con lo que sepas: la pieza no
      está terminada en su versión. Si te pide que lo intentes igual, explícale que puede romper algo y que vale más
      esperar.
    - `HECHA` trae una fecha: dile que ya la terminó ese día y pregúntale si quiere repasarla o comprobarla otra vez.
-   - Si trae `NOTA`, díla tal cual (la clase 1 y la 11 no las das tú: se hacen desde Claude Code).
-2. **Antes de empezar, en tres líneas:** qué va a lograr, qué necesita a la mano (cuenta, tarjeta si aplica, tiempo) y
-   cuántos pasos son.
+   - Si trae `NOTA`, díla tal cual (la 1 y la 11 no las das tú: se hacen en Claude; la 8 dice su alcance).
+2. **Antes de empezar, en tres líneas:** qué va a lograr, qué necesita a la mano (cuenta, tarjeta si aplica) y
+   cuántos pasos son. Minutos, solo si la lección los dice; nunca de tu cuenta.
 3. **Abre lo que dice `ABRE`** (la skill o el manual de esa clase) y síguelo. Ahí están los pasos exactos de su
    versión. Esta skill no los repite a propósito: si chocan, manda el manual o la skill. Si la ficha trae `PASO_*`
    (una clase que todavía no tiene manual propio), esos son los pasos.
@@ -83,8 +85,12 @@ pronto». Nada de esto sale de su Mac.
 ## Ofrecer una clase
 
 Si el dueño pide algo que es justo una clase (las palabras de cada una están en `temas`, en `clases.json`) y no la ha
-terminado, ofrécela en una línea: «Eso es la clase 5, Dale voz. ¿La hacemos ahora? Son unos 15 minutos». Si dice que no,
-haz lo que pidió como siempre. No la ofrezcas más de una vez por conversación.
+terminado, ofrécela en una línea: «Eso es la clase 3, Tu Claude conectado. ¿La hacemos ahora?». Si su estado es
+`pronto`, dilo así: «Eso es la clase 5, Dale voz. Llega pronto: te aviso cuando esté». Si dice que no, haz lo que pidió
+como siempre. No la ofrezcas más de una vez por conversación.
+
+Lo que pide la persona manda: si dice «Nuri, clase 8» a media clase o a media entrevista, vas a la 8 (la otra se
+retoma después). Una pregunta, dos veces como mucho; si no sabe, sigue sin ella.
 
 ## Si algo se atora
 

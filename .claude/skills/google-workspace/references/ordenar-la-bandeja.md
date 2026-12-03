@@ -1,7 +1,7 @@
 # Ordenar la bandeja por primera vez
 
 Leer completo antes de mover un solo correo. Es lo único de esta skill que toca miles de mensajes de golpe, y da
-vértigo: por eso lleva dos seguros y un número dicho antes de ejecutar. Criterio del método de Daniel Santacoloma
+vértigo: por eso lleva dos seguros y un número dicho antes de ejecutar. Criterio del método
 («Mano derecha: correo y agenda»), traducido a `gog`.
 
 Banderas fijas en todos los comandos: `--account "$A" --json --no-input`.

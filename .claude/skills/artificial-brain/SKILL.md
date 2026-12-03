@@ -36,7 +36,8 @@ Contrato del cerebro y sus cinco partes (meta, sentidos, memoria, manos, dolor):
 - Sin señal es «sin dato». Consulta el estado vivo (la app, el log del daemon, el archivo real)
   antes de declarar éxito, actividad o conteos. Un proceso encendido no prueba que produzca
   resultados. Una lectura corta no demuestra un patrón; conserva fechas y fuentes.
-- Todo es local. Nada escucha fuera de localhost, no hay túneles ni servidores remotos. Si algo
+- La app escucha solo en localhost, sin túneles. Eso no es «nada sale»: para pensar, el chat va a su
+  cuenta de Claude (o a su llave); a la persona, el párrafo de privacidad de `CLAUDE.md`. Si algo
   parece depender de un servicio en la nube que no configuraste, es un error, no una función.
 - Las llaves nunca se leen, imprimen ni copian a archivos. Se gestionan en Ajustes › Llaves; el
   agente solo puede saber si existen.

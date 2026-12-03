@@ -2,10 +2,13 @@
 name: voz-en-vivo
 description: "Darle voz a tu asistente en tu Mac, haciéndolo tú con tus manos: abrir Google AI Studio, crear SU llave de Gemini, copiarla con el botón «Copiar» y dejarla puesta en Ajustes › Esta computadora › Voz en vivo con «Pegar la llave copiada» (la llave nunca pasa por el chat), prender el interruptor, pedir los dos permisos de «Neurona Voz» y hacer la primera prueba («Oye Nuri» / «Hey Nuri»). La persona solo entra a su cuenta de Google y acepta los términos. Usar ante «quiero hablar contigo», «dale voz», «dame voz», «voz en vivo», «no me contesta cuando le hablo», «cómo saco la llave de Gemini», «la llave de Gemini», «quiero platicar contigo», «talk to me», «give yourself a voice» o «apaga la voz». NO para dictar mensajes con Groq (eso es Ajustes › Voz) ni para cómo se contesta un recado hablado (voz-respuestas)."
 metadata:
-  resumen: "De cero a «te escucho» en menos de 15 minutos: tus manos hacen todo; la persona solo entra a Google."
+  resumen: "De cero a «te escucho»: tus manos hacen todo; la persona solo entra a Google."
 ---
 
 # Voz en vivo
+
+**Es la clase 5.** Si en `.claude/skills/clase/clases.json` la 5 dice `pronto`, no sigas estos pasos: di «La voz en vivo
+llega pronto. Te aviso cuando esté». Si la persona ya la tiene encendida y funcionando, «Si algo falla» sí vale.
 
 La voz en vivo es un módulo aparte dentro de Neurona, **solo en Mac**. La persona dice «Oye Nuri» (en inglés, «Hey
 Nuri»; o el nombre que elija), le contestas con voz, te interrumpe cuando quiera y cuelgas sola cuando dejan de hablar.
@@ -33,8 +36,9 @@ guarda en el archivo privado sin mostrarla y vacía el portapapeles.
 
 1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes ›
    Voz). Termina aquí.
-2. **Tus manos.** Si computer use está apagado, pídele en una frase que lo encienda en **Ajustes › Esta computadora ›
-   Computer use** (solo ella puede; nace apagado en cada apertura) y espera. No busques otra vía.
+2. **Tus manos.** Si tus manos (computer use) están apagadas, pídele en una frase que las encienda en **Ajustes › Esta
+   computadora**, en el interruptor de manos y ojos (solo ella puede; nace apagado en cada apertura) y espera. No
+   busques otra vía.
 3. **Abre Google AI Studio** con `navegar` a https://aistudio.google.com/apikey (ventana nueva, tuya).
    - Si pide entrar a Google: **eso lo hace ella**. Dile «Entra con tu cuenta de Google en la ventana que abrí; avísame
      cuando estés dentro». Tú no escribes su correo ni su contraseña.

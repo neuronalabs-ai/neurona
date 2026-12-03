@@ -1,6 +1,6 @@
 # Camino B: `gws`, el CLI del método original
 
-El método «Mano derecha: correo y agenda» de Daniel Santacoloma conecta Google con `gws` (Google Workspace CLI,
+El método «Mano derecha: correo y agenda» conecta Google con `gws` (Google Workspace CLI,
 repositorio `googleworkspace/cli`, Apache-2.0). Neurona usa `gog` como vía estándar porque la app, la agenda de
 `habit-system` y el modo monje lo hablan, maneja varias cuentas con `--account` y guarda la llave en el llavero.
 Este camino es para dos casos:

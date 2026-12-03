@@ -43,6 +43,7 @@ El texto de cada enlace es el título del manual: así se lo nombras al dueño (
 | Que Nuri lo conozca: su retrato, sembrado con su expediente | [Tu retrato](retrato.md) | sí | sí | sí |
 | Cómo recuerda Nuri: qué se carga siempre, qué llega a demanda y cómo se mantiene corta | [Tu memoria](memoria.md) | sí | sí | sí |
 | Cambiar Neurona (marca, colores, skills, código) sin perder las actualizaciones | [El cirujano del cerebro](cirujano-del-cerebro.md) | sí | sí | sí |
+| Dónde está cada cosa en Ajustes, dónde viven sus llaves, cómo se quita Neurona y qué hacer si algo falla | [Tu Neurona](tu-neurona.md) | sí | sí | sí |
 
 **Qué funciona en cada herramienta:**
 

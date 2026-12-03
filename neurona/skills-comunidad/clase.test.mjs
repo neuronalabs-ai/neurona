@@ -36,8 +36,11 @@ test('la siguiente: primero las base listas; luego las opcionales; nunca las «p
   const t = leerTabla()
   assert.equal(siguiente(t, { hechas: {} }).n, 1)
   assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x' } }).n, 3)
-  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 10: 'x' } }).n, 9)
-  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 9: 'x', 10: 'x' } }), null)
+  // 26.12.5: la 9 y la 10 son «pronto» (contrato de Fable): con las base listas hechas, no hay siguiente.
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x' } }), null)
+  const t2 = structuredClone(t)
+  t2.clases.find((c) => c.n === 9).estado = 'lista'
+  assert.equal(siguiente(t2, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 10: 'x' } }).n, 9)
 })
 
 test('clase 2 de punta a punta: comprobar falla con el retrato vacío, pasa lleno; marcar guarda el avance y da la siguiente', () => {
@@ -65,7 +68,7 @@ test('clase 2 de punta a punta: comprobar falla con el retrato vacío, pasa llen
   r = correr(CLASE, ['ver', '--idioma', 'en'], c)
   assert.equal(r.k.HECHAS, '2')
   assert.equal(r.k.SIGUIENTE, '1')
-  assert.match(r.k.CLASE_9, /^falta\|lista\|opcional\|Backup to your GitHub/)
+  assert.match(r.k.CLASE_9, /^falta\|pronto\|opcional\|Backup to your GitHub/)
 })
 
 test('ficha de una clase «pronto» y de la 11 (la nota dice que no la da Nuri)', () => {
@@ -91,4 +94,28 @@ test('la clase 10 se da por comprobada solo con un diagnóstico de hoy, limpio',
   assert.equal(d.k.ESTADO, 'LISTO')
   r = correr(CLASE, ['comprobar', '10'], c)
   assert.match(r.k.AUTO_1, /^diagnostico\|ok/)
+})
+
+test('lo que sabe Nuri: la tabla de clases de CLAUDE.md dice lo mismo que clases.json, y la 8 es solo Google', () => {
+  const t = leerTabla()
+  const claude = readFileSync(new URL('../../CLAUDE.md', import.meta.url), 'utf8')
+  const linea = (palabra) => claude.split('\n').find((l) => l.startsWith(`- ${palabra}: `)) ?? ''
+  const enLinea = (l) => [...l.matchAll(/(\d+) ([^·]+?)(?= ·|\.$|$)/g)].map((m) => Number(m[1])).sort((a, b) => a - b)
+  // La línea «Listas» y la de «Pronto» pueden seguir en el renglón de abajo (sangría de dos espacios).
+  const bloque = (palabra) => { const ls = claude.split('\n'); const i = ls.indexOf(linea(palabra)); return i < 0 ? '' : [ls[i], ...ls.slice(i + 1).filter((l, k, arr) => arr.slice(0, k + 1).every((x) => x.startsWith('  ')))].join(' ') }
+  const listas = t.clases.filter((c) => c.estado === 'lista').map((c) => c.n)
+  const pronto = t.clases.filter((c) => c.estado === 'pronto').map((c) => c.n)
+  assert.deepEqual(enLinea(bloque('Listas')), listas, 'CLAUDE.md › Listas')
+  assert.deepEqual(enLinea(bloque('Pronto')), pronto, 'CLAUDE.md › Pronto')
+  for (const c of t.clases) assert.ok(bloque(c.estado === 'lista' ? 'Listas' : 'Pronto').replace(/\s+/g, ' ').includes(`${c.n} ${c.titulo.es}`), `CLAUDE.md sin el título de la clase ${c.n}`)
+  const ocho = t.clases.find((c) => c.n === 8)
+  assert.doesNotMatch(JSON.stringify([ocho.abre, ocho.temas]), /icloud/i)
+})
+
+test('lo que sabe Nuri: contrato de 26.12.5 (privacidad, modos reales, quitar Neurona) y nada retirado', () => {
+  const claude = readFileSync(new URL('../../CLAUDE.md', import.meta.url), 'utf8').replace(/\s+/g, ' ')
+  assert.ok(claude.includes('«Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas la voz, el audio va a Google con tu llave. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.»'), 'párrafo de privacidad del contrato')
+  for (const m of ['«Preguntar siempre»', '«Automático en mi carpeta»', '«Autónomo»']) assert.ok(claude.includes(m), m)
+  for (const prohibido of [/Sin preguntar»/, /Quitar también el freno/, /Nada sale de ella/, /Todo queda en local/, /bash ~\/Arbrain/, /como-trabaja-levy/, /viven en el llavero del sistema, nunca/]) assert.doesNotMatch(claude, prohibido)
+  assert.match(claude, /Desinstala Neurona siguiendo https:\/\/github\.com\/neuronalabs-ai\/neurona\/blob\/main\/INSTALAR\.md/)
 })

@@ -3,6 +3,11 @@
 Referencia para Nuri. El dueño no necesita leer esto: a él le basta el modelo mental de abajo y una frase. Aquí está
 el porqué de cada paso, para que Nuri pueda actualizar, responder dudas y salir de cualquier situación sin inventar.
 
+**Los nombres de este documento son solo para ti.** Carpetas, ramas, remotos, scripts y skills (los que empiezan por
+`arbrain`, `mi-arbrain`, `respaldo/…`, `dani`) nunca se los dices ni se los enseñas a la persona: para ella es «tu
+Neurona», «tu copia de antes de actualizar», «la versión nueva». Y los comandos los corres tú, con su clic; nunca se los
+das para que los pegue en una terminal.
+
 El procedimiento que se ejecuta es la skill `actualizar-arbrain` (`.claude/skills/actualizar-arbrain/SKILL.md`). Si
 este documento y la skill dicen cosas distintas, manda la skill. Cambiar marca, colores, skills o código sin romper las
 actualizaciones: [PERSONALIZAR.md](PERSONALIZAR.md) y `arbrain/cerebro/manuales/cirujano-del-cerebro.md`.
@@ -122,8 +127,9 @@ por cambio. Actualizar seguido no evita los choques, pero hace que lleguen de un
 
 La historia solo crece; nada de lo de abajo borra.
 
-- **Ver o volver a como estaba antes de actualizar** («regresa a como estaba antes de actualizar»):
-  `git switch respaldo/antes-de-actualizar-<fecha>` y reinicia Neurona para que corra esa copia. La versión nueva sigue
+- **Ver o volver a como estaba antes de actualizar** («regresa a como estaba antes de actualizar»): lo haces tú, con
+  su clic: `git switch respaldo/antes-de-actualizar-<fecha>` y reinicia Neurona para que corra esa copia. A ella le
+  dices «vuelvo a tu copia de antes de actualizar», sin el comando. La versión nueva sigue
   en `mi-arbrain`. Antes de la siguiente actualización, regresa a `mi-arbrain` (`git switch mi-arbrain`); si el dueño
   quiere quedarse en el respaldo, que lo comente en el grupo antes de cambiar nada.
 - **Deshacer un solo cambio:** `git revert <commit>`. Crea un commit nuevo que lo deshace.

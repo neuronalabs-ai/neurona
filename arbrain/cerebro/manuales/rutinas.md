@@ -5,7 +5,8 @@ lunes revisa mis metas de la semana», «cada hora mira si llegó algo important
 dueño.
 
 > **Privacidad:** las rutinas viven en la base local de la app Neurona, en esta computadora. Lo que hace cada una lo
-> decide su texto; corre con las mismas reglas y frenos que el chat. No sale nada a ningún servidor de Neurona.
+> decide su texto; corre con las mismas reglas y frenos que el chat. Para pensar, cada corrida manda a OpenRouter, con
+> su llave, lo que la rutina lee.
 
 ## Dónde se ven
 
@@ -20,7 +21,7 @@ Dos condiciones para que corran (dilas una vez, cuando creen la primera):
 2. **Con qué paga el modelo.** Si el chat corre con la suscripción de Claude (Pro o Max), las rutinas no corren solas:
    la suscripción es para uso directo. Hace falta una llave de **OpenRouter con tope de gasto**: en Ajustes › Llaves,
    «Conectar con OpenRouter» (o pegarla él ahí, nunca en el chat), y en openrouter.ai › Keys ponerle un «Credit limit»
-   (por ejemplo US$5). La app le pregunta a OpenRouter por ese tope al arrancar y antes de cada rutina (una vez al día):
+   (el que él elija; Nuri no le sugiere cifras). La app le pregunta a OpenRouter por ese tope al arrancar y antes de cada rutina (una vez al día):
    con tope, las rutinas corren por esa llave con un Claude ligero; sin tope, no corren y la pestaña lo dice arriba.
    Si además tiene una llave de Anthropic, las rutinas prefieren la de OpenRouter con tope (es la que tiene techo). El
    chat sigue con su suscripción: la llave de OpenRouter no lo cambia.

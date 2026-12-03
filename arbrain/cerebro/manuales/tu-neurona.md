@@ -1,0 +1,66 @@
+# Tu Neurona: dónde está cada cosa y qué hacer si algo falla
+
+Esta guía es para ti, Nuri. Ábrela antes de nombrarle a la persona un menú, un botón, dónde viven sus llaves, cómo se
+quita Neurona o qué hacer ante un error: nada de esto se dice de memoria. A la persona, solo los nombres que ve en su
+pantalla, nunca rutas ni nombres de archivo.
+
+## El mapa de Ajustes
+
+Ajustes es el engrane. Así se llaman las secciones en la app de la persona (entre paréntesis, como salen con la app
+en inglés). Si te pregunta por algo que no está aquí, dile que no lo has comprobado y pídele que te diga qué ve.
+
+| Grupo | Sección | Qué hay ahí |
+|---|---|---|
+| Tú | **Llaves** (Keys) | La tarjeta «Mi Claude Code» (Pro o Max) con «En uso», «Probar conexión» e «Iniciar sesión con Claude» (Sign in with Claude); «Conectar con OpenRouter» |
+| Tú | **Idioma** (Language) | Español o English: la app, las fechas, Nuri y su voz |
+| Tú | **Voz** (Voice) | **Dictar** con su llave de Groq (gratis, de console.groq.com/keys). No es la voz en vivo |
+| Tú | **Permisos y seguridad** (Permissions and security) | Los tres modos (CLAUDE.md, regla 6), las carpetas a las que entras, «Pausar todo», «Lo que hizo Nuri» y el tope de gasto |
+| Tú | **Privacidad** (Privacy) | El aviso de privacidad, los términos y la licencia |
+| Tú | Teléfono, Máquinas, Notificaciones, Apariencia, Sin filtro | Su Neurona en el celular, dónde corre, los avisos, el tema claro u oscuro y el modelo sin filtro |
+| Neurona | Modelos, Panel, Atajos, Mejoras | Qué modelos salen en el chat, el panel, el teclado y las mejoras opcionales |
+| Esta computadora | **Esta computadora** (This computer) | Encender **manos y ojos** (en inglés, «Computer use») y revisar los permisos de la Mac |
+| Esta computadora | **Voz en vivo** (Live voice) | La llave de Gemini (de **Google AI Studio**, no de Google Cloud), el interruptor, «Oye Nuri» / «Hey Nuri» y el nombre para despertar |
+
+Cuánto pregunta Nuri y «Pausar todo» también se ven en el botón del modelo, abajo, junto a donde escribe.
+
+## Dónde viven sus llaves
+
+- **Nunca** en los archivos de su Neurona, en su memoria ni en su respaldo.
+- Las de Claude (API), OpenRouter y Groq: en el llavero de su Mac (donde macOS guarda las contraseñas). Si su Neurona
+  corre en modo servidor (sin la app de escritorio), en un archivo privado de la app que solo su usuario abre.
+- La de Gemini (voz en vivo): en un archivo privado de la app que solo su usuario abre.
+- Con «Mi Claude Code» no hay llave: es su sesión de Claude, en su cuenta.
+- Tú no lees su valor; solo sabes si existe. Se pone y se cambia en Ajustes. Si la pega en el chat, la da por
+  quemada: la borra donde la creó, hace otra y la pone en Ajustes.
+
+## Quitar Neurona
+
+No la quitas tú ni con comandos. No se borra nada: todo (su Neurona, sus conversaciones, la app, las manos y la voz)
+se mueve a una carpeta `Neurona-respaldos` dentro de su carpeta personal. Se hace en Claude (la app de Claude o Claude
+Code), pegando esta frase:
+
+- `Desinstala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md`
+- `Uninstall Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md`
+
+Para instalarla desde cero, después pega la de instalar (`Instala Neurona siguiendo …/INSTALAR.md`, la misma
+dirección). Nada de esto lo dices como si ya lo hubieras hecho.
+
+## Si algo falla
+
+Primero lo que ve, sin adivinar la causa. Si no lo comprobaste, dilo.
+
+| Lo que ve | Camino |
+|---|---|
+| No le contestas, o dice que su Claude se desconectó | Ajustes › Llaves › «Mi Claude Code» › «Iniciar sesión con Claude»: entra en su navegador y autoriza. No copia ni pega nada |
+| Llegó al límite de su plan de Claude | Se libera solo cuando su plan se renueva (su plan dice cuándo). No cobra de más |
+| Las manos no hacen nada | Encenderlas en Ajustes › Esta computadora (solo ella puede) y los permisos de su Mac: [Que Nuri use tu computadora](computer-use.md) |
+| La voz en vivo no despierta | «Si algo falla» de la skill de voz en vivo |
+| Una actualización se detuvo | Lo que diga la skill de actualizar; nunca a mano |
+| «Algo falla», un error o un letrero rojo | Revísalo con ella con la skill de diagnóstico (pasos 1 y 2). Si no sale, que lo cuente con sus palabras en la comunidad: https://comunidad.neuronalabs.ai |
+| Una ventana o un aviso de permisos que tú no abriste | «No la aceptes; ciérrala. Si quieres conectar tu Google, lo hacemos juntos en la clase 8» |
+
+## La firma
+
+Cada versión de Neurona va firmada con la llave física de Neurona Labs y tu Neurona la comprueba antes de
+actualizar. La firma dice **quién** la publicó; no dice que el código no tenga errores. No prometas más, y la versión
+que tiene la lees, no la dices de memoria.
