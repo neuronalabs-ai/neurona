@@ -43,6 +43,9 @@ PLAZO_S="${ARBRAIN_INSTALAR_PLAZO_S:-540}"
 ms() { perl -MTime::HiRes=time -e 'printf "%d\n", time*1000' 2>/dev/null || echo $(( $(date +%s) * 1000 )); }
 T0=$(ms)
 di() { printf '· %s\n' "$*"; }
+# 26.12.6 (N2): lo que se le dice a la persona («·» y el texto de INSTALAR_SIGUE), en su idioma y con la marca Neurona.
+tx() { if [ "${IDIOMA:-}" = en ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+dl() { di "$(tx "$1" "$2")"; }
 quedan() { [ $(( ($(ms) - T0) / 1000 )) -lt "$PLAZO_S" ]; }
 FASE_T=$T0
 fase() { local t; t=$(ms); printf 'INSTALAR_FASE %s %s %s\n' "$1" "$((t - FASE_T))" "${2:-ok}"; FASE_T=$t; }
@@ -60,7 +63,7 @@ git config user.email >/dev/null || git config --local user.email "yo@mi-arbrain
 fase rama
 
 # ── 2. Requisitos (Node 22, Python 3, Claude Code de terminal) ───────────────────────────────────────────────────────
-R="$(bash arbrain/scripts/instalar/requisitos.sh 2>&1)"; RC=$?
+R="$(NEURONA_IDIOMA="$IDIOMA" bash arbrain/scripts/instalar/requisitos.sh 2>&1)"; RC=$?
 printf '%s\n' "$R" | grep '^· ' || true
 ULT="$(printf '%s\n' "$R" | grep '^REQUISITOS_' | tail -1)"
 case "$ULT" in
@@ -89,7 +92,8 @@ estado() { (cd arbrain && node scripts/servidor.mjs estado 2>/dev/null | head -1
 if ! estado | grep -q Corriendo && ! vivo "$ARB/arranque.pid"; then
   # Sin `cd … && nohup … &`: ese `&` mandaría al fondo una subcapa que se queda con la salida de este bloque abierta.
   (cd arbrain || exit; nohup node scripts/servidor.mjs --sin-navegador > "$ARB/arranque.log" 2>&1 </dev/null & echo $! > "$ARB/arranque.pid")
-  di "Arbrain arranca en segundo plano (baja el programa ya compilado, verificado con la firma de $V)"
+  dl "Neurona arranca en segundo plano (baja el programa ya compilado, verificado con la firma de $V)" \
+     "Neurona is starting in the background (downloading the ready-made program, verified with the $V signature)"
 fi
 fase arranque
 
@@ -102,7 +106,8 @@ if [ "$SES" = no ] && [ "$SIN_SESION" = 0 ] && ! vivo "$ARB/login-claude.pid"; t
   fi
   date +%s > "$ARB/login-claude.desde"
   fase login abierto
-  echo "INSTALAR_SIGUE login Se abrió tu navegador para entrar a tu cuenta de Claude: entra y pulsa «Autorizar». Mientras, sigo instalando."
+  echo "INSTALAR_SIGUE login $(tx 'Se abrió tu navegador para entrar a tu cuenta de Claude: entra y pulsa «Autorizar». Mientras, sigo instalando.' \
+    'Your browser opened so you can sign in to your Claude account: sign in and press «Authorize». Meanwhile, I keep installing.')"
   exit 0
 fi
 fase login "$([ "$SES" = si ] && echo ya || echo esperando)"
@@ -145,7 +150,7 @@ guardar_semilla() {
   done
   printf '%s\n' "$err" >&2; return 1
 }
-guardar_semilla || di "No pude guardar la semilla en git (se guarda en la siguiente corrida)"
+guardar_semilla || dl "No pude guardar la semilla en git (se guarda en la siguiente corrida)" "Couldn't save the seed in git (it's saved on the next run)"
 fase semilla
 
 # ── 7. Esperar «Corriendo» ───────────────────────────────────────────────────────────────────────────────────────────
@@ -154,7 +159,7 @@ while :; do
   if estado | grep -q Corriendo; then LISTO=1; break; fi
   if ! vivo "$ARB/arranque.pid" && grep -q 'ERROR' "$ARB/arranque.log" 2>/dev/null; then
     fase programa error
-    echo "INSTALAR_FALTA Arbrain no arrancó: $(grep 'ERROR' "$ARB/arranque.log" | tail -1 | cut -c1-240)"
+    echo "INSTALAR_FALTA $(tx 'Neurona no arrancó' 'Neurona did not start'): $(grep 'ERROR' "$ARB/arranque.log" | tail -1 | cut -c1-240)"
     exit 4
   fi
   quedan || break
@@ -162,7 +167,7 @@ while :; do
 done
 if [ -z "$LISTO" ]; then
   fase programa bajando
-  echo "INSTALAR_SIGUE bajando Sigo bajando y verificando Arbrain ($(tail -1 "$ARB/arranque.log" 2>/dev/null | cut -c1-120))."
+  echo "INSTALAR_SIGUE bajando $(tx 'Sigo bajando y verificando Neurona' 'Still downloading and verifying Neurona') ($(tail -1 "$ARB/arranque.log" 2>/dev/null | cut -c1-120))."
   exit 0
 fi
 fase programa corriendo
@@ -178,10 +183,12 @@ if [ "$SES" = no ] && [ "$SIN_SESION" = 0 ]; then
       # El login terminó (lo cerró, venció o falló) sin sesión: la siguiente corrida lo vuelve a abrir.
       rm -f "$ARB/login-claude.pid"
       fase sesion no
-      echo "INSTALAR_SIGUE sesion Todavía no entras a tu cuenta de Claude. Vuelvo a abrir tu navegador para que autorices."
+      echo "INSTALAR_SIGUE sesion $(tx 'Todavía no entras a tu cuenta de Claude. Vuelvo a abrir tu navegador para que autorices.' \
+        "You haven't signed in to your Claude account yet. I'll open your browser again so you can authorize.")"
       exit 0
     fi
-    quedan || { fase sesion esperando; echo "INSTALAR_SIGUE sesion Arbrain ya está listo; falta que autorices tu cuenta de Claude en el navegador."; exit 0; }
+    quedan || { fase sesion esperando; echo "INSTALAR_SIGUE sesion $(tx 'Neurona ya está lista; falta que autorices tu cuenta de Claude en el navegador.' \
+      'Neurona is ready; you still need to authorize your Claude account in the browser.')"; exit 0; }
     sleep 3
   done
   SES=si
@@ -220,6 +227,6 @@ fase app "$APP"
 
 # ── 11. Cierre: todo guardado en su rama ─────────────────────────────────────────────────────────────────────────────
 SUCIO="$(git status --short | wc -l | tr -d ' ')"
-[ "$SUCIO" = 0 ] || di "Quedaron $SUCIO cambios sin guardar en ~/Arbrain"
+[ "$SUCIO" = 0 ] || dl "Quedaron $SUCIO cambios sin guardar en tu carpeta de Neurona" "$SUCIO changes were left unsaved in your Neurona folder"
 fase cierre "rama=$(git branch --show-current) sucio=$SUCIO"
 echo "INSTALAR_OK version=$V sesion=$SES app=$APP llave_api=$LLAVE"
