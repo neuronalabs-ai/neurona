@@ -3,6 +3,19 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.8 · 3 dic 2026 · Menos clics y avisos más claros cuando Nuri trabaja
+
+**Qué trae**
+- **Nuri lee sus manuales y tus notas sin pedirte un clic.** Antes, para revisar un manual o una clase, a veces te
+  pedía aprobar un comando. Ya no.
+- **Las tarjetas y los avisos dicen qué va a pasar con palabras sencillas**, como «Leer mis notas» o «Correr código de
+  Python», sin carpetas por dentro ni código a medias.
+- **A dónde va tu voz, completo:** el dictado manda tu audio a Groq con tu llave; la voz en vivo, a Google con tu llave
+  de Gemini. Y si le hablas de usted a Nuri, te lo dice de usted.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.7 · 3 dic 2026 · Lo que Nuri dice de ti, de tus datos y de tus llaves, sin errores
 
 **Qué trae**
