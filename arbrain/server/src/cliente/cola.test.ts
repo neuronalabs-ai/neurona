@@ -138,6 +138,25 @@ describe('aprobar después: el agente retoma', () => {
     expect(store.pendientes()[0]).toMatchObject({ id: primera.id, estado: 'en_cola' })
   })
 
+  it('C6 (26.12.5): dos conversaciones piden el mismo comando → dos tarjetas; aprobar una no destraba la otra', async () => {
+    const { store } = montar()
+    const OTRA: ConversacionConfirmacion = { owner: 'yo', account: 'principal', conversationId: 'conv-vacaciones' }
+    const [a] = guardiaHooks(() => {}, { confirmaciones: () => store, hayQuienConfirme: () => true, esperaMs: 60, contexto: () => ctxDe(), conversacion: CONV }).PreToolUse
+    const [b] = guardiaHooks(() => {}, { confirmaciones: () => store, hayQuienConfirme: () => true, esperaMs: 60, contexto: () => ctxDe(), conversacion: OTRA }).PreToolUse
+    await pre(a, { command: 'npm test' }, 's-a')
+    await pre(b, { command: 'npm test' }, 's-b')
+    const tarjetas = store.pendientes()
+    expect(tarjetas).toHaveLength(2)
+    expect(new Set(tarjetas.map(c => c.conversacion))).toEqual(new Set(['conv-cotizaciones', 'conv-vacaciones']))
+    const deA = tarjetas.find(c => c.conversacion === 'conv-cotizaciones')!
+    store.resolver(deA.id, 'permitir')
+    // La aprobación de la conversación A no sirve en la B: la B sigue esperando y su repetición vuelve a preguntar.
+    expect(store.pendientes().map(c => c.conversacion)).toEqual(['conv-vacaciones'])
+    expect((await pre(b, { command: 'npm test' }, 's-b')).hookSpecificOutput?.permissionDecision).toBe('deny')
+    // En la A, la misma acción pasa una vez.
+    expect((await pre(a, { command: 'npm test' }, 's-a')).hookSpecificOutput?.permissionDecision).toBe('allow')
+  })
+
   it('rechazo escrito: el «no» con razón viaja al agente; el «no» sin palabras no abre un turno', () => {
     const { store, avisos } = montar()
     const a = store.pedir({ origen: 'agente', categoria: 'otra', resumen: 'x', literal: 'npm install left-pad', herramienta: 'Bash', huella: 'agente:a', conversacion: CONV })

@@ -157,7 +157,7 @@ async function confirmacionHumana(herramienta: string, input: unknown, d: Extrac
     return { ok: false, razon: `Arbrain necesita la confirmación de la persona para esto (${d.resumen}) y esta instalación no puede pedirla. No se ejecutó. Pídele que lo haga ella misma.` }
   }
   const origen = op.origen ?? 'agente'
-  const huella = huellaGuardia(origen, herramienta, input)
+  const huella = huellaGuardia(origen, herramienta, input, op.conversacion?.conversationId)
   if (store.consumir(huella)) { registrar({ herramienta, decision: 'permitido', motivo: 'confirmación humana', categoria: d.categoria }); anotar(herramienta, input, 'confirmado', { origen }); return { ok: true } }
   // Botón Play: la frase humana y, para lo rutinario de la conversación (nunca el freno ni una rutina), el patrón que
   // guardaría «Permitir siempre»: comando (Bash, PowerShell), herramienta MCP, carpeta donde escribe o dominio
@@ -196,7 +196,7 @@ async function correloTu(herramienta: string, input: unknown, motivo: string, op
   const cmd = input && typeof input === 'object' && typeof (input as Record<string, unknown>).command === 'string' ? (input as { command: string }).command : ''
   if (herramienta !== 'Bash' || !cmd || !store || !(op.hayQuienConfirme ?? haySecretoConfirmar)()) return null
   if (!(await (op.hayTerminal ?? terminalDisponible)())) { registrar({ herramienta, decision: 'sin_terminal_correlo' }); return null }
-  const huella = `${huellaGuardia('agente', herramienta, input)}:manos`
+  const huella = `${huellaGuardia('agente', herramienta, input, op.conversacion?.conversationId)}:manos`
   const c = store.pedir({ origen: 'agente', tipo: 'manos', categoria: 'otra', resumen: tr('Necesita tus manos: {motivo}', { motivo }), literal: cmd, detalle: cmd.slice(0, 2000), herramienta, huella, creadaPor: 'guardia', frase: fraseHumana(herramienta, cmd, motivo), ...(sesion ? { sesion } : {}), ...(op.conversacion ? { conversacion: op.conversacion } : {}) })
   registrar({ herramienta, decision: 'esperando_manos', confirmacion: c.id })
   const estado = await store.esperar(c.id, ESPERA_CLIC_MANOS_MS(op), 500, signal, ESPERA_CORRIDA_MS())
