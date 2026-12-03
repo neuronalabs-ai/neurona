@@ -3,6 +3,20 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.10 · 3 dic 2026 · Al cerrar una clase, Nuri te da la siguiente que de verdad te toca
+
+**Qué trae**
+- **La siguiente clase es la que te falta.** Al terminar una clase, Nuri ya no te sugiere «Instala tu Neurona» si ya
+  la tienes instalada, ni una clase que todavía no está lista.
+- **El enlace de la siguiente lección sale completo**, en español y en inglés.
+- **Tu diagnóstico ya no muestra nombres internos ni tus carpetas personales.** Lleva la misma información útil para
+  pedir ayuda; las carpetas salen con nombres cortos, como «[tu Neurona]».
+- **Las clases que revisan tu retrato (la 2 y la 6) ya no dan por bueno el retrato vacío de fábrica**: tiene que
+  tener lo tuyo.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.9 · 3 dic 2026 · La clase 10, «Si algo falla», ya se da
 
 **Qué trae**

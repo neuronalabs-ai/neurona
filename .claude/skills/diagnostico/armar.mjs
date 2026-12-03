@@ -11,6 +11,10 @@
  * Qué NUNCA junta: conversaciones, memoria, retrato, archivos del dueño, correos, agenda, la carpeta de configuración
  * de la app (ahí viven llaves y contraseñas) ni capturas de pantalla.
  *
+ * Cómo se muestra: sin el nombre interno del programa ni rutas personales. Las carpetas de la Neurona, de la app y del
+ * actualizador salen con un nombre corto ([tu Neurona], [datos de la app], [actualizador]); la carpeta personal, «~»;
+ * y el nombre interno, «Neurona» (también dentro de los registros). Lo que dice cada línea no cambia.
+ *
  * Después pasa todo por el revisor de llaves: quita cada línea que parezca llave y tapa correos, teléfonos y el
  * nombre de usuario. Luego lo vuelve a revisar entero: si queda UNA sola cosa, no guarda nada (ESTADO=BLOQUEADO).
  *
@@ -40,6 +44,36 @@ export function datos(env = process.env, home = homedir()) {
 
 /** La carpeta de estado del actualizador (la de fábrica, o la de la marca si ya se renombró). */
 export const dirEstado = (home = homedir()) => [join(home, '.neurona'), join(home, '.arbrain')].find((d) => existsSync(join(d, 'actualizacion.json'))) ?? join(home, '.arbrain')
+
+/** Nombres cortos para las carpetas que salen en los registros. */
+const CARPETAS = {
+  es: { raiz: '[tu Neurona]', datos: '[datos de la app]', estado: '[actualizador]' },
+  en: { raiz: '[your Neurona]', datos: '[app data]', estado: '[updater]' },
+}
+
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Cómo se muestra el diagnóstico: sin el nombre interno del programa ni rutas personales. Cambia solo nombres; cada
+ * línea sigue diciendo lo mismo. Pura.
+ *   rutas: { r, d, estado, home } (las que existan). Gana la más larga (la de datos vive dentro de la carpeta personal).
+ */
+export function comoSeMuestra(texto, rutas, idioma = 'es') {
+  const nombres = CARPETAS[idioma] ?? CARPETAS.es
+  const pares = [[rutas.r, nombres.raiz], [rutas.d, nombres.datos], [rutas.estado, nombres.estado], [rutas.home, '~']]
+    .filter(([ruta]) => ruta && ruta.length > 1)
+    .flatMap(([ruta, nombre]) => {
+      // La misma carpeta puede salir como /private/tmp/… o /tmp/… (macOS): las dos formas.
+      const formas = [ruta, ruta.replace(/^\/private\//, '/')]
+      return [...new Set(formas)].map((f) => [f.replace(/\/+$/, ''), nombre])
+    })
+    .sort((a, b) => b[0].length - a[0].length)
+  let t = String(texto)
+  for (const [ruta, nombre] of pares) t = t.replace(new RegExp(`${escapar(ruta)}(?=/|\\b|$)`, 'g'), nombre)
+  return t
+    .replace(/\/Users\/[^/\s"']+/g, '~')
+    .replace(/ARBRAIN/g, 'NEURONA').replace(/Arbrain/g, 'Neurona').replace(/arbrain/gi, 'neurona')
+}
 
 const T = {
   es: { titulo: 'Diagnóstico de Neurona', aviso: 'Lo armó tu Neurona en tu Mac. No trae conversaciones, memoria, archivos ni llaves. Léelo antes de mandarlo.', sistema: 'Sistema', neurona: 'Neurona', actualizacion: 'Última actualización', apps: 'Apps', registros: 'Registros (últimas líneas)', nada: '(nada)', noHay: 'no está', si: 'sí', no: 'no', quitadas: 'Líneas quitadas por parecer llaves' },
@@ -138,7 +172,8 @@ export function main(argv = process.argv.slice(2), env = process.env) {
   const idioma = argv.includes('--idioma') && argv[argv.indexOf('--idioma') + 1] === 'en' ? 'en' : 'es'
   const n = argv.includes('--lineas') ? Math.max(5, Math.min(200, Number(argv[argv.indexOf('--lineas') + 1]) || 40)) : 40
   const home = homedir()
-  const crudo = juntar({ r: raiz(env), d: datos(env, home), home, idioma, n })
+  const r = raiz(env); const d = datos(env, home)
+  const crudo = comoSeMuestra(juntar({ r, d, home, idioma, n }), { r, d, estado: dirEstado(home), home }, idioma)
   const { texto, quitadas } = limpiar(crudo)
   const tipos = [...new Set(quitadas.map((q) => q.tipo))]
   const final = quitadas.length ? `${texto}\n## ${T[idioma].quitadas}: ${quitadas.length} (${tipos.join(', ')})\n` : texto

@@ -6,7 +6,7 @@
  *   node .claude/skills/clase/clase.mjs ver        [--idioma es|en]   qué clases terminó, cuáles faltan y la siguiente
  *   node .claude/skills/clase/clase.mjs ficha N    [--idioma es|en]   qué abre, qué se comprueba y el enlace de la lección
  *   node .claude/skills/clase/clase.mjs comprobar N [--idioma es|en]  corre lo que se comprueba solo y lista lo demás
- *   node .claude/skills/clase/clase.mjs marcar N                      la anota como terminada (solo si ya pasó todo)
+ *   node .claude/skills/clase/clase.mjs marcar N   [--idioma es|en]   la anota como terminada (solo si ya pasó todo)
  *   node .claude/skills/clase/clase.mjs desmarcar N
  *   node .claude/skills/clase/clase.mjs enlace N   [--idioma es|en]   el enlace de la lección N (o del curso)
  *
@@ -48,6 +48,23 @@ export function leerTabla(archivo = join(AQUI, 'clases.json')) {
 
 export const idiomaDe = (x) => (x === 'en' ? 'en' : 'es')
 
+/**
+ * La frase de «Siguiente» ya armada, con el enlace entero: Nuri la copia tal cual, sin acortar ni rehacer el enlace
+ * (en inglés llegó a cortarlo y quitarle el «?lesson=…»).
+ */
+export function fraseSiguiente(tabla, s, idioma) {
+  if (!s) return idioma === 'en' ? "That's all of them: there are no more classes for you right now." : 'Ya están todas: por ahora no te falta ninguna clase.'
+  const { enlace, tipo } = enlaceDe(tabla, s.n, idioma)
+  const titulo = s.titulo[idioma]
+  if (idioma === 'en') {
+    if (tipo === 'leccion') return `Next is class ${s.n}: ${titulo}. Here's its lesson: ${enlace}`
+    if (tipo === 'leccion-es') return `Next is class ${s.n}: ${titulo}. The English lesson is coming soon; for now it's in Spanish: ${enlace}`
+    return `Next is class ${s.n}: ${titulo}. Its lesson isn't published yet; you'll see it in the course as soon as it is: ${enlace}`
+  }
+  if (tipo === 'leccion') return `La siguiente es la clase ${s.n}: ${titulo}. Aquí está su lección: ${enlace}`
+  return `La siguiente es la clase ${s.n}: ${titulo}. Su lección todavía no está publicada; la verás en el curso en cuanto salga: ${enlace}`
+}
+
 /** El enlace que se le da al dueño: la lección si ya está publicada en su idioma; si no, el curso. */
 export function enlaceDe(tabla, n, idioma) {
   const c = tabla.clases[n - 1]
@@ -77,6 +94,20 @@ export function guardarAvance(r, avance) {
   renameSync(tmp, destino)
 }
 
+/**
+ * El avance que cuenta para elegir la siguiente: lo marcado y, además, cada clase con `hecha_si` cuya comprobación
+ * automática ya pasa (la 1: si Nuri corre en una copia instalada, instalar ya pasó aunque nadie la marcó). No se
+ * guarda: el archivo de avance solo tiene lo que se marcó.
+ */
+export function avanceReal(tabla, avance, comprobar) {
+  const hechas = { ...avance.hechas }
+  for (const c of tabla.clases) {
+    if (!c.hecha_si || hechas[String(c.n)]) continue
+    if (comprobar(c.hecha_si).estado === 'ok') hechas[String(c.n)] = 'comprobada'
+  }
+  return { ...avance, hechas }
+}
+
 /** La siguiente: la primera no opcional sin terminar y lista; si no hay, la primera opcional lista sin terminar. */
 export function siguiente(tabla, avance) {
   // «sugerir: false» (desinstalar) nunca se ofrece como la siguiente.
@@ -92,11 +123,23 @@ export function siguiente(tabla, avance) {
 
 const LINEA_GUIA = /^\s*(#|>|_\(|_Pendiente|<!--|$)/
 
+/**
+ * Las líneas del retrato escritas por alguien. Fuera: comentarios, encabezados, citas de guía (>) y las cursivas de
+ * guía de la plantilla («_(…)_» y «_Pendiente…_», que ocupan varias líneas: por eso se quitan antes de partir).
+ */
+export function lineasPropias(texto) {
+  return String(texto)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/_\([\s\S]*?\)_/g, '')
+    .replace(/_Pendiente\.[\s\S]*?_(?=\s|$)/g, '')
+    .split(/\r?\n/)
+    .filter((l) => !LINEA_GUIA.test(l))
+}
+
 export function comprobarRetrato(r) {
   const f = join(r, '.claude', 'memory', 'RETRATO.md')
   if (!existsSync(f)) return { estado: 'falta', detalle: 'no hay retrato' }
-  const lineas = readFileSync(f, 'utf8').split('\n')
-  const propias = lineas.filter((l) => !LINEA_GUIA.test(l)).length
+  const propias = lineasPropias(readFileSync(f, 'utf8')).length
   if (propias >= 3) return { estado: 'ok', detalle: `${propias} líneas suyas` }
   return { estado: 'falta', detalle: `el retrato sigue casi vacío (${propias} líneas suyas)` }
 }
@@ -194,11 +237,12 @@ export function main(argv = process.argv.slice(2), env = process.env) {
   const { orden, n, idioma } = args(argv)
   const tabla = leerTabla()
   const r = raiz(env)
+  const real = (av) => avanceReal(tabla, av, (id) => comprobarAuto(id, { r, d: datos(env), env }))
   const out = []
   const p = (k, v) => out.push(`${k}=${v}`)
 
   if (orden === 'ver') {
-    const av = leerAvance(r)
+    const av = real(leerAvance(r))
     const hechas = tabla.clases.filter((c) => av.hechas[String(c.n)])
     const faltan = tabla.clases.filter((c) => !av.hechas[String(c.n)])
     p('HECHAS', hechas.map((c) => c.n).join(',') || '-')
@@ -206,18 +250,22 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     p('OPCIONALES_PENDIENTES', faltan.filter((c) => c.opcional).map((c) => c.n).join(',') || '-')
     const s = siguiente(tabla, av)
     p('SIGUIENTE', s ? s.n : '-')
+    p('FRASE_SIGUIENTE', fraseSiguiente(tabla, s, idioma))
     for (const c of tabla.clases) p(`CLASE_${c.n}`, `${av.hechas[String(c.n)] ? 'hecha' : 'falta'}|${c.estado}|${c.opcional ? 'opcional' : 'base'}|${c.titulo[idioma]}`)
   } else if (orden === 'ficha') {
     const c = claseO(tabla, n)
-    const sig = tabla.clases[n] ?? null
+    const av = leerAvance(r)
+    // La siguiente de verdad, como si esta ya estuviera terminada: nunca una «pronto», desinstalar ni una ya hecha.
+    const sig = siguiente(tabla, real({ ...av, hechas: { ...av.hechas, [String(n)]: 'esta' } }))
     p('CLASE', c.n); p('TITULO', c.titulo[idioma]); p('ESTADO', c.estado); p('OPCIONAL', c.opcional ? 'si' : 'no')
-    p('HECHA', leerAvance(r).hechas[String(n)] ?? 'no')
+    p('HECHA', av.hechas[String(n)] ?? 'no')
     p('ABRE', c.abre.join(' · '))
     if (c.nota) p('NOTA', c.nota[idioma])
     ;(c.pasos?.[idioma] ?? []).forEach((x, i) => p(`PASO_${i + 1}`, x))
     c.comprobaciones.forEach((k, i) => p(`COMPROBAR_${i + 1}`, `${k.tipo}|${k[idioma] ?? k.id}`))
     const e = enlaceDe(tabla, n, idioma); p('ENLACE', e.enlace); p('ENLACE_TIPO', e.tipo)
     if (sig) { const es = enlaceDe(tabla, sig.n, idioma); p('SIGUIENTE', `${sig.n}|${sig.titulo[idioma]}|${sig.estado}`); p('SIGUIENTE_ENLACE', es.enlace) } else p('SIGUIENTE', '-')
+    p('FRASE_SIGUIENTE', fraseSiguiente(tabla, sig, idioma))
   } else if (orden === 'comprobar') {
     const c = claseO(tabla, n)
     const d = datos(env)
@@ -238,8 +286,9 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     else delete av.hechas[String(c.n)]
     guardarAvance(r, av)
     p('ESTADO', 'OK'); p('CLASE', c.n); p('HECHA', orden === 'marcar' ? 'si' : 'no')
-    const s = siguiente(tabla, av)
+    const s = siguiente(tabla, real(av))
     if (s) { p('SIGUIENTE', `${s.n}|${s.titulo[idioma]}`); p('SIGUIENTE_ENLACE', enlaceDe(tabla, s.n, idioma).enlace) } else p('SIGUIENTE', '-')
+    if (orden === 'marcar') p('FRASE_SIGUIENTE', fraseSiguiente(tabla, s, idioma))
   } else if (orden === 'enlace') {
     const c = claseO(tabla, n)
     const e = enlaceDe(tabla, n, idioma); p('CLASE', c.n); p('TITULO', c.titulo[idioma]); p('ENLACE', e.enlace); p('ENLACE_TIPO', e.tipo)

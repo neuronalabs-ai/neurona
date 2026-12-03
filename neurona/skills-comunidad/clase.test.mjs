@@ -78,10 +78,12 @@ test('ficha de una clase «pronto» y de la 11 (la nota dice que no la da Nuri)'
   assert.equal(r.k.ESTADO, 'pronto')
   r = correr(CLASE, ['ficha', '3', '--idioma', 'en'], c)
   assert.match(r.k.PASO_1, /Settings › Keys/)
-  assert.match(r.k.SIGUIENTE_ENLACE, /e0014$/)
+  // 26.12.10: la siguiente de la ficha es la que de verdad toca (sin copia instalada en esta casa, la 1), no la 4 «pronto».
+  assert.match(r.k.SIGUIENTE_ENLACE, /e0011$/)
   r = correr(CLASE, ['ficha', '11', '--idioma', 'en'], c)
   assert.match(r.k.NOTA, /I don't run this class/)
-  assert.equal(r.k.SIGUIENTE, '-')
+  // 26.12.10: la siguiente es la que falta de verdad (en esta casa sin copia instalada, la 1), no «la 12».
+  assert.match(r.k.SIGUIENTE, /^1\|/)
   r = correr(CLASE, ['ficha', '12'], c)
   assert.equal(r.k.ESTADO, 'NO_EXISTE')
   assert.equal(r.status, 2)

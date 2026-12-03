@@ -9,6 +9,7 @@
     "soporte": "https://comunidad.neuronalabs.ai",
     "_nota": "leccion_*: el número de lección del cargador (bin/beta-neurona.mjs › NUMEROS.leccion: b00{10+n} en español, e00{10+n} en inglés). Verificado contra la carga del 2-dic (evidencia/2dic-lecciones-beta/cargar.json). soporte: el canal «Soporte Beta» todavía no existe; mientras tanto, la comunidad."
   },
+  "_hecha_si": "hecha_si: la comprobación automática que, si pasa, da la clase por hecha aunque nadie la marcó (la 1: si Nuri ya corre en una copia instalada, instalar ya pasó). Solo cuenta para elegir la siguiente y para «qué me falta».",
   "estados": {
     "lista": "Nuri ya puede guiarla de punta a punta en esta versión.",
     "pronto": "La pieza todavía no está terminada en esta versión: Nuri no improvisa pasos, dice que llega pronto y ofrece avisar."
@@ -22,6 +23,7 @@
       },
       "estado": "lista",
       "opcional": false,
+      "hecha_si": "neurona-instalada",
       "publicada": {
         "es": true,
         "en": true

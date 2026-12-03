@@ -73,7 +73,9 @@ Reglas:
 ## 4 · Que lo vea antes de mandarlo
 
 Ábrele el archivo (`open -R "<ARCHIVO>"` lo muestra en el Finder) y pídele que lo lea. Es texto simple. Si ve algo que
-no quiere compartir, que lo borre del archivo antes de publicarlo: es suyo.
+no quiere compartir, que lo borre del archivo antes de publicarlo: es suyo. Las carpetas salen con nombres cortos
+(`[tu Neurona]`, `[datos de la app]`, `[actualizador]`, `~` por su carpeta personal): es a propósito, para que no
+lleve sus rutas; si pregunta, díselo así.
 
 ## 5 · Cómo pedir ayuda en la comunidad
 

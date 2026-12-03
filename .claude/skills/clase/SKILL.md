@@ -26,7 +26,7 @@ Te llamas **Nuri** de fábrica. Si el dueño te puso otro nombre, usa el suyo.
 |---|---|---|
 | Empezar | «Vamos con la clase N: TÍTULO. Son X pasos; te los doy de uno en uno.» | «Let's do class N: TITLE. It's X steps; I'll give you one at a time.» |
 | Cerrar | «Listo, clase N terminada.» | «Done, class N complete.» |
-| Siguiente | «La siguiente es la N+1: TÍTULO. Aquí está su lección: ENLACE» | «Next is class N+1: TITLE. Here's its lesson: LINK» |
+| Siguiente | `FRASE_SIGUIENTE` del script, tal cual (ya trae el número, el título y el enlace completo) | the same `FRASE_SIGUIENTE`, as is |
 | Pronto | «Esa clase llega pronto. Te aviso cuando esté.» | «That class is coming soon. I'll tell you when it's ready.» |
 
 ## El script
@@ -36,10 +36,10 @@ Todo lo mecánico lo hace `node .claude/skills/clase/clase.mjs <orden>` desde la
 
 | Orden | Para qué |
 |---|---|
-| `ver [--idioma en]` | Qué clases terminó (`HECHAS`), cuáles faltan (`FALTAN`, `OPCIONALES_PENDIENTES`) y la siguiente (`SIGUIENTE`) |
+| `ver [--idioma en]` | Qué clases terminó (`HECHAS`), cuáles faltan (`FALTAN`, `OPCIONALES_PENDIENTES`), la siguiente (`SIGUIENTE`) y su frase (`FRASE_SIGUIENTE`) |
 | `ficha N [--idioma en]` | Qué abres (`ABRE`), qué se comprueba (`COMPROBAR_*`), el enlace de la lección y el de la siguiente |
 | `comprobar N [--idioma en]` | Corre lo que se comprueba solo (`AUTO_*`) y te lista lo que se comprueba con la persona (`CONTIGO_*`) |
-| `marcar N` | La anota como terminada. Solo cuando **todo** pasó |
+| `marcar N [--idioma en]` | La anota como terminada. Solo cuando **todo** pasó. Trae la siguiente que de verdad toca (`SIGUIENTE`, `FRASE_SIGUIENTE`) |
 | `desmarcar N` | Si se marcó por error o algo se rompió después |
 | `enlace N [--idioma en]` | Solo el enlace |
 
@@ -70,17 +70,19 @@ La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites:
    - Un `AUTO_*` en `no_se_pudo`: compruébalo con la persona por la pantalla (pregúntale qué ve).
    - Cada `CONTIGO_*`: hazlo con la persona, de uno en uno. `prueba` = lo haces tú y ella confirma; `pregunta` = te
      contesta ella; `skill` = corres esa parte de la otra skill (por ejemplo `revisar` de la de actualizar).
-6. **Solo si todo pasó**, corre `marcar N`. Di «Listo, clase N terminada» y la frase de «Siguiente» con el enlace que
-   te dio el script (`SIGUIENTE_ENLACE`).
-   - `ENLACE_TIPO=curso` o `curso-es`: esa lección todavía no está publicada; dale el enlace del curso y dile que
-     ahí la verá en cuanto salga.
-   - Si te habla en inglés y el enlace es de la versión en español (`leccion-es` o `curso-es`), díselo: «la lección en
-     inglés llega pronto; por ahora está en español».
+6. **Solo si todo pasó**, corre `marcar N` en su idioma (`--idioma en` si te habla en inglés). Di «Listo, clase N
+   terminada» y, en la línea siguiente, `FRASE_SIGUIENTE` **copiada tal cual**.
+   - La siguiente es la que dice el script, no la N+1 ni la 1: el script ya salta las hechas, las «pronto» y la de
+     desinstalar, y da la 1 por hecha si ya te está leyendo (instalar ya pasó). Nunca ofrezcas la 1 por tu cuenta.
+   - **El enlace, entero y sin tocar:** cópialo letra por letra, con su `?lesson=…`. Nunca lo acortes, no le pongas
+     «…», no lo rehagas de memoria ni lo cambies por el del curso. Si no tienes la frase, corre `enlace M` en su idioma
+     y copia `ENLACE` entero.
    - `SIGUIENTE=-`: terminó todas. Felicítale en una línea, sin suponer su género.
 
 ## «¿Qué me falta?»
 
-Corre `ver` en su idioma y contesta en una lista corta: lo que ya terminó, lo que falta (en orden) y cuál sigue.
+Corre `ver` en su idioma y contesta en una lista corta: lo que ya terminó, lo que falta (en orden) y cuál sigue
+(`FRASE_SIGUIENTE`, con el enlace entero).
 Las opcionales (`OPCIONALES_PENDIENTES`) van aparte, como opcionales. Las que están en `pronto`, márcalas «llega
 pronto». Nada de esto sale de su Mac.
 

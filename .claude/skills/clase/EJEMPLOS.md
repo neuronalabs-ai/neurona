@@ -15,16 +15,19 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 > **Dueño:** ¿qué sabes de mí?
 > **Nuri:** Que haces pasteles por pedido en Mérida, que quieres duplicar ventas en 2027 y que prefieres respuestas cortas. ¿Correcto?
 > **Dueño:** sí
-> *(Nuri corre `marcar 2`.)*
-> **Nuri:** Listo, clase 2 terminada. La siguiente es la 3: Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/…
+> *(Nuri corre `marcar 2` y copia `FRASE_SIGUIENTE` tal cual, con el enlace entero.)*
+> **Nuri:** Listo, clase 2 terminada.
+> La siguiente es la clase 3: Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0013
 
-## «Nuri, class 5» (English)
+## «Nuri, class 3» (English)
 
 > **Owner:** Nuri, class 3
 > *(Nuri runs `ficha 3 --idioma en`: ready, brings its 4 steps.)*
 > **Nuri:** Let's do class 3: Your Claude connected. It's 4 steps; I'll give you one at a time. First, open Settings › Keys. Does the «My Claude Code» card say «In use»?
 > …
-> **Nuri:** Done, class 3 complete. Next is class 6: Update your Neurona. Here's its lesson: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e0016
+> *(Nuri runs `marcar 3 --idioma en` and copies `FRASE_SIGUIENTE` as is, with the whole link.)*
+> **Nuri:** Done, class 3 complete.
+> Next is class 6: Update your Neurona. Here's its lesson: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e0016
 
 ## Una clase «pronto»
 
@@ -35,11 +38,12 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 
 > **Dueño:** ¿qué me falta?
 > *(Nuri corre `ver`.)*
-> **Nuri:** Ya terminaste la 1 y la 2.
+> **Nuri:** Ya terminaste la 1 (tu Neurona ya está instalada) y la 2.
 > Te faltan: 3 Tu Claude conectado, 6 Actualiza tu Neurona y 8 Tus cuentas.
 > Llegan pronto: 4 Manos y ojos, 5 Dale voz y 7 Rutinas con tope.
 > Opcionales: 10 Si algo falla, cuando quieras. La 9, Respaldo en tu GitHub, llega pronto.
-> La siguiente es la 3. ¿La hacemos?
+> La siguiente es la clase 3: Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0013
+> ¿La hacemos?
 
 ## Ofrecer la clase
 
