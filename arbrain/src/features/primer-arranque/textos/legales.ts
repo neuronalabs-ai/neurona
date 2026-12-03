@@ -12,8 +12,9 @@
 import { trMarca } from '@/shared/i18n'
 
 export const VERSION_TEXTOS = 'neurona-local-prueba-2026-12-02'
-// Sin trMarca: estos textos nuevos aún no tienen inglés. En inglés sale el español, que es el que manda.
-export const AVISO_VERSION = 'Versión de prueba del 2 de diciembre de 2026, todavía sin revisión de abogado. Si cambian, te los volvemos a pedir.'
+// 26.12.4: el inglés (aviso, resúmenes y los tres textos completos) vive en en.json; cada texto en inglés dice que manda
+// el español. Cambiar una palabra aquí deja ese texto sin inglés: tradúcelo también (tests/edicion/ingles-26-12-4.test.ts).
+export const AVISO_VERSION = trMarca('Versión de prueba del 2 de diciembre de 2026, todavía sin revisión de abogado. Si cambian, te los volvemos a pedir.')
 
 /**
  * El responsable (LFPDPPP art. 15-I). Faltan dos datos que solo da el dueño de Neurona Labs: domicilio y correo de
@@ -37,7 +38,7 @@ export interface DocumentoLegal { id: 'privacidad' | 'terminos' | 'licencia'; ti
 export const PRIVACIDAD: DocumentoLegal = {
   id: 'privacidad',
   titulo: trMarca('Aviso de privacidad'),
-  resumen: 'Tu Neurona vive en tu computadora. Nosotros no recibimos lo que guardas en ella.',
+  resumen: trMarca('Tu Neurona vive en tu computadora. Nosotros no recibimos lo que guardas en ella.'),
   cuerpo: `${PRUEBA}
 
 ## Quién es responsable
@@ -142,7 +143,7 @@ Dudas, aclaraciones y reportes de fallas de seguridad: ${ESCRIBENOS}.`,
 export const LICENCIA: DocumentoLegal = {
   id: 'licencia',
   titulo: trMarca('Licencia'),
-  resumen: 'Incluye software de código abierto (Apache-2.0) con su propia licencia. La marca Neurona no va incluida.',
+  resumen: trMarca('Incluye software de código abierto (Apache-2.0) con su propia licencia. La marca Neurona no va incluida.'),
   cuerpo: `${PRUEBA}
 
 ## Software de código abierto

@@ -130,5 +130,9 @@ mover "$CFG_APP" "escritorio.json" "el ajuste de la app"
 mover "$DATOS" "datos-ai.arbrain.servidor" "tus datos (conversaciones, lienzos, contraseña y llaves)"
 mover "$REPO" "$(basename "$REPO")" "tu carpeta de Neurona (memoria, plan y skills)"
 mover "$HOME/.arbrain/arranque.log" "arranque.log" "el registro de arranque"
+# 26.12.4: la marca «app ya instalada» de cada versión. Si se quedaba, reinstalar la misma versión no ponía la app.
+for m in "$HOME/.arbrain"/instalado-*; do
+  [ -f "$m" ] && mover "$m" "$(basename "$m")" "la marca de instalación"
+done
 
 printf 'DESINSTALADO %s\n' "$R"

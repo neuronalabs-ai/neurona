@@ -30,6 +30,8 @@ function casa() {
   archivo(p('Library', 'LaunchAgents', 'ai.arbrain.servidor.plist'))
   archivo(p('Library', 'LaunchAgents', 'ai.neuronalabs.voz.plist'))
   archivo(p('Library', 'LaunchAgents', 'com.otra.app.plist'))
+  archivo(p('.arbrain', 'instalado-26.12.3'), 'abierta\n') // la marca de «app ya instalada» de esa versión
+  archivo(p('.arbrain', 'entorno.sh'), '# entorno\n')
   // Herramientas de mentira: dejan constancia y no hacen nada.
   const bin = p('.bin-falso')
   mkdirSync(bin)
@@ -54,13 +56,15 @@ test('mueve todo lo de Neurona (app, Manos, Voz, servicios, datos y carpeta) y n
     p('Applications', 'Neurona Manos.app'), p('Library', 'Application Support', 'Neurona Voz'), p('.config', 'neurona', 'manos.json'),
     p('Library', 'LaunchAgents', 'ai.arbrain.servidor.plist'), p('Library', 'LaunchAgents', 'ai.neuronalabs.voz.plist'),
   ]) assert.equal(existsSync(ruta), false, `sigue en su lugar: ${ruta}`)
+  // 26.12.4: la marca «instalado-<versión>» también se va; si se quedaba, reinstalar la misma versión no ponía la app.
+  assert.equal(existsSync(p('.arbrain', 'instalado-26.12.3')), false, 'la marca de app instalada sigue en ~/.arbrain')
 
   // Lo ajeno y el ancla se quedan; nada se borró: todo está en el respaldo.
   assert.ok(existsSync(p('Library', 'LaunchAgents', 'com.otra.app.plist')))
   assert.ok(existsSync(p('.config', 'neurona', 'firmas-permitidas')))
   const R = final.replace(/^DESINSTALADO /, '')
   const dentro = readdirSync(R)
-  for (const n of ['Arbrain', 'Neurona.app', 'Neurona Manos.app', 'Neurona Voz', 'manos.json', 'datos-ai.arbrain.servidor', 'LaunchAgents-ai.arbrain.servidor.plist', 'LaunchAgents-ai.neuronalabs.voz.plist', 'RESTAURAR.txt']) {
+  for (const n of ['Arbrain', 'Neurona.app', 'Neurona Manos.app', 'Neurona Voz', 'manos.json', 'datos-ai.arbrain.servidor', 'LaunchAgents-ai.arbrain.servidor.plist', 'LaunchAgents-ai.neuronalabs.voz.plist', 'instalado-26.12.3', 'RESTAURAR.txt']) {
     assert.ok(dentro.includes(n), `falta en el respaldo: ${n} (hay: ${dentro.join(', ')})`)
   }
   assert.equal(readFileSync(join(R, 'Arbrain', '.claude', 'memory', 'MEMORY.md'), 'utf8'), '# lo suyo\n')

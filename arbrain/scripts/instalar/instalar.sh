@@ -134,8 +134,18 @@ fase carpetas "$N_CARPETAS"
 
 # ── 6. Su capa: la semilla (solo agrega lo que falta, nunca pisa) ────────────────────────────────────────────────────
 "$PY" arbrain/cerebro/sembrar.py >/dev/null || { echo "INSTALAR_FALTA no pude sembrar tu capa"; exit 4; }
-git add -A
-git diff --cached --quiet || git commit -qm "Mi capa: semilla de la versión $V"
+# 26.12.4: el motor recién arrancado (paso 3) también usa git y a veces tiene tomado .git/index.lock: el commit fallaba
+# («Unable to create … index.lock: File exists») y la semilla quedaba sin guardar. Se reintenta hasta 30 s mientras el
+# candado exista; cualquier otro error sale tal cual.
+guardar_semilla() {
+  local i err
+  for i in $(seq 1 30); do
+    err="$( { git add -A && { git diff --cached --quiet || git commit -qm "Mi capa: semilla de la versión $V"; }; } 2>&1 )" && return 0
+    case "$err" in *index.lock*) sleep 1 ;; *) break ;; esac
+  done
+  printf '%s\n' "$err" >&2; return 1
+}
+guardar_semilla || di "No pude guardar la semilla en git (se guarda en la siguiente corrida)"
 fase semilla
 
 # ── 7. Esperar «Corriendo» ───────────────────────────────────────────────────────────────────────────────────────────
@@ -186,7 +196,13 @@ ARGS=(instalar)
 [ -n "${ARBRAIN_INSTALAR_APP_DESTINO:-}" ] && ARGS+=(--destino "$ARBRAIN_INSTALAR_APP_DESTINO")
 [ "${ARBRAIN_INSTALAR_APP_SIN_ABRIR:-}" = 1 ] && { ARGS+=(--sin-abrir); APP=instalada; }
 [ -n "$APP_VIEJA" ] && ARGS+=("$APP_VIEJA")
-if [ -f "$ARB/instalado-$V" ]; then
+# 26.12.4: la marca de esta versión solo vale si la app sigue en su lugar (o si quedó en el navegador): tras desinstalar,
+# reinstalar la MISMA versión decía app=instalada sin app. Lo que manda es escritorio.json, que escribe escritorio.mjs.
+app_en_su_lugar() {
+  [ "$(cat "$ARB/instalado-$V" 2>/dev/null)" = navegador ] && return 0
+  node -e 'try{const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(c.app&&require("fs").existsSync(c.app)?0:1)}catch{process.exit(1)}' "$HOME/.config/arbrain/escritorio.json"
+}
+if [ -f "$ARB/instalado-$V" ] && app_en_su_lugar; then
   [ "$APP" = abierta ] && (cd arbrain && node scripts/servidor.mjs abrir >/dev/null 2>&1)
   APP="$(cat "$ARB/instalado-$V")"
 else

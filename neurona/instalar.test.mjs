@@ -168,3 +168,62 @@ test('SECURITY.md es de Neurona: reportes a neuronalabs-ai y las huellas del sel
   assert.equal(enSeguridad?.length, 2, 'publicación y reserva')
   for (const h of enSeguridad) assert.ok(!HUELLAS_AJENAS.has(h), `huella del autor en SECURITY.md: ${h}`)
 })
+
+/** Un paso de instalar.sh (de su encabezado «── N.» al siguiente), para correrlo solo con un HOME y una copia falsos. */
+function pasoInstalar(n) {
+  const sh = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/instalar.sh'), 'utf8')
+  const desde = sh.indexOf(`# ── ${n}. `)
+  const hasta = sh.indexOf(`# ── ${n + 1}. `)
+  assert.ok(desde > 0 && hasta > desde, `no encontré el paso ${n} de instalar.sh`)
+  return sh.slice(desde, hasta)
+}
+const PRELUDIO = 'fase() { echo "FASE $*"; }; di() { printf "· %s\\n" "$*"; }; '
+
+test('26.12.4 · paso 6: si el motor tiene tomado el índice de git, la semilla espera y queda guardada', () => {
+  const d = mkdtempSync(join(tmpdir(), 'neurona-semilla-'))
+  const g = (...a) => spawnSync('git', a, { cwd: d, encoding: 'utf8' })
+  g('init', '-q'); g('config', 'user.name', 'Prueba'); g('config', 'user.email', 'prueba@ejemplo.invalid')
+  writeFileSync(join(d, 'VERSION'), '26.12.4\n'); g('add', '-A'); g('commit', '-qm', 'base')
+  mkdirSync(join(d, 'arbrain', 'cerebro'), { recursive: true })
+  // La semilla de mentira: agrega 3 archivos de su capa (como sembrar.py, que solo agrega lo que falta).
+  writeFileSync(join(d, 'arbrain', 'cerebro', 'sembrar.py'), 'import os\nfor n in ("a", "b", "c"):\n    open(os.path.join("capa-" + n + ".md"), "w").write(n)\n')
+  // El motor recién arrancado: tiene .git/index.lock 2 s (lo que pasó en 2 de 3 instalaciones del 2-dic).
+  const guion = `${PRELUDIO}ARB=${JSON.stringify(d)}; V=26.12.4; PY=python3
+touch .git/index.lock; ( sleep 2; rm -f .git/index.lock ) &
+${pasoInstalar(6)}
+wait`
+  const r = spawnSync('bash', ['-c', guion], { cwd: d, encoding: 'utf8' })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(r.stdout, /FASE semilla/)
+  assert.equal(g('log', '-1', '--format=%s').stdout.trim(), 'Mi capa: semilla de la versión 26.12.4', r.stdout + r.stderr)
+  assert.equal(g('status', '--short').stdout.trim(), '', 'no quedan cambios sin guardar')
+})
+
+/** Corre el paso 10 (la app) con una copia de mentira: escritorio.mjs y servidor.mjs solo anotan que los llamaron. */
+function pasoApp({ marca, appExiste }) {
+  const h = mkdtempSync(join(tmpdir(), 'neurona-app-'))
+  const d = join(h, 'Arbrain'); const arb = join(h, '.arbrain')
+  mkdirSync(join(d, 'arbrain', 'scripts'), { recursive: true }); mkdirSync(arb)
+  const log = join(h, 'llamadas.log')
+  for (const n of ['escritorio', 'servidor']) {
+    writeFileSync(join(d, 'arbrain', 'scripts', `${n}.mjs`), `import { appendFileSync } from 'node:fs'\nappendFileSync(${JSON.stringify(log)}, '${n} ' + process.argv.slice(2).join(' ') + '\\n')`)
+  }
+  if (marca) writeFileSync(join(arb, 'instalado-26.12.4'), `${marca}\n`)
+  const app = join(h, 'Applications', 'Neurona.app')
+  mkdirSync(join(h, '.config', 'arbrain'), { recursive: true })
+  writeFileSync(join(h, '.config', 'arbrain', 'escritorio.json'), JSON.stringify({ app }))
+  if (appExiste) mkdirSync(app, { recursive: true })
+  const r = spawnSync('bash', ['-c', `${PRELUDIO}ARB=${JSON.stringify(arb)}; V=26.12.4; APP_VIEJA=""\n${pasoInstalar(10)}`],
+    { cwd: d, encoding: 'utf8', env: { ...process.env, HOME: h, ARBRAIN_INSTALAR_APP_SIN_ABRIR: '1' } })
+  const llamadas = (() => { try { return readFileSync(log, 'utf8') } catch { return '' } })()
+  return { r, llamadas }
+}
+
+test('26.12.4 · paso 10: tras desinstalar (marca vieja, sin app) vuelve a instalar la app; con la app en su lugar, no', () => {
+  const sinApp = pasoApp({ marca: 'instalada', appExiste: false })
+  assert.equal(sinApp.r.status, 0, sinApp.r.stdout + sinApp.r.stderr)
+  assert.match(sinApp.llamadas, /^escritorio instalar/m, 'con la marca vieja y sin app, debe instalarla')
+  const conApp = pasoApp({ marca: 'instalada', appExiste: true })
+  assert.doesNotMatch(conApp.llamadas, /escritorio instalar/, 'con la app en su lugar no la vuelve a bajar')
+  assert.match(conApp.r.stdout, /FASE app instalada/)
+})

@@ -43,6 +43,9 @@ else { anotar('arranque'); setTimeout(() => fs.writeFileSync(marca, ''), 600); s
 `)
   escribir(join(repo, 'arbrain', 'scripts', 'escritorio.mjs'), `import fs from 'node:fs'; import p from 'node:path'; const H = process.env.HOME
 fs.appendFileSync(p.join(H, 'llamadas'), 'app ' + process.argv.slice(2).join(' ') + ' sesion=' + (fs.existsSync(p.join(H, '.sesion')) ? 'si' : 'no') + '\\n')
+// Como el de verdad: deja la app y escribe ~/.config/arbrain/escritorio.json (26.12.4: instalar.sh lo mira para no saltarse la app).
+const app = p.join(H, 'Applications', 'Neurona.app'); fs.mkdirSync(app, { recursive: true })
+fs.mkdirSync(p.join(H, '.config', 'arbrain'), { recursive: true }); fs.writeFileSync(p.join(H, '.config', 'arbrain', 'escritorio.json'), JSON.stringify({ app }))
 `)
   escribir(join(repo, 'arbrain', 'cerebro', 'sembrar.py'), 'import pathlib, os\np = pathlib.Path(".claude/memory/MEMORY.md")\np.parent.mkdir(parents=True, exist_ok=True)\np.exists() or p.write_text("semilla")\n')
   const git = (...args: string[]) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: repo, encoding: 'utf8' })
