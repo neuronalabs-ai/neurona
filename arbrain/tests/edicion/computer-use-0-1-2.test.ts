@@ -25,7 +25,7 @@ test('disponibilidad: cliente en macOS y Windows sí, en Linux no; la instalaci�
   assert.equal(plataformaServidor({}, 'linux'), 'linux')
   assert.equal(plataformaServidor({ ARBRAIN_PLATAFORMA_PRUEBA: 'win32' }, 'linux'), 'win32')
   assert.deepEqual(ESTADO_CLIENTE_SIN_COMPUTER_USE, { edicion: 'cliente', encendido: false, decidido: true, disponible: false })
-  assert.match(COMPUTER_USE_NO_DISPONIBLE, /no está disponible en Linux/)
+  assert.match(COMPUTER_USE_NO_DISPONIBLE, /no están? disponibles? en Linux/)
   // Modo servidor (1 nov 2026): Linux con pantalla virtual (marcador de root) sí; sin ella, no; otros sistemas, igual.
   assert.equal(computerUseDisponible(true, 'linux', true), true)
   assert.equal(computerUseDisponible(true, 'linux', false), false)
@@ -55,7 +55,7 @@ test('explicación: apagado por cada apertura, el clic para lo irreversible y lo
 
 test('la ruta del interruptor: en Linux encender es 403 sin hablar con el daemon; en Mac y Windows va al daemon', () => {
   assert.equal(decisionInterruptorCliente(true).status, 403)
-  assert.match(decisionInterruptorCliente(true).error!, /no está disponible en Linux/)
+  assert.match(decisionInterruptorCliente(true).error!, /no están? disponibles? en Linux/)
   assert.deepEqual(decisionInterruptorCliente(false), { status: 200 })
   assert.equal(decisionInterruptorCliente('true').status, 400)
   assert.equal(decisionInterruptorCliente(undefined).status, 400)
@@ -81,8 +81,8 @@ test('primer arranque: computer use vive dentro del paso de autonomía (0.2.15),
   assert.match(c, /disponible: j\?\.disponible === true/)
   assert.match(c, /const \[computerUse, setComputerUse\] = useState\(false\)/, 'nace apagado')
   assert.match(c, /\{cu\.disponible && \(/, 'la casilla de computer use solo donde existe')
-  assert.match(c, /Que también use tu pantalla \(computer use\)/)
-  assert.match(c, /no está disponible en este sistema/)
+  assert.match(c, /Que también use tu pantalla \(manos y ojos\)/)
+  assert.match(c, /no están disponibles en este sistema/)
 })
 
 test('Ajustes: la misma tarjeta con interruptor en Mac y Windows, aviso en Linux; sin modal suelto', () => {
@@ -109,11 +109,11 @@ test('permisos de Arbrain para operar la Mac: «Sin uso» en cliente (los pide A
 
 test('textos: bienvenida según el sistema; términos y privacidad nombran computer use (versión nueva)', () => {
   const con = mensajeBienvenida('Fulano', { computerUse: true })
-  assert.match(con, /Computer use[^\n]*Ajustes › Esta computadora[^\n]*se apaga cada vez que cierras la app/)
-  assert.match(mensajeBienvenida('Fulano', { computerUse: true, modo: 'autonomo' }), /Computer use[^\n]*en modo Autónomo queda como lo dejes/)
+  assert.match(con, /Manos y ojos[^\n]*Ajustes › Esta computadora[^\n]*se apagan cada vez que cierras la app/)
+  assert.match(mensajeBienvenida('Fulano', { computerUse: true, modo: 'autonomo' }), /Manos y ojos[^\n]*en modo Autónomo quedan como los dejes/)
   assert.ok(!/Computer use[^\n]*llegan? en una versión próxima/.test(con.replace(/(El calendario|La edición de video)[^\n]*/, '')))
   const sin = mensajeBienvenida('Fulano')
-  assert.match(sin, /Computer use[^\n]*no está disponible en este sistema/)
+  assert.match(sin, /Manos y ojos[^\n]*no están disponibles en este sistema/)
   assert.notEqual(VERSION_TEXTOS, 'borrador-2026-10-11b', 'los textos cambiaron: se vuelven a aceptar')
   assert.match(TERMINOS.cuerpo, /macOS y Windows, no en Linux/)
   assert.match(TERMINOS.cuerpo, /se apaga cada vez que cierras la app/)

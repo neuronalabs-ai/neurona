@@ -62,7 +62,7 @@ test('la bienvenida: paso «autonomia» en vez de «computer», Autónomo marcad
   assert.match(c, /¿Cómo quieres que trabaje tu cerebro\?/)
   assert.match(c, /En Windows no hay caja de arena: Autónomo corre comandos directo en tu computadora\./)
   assert.match(c, /fetch\('\/api\/seguridad\/permisos', \{ cache: 'no-store' \}\)/, 'el texto viene del daemon')
-  assert.match(c, /Que también use tu pantalla \(computer use\)/)
+  assert.match(c, /Que también use tu pantalla \(manos y ojos\)/)
   assert.ok(!/paso === 'computer'/.test(c))
 })
 
