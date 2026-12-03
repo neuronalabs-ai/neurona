@@ -7,7 +7,7 @@
 > Neurona es tu cerebro artificial: un asistente que vive en tu Mac, recuerda lo tuyo y te ayuda con tu negocio. Se
 > instala pegando un mensaje en Claude Code (la app de Claude, pestaña Code). No tienes que escribir comandos.
 >
-> **Tu privacidad.** Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas la voz, el audio va a Google con tu llave. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.
+> **Tu privacidad.** Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas el dictado, el audio va a Groq con tu llave; si usas la voz en vivo, va a Google con tu llave de Gemini. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.
 >
 > **Antes de pegar un mensaje así, revisa de dónde viene.** Le da órdenes a un asistente que puede usar tu
 > computadora. Este te lo da Neurona Labs y apunta solo a `github.com/neuronalabs-ai/neurona`. Si alguien te pasa uno
@@ -49,7 +49,7 @@
 > business. You install it by pasting one message into Claude Code (the Claude app, Code tab). You don't have to type
 > any commands.
 >
-> **Your privacy.** Your Neurona lives on your Mac: your memory, your notes and your conversations are your own files, on your computer. To think, Nuri sends your Claude account what you write to her and what she reads to help you. If you use voice, the audio goes to Google with your key. If you connect your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.
+> **Your privacy.** Your Neurona lives on your Mac: your memory, your notes and your conversations are your own files, on your computer. To think, Nuri sends your Claude account what you write to her and what she reads to help you. If you use dictation, the audio goes to Groq with your key; if you use live voice, it goes to Google with your Gemini key. If you connect your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.
 >
 > **Before you paste a message like this, check where it comes from.** It gives orders to an assistant that can use
 > your computer. This one comes from Neurona Labs and only points to `github.com/neuronalabs-ai/neurona`. If someone

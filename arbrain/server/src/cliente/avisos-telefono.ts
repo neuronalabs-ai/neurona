@@ -16,6 +16,7 @@
  */
 import type { Confirmacion } from './confirmaciones.js'
 import { tr } from '../i18n/tr.js'
+import { sinRutasInternas } from './frase-humana.js'
 
 export interface AvisoTelefono { title: string; body: string; url: string; tag: string; kind: 'cola' | 'rutina' }
 export type ResultadoAviso = 'enviado' | 'repetido' | 'sin_configurar' | 'fallo'
@@ -36,7 +37,8 @@ export const URL_RUTINAS = '/chat?panel=taller&taller=rutinas'
 
 /** 1. Algo entró a la cola: Levy siguió con lo demás y espera tu decisión. */
 export function avisoCola(c: Pick<Confirmacion, 'id' | 'frase' | 'resumen' | 'conversacion'>): AvisoTelefono {
-  const que = linea(c.frase || c.resumen || tr('Una acción'), 140).replace(/\.+$/, '')
+  // N16 (26.12.8): el aviso no lleva la carpeta interna de la Neurona ni rutas completas.
+  const que = linea(sinRutasInternas(c.frase || c.resumen || tr('Una acción')), 140).replace(/\.+$/, '')
   return {
     title: tr('Levy espera tu decisión'),
     body: tr('{que} Siguió con lo demás; cuando decidas, lo retoma.', { que: `${que}${/[…!?]$/.test(que) ? '' : '.'}` }),

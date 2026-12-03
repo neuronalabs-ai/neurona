@@ -7734,5 +7734,13 @@
  "La voz no está corriendo.": "Voice isn’t running.",
  "El interruptor no es válido.": "The switch value isn’t valid.",
  "Esa voz no está en la lista.": "That voice isn’t on the list.",
- "Versión de prueba del 2 de diciembre de 2026, todavía sin revisión de abogado. Si cambia, te la volveremos a pedir.": "Test version from December 2, 2026, not yet reviewed by a lawyer. If it changes, we will ask you again."
+ "Versión de prueba del 2 de diciembre de 2026, todavía sin revisión de abogado. Si cambia, te la volveremos a pedir.": "Test version from December 2, 2026, not yet reviewed by a lawyer. If it changes, we will ask you again.",
+ "Leer mis notas": "Read my notes",
+ "mis notas": "my notes",
+ "Correr una de mis herramientas": "Run one of my tools",
+ "Leer una parte de {archivo}": "Read part of {archivo}",
+ "Cambiar el contenido de {archivo}": "Change the contents of {archivo}",
+ "un archivo": "a file",
+ "Contar las líneas o palabras de un archivo": "Count the lines or words of a file",
+ "una orden de sed que no es solo leer": "a sed command that does more than read"
 }

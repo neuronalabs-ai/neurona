@@ -6,12 +6,12 @@ listos para que tú los revises y los envíes.
 
 > **Privacidad:** «Tu Neurona vive en tu Mac: tu memoria, tus notas y tus conversaciones son archivos tuyos, en tu
 > computadora. Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte. Si usas
-> la voz, el audio va a Google con tu llave. Si conectas tu correo y tu calendario, Nuri los lee y escribe en tu cuenta
-> de Google. Tú decides qué conectas.» En esta clase: el permiso de Google queda en el llavero de tu computadora, con un
+> el dictado, el audio va a Groq con tu llave; si usas la voz en vivo, va a Google con tu llave de Gemini. Si conectas
+> tu correo y tu calendario, Nuri los lee y escribe en tu cuenta de Google. Tú decides qué conectas.» En esta clase: el permiso de Google queda en el llavero de tu computadora, con un
 > proyecto que creas tú, y Nuri ve en tu Gmail lo mismo que tú: es tu propio acceso, prestado a una herramienta tuya.
 
 **Para Nuri:** si en esta clase pregunta quién ve sus datos o si está seguro, el párrafo de arriba entre comillas, tal
-cual (en inglés, el de `CLAUDE.md`). Nunca «nadie más tiene acceso», «queda protegido» ni «encriptado».
+cual (de usted o en inglés, el de `CLAUDE.md`). Nunca «nadie más tiene acceso», «queda protegido» ni «encriptado».
 
 ## Lo que necesitas
 

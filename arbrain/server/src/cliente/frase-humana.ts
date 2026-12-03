@@ -13,6 +13,35 @@ type Traductor = (args: string[]) => string | null
 
 const nombreArchivo = (a: string | undefined) => a ? a.replace(/^.*[\\/]/, '') || a : ''
 const posicionales = (args: string[]) => args.filter(a => !a.startsWith('-'))
+/**
+ * Ronda 4 (N16): una ruta dentro de la propia Neurona (su carpeta, `arbrain/…`, `.claude/…`) nunca sale en la frase:
+ * ni la carpeta interna ni la ruta de la persona. Leerlas se dice «Leer mis notas».
+ */
+const INTERNA = /(^|[\\/])(arbrain|\.claude)([\\/]|$)/i
+const esInterna = (ruta: string) => INTERNA.test(ruta)
+/** Lectura (cat, head, ls, sed…) de algo de la propia Neurona: «Leer mis notas». null si no es el caso. */
+const leeLoSuyo = (rutas: string[]) => rutas.some(esInterna) ? tr('Leer mis notas') : null
+/** Python con `-c` (o `-Ic`) y Node con `-e`/`-p`: el código no es el nombre del programa (N17). */
+const conCodigo = (args: string[], letras: string, largas: string[]) =>
+  args.some(a => largas.includes(a) || new RegExp(`^-[A-Za-z]*[${letras}]$`).test(a))
+/** El programa que se corre, sin ruta; si es uno de la propia Neurona, «una de mis herramientas». */
+const correrPrograma = (programa: string) => esInterna(programa) ? tr('Correr una de mis herramientas') : tr('Correr el programa {programa}', { programa: nombreArchivo(programa) })
+/** sed: el primer posicional es la orden (salvo con -e/-f); lo demás, los archivos. */
+const archivosSed = (args: string[]) => args.some(a => /^-[A-Za-z]*[ef]$/.test(a) || a.startsWith('--expression') || a.startsWith('--file')) ? posicionales(args) : posicionales(args).slice(1)
+
+/**
+ * Lo último antes de enseñar una frase (tarjeta, aviso de macOS, notificación): ninguna ruta completa ni el nombre de
+ * la carpeta interna. Una ruta se queda en su último nombre («Desktop»); algo de la propia Neurona, «mis notas». Pura.
+ */
+export function sinRutasInternas(texto: string): string {
+  return texto.replace(/[^\s«»()“”"',;]+/g, palabra => {
+    const fin = /[.:!?]+$/.exec(palabra)?.[0] ?? ''
+    const p = fin ? palabra.slice(0, -fin.length) : palabra
+    if (esInterna(p)) return tr('mis notas') + fin
+    if (/^(~|\.{0,2})[\\/]./.test(p)) return (p.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '') || p) + fin
+    return palabra
+  })
+}
 /** «el archivo x.pdf», «x.pdf y y.pdf» o «14 archivos»: más de tres nombres no se leen, se cuentan. */
 const cuantos = (archivos: string[]) => archivos.length === 0 ? tr('archivos') : archivos.length > 3 ? tr('{n} archivos', { n: archivos.length }) : archivos.map(nombreArchivo).join(', ')
 
@@ -50,17 +79,21 @@ const PAQUETES: Record<string, (args: string[]) => string> = {
 }
 
 const PROGRAMAS: Record<string, Traductor> = {
-  ls: a => posicionales(a)[0] ? tr('Ver qué archivos hay en la carpeta {carpeta}', { carpeta: posicionales(a)[0] }) : tr('Ver qué archivos hay en esta carpeta'),
-  cat: a => posicionales(a).length ? tr('Leer el archivo {archivo}', { archivo: posicionales(a).map(nombreArchivo).join(', ') }) : null,
-  head: a => posicionales(a).length ? tr('Leer el principio de {archivo}', { archivo: nombreArchivo(posicionales(a)[0]) }) : null,
-  tail: a => posicionales(a).length ? tr('Leer el final de {archivo}', { archivo: nombreArchivo(posicionales(a)[0]) }) : null,
+  ls: a => leeLoSuyo(posicionales(a)) ?? (posicionales(a)[0] ? tr('Ver qué archivos hay en la carpeta {carpeta}', { carpeta: nombreArchivo(posicionales(a)[0]) }) : tr('Ver qué archivos hay en esta carpeta')),
+  cat: a => leeLoSuyo(posicionales(a)) ?? (posicionales(a).length ? tr('Leer el archivo {archivo}', { archivo: posicionales(a).map(nombreArchivo).join(', ') }) : null),
+  head: a => leeLoSuyo(posicionales(a)) ?? (posicionales(a).length ? tr('Leer el principio de {archivo}', { archivo: nombreArchivo(posicionales(a)[0]) }) : null),
+  tail: a => leeLoSuyo(posicionales(a)) ?? (posicionales(a).length ? tr('Leer el final de {archivo}', { archivo: nombreArchivo(posicionales(a)[0]) }) : null),
+  // Con -i el archivo es el último (en Mac `-i ''` deja un posicional vacío antes de la orden).
+  sed: a => a.some(x => /^-[A-Za-z]*i|^--in-place/.test(x)) ? tr('Cambiar el contenido de {archivo}', { archivo: nombreArchivo(posicionales(a).filter(Boolean).at(-1)) || tr('un archivo') })
+    : leeLoSuyo(archivosSed(a)) ?? (archivosSed(a).length ? tr('Leer una parte de {archivo}', { archivo: nombreArchivo(archivosSed(a)[0]) }) : null),
+  wc: a => leeLoSuyo(posicionales(a)) ?? tr('Contar las líneas o palabras de un archivo'),
   grep: () => tr('Buscar un texto dentro de tus archivos'),
   rg: () => tr('Buscar un texto dentro de tus archivos'),
   find: () => tr('Buscar archivos por nombre'),
   pwd: () => tr('Ver en qué carpeta está trabajando'),
-  mkdir: a => tr('Crear la carpeta {carpeta}', { carpeta: posicionales(a).join(', ') }),
+  mkdir: a => tr('Crear la carpeta {carpeta}', { carpeta: posicionales(a).map(nombreArchivo).join(', ') }),
   touch: a => tr('Crear el archivo vacío {archivo}', { archivo: posicionales(a).map(nombreArchivo).join(', ') }),
-  cp: a => tr('Copiar {origen} a {destino}', { origen: nombreArchivo(posicionales(a)[0]), destino: posicionales(a)[1] ?? tr('otro lugar') }),
+  cp: a => tr('Copiar {origen} a {destino}', { origen: nombreArchivo(posicionales(a)[0]), destino: posicionales(a)[1] ? nombreArchivo(posicionales(a)[1]) : tr('otro lugar') }),
   mv: a => tr('Mover o renombrar {archivo}', { archivo: nombreArchivo(posicionales(a)[0]) }),
   rm: a => tr('Borrar {archivos} (no van a la papelera)', { archivos: cuantos(posicionales(a)) }),
   curl: () => tr('Consultar una dirección de internet'),
@@ -70,9 +103,9 @@ const PROGRAMAS: Record<string, Traductor> = {
   'apt-get': a => PROGRAMAS.apt(a),
   pip: a => a[0] === 'install' ? tr('Instalar {paquete} para Python (usa internet)', { paquete: posicionales(a.slice(1)).join(', ') }) : tr('Usar el instalador de Python'),
   pip3: a => PROGRAMAS.pip(a),
-  python: a => posicionales(a)[0] ? tr('Correr el programa {programa}', { programa: nombreArchivo(posicionales(a)[0]) }) : tr('Correr código de Python'),
+  python: a => !conCodigo(a, 'c', []) && posicionales(a)[0] ? correrPrograma(posicionales(a)[0]) : tr('Correr código de Python'),
   python3: a => PROGRAMAS.python(a),
-  node: a => posicionales(a)[0] ? tr('Correr el programa {programa}', { programa: nombreArchivo(posicionales(a)[0]) }) : tr('Correr código de JavaScript'),
+  node: a => !conCodigo(a, 'ep', ['--eval', '--print']) && posicionales(a)[0] ? correrPrograma(posicionales(a)[0]) : tr('Correr código de JavaScript'),
   open: a => tr('Abrir {que} en otra app de tu computadora', { que: nombreArchivo(posicionales(a)[0]) || tr('algo') }),
   zip: () => tr('Comprimir archivos en un .zip'),
   unzip: () => tr('Descomprimir un .zip'),
@@ -86,6 +119,10 @@ const LOGIN = /\blogin\b/
 
 /** Frase para un comando de Bash. */
 export function fraseComando(cmd: string): string {
+  return sinRutasInternas(fraseCruda(cmd))
+}
+
+function fraseCruda(cmd: string): string {
   const texto = cmd.trim()
   if (!texto) return tr('Correr un comando vacío')
   const a = analizarShell(texto, '')
@@ -127,7 +164,7 @@ export function fraseHumana(herramienta: string | undefined, literal: string | u
   if (herramienta === 'Write') return tr('Escribir un archivo en tu computadora')
   if (herramienta === 'Edit' || herramienta === 'MultiEdit') return tr('Cambiar el contenido de un archivo')
   if (herramienta === 'WebFetch') return tr('Abrir una página de internet para leerla')
-  return resumen
+  return sinRutasInternas(resumen)
 }
 
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)

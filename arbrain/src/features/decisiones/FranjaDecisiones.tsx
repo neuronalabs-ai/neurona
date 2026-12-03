@@ -19,6 +19,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, MessageSquare, X } from 'lucide-react'
 import { useBandeja } from './useBandeja'
+import { literalParaVer } from '@/features/permisos/lib/confirmacion'
 import { agruparPorPersona, enOrden, etiquetaCategoria, lineaRecomendacion, recomendadas, tituloEnGrupo, unaPorUna, urlVistaPrevia, type Tarjeta } from './lib/bandeja'
 import tecla from '@/features/chat/components/boton-enviar.module.css'
 import s from './franja-decisiones.module.css'
@@ -115,7 +116,9 @@ function Fila({ t, enGrupo, abierta, ocupado, onAbrir, onResponder }: {
   onResponder: (r: 'si' | 'no' | 'otro', comentario?: string) => Promise<boolean>
 }) {
   const [otro, setOtro] = useState(false), [texto, setTexto] = useState('')
-  const rec = lineaRecomendacion(t), exacto = t.detalle ?? t.literal, manos = t.tipo === 'manos', vista = urlVistaPrevia(t)
+  const rec = lineaRecomendacion(t), manos = t.tipo === 'manos', vista = urlVistaPrevia(t)
+  // N16 (26.12.8): un comando o permiso (no una decisión de negocio) se pinta sin la carpeta interna de la Neurona.
+  const exacto = t.tipo !== 'decision' && (t.detalle ?? t.literal) ? literalParaVer(t.detalle ?? t.literal ?? '') : t.detalle ?? t.literal
   const titulo = enGrupo ? tituloEnGrupo(t) : t.titulo
   // La tecla encendida es la que Levy recomienda; la otra, la tapa apagada.
   const prende = t.recomienda === 'no' ? 'no' : 'si'

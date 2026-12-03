@@ -82,6 +82,7 @@ import { computerUseDisponible, computerUseEncendido, estadoParaManos, marcarFue
 import { cuentaComoCita } from './manos/cita-de-voz.js'
 import { datosPropios, modoPermisos } from './cliente/modo-permisos.js'
 import { avisarSistema } from './cliente/aviso-sistema.js'
+import { sinRutasInternas } from './cliente/frase-humana.js'
 import { appObjetivo, permisosAppDelDaemon, turnosManos } from './cliente/permisos-app.js'
 import { matarHuerfanos } from './manos/ciclo.js'
 import { esEdicionCliente } from './edicion.js'
@@ -3199,7 +3200,7 @@ export function startMCServer(): void {
       })
       // A6 (0.2.15): una pendiente nueva avisa con una notificación del sistema (llega aunque Arbrain esté tapada).
       if (tipo === 'pendiente') {
-        const r = avisarSistema(c.id, tr('Levy espera tu clic'), tr('{accion}. Si no decides, queda en tu cola.', { accion: (c.frase || c.resumen).replace(/\s+/g, ' ').slice(0, 160) }))
+        const r = avisarSistema(c.id, tr('Levy espera tu clic'), tr('{accion}. Si no decides, queda en tu cola.', { accion: sinRutasInternas(c.frase || c.resumen).replace(/\s+/g, ' ').slice(0, 160) }))
         if (r === 'enviado') logger.info({ confirmacion: c.id }, 'pendiente: aviso del sistema')
       }
       // Cola de aprobaciones (ronda 2): lo que entra a la cola avisa al teléfono si la instalación tiene avisos.
