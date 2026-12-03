@@ -8,8 +8,8 @@
 #
 # Comprueba (cada punto imprime OK o FALLA; sale con 1 si algo falla):
 #   0. Candado de privacidad: abre cada adjunto y FRENA (sale con 1 antes de seguir) si alguno trae `/Users/<nombre>`
-#      (salvo los de terceros de neurona/privacidad.mjs), el usuario de esta Mac, su carpeta personal, el nombre del
-#      equipo o un dato de la lista privada (~/.config/neurona/datos-personales.txt, fuera del repo). Dos revisiones
+#      (salvo los de terceros de neurona/privacidad.mjs), el usuario de esta Mac, su carpeta personal o temporal, el nombre
+#      del equipo o un dato de la lista privada (~/.config/neurona/datos-personales.txt, fuera del repo). Dos revisiones
 #      independientes: grep sobre lo desempacado y neurona/privacidad.mjs.
 #   1. La etiqueta firmada lleva las cuatro huellas (programa, escritorio, manos, voz) y verifica con el ancla del cliente.
 #   2. escritorio.mjs instalar: baja Neurona.app, la huella coincide, codesign estricto pasa.
@@ -39,7 +39,8 @@ mal() { echo "FALLA $*"; FALLAS=$((FALLAS + 1)); }
 # ── 0 · Candado de privacidad (antes de cambiar HOME: necesita los datos reales de quien arma) ────────────────────────
 PRIV=0
 LISTA="${NEURONA_DATOS_PERSONALES:-$HOME/.config/neurona/datos-personales.txt}"
-{ id -un; echo "$HOME"; hostname -s; [ -f "$LISTA" ] && grep -v '^[[:space:]]*#' "$LISTA"; } | awk 'length($0) >= 4' > "$T/prohibidos.txt"
+{ id -un; echo "$HOME"; hostname -s; getconf DARWIN_USER_TEMP_DIR 2>/dev/null | sed -n 's#.*/var/folders/[^/]*/\([^/]*\)/.*#\1#p'
+  [ -f "$LISTA" ] && grep -v '^[[:space:]]*#' "$LISTA"; } | awk 'length($0) >= 4' > "$T/prohibidos.txt"
 TERCEROS="$(cd "$REPO" && node -e "import('./neurona/privacidad.mjs').then((m) => console.log(m.USUARIOS_DE_TERCEROS.join('|')))")"
 for f in "$SALIDA"/*.tar.gz "$SALIDA"/*.zip; do
   n="$(basename "$f")"; A="$T/abiertos/$n"; mkdir -p "$A"
@@ -50,7 +51,7 @@ for f in "$SALIDA"/*.tar.gz "$SALIDA"/*.zip; do
   users="$(LC_ALL=C grep -rhaoE '/Users/[A-Za-z0-9][A-Za-z0-9._-]*' "$A" 2>/dev/null | sort -u | LC_ALL=C grep -vxE "/Users/($TERCEROS)")"
   if [ -n "$dentro$users" ]; then
     mal "0 · $n trae rutas o datos de quien arma:"; echo "$dentro" | head -5 | sed 's/^/        /'; echo "$users" | head -5 | sed 's/^/        /'; PRIV=1
-  else ok "0 · $n abierto entero: sin /Users/<nombre>, usuario, carpeta personal, equipo ni datos de la lista privada ($(find "$A" -type f | wc -l | tr -d ' ') archivos)"; fi
+  else ok "0 · $n abierto entero: sin /Users/<nombre>, usuario, carpeta personal o temporal, equipo ni datos de la lista privada ($(find "$A" -type f | wc -l | tr -d ' ') archivos)"; fi
 done
 (cd "$REPO" && node neurona/privacidad.mjs "$SALIDA"/*.tar.gz "$SALIDA"/*.zip) >"$T/privacidad.log" 2>&1 \
   && ok "0 · neurona/privacidad.mjs: los $(grep -c '^LIMPIO' "$T/privacidad.log") adjuntos limpios" \
@@ -167,9 +168,10 @@ for _ in $(seq 1 60); do [ -f "$HOME/.config/neurona/voz-modulo.json" ] && break
 if [ -d "$VOZ/NeuronaVoz.app" ]; then
   [ "$(node -p "require('$HOME/.config/neurona/voz-modulo.json').sha256" 2>/dev/null)" = "$SHA_V" ] && [ -f "$VOZ/nucleo/arrancar.mjs" ] \
     && ok "3 · módulo de voz instalado en «Neurona Voz» con la huella de la etiqueta (${SHA_V:0:12}…)" || mal "3 · módulo de voz con otra huella o incompleto"
-  codesign --verify --strict "$VOZ/NeuronaVoz.app" 2>/dev/null && codesign -dv "$VOZ/NeuronaVoz.app" 2>&1 | grep -q "flags=0x10002(adhoc,runtime)" \
+  # Sin «grep -q» tras codesign: con pipefail, grep -q cierra la tubería y codesign muere por SIGPIPE (falla al azar).
+  codesign --verify --strict "$VOZ/NeuronaVoz.app" 2>/dev/null && codesign -dv "$VOZ/NeuronaVoz.app" 2>&1 | grep "flags=0x10002(adhoc,runtime)" >/dev/null \
     && ok "3 · NeuronaVoz.app firmada ad hoc con hardened runtime" || mal "3 · firma de NeuronaVoz.app"
-  codesign -d --entitlements - --xml "$VOZ/NeuronaVoz.app" 2>/dev/null | grep -q "com.apple.security.device.audio-input" \
+  codesign -d --entitlements - --xml "$VOZ/NeuronaVoz.app" 2>/dev/null | grep "com.apple.security.device.audio-input" >/dev/null \
     && ok "3 · NeuronaVoz.app trae el permiso de micrófono (audio-input)" || mal "3 · NeuronaVoz.app sin el permiso de micrófono"
   pgrep -f "$VOZ/nucleo/arrancar.mjs" >/dev/null && mal "3 · la voz arrancó sin que la prendieran" || ok "3 · la voz sigue apagada (ningún proceso del módulo)"
 else mal "3 · no se instaló el módulo de voz"; grep "Voz en vivo" "$LOG" | tail -3; fi
