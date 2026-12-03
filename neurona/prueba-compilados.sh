@@ -201,7 +201,10 @@ done
 
 # ── 5 · Ventana alterada: no se instala ──────────────────────────────────────────────────────────────────────────────
 NE="arbrain-escritorio-v$V-darwin-arm64.tar.gz"
-cp "$T/release/$NE" "$T/bueno.tar.gz" && printf 'x' | dd of="$T/release/$NE" bs=1 seek=1000 conv=notrunc 2>/dev/null
+# Un byte DISTINTO del que hay (en v26.12.6 el byte 1000 ya era «x» y la «alteración» dejaba la descarga igual).
+B=$(dd if="$T/release/$NE" bs=1 skip=1000 count=1 2>/dev/null | od -An -c | tr -d ' '); [ "$B" = x ] && C=y || C=x
+cp "$T/release/$NE" "$T/bueno.tar.gz" && printf '%s' "$C" | dd of="$T/release/$NE" bs=1 seek=1000 conv=notrunc 2>/dev/null
+cmp -s "$T/release/$NE" "$T/bueno.tar.gz" && mal "5 · la descarga alterada quedó igual a la buena"
 "$NODE_BIN" scripts/escritorio.mjs instalar --destino "$HOME/Applications" --sin-abrir --forzar >"$T/alterada.log" 2>&1; E=$?
 [ "$E" = 4 ] && grep -q "no coincide con la huella firmada" "$T/alterada.log" \
   && ok "5 · descarga alterada: no instala (salida 4, «no coincide con la huella firmada»)" || { mal "5 · alterada ($E)"; cat "$T/alterada.log"; }
