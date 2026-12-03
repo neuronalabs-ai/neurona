@@ -56,17 +56,34 @@ def text_content(content):
 # llaves de la skill de diagnóstico y que el modo directo de la Cabina.
 LLAVES=re.compile(r'(?<![A-Za-z0-9_-])(?:sk-ant-[A-Za-z0-9_-]{10,}|sk-(?:proj-|or-v1-|or-|svcacct-)?[A-Za-z0-9_-]{20,}'
  r'|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}'
- r'|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}'
- r'|[sr]k_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{16,}|gsk_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,}'
+ r'|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{16,}|AQ\.[A-Za-z0-9_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}'
+ r'|[sr]k_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{16,}|gsk_[A-Za-z0-9]{12,}|xai-[A-Za-z0-9]{20,}'
  r'|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{30,}|tskey-[A-Za-z0-9-]{16,}|sbp_[A-Za-z0-9]{20,}|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}'
  r'|\d{8,10}:AA[A-Za-z0-9_-]{30,})')
+# N7 (26.12.6): contraseñas y llaves cortas o de mentira que la persona pega con sus palabras («te pego mi contraseña:
+# Toño1234!», una llave de Gemini a medias). En un renglón que habla de contraseña, llave, token o código se tapa
+# toda palabra de 6+ caracteres con letra y número, y lo que va tras «contraseña:»; tras «código», los 4-8 dígitos.
+# Tapa de más en esos renglones a propósito: el diario es para recordar, no para guardar secretos.
+RENGLON_SECRETO=re.compile(r'(?i)(contrase[ñn]a|password|passwd|pwd|\bpin\b|\bclave\b|c[oó]digo|\bcode\b|token|llave|\bkeys?\b|secret)')
+TRAS_CONTRASENA=re.compile(r'(?i)(\b(?:contrase[ñn]a|password|passwd|pwd|pin)\b[^\n:=]{0,40}[:=]\s*)(?!\[TOKEN)([^\s,;«»"\'`]{4,})')
+PALABRA_MIXTA=re.compile(r'(?<![\w/@.-])(?=[^\s«»"\'`()<>]*\d)(?=[^\s«»"\'`()<>]*[^\W\d_])[^\s«»"\'`()<>]{6,}')
+DIGITOS=re.compile(r'(?<![\w.,:/-])\d{4,8}(?![\w.,:/-]|[.,:]\d)')
+def tapar(t):
+ t=LLAVES.sub('[TOKEN REDACTED]',t)
+ def renglon(l):
+  if not RENGLON_SECRETO.search(l):return l
+  l=TRAS_CONTRASENA.sub(lambda m:m.group(1)+'[TOKEN REDACTED]',l)
+  l=PALABRA_MIXTA.sub(lambda m:m.group(0) if '://' in m.group(0) or 'REDACTED' in m.group(0) else '[TOKEN REDACTED]',l)
+  if re.search(r'(?i)c[oó]digo|\bcode\b|\bpin\b',l):l=DIGITOS.sub('[TOKEN REDACTED]',l)
+  return l
+ return '\n'.join(renglon(l) for l in t.split('\n'))
 def clean(text):
  for tag in ['codex_internal_context','recommended_plugins','environment_context']:
   text=re.sub(r'<'+tag+r'\b[^>]*>.*?</'+tag+r'>','',text,flags=re.S)
  if text.lstrip().startswith('# AGENTS.md instructions for '):return ''
  # Credentials are not knowledge; never transport obvious private keys/tokens.
  text=re.sub(r'-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----','[PRIVATE KEY REDACTED]',text,flags=re.S)
- text=LLAVES.sub('[TOKEN REDACTED]',text)
+ text=tapar(text)
  return text.strip()
 def record(entry,runtime):
  if runtime=='codex':
@@ -98,7 +115,7 @@ def capture(transcript,session,runtime,root=ROOT):
  with candado(base/f'{host}.{runtime}.{sid}.lock'):
   state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'session':session,'runtime':runtime,'host':host,'offset':0,'messages':[]}
   # C1: lo guardado antes de este saneado se vuelve a sanear (registro y diario se reescriben sin la llave).
-  for m in state['messages']:m['text']=LLAVES.sub('[TOKEN REDACTED]',m['text'])
+  for m in state['messages']:m['text']=tapar(m['text'])
   st=transcript.stat()
   if state.get('inode')!=st.st_ino or st.st_size<state['offset']:state['offset']=0
   known={m['id'] for m in state['messages']};added=0
