@@ -36,8 +36,9 @@ test('la siguiente: primero las base listas; luego las opcionales; nunca las «p
   const t = leerTabla()
   assert.equal(siguiente(t, { hechas: {} }).n, 1)
   assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x' } }).n, 3)
-  // 26.12.5: la 9 y la 10 son «pronto» (contrato de Fable): con las base listas hechas, no hay siguiente.
-  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x' } }), null)
+  // 26.12.9: la 10 ya es «lista» (opcional) y la 9 sigue «pronto»: con las base listas hechas, sigue la 10; con la 10, nada.
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x' } }).n, 10)
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 10: 'x' } }), null)
   const t2 = structuredClone(t)
   t2.clases.find((c) => c.n === 9).estado = 'lista'
   assert.equal(siguiente(t2, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 10: 'x' } }).n, 9)

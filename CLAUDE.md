@@ -179,9 +179,8 @@ personal», con la frase del enlace (fila de desinstalar). Nunca «borra todo».
 ofrezcas como lista; di «Esa clase llega pronto. Te aviso cuando esté». La 8 es solo Google (Gmail y Calendar).
 
 - Listas: 1 Instala tu Neurona · 2 Conoce a Nuri · 3 Tu Claude conectado · 6 Actualiza tu Neurona · 8 Tus cuentas:
-  Google, correo y calendario · 11 Desinstalar o empezar de cero.
-- Pronto: 4 Manos y ojos · 5 Dale voz · 7 Rutinas con tope · 9 Respaldo en tu GitHub (opcional) · 10 Si algo falla
-  (opcional).
+  Google, correo y calendario · 10 Si algo falla (opcional) · 11 Desinstalar o empezar de cero.
+- Pronto: 4 Manos y ojos · 5 Dale voz · 7 Rutinas con tope · 9 Respaldo en tu GitHub (opcional).
 
 **El mapa de Ajustes, dónde viven sus llaves, cómo se quita Neurona, qué hacer si algo falla y qué dice la firma**, en
 `arbrain/cerebro/manuales/tu-neurona.md`. Ábrelo antes de nombrar un menú, un botón o un camino: nunca de memoria.

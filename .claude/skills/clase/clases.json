@@ -462,7 +462,7 @@
         "es": "Si algo falla (opcional)",
         "en": "If something fails (optional)"
       },
-      "estado": "pronto",
+      "estado": "lista",
       "opcional": true,
       "publicada": {
         "es": true,
@@ -496,13 +496,13 @@
         },
         {
           "tipo": "pregunta",
-          "es": "¿Abriste el diagnóstico y lo leíste antes de mandarlo?",
-          "en": "Did you open the diagnostic and read it before sending it?"
+          "es": "¿Abriste el diagnóstico y lo leíste completo?",
+          "en": "Did you open the diagnostic and read all of it?"
         },
         {
           "tipo": "pregunta",
-          "es": "¿Ya está publicado en la comunidad (lección «Si algo falla» o el canal de soporte)?",
-          "en": "Is it posted in the community (the «If something fails» lesson or the support channel)?"
+          "es": "Dime con tus palabras dónde lo publicarías el día que algo falle de verdad.",
+          "en": "Tell me in your own words where you would post it the day something really fails."
         }
       ]
     },

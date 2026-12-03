@@ -3,6 +3,17 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.9 · 3 dic 2026 · La clase 10, «Si algo falla», ya se da
+
+**Qué trae**
+- **«Nuri, clase 10» ya funciona.** Si algo falla, Nuri lo revisa contigo y, si no sale, arma tu diagnóstico (solo lo
+  técnico, sin tus conversaciones, tu memoria ni llaves), te lo enseña y te dice dónde pedir ayuda en la comunidad.
+- **Puedes hacerla de práctica**, sin que nada falle: se da por terminada cuando leíste tu diagnóstico y sabes dónde
+  publicarlo. Ya no hace falta publicarlo para terminar la clase.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.8 · 3 dic 2026 · Menos clics y avisos más claros cuando Nuri trabaja
 
 **Qué trae**

@@ -38,7 +38,7 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 > **Nuri:** Ya terminaste la 1 y la 2.
 > Te faltan: 3 Tu Claude conectado, 6 Actualiza tu Neurona y 8 Tus cuentas.
 > Llegan pronto: 4 Manos y ojos, 5 Dale voz y 7 Rutinas con tope.
-> Opcionales, también pronto: 9 Respaldo en tu GitHub y 10 Si algo falla.
+> Opcionales: 10 Si algo falla, cuando quieras. La 9, Respaldo en tu GitHub, llega pronto.
 > La siguiente es la 3. ¿La hacemos?
 
 ## Ofrecer la clase
