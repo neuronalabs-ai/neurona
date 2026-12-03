@@ -95,7 +95,7 @@ describe('generarNow', () => {
     expect(t).toContain('- **Sáb 31:** tarea: Preparar demo')
     expect(t).toContain('- **Dom 1:** `todo el día` Viaje')
     expect(t).toContain('- **Lun 2:** `07:00` Gimnasio')
-    expect(t).toMatch(/> Generado por Arbrain el 29 oct 2026, 09:00 \(America\/Mexico_City\)\.\n$/)
+    expect(t).toMatch(/> Generado por tu Neurona el 29 oct 2026, 09:00 \(America\/Mexico_City\)\.\n$/)
     // Las secciones que lee el gancho agenda-context.py.
     for (const s of ['## Hitos\n', '## Hoy\n', '## Esta semana\n']) expect(t).toContain(s)
   })
@@ -109,7 +109,7 @@ describe('generarNow', () => {
     expect(t).toContain('- [ ] Mandar propuesta _(venció el jue 29)_')
     expect(t).toContain('    - [ ] Algo de mañana')
     expect(t).toContain('- **Lun 2:** `07:00` Gimnasio')
-    expect(t).toMatch(/Generado por Arbrain el 30 oct 2026, 00:30 \(Europe\/Madrid\)/)
+    expect(t).toMatch(/Generado por tu Neurona el 30 oct 2026, 00:30 \(Europe\/Madrid\)/)
   })
 
   it('sin plan ni meta: dice que no hay, no inventa', () => {
@@ -181,7 +181,7 @@ describe('escribirNow', () => {
       const raiz = cerebro(CAL('UTC'))
       writeFileSync(join(raiz, RUTA_NOW), semilla)
       expect(escribirNow(raiz, { tz: 'UTC' })).toBe('escrito')
-      expect(readFileSync(join(raiz, RUTA_NOW), 'utf8')).toContain('Generado por Arbrain')
+      expect(readFileSync(join(raiz, RUTA_NOW), 'utf8')).toContain('Generado por tu Neurona')
     }
     // Un now.md sin marca que no es la semilla (lo escribió alguien): no se toca.
     const raiz = cerebro(CAL('UTC'))

@@ -53,7 +53,7 @@ def text_content(content):
  return '\n'.join(b.get('text','') for b in content if isinstance(b,dict) and str(b.get('type','')).lower() in ['text','input_text','output_text']) if isinstance(content,list) else ''
 # C1 (26.12.5): las llaves que pide la app (Anthropic, OpenRouter, Google/Gemini, Groq) y las que la gente pega a menudo
 # (GitHub, Slack, AWS, Stripe, Telegram, xAI, Hugging Face, npm, Resend, Supabase). Mismo criterio que el revisor de
-# llaves (.claude/skills/diagnostico/revisor.mjs) y que la Cabina (arbrain/server/src/cabina/directo-reglas.ts).
+# llaves de la skill de diagnóstico y que el modo directo de la Cabina.
 LLAVES=re.compile(r'(?<![A-Za-z0-9_-])(?:sk-ant-[A-Za-z0-9_-]{10,}|sk-(?:proj-|or-v1-|or-|svcacct-)?[A-Za-z0-9_-]{20,}'
  r'|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}'
  r'|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9_-]{20,}|ya29\.[0-9A-Za-z_-]{20,}'
