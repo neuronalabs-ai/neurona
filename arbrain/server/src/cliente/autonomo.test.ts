@@ -18,7 +18,8 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { aplicarAutonomo, borradoMasivo, contextoPolitica, cubiertoPorLaPersona, decidirHerramienta, destinosDe, fuenteExterna, fuenteLigera, MAX_BORRADO_AUTONOMO, type ContextoPolitica } from './politica-agentes.js'
 import { cambiarModoPermisos, cerrarMigracion, datosPropios, estadoPermisos, fijarModoPermisos, guardarMisDatos, MODOS, modoPermisos, retirarConsentimiento } from './modo-permisos.js'
-import { aceptacionCoincide, HUELLA_AUTONOMIA, TEXTO_AUTONOMIA, textoAutonomia, TITULAR, VERSION_AUTONOMIA } from './consentimiento-autonomia.js'
+import { aceptacionCoincide, HUELLA_AUTONOMIA, TEXTO_AUTONOMIA, TEXTO_AUTONOMIA_EN, textoAutonomia, TITULAR, VERSION_AUTONOMIA } from './consentimiento-autonomia.js'
+import { fijarIdiomaPrueba } from '../i18n/tr.js'
 import { Confirmaciones } from './confirmaciones.js'
 import { _bitacoraParaPruebas, Bitacora } from './bitacora.js'
 import { modoPermisosSdk } from './permisos-sdk.js'
@@ -31,6 +32,7 @@ const VOZ_ENVIO = ['envíame un mensaje de whatsapp a mi número', 'mándale el 
 const ctxDe = (modo: ContextoPolitica['modo'], over: Partial<ContextoPolitica> = {}): ContextoPolitica =>
   ({ home, cwd: home, usuario, protegidas: [datos, config], lecturaExtra: [], abiertas: [abierta], sandbox: true, modo, dominiosWeb: new Set(['ejemplo.com']), voz: VOZ_ENVIO, ...over })
 const tipo = (h: string, input: unknown, ctx: ContextoPolitica) => decidirHerramienta(h, input, ctx).tipo
+const HUELLA_FIJA = '5e9b78aa461f6bbc7deec18018ac67315e225680db320a0482531c7914b01cde'
 const ACEPTO = { version: VERSION_AUTONOMIA, sha256: HUELLA_AUTONOMIA, app: '0.2.15', so: 'darwin' }
 
 beforeAll(() => {
@@ -53,7 +55,7 @@ beforeEach(() => { rmSync(join(config, 'permisos.json'), { force: true }) })
 
 describe('el texto y la huella', () => {
   it('versión y huella son del texto empaquetado; cambiar una letra cambia la huella', () => {
-    expect(VERSION_AUTONOMIA).toBe('autonomia-neurona-prueba-2026-11-17')
+    expect(VERSION_AUTONOMIA).toBe('autonomia-neurona-local-prueba-2026-12-02')
     expect(HUELLA_AUTONOMIA).toMatch(/^[0-9a-f]{64}$/)
     expect(aceptacionCoincide(VERSION_AUTONOMIA, HUELLA_AUTONOMIA)).toBe(true)
     expect(aceptacionCoincide(VERSION_AUTONOMIA, HUELLA_AUTONOMIA.replace(/^./, c => c === 'a' ? 'b' : 'a'))).toBe(false)
@@ -62,27 +64,48 @@ describe('el texto y la huella', () => {
     expect(t.casillas).toHaveLength(2)
     expect(t.cuerpo).toBe(TEXTO_AUTONOMIA)
     expect(t.cuerpo).toMatch(/Dinero: no paga/)
-    expect(t.aviso).toMatch(/^Versión de prueba del 17 de noviembre de 2026/)
+    expect(t.aviso).toMatch(/^Versión de prueba del 2 de diciembre de 2026/)
   })
 
-  it('capa de entrega: versión de prueba de Neurona Labs LLC para un cerebro alojado, sin huecos ni nombres ajenos, con la salvedad de dolo; la del autor ya no vale', () => {
+  it('N1 (26.12.5): edición local: describe tu computadora, no un servidor de Neurona Labs; sin huecos ni nombres ajenos; la del 17 nov ya no vale', () => {
     // Fijar la huella obliga a subir VERSION_AUTONOMIA al cambiar una palabra: quien aceptó otra versión vuelve a pedirse.
-    expect(HUELLA_AUTONOMIA).toBe('76657c44958645a508de1c4f47ca19f9fa6c139493c0c2a71989c3713261d416')
+    expect(HUELLA_AUTONOMIA).toBe(HUELLA_FIJA)
     expect(TITULAR).toBe('Neurona Labs LLC')
     expect(TEXTO_AUTONOMIA).toMatch(/^## Versión de prueba\n/)
     expect(textoAutonomia().aviso).toMatch(/sin revisión de abogado/)
     expect(`${textoAutonomia().aviso}\n${TEXTO_AUTONOMIA}`).not.toMatch(/\[NOMBRE|\[COMPLETAR|\$\{/i)
     expect(TEXTO_AUTONOMIA).toMatch(/Nada de esto excluye la responsabilidad por dolo o culpa grave/)
-    expect(TEXTO_AUTONOMIA).toMatch(/Neurona Labs LLC, que aloja y mantiene tu cerebro,/)
-    // Un cerebro alojado: corre en nuestro servidor y ahí queda la constancia; ya no «en tu computadora» ni «no se nos envía».
-    expect(TEXTO_AUTONOMIA).toMatch(/corre en un espacio solo tuyo dentro del servidor de Neurona Labs LLC/)
-    expect(TEXTO_AUTONOMIA).toMatch(/Se guarda en tu espacio dentro de nuestro servidor/)
-    expect(TEXTO_AUTONOMIA).not.toMatch(/no se nos envía|En Windows no hay caja de arena|con tu llave/)
+    // La Neurona local corre en la computadora de la persona: ni servidor de Neurona Labs ni «no en tu computadora».
+    for (const t of [TEXTO_AUTONOMIA, TEXTO_AUTONOMIA_EN]) expect(t).not.toMatch(/servidor|server|aloja|hosts|espacio solo tuyo|no en tu computadora|not on your computer/i)
+    expect(TEXTO_AUTONOMIA).toMatch(/Tu cerebro vive en tu computadora/)
+    expect(TEXTO_AUTONOMIA).toMatch(/Los comandos corren en ella con tu usuario/)
+    expect(TEXTO_AUTONOMIA).toMatch(/Se guarda en tu computadora, junto con tu cerebro/)
+    expect(TEXTO_AUTONOMIA).toMatch(/Neurona Labs LLC \(«Neurona Labs», «nosotros»\), que publica el sistema/)
     // Ni el autor de la fuente ni los nombres que la marca cambia en pantalla: lo que se lee es lo que se firma.
     const archivo = readFileSync(new URL('./consentimiento-autonomia.ts', import.meta.url), 'utf8')
     expect(archivo.match(/Daniel|Carre[oó]n|Jorge|saasfactory|arbrain|Levy/gi) ?? []).toEqual([])
-    expect(aceptacionCoincide('autonomia-v1-2026-10-31', HUELLA_AUTONOMIA)).toBe(false)
+    expect(aceptacionCoincide('autonomia-neurona-prueba-2026-11-17', '76657c44958645a508de1c4f47ca19f9fa6c139493c0c2a71989c3713261d416')).toBe(false)
     expect(aceptacionCoincide('autonomia-v1-2026-10-31', 'a2b438f85de6d560701e18d586fec590e494f8e0046387fbb5abd544da8b45e2')).toBe(false)
+  })
+
+  it('N1 (26.12.5): en inglés el cuerpo sale en inglés, con la misma huella, y dice que manda el español', () => {
+    fijarIdiomaPrueba('en')
+    try {
+      const t = textoAutonomia()
+      expect(t.cuerpo).toBe(TEXTO_AUTONOMIA_EN)
+      expect(t.sha256).toBe(HUELLA_AUTONOMIA)
+      expect(t.titulo).toBe('What autonomous mode means')
+      expect(t.aviso).toMatch(/^Test version from December 2, 2026/)
+      expect(t.casillas[0]).toMatch(/^I've read this/)
+      expect(t.cuerpo).toMatch(/^## Test version\n/)
+      expect(t.cuerpo).toMatch(/the Spanish version governs/)
+      expect(t.cuerpo).toMatch(/Your brain lives on your computer/)
+      expect(t.cuerpo).not.toMatch(/\b(Versión|nosotros|tu computadora|Dinero)\b/)
+      // Mismo esqueleto que el español: mismos subtítulos y viñetas.
+      const forma = (x: string) => x.split('\n').map(l => l.startsWith('## ') ? 'h' : l.startsWith('- ') ? 'v' : l ? 'p' : '').join('')
+      expect(forma(t.cuerpo)).toBe(forma(TEXTO_AUTONOMIA))
+    } finally { fijarIdiomaPrueba(null) }
+    expect(textoAutonomia().cuerpo).toBe(TEXTO_AUTONOMIA)
   })
 })
 
