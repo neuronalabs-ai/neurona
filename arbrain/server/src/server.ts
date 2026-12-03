@@ -78,7 +78,7 @@ import { saveConversationTurn } from './memory.js'
 import { logger } from './logger.js'
 import { validateInput, validateUrl, redactSecrets, MAX_DOWNLOAD_SIZE } from './security.js'
 import { opsLogger, type OpsEvent } from './ops-logger.js'
-import { computerUseDisponible, computerUseEncendido, estadoParaManos, marcarFuenteLocal, registrarDatosPropios, registrarModoManos, registrarVoz } from './manos/politica.js'
+import { computerUseDisponible, computerUseEncendido, estadoParaManos, marcarFuenteLocal, modoManosActual, registrarDatosPropios, registrarModoManos, registrarVoz } from './manos/politica.js'
 import { cuentaComoCita } from './manos/cita-de-voz.js'
 import { datosPropios, modoPermisos } from './cliente/modo-permisos.js'
 import { avisarSistema } from './cliente/aviso-sistema.js'
@@ -863,7 +863,8 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
   if (req.method === 'POST' && ruta === '/llaves/probar') {
     // «Probar conexión» (contrato §4): un turno mínimo, sin herramientas ni sesión, con la llave que tiene el daemon.
     const { probarLlave } = await import('./cliente/probar-llave.js')
-    sendJSON(res, 200, await probarLlave({ cwd: process.env.ARBRAIN_DATA_DIR || PROJECT_ROOT }))
+    // 25 s (hallazgo 21): antes 60, y Next corta a los 30; así el daemon contesta «tardó demasiado» antes que el corte.
+    sendJSON(res, 200, await probarLlave({ cwd: process.env.ARBRAIN_DATA_DIR || PROJECT_ROOT, timeoutMs: 25_000 }))
     return true
   }
   if (req.method === 'GET' && ruta === '/llaves/suscripcion') {
@@ -1032,13 +1033,24 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
     // M1: computer use se enciende solo desde la app (Bearer del daemon + secreto de confirmar); el pase recibe 403
     // antes de llegar aquí (rutaSoloApp). Leer el estado es libre.
     const { leerInterruptor, fijarInterruptor } = await import('./manos/politica.js')
-    if (req.method === 'GET') { sendJSON(res, 200, { encendido: computerUseEncendido(), disponible: true, decision: leerInterruptor() }); return true }
+    if (req.method === 'GET') { sendJSON(res, 200, { encendido: computerUseEncendido(), disponible: true, decision: leerInterruptor(), autonomo: modoManosActual() === 'autonomo' }); return true }
     if (req.method === 'POST') {
       if (typeof cuerpo.encendido !== 'boolean') { sendJSON(res, 400, { error: tr('encendido (boolean) requerido.') }); return true }
       if (cuerpo.encendido && !secretoApp()) { sendJSON(res, 403, { error: tr('Solo la persona, desde la app, puede encender manos y ojos.') }); return true }
       sendJSON(res, 200, { encendido: fijarInterruptor(cuerpo.encendido, 'app').encendido })
       return true
     }
+  }
+  // Permisos de macOS de Neurona Manos (26.12.12, hallazgos 9, 10 y 23): leer, pedirlos (registro viejo fuera una vez por
+  // versión + el aviso de macOS desde la app de manos) y abrir su panel. Solo la app (el pase no abre esta ruta).
+  if (ruta === '/manos/permisos') {
+    if ((process.env.ARBRAIN_PLATAFORMA_PRUEBA || process.platform) !== 'darwin') { sendJSON(res, 200, { disponible: false, mac: false }); return true }
+    const { abrirPanelManos, leerPermisosManos, pedirPermisosManos } = await import('./manos/permisos-mac.js')
+    if (req.method === 'GET') { sendJSON(res, 200, { mac: true, ...(await leerPermisosManos()) }); return true }
+    if (req.method === 'POST' && (cuerpo.abrir === 'accesibilidad' || cuerpo.abrir === 'pantalla')) { sendJSON(res, 200, { abierto: await abrirPanelManos(cuerpo.abrir) }); return true }
+    if (req.method === 'POST' && cuerpo.pedir === true) { sendJSON(res, 200, { mac: true, ...(await pedirPermisosManos()) }); return true }
+    sendJSON(res, 400, { error: 'pedir | abrir' })
+    return true
   }
   // «Lo que hizo Levy» y «Pausar todo» (seguridad del alumno, 12 oct 2026). Solo la app (el pase recibe 403 antes).
   if (req.method === 'GET' && ruta === '/bitacora') {

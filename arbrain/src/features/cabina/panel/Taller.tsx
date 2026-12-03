@@ -227,7 +227,7 @@ function NuevoAgente() {
     <textarea id="nuevo-agente" ref={caja} value={texto} onChange={e => setTexto(e.target.value)} rows={3}
       placeholder={tr('Ej.: revisa los comentarios de YouTube de esta semana y dime cuáles contestar')}
       onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); pasar() } if (e.key === 'Escape') { e.preventDefault(); setAbierto(false) } }} />
-    <p>{tr('Se lo pasas a Levy en el chat. Él arma el encargo y lanza el agente.')}</p>
+    <p>{tr('Se lo pasas a Levy en el chat: arma el encargo y lanza el agente.')}</p>
     <div className={s.nuevoAcciones}>
       <button type="button" className={s.nuevoCancelar} onClick={() => setAbierto(false)}>{tr('Cancelar')}</button>
       <button type="submit" className={s.nuevoEnviar} disabled={!texto.trim()}>{tr('Pasárselo a Levy')}</button>

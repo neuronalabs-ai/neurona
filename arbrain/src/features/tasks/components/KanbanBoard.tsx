@@ -1,4 +1,5 @@
 'use client'
+import { tr } from '@/shared/i18n'
 import { useState, useMemo, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -211,7 +212,7 @@ export function KanbanBoard() {
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
         {isOwner ? (
           <button
-            onClick={() => askLevy('Crea una tarea: ')}
+            onClick={() => askLevy(tr('Crea una tarea: '))}
             className="btn-primary text-xs"
             title="Abre el chat con el draft listo; tú lo completas y lo mandas."
           >

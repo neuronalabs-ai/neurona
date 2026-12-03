@@ -1,13 +1,13 @@
 ---
 name: voz-en-vivo
-description: "Darle voz a tu asistente en tu Mac: con tus manos, abrir Google AI Studio, pulsar «Create API key» y «Copiar» (sin leer la llave) y pulsar «Pegar la llave copiada» en Ajustes › Esta computadora › Voz en vivo; si no se puede, abrir las dos pantallas y guiar a la persona en tres clics. La llave nunca pasa por el chat. Luego prender el interruptor, pedir los dos permisos de «Neurona Voz» y hacer la primera prueba («Oye Nuri» / «Hey Nuri»). Usar ante «quiero hablar contigo», «dale voz», «dame voz», «voz en vivo», «no me contesta cuando le hablo», «cómo saco la llave de Gemini», «consigue mi llave de Gemini», «la llave de Gemini», «quiero platicar contigo», «talk to me», «give yourself a voice» o «apaga la voz». NO para dictar mensajes con Groq (eso es Ajustes › Voz) ni para cómo se contesta un recado hablado (voz-respuestas)."
+description: "Darle voz a tu asistente en tu Mac: con tus manos, abrir Google AI Studio, pulsar «Create API key» y «Copiar» (sin leer la llave) y pulsar «Pegar la llave copiada» en Ajustes › Voz en vivo; si no se puede, abrir las dos pantallas y guiar a la persona en tres clics. La llave nunca pasa por el chat. Luego prender el interruptor, pedir los dos permisos de «Neurona Voz» y hacer la primera prueba («Oye Nuri» / «Hey Nuri»). Usar ante «quiero hablar contigo», «dale voz», «dame voz», «voz en vivo», «no me contesta cuando le hablo», «cómo saco la llave de Gemini», «consigue mi llave de Gemini», «la llave de Gemini», «quiero platicar contigo», «talk to me», «give yourself a voice» o «apaga la voz». NO para dictar mensajes con Groq (eso es Ajustes › Voz) ni para cómo se contesta un recado hablado (voz-respuestas)."
 metadata:
   resumen: "De cero a «te escucho»: con mis manos saco tu llave de Gemini; si no puedo, te guío en tres clics."
 ---
 
 # Voz en vivo
 
-**Es la clase 5, y está lista:** la app ya trae Ajustes › Esta computadora › Voz en vivo. Nunca digas que la voz en
+**Es la clase 5, y está lista:** la app ya trae Ajustes › Voz en vivo. Nunca digas que la voz en
 vivo «llega pronto» ni ofrezcas otra vía en su lugar: guíala con estos pasos. Si te piden «consigue mi llave de Gemini
 y déjala en Ajustes», eso son los pasos 2 a 6.
 
@@ -18,7 +18,7 @@ Viene **apagada**. La llamada la hace Gemini (Google) con la llave **de la perso
 **Plan A, con tus manos:** tú pulsas los tres botones de la llave («Create API key», «Copiar» y «Pegar la llave
 copiada»), sin leerla nunca. La persona solo entra a Google con su contraseña, acepta los términos y da los permisos de
 la Mac (dos «Permitir»). **Plan B:** si tus manos están apagadas, si algo falla o si no puedes
-pulsar esos botones, abre (o dile dónde están) Google AI Studio y Ajustes › Esta computadora › Voz en vivo, y guíala
+pulsar esos botones, abre (o dile dónde están) Google AI Studio y Ajustes › Voz en vivo, y guíala
 en esos mismos tres clics. Los dos planes llevan al mismo sitio; nunca digas que esto «llega pronto». Háblale en su idioma
 (español o inglés); los botones de Google pueden salir en cualquiera de los dos.
 
@@ -39,9 +39,13 @@ es lo único que haces con ella.
 
 ## Paso a paso
 
+**A la persona son 4 pasos**, siempre los mismos: (1) la llave, en tres clics; (2) encender la voz; (3) los permisos de
+la Mac, si no los dio en la bienvenida; (4) la prueba de tres frases. Di «Son 4 pasos», nunca la cuenta de esta lista
+(que es tu guion por dentro), y no cambies el número entre una vez y otra.
+
 1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes ›
    Voz). Termina aquí.
-2. **¿Ya hay llave?** En Neurona, Ajustes › Esta computadora › Voz en vivo: si la línea de estado ya no dice «Falta tu
+2. **¿Ya hay llave?** En Neurona, Ajustes › Voz en vivo: si la línea de estado ya no dice «Falta tu
    llave de Gemini.», salta al paso 7. Si tus manos están apagadas, pídele en una frase que las encienda en Ajustes ›
    Esta computadora (solo ella puede; nacen apagadas en cada apertura) para el plan A, o sigue con el plan B.
 3. **Abre Google AI Studio** en https://aistudio.google.com/apikey: con manos, `navegar` (ventana nueva, tuya); sin
@@ -53,13 +57,13 @@ es lo único que haces con ella.
    Si el freno te para, dile «Voy a crear tu llave de Gemini en Google, ¿le doy?» y sigue con su respuesta.
 5. **Clic 2, «Copiar»** / «Copy», en el cuadro donde aparece la llave. Plan A: `observar` con `consulta: "Copy"` y
    `actuar click` en ese botón, sin leer nada más. Plan B: lo pulsa ella. Luego se cierra ese cuadro.
-6. **Clic 3, «Pegar la llave copiada»**, en Neurona › Ajustes › Esta computadora › Voz en vivo. Plan A: con tus manos
+6. **Clic 3, «Pegar la llave copiada»**, en Neurona › Ajustes › Voz en vivo. Plan A: con tus manos
    (si no alcanzas esa ventana, pídele a ella ese único clic). Plan B: lo pulsa ella. **Compruébalo tú:** la línea de estado ya no dice «Falta tu llave de Gemini.» (dice «Guardada»; con manos, míralo
    con `observar` de esa ventana; sin manos, pregúntale qué dice).
    - Si dice «Lo copiado no parece una llave de Gemini»: repite el clic 2 y el 3.
 7. **Prende** el interruptor «Voz en vivo» de esa pantalla. La línea de estado debe decir «Encendida y escuchando…».
    Si dice otra cosa, ve a «Si algo falla».
-8. **Permisos.** Pulsa «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
+8. **Permisos.** Si en la bienvenida ya le dio el micrófono a «Neurona Voz», no salen avisos: sigue. Si no, pulsa «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
    reconocimiento de voz. Dile: «Te van a salir dos avisos de la Mac; dale Permitir a los dos». (Si los negó, se cambian
    en Ajustes del Sistema › Privacidad y seguridad › Micrófono y › Reconocimiento de voz.)
 9. **Nombre y voz** (solo si lo pide). Por defecto despierta con «Oye Nuri» / «Hey Nuri». El nombre se cambia en «Cómo
@@ -98,4 +102,4 @@ la persona confirma en la conversación «Voz en vivo» de la pantalla.
 ## Código y créditos
 
 La voz en vivo es código abierto (AGPL-3.0), basada en Jarvis (Eric Tech) sobre Roamies (Ken Kai). El enlace al código
-exacto está al final de Ajustes › Esta computadora › Voz en vivo.
+exacto está al final de Ajustes › Voz en vivo.

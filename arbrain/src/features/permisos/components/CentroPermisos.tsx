@@ -12,6 +12,7 @@ import {
 } from '../lib/permisos'
 import { permisosFueraDeMac, plataformaDe } from '@/features/chat/lib/voz-sistema'
 import { tr, trMarca } from '@/shared/i18n'
+import { PermisosManos } from './PermisosManos'
 
 const CLIENTE = esEdicionCliente()
 const ficha = (id: PermisoId) => fichaEnEdicion(id, CLIENTE)
@@ -158,6 +159,24 @@ export function CentroPermisos() {
           <h2 className="text-sm font-semibold text-foreground/85">{tr(fuera.titulo)}</h2>
         </div>
         <p className="text-xs text-muted/80 mt-1 leading-relaxed">{tr(fuera.texto)}</p>
+      </section>
+    )
+  }
+
+  // 26.12.12 (hallazgo 10): en la app de Neurona (sin el puente de escritorio) decía «Disponible en la app de escritorio: el
+  // navegador no puede leer los permisos de macOS» estando en la app. Aquí los permisos de macOS son de sus dos piezas:
+  // «Neurona Manos» (se leen y se piden por el daemon) y «Neurona Voz» (el micrófono, al encender la voz en vivo).
+  if (disponible === false && plataforma === 'mac' && CLIENTE) {
+    return (
+      <section id="permisos" className="solid-card overflow-hidden">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={16} className="text-muted" />
+            <h2 className="text-sm font-semibold text-foreground/85">{tr('Permisos de macOS')}</h2>
+          </div>
+          <p className="text-xs text-muted/80 mt-1">{tr('En tu Mac los permisos son de dos piezas de tu Neurona: «Neurona Manos» (manos y ojos: Accesibilidad y Grabación de pantalla) y «Neurona Voz» (el micrófono de la voz en vivo, que macOS te pide al encenderla).')}</p>
+        </div>
+        <PermisosManos />
       </section>
     )
   }

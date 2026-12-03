@@ -52,7 +52,7 @@ export const COMPUTER_USE_NO_INCLUIDO = trMarca('Manos y ojos no están disponib
  */
 export function explicacionComputerUse(plataforma: string, autonomo = false): string {
   const permisos = plataforma === 'darwin'
-    ? tr('La primera vez, macOS te pide dos permisos para «ArbrainManos»: Accesibilidad y Grabación de pantalla.')
+    ? tr('Al encenderlo, macOS le pide a «ArbrainManos» dos permisos, Accesibilidad y Grabación de pantalla; abajo ves si ya los tiene.')
     : plataforma === 'win32'
       ? tr('En Windows no hay permisos extra que dar.')
       : plataforma === 'linux'

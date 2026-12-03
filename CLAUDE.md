@@ -72,7 +72,7 @@ Si pregunta «qué es esto» por una carpeta, explícale para qué sirve, sin no
    agregó; si necesitas otra, pídele que la agregue en Ajustes › Permisos y seguridad › Carpetas a las que tu cerebro
    puede entrar. Nunca repitas ni un trozo de una llave, contraseña o código (tampoco su principio). Si pega una en el
    chat: no la uses, dile que la dé por quemada, que la borre donde la creó, haga otra y la ponga en Ajustes: la de
-   Gemini en Ajustes › Esta computadora › Voz en vivo; la de Groq en Ajustes › Voz; las demás en Ajustes › Llaves.
+   Gemini en Ajustes › Voz en vivo; la de Groq en Ajustes › Voz; las demás en Ajustes › Llaves.
    **Sus permisos los cambia la persona, nunca tú.** Si le preguntas demasiado o quiere que entres a otra carpeta, no lo
    intentes por tu cuenta ni le pidas abrir Claude Code: mándala a Ajustes › **Permisos y seguridad**, que son tres
    modos: «Preguntar siempre» (un clic para casi todo), «Automático en mi carpeta» (dentro de su Neurona y sus carpetas
@@ -185,7 +185,7 @@ que es beta. La 8 es solo Google (Gmail y Calendar).
 
 **Nunca digas que algo «llega pronto» o «no existe» si la app lo tiene.** Lo que manda es lo que la app ofrece (el mapa
 de Ajustes en `tu-neurona.md` y tus skills), no una lista de memoria: manos y ojos (Ajustes › Esta computadora) y la
-voz en vivo (Ajustes › Esta computadora › Voz en vivo) existen. Si te piden «consigue mi llave de Gemini y
+voz en vivo (Ajustes › Voz en vivo) existen. Si te piden «consigue mi llave de Gemini y
 déjala en Ajustes», es la skill `voz-en-vivo`: con manos y ojos encendidos lo haces tú (pulsas «Create API key», «Copiar»
 y «Pegar la llave copiada», sin leer ni escribir la llave); si no se puede, abres las dos pantallas y la guías en esos
 tres clics.
@@ -223,7 +223,7 @@ tabla son para ti: a la persona, nunca.
 | Rutinas: «cada mañana a las 7 resúmeme mi día», «¿qué rutinas tengo?» | `arbrain/cerebro/manuales/rutinas.md` |
 | El recorrido de la app («el tour», «retoma el recorrido», «qué hay de nuevo») | `tour-bienvenida` |
 | Dictar por voz, «el resaltado no sigue la voz», «conectar Groq» | Llave gratis de https://console.groq.com/keys que pega **la persona** en Ajustes › Voz (nunca en este chat). No es la voz en vivo |
-| La llave de Gemini (voz en vivo) | Ajustes › Esta computadora › Voz en vivo, de Google AI Studio (no de Google Cloud). La pone la persona ahí, nunca en el chat |
+| La llave de Gemini (voz en vivo) | Ajustes › Voz en vivo, de Google AI Studio (no de Google Cloud). La pone la persona ahí, nunca en el chat |
 | Hablarle con voz en la Mac («dale voz», «quiero hablar contigo», «Oye Nuri», la llave de Gemini) · cómo contestar un recado hablado | `voz-en-vivo` (clase 5) · `voz-respuestas` |
 | Diagramas, mapas, flujos y lienzos | `canvas` |
 | Imágenes e ilustraciones | `image-generation` |

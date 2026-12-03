@@ -79,6 +79,36 @@ impl Config {
     }
 }
 
+/// Idioma de la interfaz para el menú nativo (hallazgo 18, 3-dic-2026: en inglés la barra de menús seguía en español).
+/// Misma precedencia que `leerIdiomaDisco` de la web: `ARBRAIN_IDIOMA` > `<datos>/daemon/config/idioma.json` (Ajustes) >
+/// marcador `IDIOMA` de la copia > español. Devuelve "en" o "es".
+pub fn idioma(cfg: &Config) -> &'static str {
+    if let Some(v) = env_no_vacio("ARBRAIN_IDIOMA") {
+        return normalizar_idioma(&v);
+    }
+    let ajustes = cfg.datos.join("daemon").join("config").join("idioma.json");
+    if let Some(v) = fs::read_to_string(ajustes)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok())
+        .and_then(|j| j.get("idioma").and_then(Value::as_str).map(String::from))
+    {
+        return normalizar_idioma(&v);
+    }
+    for marcador in [cfg.repo.join("arbrain").join("IDIOMA"), cfg.repo.join("IDIOMA")] {
+        if let Ok(t) = fs::read_to_string(marcador) {
+            if let Some(l) = t.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with('#')) {
+                return normalizar_idioma(l);
+            }
+        }
+    }
+    "es"
+}
+
+/// 'en', 'EN', 'en-US', 'english' → "en"; lo demás, "es" (como `normalizarIdioma` de la web).
+pub fn normalizar_idioma(v: &str) -> &'static str {
+    if v.trim().to_lowercase().starts_with("en") { "en" } else { "es" }
+}
+
 // ── Control local del supervisor ──────────────────────────────────────────────────────────────────────────────
 
 /// HTTP/1.0 a 127.0.0.1 (sin chunked ni keep-alive). Devuelve (estado, cuerpo).
@@ -460,6 +490,26 @@ pub fn mostrar_archivo(ruta: &Path) {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn idioma_del_menu_sigue_ajustes_y_el_marcador() {
+        let base = std::env::temp_dir().join(format!("escritorio-idioma-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let cfg = Config { repo: base.join("copia"), datos: base.join("datos"), node: None, path: vec![] };
+        assert_eq!(idioma(&cfg), "es");
+        fs::create_dir_all(cfg.repo.join("arbrain")).unwrap();
+        fs::write(cfg.repo.join("arbrain").join("IDIOMA"), "# idioma\nen\n").unwrap();
+        assert_eq!(idioma(&cfg), "en");
+        let conf = cfg.datos.join("daemon").join("config");
+        fs::create_dir_all(&conf).unwrap();
+        fs::write(conf.join("idioma.json"), "{\"idioma\":\"es\"}").unwrap();
+        assert_eq!(idioma(&cfg), "es");
+        fs::write(conf.join("idioma.json"), "\u{feff}{\"idioma\":\"en-US\"}").unwrap();
+        assert_eq!(idioma(&cfg), "en");
+        assert_eq!(normalizar_idioma("English"), "en");
+        assert_eq!(normalizar_idioma("fr"), "es");
+        let _ = fs::remove_dir_all(&base);
+    }
 
     #[test]
     fn reconoce_un_arranque_de_esta_carpeta() {

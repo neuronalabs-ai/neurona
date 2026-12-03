@@ -214,8 +214,8 @@
         },
         {
           "tipo": "pregunta",
-          "es": "En Ajustes, el diagnóstico de manos ¿dice «Accesibilidad OK · Grabación de pantalla OK»?",
-          "en": "In Settings, does the computer use check say «Accessibility OK · Screen Recording OK»?"
+          "es": "En Ajustes › Esta computadora, en «Permisos de macOS para «Neurona Manos»», ¿Accesibilidad y Grabación de pantalla dicen «Permitido»?",
+          "en": "In Settings › This computer, under «macOS permissions for «Neurona Manos»», do Accessibility and Screen Recording say «Allowed»?"
         },
         {
           "tipo": "prueba",
@@ -258,8 +258,8 @@
       "comprobaciones": [
         {
           "tipo": "pregunta",
-          "es": "En Ajustes › Esta computadora › Voz en vivo, ¿la línea de estado dice «Encendida y escuchando…»?",
-          "en": "In Settings › This computer › Live voice, does the status line say it is on and listening?"
+          "es": "En Ajustes › Voz en vivo, ¿la línea de estado dice «Encendida y escuchando…»?",
+          "en": "In Settings › Live voice, does the status line say it is on and listening?"
         },
         {
           "tipo": "prueba",
@@ -322,9 +322,8 @@
           "en": "I tell you a fact about you from class 2, to show I forgot nothing."
         },
         {
-          "tipo": "pregunta",
-          "es": "Si ya tenías manos: ¿siguen en OK sin que hayas abierto Ajustes del Sistema?",
-          "en": "If you already had computer use on: is it still OK without opening System Settings?"
+          "tipo": "auto",
+          "id": "manos-tras-actualizar"
         }
       ]
     },

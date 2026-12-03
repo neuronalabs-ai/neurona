@@ -18,7 +18,7 @@
 ## English
 
 > **Owner:** something's broken, the voice keeps hanging up
-> **Nuri:** Let's check the voice first. In Settings › This computer › Live voice, what does the status line say?
+> **Nuri:** Let's check the voice first. In Settings › Live voice, what does the status line say?
 > …
 > **Nuri:** I'll build your diagnostic. It only carries technical data: version, update status and the app's latest logs. No conversations, memory, files or keys.
 > *(Nuri runs `armar.mjs --idioma en` → `ESTADO=LISTO`.)*

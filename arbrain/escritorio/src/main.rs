@@ -32,6 +32,9 @@ enum Ev {
     Abrir(String),
     #[allow(dead_code)] // solo hay menú en macOS
     Menu(String),
+    /// Cambió el idioma de Ajustes (la web recarga; el menú nativo se rehace en el idioma nuevo).
+    #[allow(dead_code)]
+    Idioma(&'static str),
 }
 
 const CARGANDO: &str = include_str!("cargando.html");
@@ -214,6 +217,23 @@ fn vigia(proxy: EventLoopProxy<Ev>, reintentar: mpsc::Receiver<()>) {
     }
 }
 
+/// Avisa cuando cambia el idioma de Ajustes (cada 2 s; leer un archivo chico). Solo importa al menú de macOS.
+fn vigia_idioma(proxy: EventLoopProxy<Ev>, mut actual: &'static str) {
+    if !cfg!(target_os = "macos") {
+        return;
+    }
+    loop {
+        sleep(Duration::from_secs(2));
+        let nuevo = servidor::idioma(&servidor::Config::cargar());
+        if nuevo != actual {
+            actual = nuevo;
+            if proxy.send_event(Ev::Idioma(nuevo)).is_err() {
+                return;
+            }
+        }
+    }
+}
+
 /// Carpeta del perfil del navegador interno (cookies de la sesión). macOS la decide WebKit por el bundle id.
 fn dir_perfil() -> Option<std::path::PathBuf> {
     if cfg!(target_os = "macos") {
@@ -230,8 +250,10 @@ fn dir_perfil() -> Option<std::path::PathBuf> {
 fn main() {
     let event_loop = EventLoopBuilder::<Ev>::with_user_event().build();
     let proxy = event_loop.create_proxy();
+    // Menú en el idioma de Ajustes (hallazgo 18): se lee al abrir y se vigila; si cambia, se rehace sin reiniciar.
+    let idioma_inicial = servidor::idioma(&servidor::Config::cargar());
     #[cfg(target_os = "macos")]
-    let menu = menu::crear(proxy.clone());
+    let mut menu = menu::crear(proxy.clone(), idioma_inicial);
 
     // Al área útil del monitor (sin la barra de tareas): en 1280×720 la ventana fija de 1360×880 dejaba el botón de la
     // bienvenida fuera de la pantalla (ventana.rs).
@@ -317,6 +339,8 @@ fn main() {
                 if let Some(rx) = rx_reintentar.take() {
                     let p = proxy.clone();
                     std::thread::spawn(move || vigia(p, rx));
+                    let p = proxy.clone();
+                    std::thread::spawn(move || vigia_idioma(p, idioma_inicial));
                 }
             }
             Event::UserEvent(Ev::Abrir(url)) => {
@@ -346,6 +370,11 @@ fn main() {
                 } else {
                     let _ = webview.evaluate_script(&format!("window.fallo && {llamada}"));
                 }
+            }
+            #[cfg(target_os = "macos")]
+            Event::UserEvent(Ev::Idioma(nuevo)) => {
+                menu = menu::crear(proxy.clone(), nuevo);
+                menu.init_for_nsapp();
             }
             Event::UserEvent(Ev::Menu(id)) => match id.as_str() {
                 "recargar" => {
@@ -379,61 +408,92 @@ mod menu {
     use muda::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
     use tao::event_loop::EventLoopProxy;
 
+    /// Textos del menú en los dos idiomas de la app (el resto de la interfaz es la web, con su propio `tr`).
+    pub struct Textos {
+        acerca: &'static str, ocultar: &'static str, ocultar_otros: &'static str, mostrar_todo: &'static str, salir: &'static str,
+        edicion: &'static str, deshacer: &'static str, rehacer: &'static str, cortar: &'static str, copiar: &'static str,
+        pegar: &'static str, seleccionar_todo: &'static str,
+        ver: &'static str, recargar: &'static str, inicio: &'static str, navegador: &'static str, registro: &'static str,
+        pantalla_completa: &'static str,
+        ventana: &'static str, minimizar: &'static str, zoom: &'static str, cerrar: &'static str,
+    }
+
+    pub fn textos(idioma: &str) -> Textos {
+        if idioma == "en" {
+            Textos {
+                acerca: "About Neurona", ocultar: "Hide Neurona", ocultar_otros: "Hide Others", mostrar_todo: "Show All", salir: "Quit Neurona",
+                edicion: "Edit", deshacer: "Undo", rehacer: "Redo", cortar: "Cut", copiar: "Copy", pegar: "Paste", seleccionar_todo: "Select All",
+                ver: "View", recargar: "Reload", inicio: "Back to Home", navegador: "Open in Browser", registro: "Show Server Log",
+                pantalla_completa: "Enter Full Screen",
+                ventana: "Window", minimizar: "Minimize", zoom: "Zoom", cerrar: "Close Window",
+            }
+        } else {
+            Textos {
+                acerca: "Acerca de Neurona", ocultar: "Ocultar Neurona", ocultar_otros: "Ocultar otros", mostrar_todo: "Mostrar todo", salir: "Salir de Neurona",
+                edicion: "Edición", deshacer: "Deshacer", rehacer: "Rehacer", cortar: "Cortar", copiar: "Copiar", pegar: "Pegar", seleccionar_todo: "Seleccionar todo",
+                ver: "Ver", recargar: "Recargar", inicio: "Volver al inicio", navegador: "Abrir en el navegador", registro: "Ver el registro del servidor",
+                pantalla_completa: "Pantalla completa",
+                ventana: "Ventana", minimizar: "Minimizar", zoom: "Zoom", cerrar: "Cerrar ventana",
+            }
+        }
+    }
+
     /// Sin menú, macOS no da Copiar, Pegar ni Salir con el teclado dentro de la vista web.
-    pub fn crear(proxy: EventLoopProxy<Ev>) -> Menu {
+    pub fn crear(proxy: EventLoopProxy<Ev>, idioma: &str) -> Menu {
+        let t = textos(idioma);
         let sep = || PredefinedMenuItem::separator();
         let acerca = AboutMetadata { name: Some("Neurona".into()), version: Some(env!("CARGO_PKG_VERSION").into()), ..Default::default() };
         let app = Submenu::with_items(
             "Neurona",
             true,
             &[
-                &PredefinedMenuItem::about(Some("Acerca de Neurona"), Some(acerca)),
+                &PredefinedMenuItem::about(Some(t.acerca), Some(acerca)),
                 &sep(),
-                &PredefinedMenuItem::hide(Some("Ocultar Neurona")),
-                &PredefinedMenuItem::hide_others(Some("Ocultar otros")),
-                &PredefinedMenuItem::show_all(Some("Mostrar todo")),
+                &PredefinedMenuItem::hide(Some(t.ocultar)),
+                &PredefinedMenuItem::hide_others(Some(t.ocultar_otros)),
+                &PredefinedMenuItem::show_all(Some(t.mostrar_todo)),
                 &sep(),
-                &PredefinedMenuItem::quit(Some("Salir de Neurona")),
+                &PredefinedMenuItem::quit(Some(t.salir)),
             ],
         )
         .expect("menú");
         let editar = Submenu::with_items(
-            "Edición",
+            t.edicion,
             true,
             &[
-                &PredefinedMenuItem::undo(Some("Deshacer")),
-                &PredefinedMenuItem::redo(Some("Rehacer")),
+                &PredefinedMenuItem::undo(Some(t.deshacer)),
+                &PredefinedMenuItem::redo(Some(t.rehacer)),
                 &sep(),
-                &PredefinedMenuItem::cut(Some("Cortar")),
-                &PredefinedMenuItem::copy(Some("Copiar")),
-                &PredefinedMenuItem::paste(Some("Pegar")),
-                &PredefinedMenuItem::select_all(Some("Seleccionar todo")),
+                &PredefinedMenuItem::cut(Some(t.cortar)),
+                &PredefinedMenuItem::copy(Some(t.copiar)),
+                &PredefinedMenuItem::paste(Some(t.pegar)),
+                &PredefinedMenuItem::select_all(Some(t.seleccionar_todo)),
             ],
         )
         .expect("menú");
         let cmd = |m: Modifiers, c: Code| Some(Accelerator::new(m, c));
         let ver = Submenu::with_items(
-            "Ver",
+            t.ver,
             true,
             &[
-                &MenuItem::with_id("recargar", "Recargar", true, cmd(Modifiers::META, Code::KeyR)),
-                &MenuItem::with_id("inicio", "Volver al inicio", true, cmd(Modifiers::META | Modifiers::SHIFT, Code::KeyH)),
+                &MenuItem::with_id("recargar", t.recargar, true, cmd(Modifiers::META, Code::KeyR)),
+                &MenuItem::with_id("inicio", t.inicio, true, cmd(Modifiers::META | Modifiers::SHIFT, Code::KeyH)),
                 &sep(),
-                &MenuItem::with_id("navegador", "Abrir en el navegador", true, None),
-                &MenuItem::with_id("registro", "Ver el registro del servidor", true, None),
+                &MenuItem::with_id("navegador", t.navegador, true, None),
+                &MenuItem::with_id("registro", t.registro, true, None),
                 &sep(),
-                &PredefinedMenuItem::fullscreen(Some("Pantalla completa")),
+                &PredefinedMenuItem::fullscreen(Some(t.pantalla_completa)),
             ],
         )
         .expect("menú");
         let ventana = Submenu::with_items(
-            "Ventana",
+            t.ventana,
             true,
             &[
-                &PredefinedMenuItem::minimize(Some("Minimizar")),
-                &PredefinedMenuItem::maximize(Some("Zoom")),
+                &PredefinedMenuItem::minimize(Some(t.minimizar)),
+                &PredefinedMenuItem::maximize(Some(t.zoom)),
                 &sep(),
-                &PredefinedMenuItem::close_window(Some("Cerrar ventana")),
+                &PredefinedMenuItem::close_window(Some(t.cerrar)),
             ],
         )
         .expect("menú");

@@ -1,4 +1,5 @@
 'use client'
+import { tr } from '@/shared/i18n'
 
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
@@ -129,7 +130,7 @@ export function SearchDialog() {
       action: () => {
         close()
         // AI-first: crear = conversación con Levy (nunca formulario)
-        router.push(`/chat?draft=${encodeURIComponent('Crea una tarea: ')}`)
+        router.push(`/chat?draft=${encodeURIComponent(tr('Crea una tarea: '))}`)
       },
       category: 'actions',
     },

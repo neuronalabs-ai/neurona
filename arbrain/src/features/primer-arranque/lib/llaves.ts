@@ -164,6 +164,8 @@ const invocarServidor: Invocar = async (cmd, args) => {
     headers: post ? { 'Content-Type': 'application/json' } : undefined,
     body: post ? JSON.stringify(args ?? {}) : undefined,
     cache: 'no-store',
+    // Nunca colgada (hallazgo 21): el servidor corta a los 10 s; esto cubre el caso en que ni el servidor responde.
+    signal: AbortSignal.timeout(PLAZO_SERVIDOR_MS),
   })
   const j = await r.json().catch(() => ({})) as { error?: string }
   if (!r.ok) throw new Error(j.error ?? tr('El servidor de Arbrain no pudo completar la acción.'))
@@ -201,14 +203,43 @@ export async function esperarDaemon(maxMs = 30_000): Promise<DaemonInfo | null> 
 
 export interface PruebaLlave { ok: boolean; ms?: number; modelo?: string; code?: string; error?: string }
 
+/**
+ * Plazos de «Probar conexión» (hallazgo 21, 3-dic-2026: «Probando con un mensaje corto a tu Claude Code…» se quedaba sin
+ * terminar). Ninguna espera del navegador tenía tope: si una petición no volvía, el aviso seguía para siempre. Ahora el
+ * daemon corta su turno a los 25 s (`PLAZO_PRUEBA_DAEMON_MS`, server.ts), Next a los 30, cada petición del navegador a
+ * los 32 y la prueba entera a los 40: siempre termina con «Conexión lista» o con un error que dice qué pasó.
+ */
+export const PLAZO_SERVIDOR_MS = 15_000
+export const PLAZO_PETICION_PRUEBA_MS = 32_000
+export const PLAZO_PRUEBA_MS = 40_000
+export const PRUEBA_TARDO: PruebaLlave = { ok: false, code: 'tiempo', error: trMarca('La prueba tardó demasiado.') }
+
 /** Turno mínimo del daemon con la llave que tiene (POST /llaves/probar vía Next). */
-export async function probarConexion(): Promise<PruebaLlave> {
+export async function probarConexion(plazoMs = PLAZO_PETICION_PRUEBA_MS): Promise<PruebaLlave> {
   try {
-    const r = await fetch('/api/llaves/probar', { method: 'POST', cache: 'no-store' })
-    const j = await r.json().catch(() => ({})) as PruebaLlave
+    const r = await fetch('/api/llaves/probar', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(plazoMs) })
+    const j = await r.json().catch(() => ({})) as PruebaLlave & { error?: string; code?: string }
     if (typeof j.ok === 'boolean') return j
-    return { ok: false, code: 'error', error: tr('No pude probar la conexión. Reintenta en unos segundos.') }
-  } catch { return { ok: false, code: 'sin_red', error: tr('No pude hablar con tu Arbrain local. Reintenta en unos segundos.') } }
+    if (j.code === 'sin_daemon') return { ...PRUEBA_TARDO, error: tr(PRUEBA_TARDO.error!) }
+    return { ok: false, code: 'error', error: j.error ? tr(j.error) : tr('No pude probar la conexión. Reintenta en unos segundos.') }
+  } catch (e) {
+    if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) return { ...PRUEBA_TARDO, error: tr(PRUEBA_TARDO.error!) }
+    return { ok: false, code: 'sin_red', error: tr('No pude hablar con tu Arbrain local. Reintenta en unos segundos.') }
+  }
+}
+
+/**
+ * La prueba completa con tope: espera a que el daemon esté listo (tras cambiar una llave lo reinicia la app) y prueba.
+ * Pase lo que pase, a los `topeMs` devuelve `tiempo`. `deps` es para pruebas.
+ */
+export async function probarConTope(topeMs = PLAZO_PRUEBA_MS, deps: { esperar?: () => Promise<unknown>; probar?: () => Promise<PruebaLlave> } = {}): Promise<PruebaLlave> {
+  let reloj: ReturnType<typeof setTimeout> | undefined
+  const tope = new Promise<PruebaLlave>((ok) => { reloj = setTimeout(() => ok({ ...PRUEBA_TARDO, error: tr(PRUEBA_TARDO.error!) }), topeMs) })
+  const prueba = (async () => {
+    await (deps.esperar ?? (() => esperarDaemon(15_000)))()
+    return (deps.probar ?? probarConexion)()
+  })()
+  try { return await Promise.race([prueba, tope]) } finally { clearTimeout(reloj) }
 }
 
 // ── «Conectar con OpenRouter» en un clic (v1.1, OAuth PKCE; servidor en ./openrouter-pkce.ts) ───────────────────────

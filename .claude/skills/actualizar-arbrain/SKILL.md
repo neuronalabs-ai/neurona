@@ -129,9 +129,16 @@ PASO 6 · Terminar: semilla, reinicio y app
   la mueve ahí; en Windows te dice cómo desinstalarla desde Configuración: dícelo en una línea). Luego ábrela UNA vez
   con `node arbrain/scripts/servidor.mjs abrir` (abre o trae al frente la app; no abras también el navegador).
   `APP=navegador`: la app no se pudo poner al día; sigue en el navegador (`node arbrain/scripts/servidor.mjs abrir`).
+  `APP=no-se-pudo` (con `MOTIVO_APP`): la versión nueva corre bien; solo la ventana de la app no se puso al día. No
+  digas «hubo un error al reiniciar» ni «no he comprobado»: dile en una frase «Tu Neurona ya corre con la versión
+  nueva; solo me faltó poner al día la ventana de la app, lo hago ahora», corre
+  `node arbrain/scripts/escritorio.mjs instalar --sin-abrir` y dile cómo quedó (salida 0 = al día; 3 = hay otra app
+  «Neurona» vieja: como `APP=otra-app-vieja`; otra = sigue en el navegador, como `APP=navegador`). El motivo técnico no
+  se lo enseñes.
 - `REINICIO=en-curso`: sigue arrancando (compila si esta versión no trae programa para su computadora). Revisa con
   `node arbrain/scripts/actualizar.mjs estado` cada minuto, hasta 15 minutos.
-- `REINICIO=fallo`: no le enseñes el registro. Dile que la versión nueva no arrancó, ofrécele revisarlo juntos (la
+- `REINICIO=fallo`: primero `node arbrain/scripts/actualizar.mjs estado`: si dice `REINICIO=listo` y `APP=no-se-pudo`, la
+  versión nueva sí corre (sigue `APP=no-se-pudo`, arriba). Si de verdad no arrancó: no le enseñes el registro. Dile que la versión nueva no arrancó, ofrécele revisarlo juntos (la
   clase 10, skill `diagnostico`) y que, si no sale, lo cuente en la comunidad.
 - `REINICIO=no-aplica`: su copia no usa el modo servidor; dile que el prompt de instalación lo deja corriendo.
 - Ganchos: si cambió .claude/settings.json o .claude/hooks/ (lo viste en el PASO 2), recuérdale que corren desde la

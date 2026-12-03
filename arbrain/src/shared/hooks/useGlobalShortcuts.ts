@@ -17,6 +17,7 @@ import { todasFuera } from '@/features/cabina/panel/pestanas-fuera'
 import { notifyTaskAssigned } from '@/lib/notifications'
 import { useTerminalPanel } from '@/shared/stores/terminal-panel-store'
 import { useAjustes } from '@/shared/stores/ajustes-store'
+import { esEdicionCliente } from '@/lib/edicion'
 import { esAltGr, esMac, modPrincipal } from '@/shared/navigation/teclas-plataforma'
 import type { TaskStatus, TaskPriority, TaskWithAssignees } from '@/types/database'
 import { mejoraActiva } from '@/features/mejoras/lib/mejoras'
@@ -245,7 +246,9 @@ export function useGlobalShortcuts({ onCreateTask, onShowHelp }: UseGlobalShortc
           }
           break
         case 'c':
-          if (!e.metaKey && !e.ctrlKey) {
+          // Edición cliente (hallazgos 18 y 25): una «c» tecleada fuera de la caja («Nuri, clase 7») abría el chat con
+          // «Crea una tarea:» escrito. Ahí las tareas se le piden a Nuri hablando; la tecla suelta no hace nada.
+          if (!e.metaKey && !e.ctrlKey && !esEdicionCliente()) {
             e.preventDefault()
             onCreateTask()
           }

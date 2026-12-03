@@ -27,6 +27,7 @@ import botonEnviar from './boton-enviar.module.css'
 import {resizeComposer} from '../lib/composer-size'
 import {useComposerDraft} from '../hooks/useComposerDraft'
 import {composerDraftKey,composerDrafts} from '../lib/composer-drafts'
+import { esBorradorDeTareaVacio, sinDraftEnUrl } from '../lib/borrador-tarea'
 import { useChat, ChatMessage, ToolCall, TurnExtras } from '../hooks/useChat'
 import { useChatHistory, ChatSession, PersistedMessage } from '../hooks/useChatHistory'
 import { cacheSnapshot, getCachedSnapshot, isOnline } from '@/lib/local-first'
@@ -826,6 +827,17 @@ export function ChatPanel({ headerAction, onConsejo, liveMode = false, onLiveCon
 
   useLayoutEffect(()=>{autoResizeTextarea()},[input,activeSession?.id,autoResizeTextarea])
 
+  // Un «Crea una tarea:» suelto que quedó guardado de antes en la caja (hallazgos 18 y 25) se vacía al abrirla, salvo
+  // que la persona lo acabe de pedir con ?draft=.
+  const draftDeUrlRef = useRef(false)
+  const limpiadoRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!composerDraft.ready || limpiadoRef.current === composerKey) return
+    limpiadoRef.current = composerKey
+    if (draftDeUrlRef.current) return
+    if (esBorradorDeTareaVacio(input)) setInput('')
+  }, [composerDraft.ready, composerKey, input])
+
   // Deep-link AI-first (?draft=): otras superficies (ej. sala Acciones del
   // Artificial Brain) prellenan el input con un prompt para Levy. Daniel lo
   // revisa/completa y manda — NUNCA se auto-envía.
@@ -833,7 +845,11 @@ export function ChatPanel({ headerAction, onConsejo, liveMode = false, onLiveCon
     const params = new URLSearchParams(window.location.search)
     const draft = params.get('draft')
     if (!draft) return
+    draftDeUrlRef.current = true
     restoreTextDraft(draft)
+    // Se consume (hallazgo 25): si se queda en la dirección, cada chat nuevo lo vuelve a poner.
+    const limpia = sinDraftEnUrl(window.location.href)
+    if (limpia) window.history.replaceState(window.history.state, '', limpia)
     requestAnimationFrame(() => {
       const el = textareaRef.current
       if (!el) return

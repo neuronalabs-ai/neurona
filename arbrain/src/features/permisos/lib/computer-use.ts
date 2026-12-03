@@ -16,7 +16,7 @@ import { join } from 'node:path'
 import { esEdicionCliente } from '@/lib/edicion'
 import { dirConfigArbrain } from '@/lib/rutas-instalacion'
 
-export interface EstadoComputerUse { edicion: 'cliente' | 'estandar'; encendido: boolean; decidido: boolean; decidido_en?: string }
+export interface EstadoComputerUse { edicion: 'cliente' | 'estandar'; encendido: boolean; decidido: boolean; decidido_en?: string; autonomo?: boolean }
 
 // Misma carpeta que el daemon y el servidor de manos (server/src/edicion.ts): en cliente `ARBRAIN_CONFIG_DIR`.
 const ruta = () => join(dirConfigArbrain(), 'manos', 'computer-use.json')
@@ -63,7 +63,7 @@ export function fijarComputerUse(encendido: boolean): EstadoComputerUse {
 // ---------- Edición cliente: el daemon manda (contrato v3 §6.2) ----------
 
 /** Respuesta de `GET /manos/interruptor` del daemon. */
-export interface InterruptorDaemon { encendido?: unknown; decision?: { encendido?: unknown; decidido_en?: unknown; por?: unknown } | null }
+export interface InterruptorDaemon { encendido?: unknown; decision?: { encendido?: unknown; decidido_en?: unknown; por?: unknown } | null; autonomo?: unknown }
 
 /** Traduce la respuesta del daemon a lo que pinta la web. Algo ilegible = apagado y sin decidir (lado seguro). */
 export function estadoDesdeDaemon(r: InterruptorDaemon | null | undefined): EstadoComputerUse {
@@ -74,6 +74,8 @@ export function estadoDesdeDaemon(r: InterruptorDaemon | null | undefined): Esta
     encendido: r?.encendido === true,
     decidido,
     ...(decidido && typeof d!.decidido_en === 'string' ? { decidido_en: d!.decidido_en } : {}),
+    // 26.12.12: en Autónomo queda como lo dejó entre aperturas; el texto de Ajustes lo dice (antes decía «viene apagado»).
+    ...(r?.autonomo === true ? { autonomo: true } : {}),
   }
 }
 

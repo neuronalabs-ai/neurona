@@ -19,7 +19,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { isAbsolute, join, relative } from 'node:path'
 
 export const REPO_PUBLICO = 'neuronalabs-ai/neurona'
 
@@ -130,6 +130,15 @@ function tar() {
 }
 
 /**
+ * Carpetas de versiones anteriores que se pueden quitar: las `v<x.y.z>-…` que no son la nueva (`destino`) ni la que
+ * contiene el Node que corre este proceso (`enUso`). Pura.
+ */
+export function programasAnteriores(nombres, dirProgramas, destino, enUso = process.execPath) {
+  const dentro = (d) => { const r = relative(join(dirProgramas, d), enUso); return r !== '' && !r.startsWith('..') && !isAbsolute(r) }
+  return nombres.filter((d) => join(dirProgramas, d) !== destino && /^v\d+\.\d+\.\d+-/.test(d) && !dentro(d))
+}
+
+/**
  * Deja listo el programa ya compilado de esta versión y plataforma en `<programa>/v<ver>-<plat>/` o devuelve null con
  * el motivo en `avisar`. Nunca lanza: cualquier problema = compilar como antes.
  */
@@ -177,11 +186,10 @@ export async function programaYaCompilado({ repo, dirProgramas, version, avisar 
     } finally {
       rmSync(archivo, { force: true })
     }
-    // Versiones anteriores ya compiladas: son nuestras y se regeneran; se quitan (queda esta).
-    for (const d of readdirSync(dirProgramas)) {
-      const p = join(dirProgramas, d)
-      if (p !== destino && /^v\d+\.\d+\.\d+-/.test(d)) rmSync(p, { recursive: true, force: true })
-    }
+    // Versiones anteriores ya compiladas: son nuestras y se regeneran; se quitan (queda esta). Nunca la del Node que
+    // corre este proceso: al actualizar, el reinicio y este supervisor siguen con el Node de la versión anterior y lo
+    // necesitan para sus pasos siguientes (3-dic, 26.12.10 → 26.12.11: «Hubo un error al reiniciar»). Se va en la próxima.
+    for (const d of programasAnteriores(readdirSync(dirProgramas), dirProgramas, destino)) rmSync(join(dirProgramas, d), { recursive: true, force: true })
     avisar(`Programa ${etiqueta} verificado con la firma de la versión: no hace falta compilar.`)
     return rutas
   } catch (e) {

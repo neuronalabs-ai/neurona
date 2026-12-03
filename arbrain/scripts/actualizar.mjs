@@ -409,6 +409,17 @@ export function bajoUnidadNube({ plataforma = process.platform, env = process.en
   return /ARBRAIN_SERVIDOR_NUBE=1/.test(unidad) && new RegExp(`^User=${usuario.replace(/[^\w-]/g, '')}$`, 'm').test(unidad)
 }
 
+/**
+ * Node para los pasos que siguen al arranque de la versión nueva. El de este proceso puede ya no existir: es el del
+ * programa de la versión anterior, y al arrancar la nueva se quitan las anteriores (antes de 26.12.12, también la que
+ * corría). Entonces, el Node del programa de la versión nueva; si tampoco está, el `node` del sistema.
+ */
+export function nodeParaHijos(version, { actual = process.execPath, dirProgramas = R.programa, existe = existsSync, plat = `${process.platform}-${process.arch}` } = {}) {
+  if (existe(actual)) return actual
+  const nuevo = join(dirProgramas, `v${version}-${plat}`, 'node', WIN ? 'node.exe' : 'node')
+  return existe(nuevo) ? nuevo : 'node'
+}
+
 /** El trabajo del proceso aparte: espera el turno, reinicia el servidor y pone al día la app. */
 async function reiniciador(argv) {
   const op = Object.fromEntries(argv.map(a => /^--([\w-]+)=(.*)$/.exec(a)).filter(Boolean).map(m => [m[1], m[2]]))
@@ -452,19 +463,29 @@ async function reiniciador(argv) {
     if (!vivo || vivo.version !== version) throw new Error(`Arbrain no quedó corriendo en la versión ${version} en 45 minutos (mira ${LOG_REINICIO})`)
     log(`Corriendo (pid ${vivo.pid}) en la versión ${version}`)
     let app = 'sin-cambio'
+    let motivoApp
     // En su servidor no hay pantalla: la app de escritorio no aplica (la persona entra por el navegador o el teléfono).
+    // La versión nueva ya corre: si la app no se puede poner al día, el reinicio NO falló (3-dic: «Hubo un error al
+    // reiniciar» con la versión nueva corriendo); queda `app: no-se-pudo` con su motivo.
     if (process.env.ARBRAIN_ACTUALIZAR_SIN_APP !== '1' && !bajoUnidadNube()) {
-      const primera = !existsSync(join(homedir(), '.config', 'arbrain', 'escritorio.json'))
-      const esc = join(ARBRAIN, 'scripts', 'escritorio.mjs')
-      if (existsSync(esc)) {
-        const r = spawnSync(process.execPath, [esc, 'instalar', '--sin-abrir'], { cwd: ARBRAIN, encoding: 'utf8', windowsHide: true, timeout: 15 * 60_000 })
-        log((r.stdout + r.stderr).trim().split('\n').slice(-3).join(' · '))
-        app = r.status === 0 ? (primera ? 'instalada' : 'al-dia') : r.status === 3 ? 'otra-app-vieja' : 'navegador'
-        // Una sola ventana (mejoras de la cohorte, 29 oct): `servidor.mjs abrir` abre o trae al frente la app instalada.
-        if (r.status === 0 && primera) spawnSync(process.execPath, [join(ARBRAIN, 'scripts', 'servidor.mjs'), 'abrir'], { cwd: ARBRAIN, windowsHide: true, timeout: 60_000 })
+      try {
+        const primera = !existsSync(join(homedir(), '.config', 'arbrain', 'escritorio.json'))
+        const esc = join(ARBRAIN, 'scripts', 'escritorio.mjs')
+        if (existsSync(esc)) {
+          const node = nodeParaHijos(version)
+          const r = spawnSync(node, [esc, 'instalar', '--sin-abrir'], { cwd: ARBRAIN, encoding: 'utf8', windowsHide: true, timeout: 15 * 60_000 })
+          if (r.error) throw r.error
+          log(`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-3).join(' · '))
+          app = r.status === 0 ? (primera ? 'instalada' : 'al-dia') : r.status === 3 ? 'otra-app-vieja' : 'navegador'
+          // Una sola ventana (mejoras de la cohorte, 29 oct): `servidor.mjs abrir` abre o trae al frente la app instalada.
+          if (r.status === 0 && primera) spawnSync(node, [join(ARBRAIN, 'scripts', 'servidor.mjs'), 'abrir'], { cwd: ARBRAIN, windowsHide: true, timeout: 60_000 })
+        }
+      } catch (e) {
+        app = 'no-se-pudo'; motivoApp = String(e?.message ?? e)
+        log(`la versión nueva corre, pero no pude poner al día la app: ${motivoApp}`)
       }
     }
-    escribirResultado({ estado: 'listo', version, pid: vivo.pid, url: `http://127.0.0.1:${vivo.puertoWeb}`, app, log: LOG_REINICIO })
+    escribirResultado({ estado: 'listo', version, pid: vivo.pid, url: `http://127.0.0.1:${vivo.puertoWeb}`, app, ...(motivoApp ? { motivo_app: motivoApp } : {}), log: LOG_REINICIO })
   } catch (e) {
     log(`FALLO: ${e?.message ?? e}`)
     escribirResultado({ estado: 'fallo', version, motivo: String(e?.message ?? e), log: LOG_REINICIO })
@@ -508,7 +529,7 @@ async function reiniciar() {
   while (Date.now() < fin) {
     const r = leerJson(RESULTADO)
     if (r?.id !== ID_PEDIDO) { await dormir(3000); continue }
-    if (r?.estado === 'listo') { di(`Arbrain corriendo en la versión ${r.version} (${r.url}).`); return { REINICIO: 'listo', APP: r.app } }
+    if (r?.estado === 'listo') { di(`Arbrain corriendo en la versión ${r.version} (${r.url}).`); return { REINICIO: 'listo', APP: r.app, ...(r.motivo_app ? { MOTIVO_APP: r.motivo_app } : {}) } }
     if (r?.estado === 'fallo') return { REINICIO: 'fallo', MOTIVO_REINICIO: r.motivo, LOG: r.log }
     await dormir(3000)
   }
@@ -647,6 +668,14 @@ async function ordenEstado() {
   const vivo = await servidorVivo()
   if (r) di(`Último reinicio: ${r.estado}${r.version ? ` (versión ${r.version})` : ''}${r.motivo ? ` · ${r.motivo}` : ''}`)
   di(vivo ? `Arbrain corriendo en la versión ${vivo.version || '?'} (http://127.0.0.1:${vivo.puertoWeb}).` : 'Arbrain no está corriendo.')
+  // «Falló» pero la versión nueva sí corre: lo que falló fue el último paso (poner al día la app), no el reinicio. Así lo
+  // escribía el reinicio hasta 26.12.11; se dice como lo que es (3-dic, hallazgo 12).
+  if (r?.estado === 'fallo' && vivo && r.version && vivo.version === r.version) {
+    return { ESTADO: 'REINICIADO', REINICIO: 'listo', CORRIENDO: 'si', VERSION_CORRIENDO: vivo.version, APP: 'no-se-pudo', MOTIVO_APP: r.motivo ?? '-' }
+  }
+  if (r?.estado === 'listo' && r.app) {
+    return { ESTADO: 'REINICIADO', REINICIO: 'listo', CORRIENDO: vivo ? 'si' : 'no', VERSION_CORRIENDO: vivo?.version || '-', APP: r.app, ...(r.motivo_app ? { MOTIVO_APP: r.motivo_app } : {}) }
+  }
   return { ESTADO: r?.estado === 'fallo' ? 'DETENIDO' : 'REINICIADO', REINICIO: r?.estado ?? 'sin-dato', CORRIENDO: vivo ? 'si' : 'no', VERSION_CORRIENDO: vivo?.version || '-', ...(r?.estado === 'fallo' ? { LOG: r.log } : {}) }
 }
 

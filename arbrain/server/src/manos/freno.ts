@@ -658,9 +658,12 @@ export class Freno implements Adaptador {
     // Edición cliente (C-1): solo nombres de app; ni rutas, ni URLs, ni terminales.
     const v = juzgarAbrir(app)
     if (!v.ok) throw new Error(v.texto)
-    const ya = (await this.interno.apps()).some(a => a.bundle === app || a.nombre === app)
+    // Por pid, no por cómo la escribió el agente (3-dic-2026, hallazgo 26): con «com.apple.textedit» o «editor de texto»
+    // la comparación exacta fallaba, la app ya abierta parecía nueva y sus ventanas (las de la persona) quedaban como
+    // propias: luego pasaban sin tarjeta de permiso y el freno las dejaba cerrar o esconder.
+    const antes = new Set((await this.interno.apps()).map(a => a.pid))
     const r = await this.interno.abrir(app)
-    if (!ya) for (const w of r.ventanas) this.propias.add(w.id)
+    if (!antes.has(r.pid)) for (const w of r.ventanas) this.propias.add(w.id)
     return r
   }
   apps(): Promise<App[]> { return this.interno.apps() }

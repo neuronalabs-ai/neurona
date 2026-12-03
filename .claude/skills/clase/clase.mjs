@@ -173,6 +173,35 @@ export function comprobarManosApp(home = homedir()) {
   return existsSync(app) ? { estado: 'ok', detalle: 'la app de manos está instalada' } : { estado: 'falta', detalle: 'no está la app «Neurona Manos»' }
 }
 
+/**
+ * Clase 6 (hallazgo 13, 3-dic): Nuri ya no le pregunta a la persona si tenía manos encendidas antes de actualizar. Lo
+ * sabe sola: la marca de la app de manos (`~/.config/neurona/manos.json`, la escribe `neurona/manos.mjs`) dice con qué
+ * versión se puso la app. Si es de una versión anterior, la actualización no la tocó: mismo archivo, misma firma, y macOS
+ * conserva Accesibilidad y Grabación de pantalla. Si es de esta versión, la app cambió: al encender manos y ojos, macOS
+ * vuelve a pedir los dos permisos. Informativa: solo falta si la app que hay no es la que se instaló.
+ */
+export function comprobarManosTrasActualizar(r, home = homedir(), firma = cdhashDe) {
+  const app = join(home, 'Applications', 'Neurona Manos.app')
+  let marca = null
+  try { marca = JSON.parse(readFileSync(join(home, '.config', 'neurona', 'manos.json'), 'utf8')) } catch { /* sin marca */ }
+  if (!existsSync(app)) return { estado: 'ok', detalle: 'no hay app de manos en esta computadora: la actualización no tenía permisos que conservar' }
+  if (!marca?.etiqueta) return { estado: 'no_se_pudo', detalle: 'no encontré la marca de la app de manos' }
+  if (marca.cdhash) {
+    const real = firma(app)
+    if (real && real !== marca.cdhash) return { estado: 'falta', detalle: 'la app de manos no es la que se instaló: repite la actualización para ponerla bien' }
+  }
+  let version = ''
+  try { version = readFileSync(join(r, 'VERSION'), 'utf8').trim() } catch { /* sin versión */ }
+  if (version && marca.etiqueta !== `v${version}`) return { estado: 'ok', detalle: `la app de manos no cambió (es la de la ${marca.etiqueta}): macOS conserva sus permisos y no hay que abrir Ajustes del Sistema` }
+  return { estado: 'ok', detalle: `la app de manos es nueva en la ${marca.etiqueta}: al encender manos y ojos, macOS pedirá otra vez Accesibilidad y Grabación de pantalla (es normal)` }
+}
+
+/** cdhash de una app firmada, o null si no se puede leer (no es Mac, sin codesign). */
+export function cdhashDe(app) {
+  const s = spawnSync('codesign', ['-dvvv', app], { encoding: 'utf8', timeout: 20_000 })
+  return /^CDHash=([0-9a-f]+)$/m.exec(`${s.stdout ?? ''}${s.stderr ?? ''}`)?.[1] ?? null
+}
+
 export function comprobarTopeRutinas(d) {
   if (!d) return { estado: 'no_se_pudo', detalle: 'no encontré la carpeta de datos de la app' }
   try {
@@ -210,6 +239,7 @@ export function comprobarAuto(id, { r, d, home = homedir(), env = process.env })
     case 'tour': return comprobarTour(d)
     case 'neurona-instalada': return comprobarNeuronaInstalada(r)
     case 'manos-app': return comprobarManosApp(home)
+    case 'manos-tras-actualizar': return comprobarManosTrasActualizar(r, home)
     case 'tope-rutinas': return comprobarTopeRutinas(d)
     case 'respaldo': return comprobarRespaldo(r, env)
     case 'diagnostico': return comprobarDiagnostico(home)

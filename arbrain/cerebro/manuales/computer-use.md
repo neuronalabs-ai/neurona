@@ -17,16 +17,27 @@ servidor: la pantalla virtual»).
 
 ### Cómo encenderlo
 
-1. En Neurona, abre **Ajustes › Esta computadora** y enciende **Computer use**. (En el primer arranque también te lo
-   pregunta; viene en «Dejarlo apagado».)
-2. **Viene apagado y se apaga cada vez que cierras Neurona.** En cada apertura lo enciendes de nuevo, solo cuando lo
-   necesites. Nadie más lo puede encender: ni Nuri, ni un archivo, ni una página.
-3. **Mac, la primera vez:** macOS te pide dos permisos para **«Neurona Manos»** (la pieza de Neurona que mueve las
-   manos, así sale en la lista de macOS; no para la app Neurona ni para tu terminal):
-   - **Accesibilidad:** Ajustes del Sistema › Privacidad y seguridad › Accesibilidad › enciende «Neurona Manos».
-   - **Grabación de pantalla:** Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla y audio del
-     sistema › enciende «Neurona Manos».
-   Si macOS te pide reabrir, cierra Neurona por completo y ábrelo de nuevo (y vuelve a encender computer use).
+A la persona son **3 pasos**: (1) encenderlo, (2) los dos permisos de macOS si faltan, (3) una prueba («abro Notas y
+escribo hola»). Di «Son 3 pasos».
+
+1. En Neurona, abre **Ajustes › Esta computadora** y enciende **manos y ojos** («Computer use» en inglés). En la
+   bienvenida también se pregunta.
+2. **Se apaga cada vez que cierras Neurona**, salvo en el modo **Autónomo**, donde queda como lo dejaste. Nadie más lo
+   puede encender: ni Nuri, ni un archivo, ni una página. Si Nuri lo ve apagado, te lo dice y espera.
+3. **Mac: los permisos se piden solos.** Al encenderlo (y al final de la bienvenida), macOS le pide a **«Neurona
+   Manos»** (la pieza de Neurona que mueve las manos; así sale en la lista de macOS, no la app Neurona ni tu terminal)
+   sus dos permisos con su propio aviso, y se abre el panel exacto:
+   - **Accesibilidad** (leer tus ventanas por dentro, hacer clic, escribir): Ajustes del Sistema › Privacidad y
+     seguridad › Accesibilidad › enciende «Neurona Manos».
+   - **Grabación de pantalla** (ver una ventana cuando leerla no alcanza): Ajustes del Sistema › Privacidad y
+     seguridad › Grabación de pantalla y audio del sistema › enciende «Neurona Manos».
+   Debajo del interruptor, en Ajustes › Esta computadora, se ve si ya los tiene («Permitido» / «Falta»). Al volver a
+   Neurona se comprueba solo y las manos se reinician solas: no hay que cerrar nada. Si falta alguno, pídele que pulse
+   **«Dar permisos a Neurona Manos»**; si en la lista de macOS ya ve «Neurona Manos» encendida y aun así falta (una
+   versión anterior de las manos se quedó con ese permiso), ese mismo botón la vuelve a registrar con esta versión.
+   Nunca le pidas que la agregue a mano con «+».
+   Si una herramienta te dice que a Neurona Manos le falta Accesibilidad: no reintentes ni escribas a ciegas; dile
+   exactamente eso y el botón de arriba, y espera.
 4. **Windows:** no hay permisos extra que dar; se enciende al momento.
 
 ### Qué hace y qué no

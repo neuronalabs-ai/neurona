@@ -27,7 +27,7 @@ test('N15 / N12 · privacidad en todo el chat y frases fijas del modelo y de la 
 })
 
 test('B3 · una llave pegada en el chat: dónde va la nueva (Gemini en Voz en vivo)', () => {
-  assert.match(CLAUDE.replace(/\n\s*/g, ' '), /la de Gemini en Ajustes › Esta computadora › Voz en vivo; la de Groq en Ajustes › Voz/)
+  assert.match(CLAUDE.replace(/\n\s*/g, ' '), /la de Gemini en Ajustes › Voz en vivo; la de Groq en Ajustes › Voz/)
 })
 
 test('N10 / N13 · computer-use.md: tu cuenta de Claude y «Neurona Manos»', () => {

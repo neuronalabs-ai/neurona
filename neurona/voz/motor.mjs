@@ -276,6 +276,20 @@ export function crearVozMotor(op) {
       mandar('pedir_permisos')
       return [200, estado()]
     }
+    // 26.12.12 (decisión de producto, 3-dic): los permisos de macOS se piden al instalar, en la bienvenida, sin buscar nada
+    // en Ajustes. La mini-app «Neurona Voz» los pide a SU nombre (`--request mic`, luego `--request speech`), lanzada por
+    // LaunchServices (`open`), así el permiso queda en esa copia y no en el motor. No hace falta llave ni encender la voz.
+    if (ruta === '/voz/pedir-permisos') {
+      if (plataforma !== 'darwin') return [409, { error: 'La voz en vivo por ahora solo está en Mac.' }]
+      if (!hayModulo()) return [409, { error: 'Falta el módulo de voz en esta Mac: actualiza Neurona (clase 6).' }]
+      const pedir = op.pedirPermisosMac ?? ((app) => {
+        const h = spawn('/bin/sh', ['-c', 'open -W -n -g "$1" --args --request mic; open -W -n -g "$1" --args --request speech', 'sh', app], { detached: true, stdio: 'ignore' })
+        h.unref()
+      })
+      pedir(rutaMiniApp(dir))
+      registrar('Voz en vivo: pedí a «Neurona Voz» el micrófono y el reconocimiento de voz (avisos de macOS).')
+      return [200, { pedido: true }]
+    }
     // «Pegar la llave copiada»: la llave pasa del portapapeles al archivo privado aquí mismo, en el motor. No viaja por
     // el chat, ni por el modelo, ni por la página: la respuesta solo dice si quedó. Así las manos de Nuri pueden
     // copiarla en Google AI Studio (botón «Copiar») y dejarla puesta sin leerla ni escribirla nunca.

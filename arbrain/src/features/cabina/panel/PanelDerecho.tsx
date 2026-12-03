@@ -674,7 +674,7 @@ function DetalleTerminal({ id, onVolver }: { id: number; onVolver: () => void })
   }, [onVolver])
 
   const estado = !t ? (data ? tr('Esta terminal ya se cerró.') : tr('Leyendo…'))
-    : esperaALevy(t) ? tr('Le preguntó a Levy: él la contesta (si no, te llega en unos minutos)')
+    : esperaALevy(t) ? tr('Le preguntó a Levy, que la contesta (si no, te llega en unos minutos)')
     : preguntaAlgo(t) ? (t.subagente?.escaladoPor ? tr('Te pregunta algo ({motivo}): contéstale abajo', { motivo: t.subagente.escaladoPor.toLowerCase() }) : tr('Te pregunta algo: contéstale abajo'))
     : t.estado === 'trabajando' ? `${tr('Trabajando')}${lineaLimpia(t.actividad) ? ` · ${lineaLimpia(t.actividad)}` : ''}`
     : t.estado === 'esperando' ? tr('Terminó') : tr('Terminal lista')

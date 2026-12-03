@@ -14,6 +14,7 @@ import { entregarSiguiente } from '@/features/primer-arranque/lib/tour-servidor'
 import { publicarCapitulo } from '@/features/primer-arranque/lib/tour-chat'
 import { tr } from '@/shared/i18n'
 import { marcaParaGuardar, paraGuardar } from '@/lib/neurona-guardar'
+import { asegurarNombreEnMemoria } from '@/features/primer-arranque/lib/nombre-memoria'
 
 // Primer arranque de la edición cliente (11 oct 2026): aceptación de los textos legales, nombre y cierre con el
 // primer mensaje de Levy. Solo la app (cookie del secreto por instalación); en la instalación de Daniel no existe.
@@ -26,6 +27,8 @@ export async function GET() {
   if (no) return no
   try {
     const estado = leerPrimerArranque()
+    // 26.12.12: quien ya dio su nombre (también antes de esta versión) lo tiene en la memoria de Nuri.
+    asegurarNombreEnMemoria(estado.nombre)
     // `sandbox` (contrato v3 §6.1): el resumen final avisa si cada comando de terminal pedirá un clic en este equipo.
     // `servidor` (29 oct 2026): la unidad de systemd de nube.sh marca que esta instalación vive en el servidor de la persona.
     // `archivo` (soporte 29 oct): qué archivo leyó esta web; si no es el de la carpeta de datos esperada, corre otra web.
@@ -51,6 +54,7 @@ export async function POST(request: Request) {
     }
     if (body.accion === 'nombre') {
       const nombre = typeof body.nombre === 'string' ? body.nombre.trim().slice(0, 60) : ''
+      asegurarNombreEnMemoria(nombre)
       return Response.json({ estado: guardarPrimerArranque({ nombre: nombre || null }) }, { headers: NOCACHE })
     }
     if (body.accion === 'completar') {

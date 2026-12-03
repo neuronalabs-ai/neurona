@@ -18,6 +18,7 @@ import type { EstadoComputerUse } from '../lib/computer-use'
 import { avisoSinSandbox, type EstadoSandbox } from '../lib/confirmacion'
 import { COMPUTER_USE_NO_DISPONIBLE, explicacionComputerUse } from '../lib/disponibilidad'
 import type { AppSiempre } from '../lib/permiso-app'
+import { PermisosManos } from './PermisosManos'
 import { tr, trMarca } from '@/shared/i18n'
 
 /** En cliente la ruta agrega `disponible` (¿hay computer use en este sistema?) y `plataforma`. */
@@ -37,6 +38,8 @@ function useComputerUse() {
       .catch(() => {})
     return () => { vivo = false }
   }, [])
+  // 26.12.12: cada vez que la persona enciende manos y ojos en macOS, macOS le pide sus permisos a Neurona Manos.
+  const [pedidos, setPedidos] = useState(0)
   const fijar = useCallback(async (encendido: boolean) => {
     setOcupado(true); setError(null)
     try {
@@ -44,13 +47,14 @@ function useComputerUse() {
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.error ?? trMarca('No se pudo guardar.'))
       setEstado(j)
+      if (encendido) setPedidos(n => n + 1)
     } catch (e) { setError(e instanceof Error ? tr(e.message) : tr('No se pudo guardar.')) } finally { setOcupado(false) }
   }, [])
-  return { estado, error, ocupado, fijar }
+  return { estado, error, ocupado, fijar, pedidos }
 }
 
 export function TarjetaComputerUse() {
-  const { estado, error, ocupado, fijar } = useComputerUse()
+  const { estado, error, ocupado, fijar, pedidos } = useComputerUse()
   if (!estado) return null
   const sandbox = estado.sandbox && !estado.sandbox.disponible && (
     <p role="note" className="border-t border-border-subtle px-4 py-2.5 text-xs leading-snug text-muted sm:px-5">{avisoSinSandbox(estado.sandbox)}</p>
@@ -70,7 +74,7 @@ export function TarjetaComputerUse() {
       </section>
     )
   }
-  const explicacion = estado.edicion === 'cliente' ? explicacionComputerUse(estado.plataforma ?? '') : tr(EXPLICACION)
+  const explicacion = estado.edicion === 'cliente' ? explicacionComputerUse(estado.plataforma ?? '', estado.autonomo === true) : tr(EXPLICACION)
   return (
     <section className="solid-card overflow-hidden">
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
@@ -87,6 +91,7 @@ export function TarjetaComputerUse() {
         </div>
         <Interruptor activo={estado.encendido} onCambio={fijar} etiqueta={estado.encendido ? tr('Apagar manos y ojos') : tr('Encender manos y ojos')} disabled={ocupado} />
       </div>
+      {estado.edicion === 'cliente' && estado.encendido && estado.plataforma === 'darwin' && <PermisosManos key={pedidos} pedir={pedidos > 0} />}
       {estado.edicion === 'cliente' && <AppsSiempre />}
       {sandbox}
     </section>

@@ -72,6 +72,12 @@ export function asegurarTokenCasa(ruta = rutaTokenCasa()): string {
 
 type Respuesta = { id: number; ok: boolean; r?: any; error?: string; ms?: number }
 
+/** Operaciones que leen una ventana por dentro, hacen clic o teclean: sin Accesibilidad de la app de manos no van. */
+export const OPS_CON_ACCESIBILIDAD: ReadonlySet<string> = new Set(['observar', 'actuar', 'verificar', 'contexto', 'inspeccionar', 'colocar', 'pegar', 'medios', 'pagina', 'trazo', 'clic_xy', 'hover', 'seleccion', 'rueda'])
+
+/** Lo que el modelo recibe (y le dice a la persona) cuando falta Accesibilidad. No teclea nada a ciegas. */
+export const SIN_ACCESIBILIDAD = 'Neurona Manos no tiene el permiso de Accesibilidad de macOS: sin él veo la lista de ventanas, pero no puedo leer ninguna por dentro, ni hacer clic, ni escribir (y no escribo a ciegas). No reintentes ni uses otra vía. Dile a la persona: «A Neurona Manos le falta el permiso de Accesibilidad. En tu app ve a Ajustes › Esta computadora y pulsa «Dar permisos a Neurona Manos»; en Ajustes del Sistema › Privacidad y seguridad › Accesibilidad enciende «Neurona Manos». Si ya la ves encendida, ese botón la vuelve a registrar.» y espera.'
+
 /** Cliente JSON-por-líneas sobre el socket de la app, con reconexión y arranque perezoso. */
 export class ClienteCasa {
   private sock: Socket | null = null
@@ -179,6 +185,29 @@ export class ClienteCasa {
   }
 
   async llamar(op: string, args: Record<string, unknown> = {}, tiempoMs = 60_000): Promise<any> {
+    if (this.cliente && OPS_CON_ACCESIBILIDAD.has(op)) await this.asegurarAccesibilidad()
+    return this.llamarCrudo(op, args, tiempoMs)
+  }
+
+  /** Última vez que la app confirmó Accesibilidad (ms). Se vuelve a preguntar a los 20 s. */
+  private accesibilidadOk = 0
+  private panelPedido = false
+
+  /**
+   * 26.12.12 (prueba de cliente, 3-dic): sin Accesibilidad la app de manos ve la LISTA de ventanas pero no puede leer
+   * ninguna por dentro («no tiene ventanas abiertas», «esa ventana no es de la app») y, al escribir sin campo, tecleaba a
+   * ciegas. Regla dura: ninguna lectura por dentro, clic ni tecla sin Accesibilidad de ESTA app; se dice tal cual y se
+   * abre su panel una vez (la app lo pide a su nombre: así aparece sola en la lista).
+   */
+  private async asegurarAccesibilidad(): Promise<void> {
+    if (Date.now() - this.accesibilidadOk < 20_000) return
+    const r = await this.llamarCrudo('salud', {}, 10_000)
+    if (r?.accesibilidad === true) { this.accesibilidadOk = Date.now(); return }
+    if (!this.panelPedido) { this.panelPedido = true; await this.llamarCrudo('pedir_permisos', {}, 10_000).catch(() => {}) }
+    throw new Error(SIN_ACCESIBILIDAD)
+  }
+
+  private async llamarCrudo(op: string, args: Record<string, unknown>, tiempoMs: number): Promise<any> {
     const s = await this.conectar()
     const id = this.siguiente++
     const r = await new Promise<Respuesta>((ok, mal) => {

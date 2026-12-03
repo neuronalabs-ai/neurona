@@ -71,6 +71,8 @@ export type ModoManos = 'original' | 'preguntar' | 'carpeta' | 'autonomo'
 /** Quien sabe el modo en el daemon lo registra aquí (server.ts al arrancar); el proceso de manos lo recibe por `/manos/estado`. */
 let modoLocal: () => ModoManos = () => 'preguntar'
 export function registrarModoManos(f: () => ModoManos): void { modoLocal = f }
+/** El modo vigente según el daemon (la app lo usa para decir si manos y ojos se apagan al cerrar). */
+export const modoManosActual = (): ModoManos => modoLocal()
 /** A13 (0.2.15): el teléfono y el correo que la persona guardó en Ajustes (daemon: `modo-permisos.ts › datosPropios`). */
 let propiosLocal: () => string[] = () => []
 export function registrarDatosPropios(f: () => string[]): void { propiosLocal = f }

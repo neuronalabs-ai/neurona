@@ -208,7 +208,7 @@ function Conecta({ catalogo, fuentes, conversar }: { catalogo: Consulta[]; fuent
   return <section className={`${b.conecta} ${mov.entra}`} style={escalon(2)} aria-label={tr('Conecta tu fuente')} data-testid="bi-conecta">
     <p className={b.ceja}>{trNodos('Tu motor está listo · {sin}', { sin: <b>{tr('sin fuentes')}</b> })}</p>
     <h4 className={b.conectaTitulo}>{tr('Conecta tu primera fuente')}</h4>
-    <p className={b.conectaTexto}>{tr('Business Intelligence lee los números de donde ya viven: un archivo que exportas (CSV o Excel) o tu base de datos (Postgres o Supabase). Dile a Levy de dónde salen tus ventas y él lo conecta; tú solo preguntas.')}</p>
+    <p className={b.conectaTexto}>{tr('Business Intelligence lee los números de donde ya viven: un archivo que exportas (CSV o Excel) o tu base de datos (Postgres o Supabase). Dile a Levy de dónde salen tus ventas y Levy lo conecta; tú solo preguntas.')}</p>
     <ul className={b.chips} aria-label={tr('Lo que podrás preguntar')}>{catalogo.map(c => <li key={c.id} title={c.falta}>{c.nombre}</li>)}</ul>
     <div className={b.exAcciones}>
       <button type="button" className={b.exHablar} onClick={() => conversar(mensajeConectar())}><Cable size={14} aria-hidden />{tr('Conectar con Levy')}</button>

@@ -3,6 +3,31 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.12 · 3 dic 2026 · Manos y ojos piden solos sus permisos de macOS
+
+**Qué trae**
+- **Los permisos de macOS se piden solos.** Al final de la bienvenida (y cada vez que enciendes Manos y ojos), macOS te
+  muestra sus avisos a nombre de «Neurona Manos» (Accesibilidad y Grabación de pantalla) y de «Neurona Voz» (el
+  micrófono), y abre el panel exacto. Ya no hay que agregar nada a mano con «+».
+- **En Ajustes › Esta computadora ves si «Neurona Manos» tiene sus dos permisos**, con «Dar permisos a Neurona Manos»
+  y «Ya los di: comprobar». Al volver a la app se comprueba sola y las manos se reinician solas. Si una versión
+  anterior de las manos se había quedado con el permiso, ese botón la vuelve a registrar.
+- **Manos y ojos nunca escriben a ciegas:** sin Accesibilidad, Nuri te dice exactamente qué falta en vez de «no hay
+  ninguna ventana», y no teclea nada.
+- **Nuri sabe tu nombre** desde la bienvenida, también en inglés y en la clase 2. «Compruébame la clase N» solo
+  comprueba.
+- **Actualizar ya no dice «Hubo un error al reiniciar»** cuando la versión nueva sí corre, y la clase 6 ya no te
+  pregunta si tenías Manos y ojos encendidos.
+- **Textos que decían lo contrario de lo que ves:** «viene apagado» con Manos y ojos o la voz encendidos; el camino a
+  la voz en vivo (es Ajustes › Voz en vivo); la clase 5 siempre en 4 pasos; la clase 7 te dice dónde pegar una llave
+  que ya tienes («Otras formas de conectar»); la tarjeta de permiso dice «Editor de Texto», no su nombre interno.
+- **Inglés:** el campo del chat ya no trae «Crea una tarea:», la barra de menús sigue tu idioma y Nuri es «she» en
+  toda la app. La prueba de tu Claude en Ajustes › Llaves siempre termina.
+
+**Qué tienes que hacer tú**
+- Nada. Si Manos y ojos no podían leer tus ventanas, en Ajustes › Esta computadora pulsa «Dar permisos a Neurona
+  Manos» y dale «Permitir».
+
 ## v26.12.11 · 3 dic 2026 · Manos y ojos y la voz en vivo ya se dan como clase
 
 **Qué trae**

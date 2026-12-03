@@ -17,6 +17,7 @@
  *    devuelve un error con nombre (`persona_tiene_el_control`) que le dice al agente que no reintente en bucle.
  *    Idea de T3 Code (`humanControl`). `via: hid` no pasa por aquí: ya tiene su propio candado de inactividad.
  */
+import { execFile } from 'node:child_process'
 import { DUENO, DUENO_M } from '../dueno.js'
 import { esEdicionCliente } from '../edicion.js'
 import type { Adaptador, App, Expectativa, Objetivo, Observacion, PedidoActuar, PedidoObservar, ResultadoAccion, ResultadoVerificar, Ventana } from './contrato.js'
@@ -71,14 +72,53 @@ function frenoDe(a: Adaptador): Freno | undefined {
 
 const minus = (s: string | undefined) => (s ?? '').trim().toLowerCase()
 
+/** ¿Parece un bundle id (`com.apple.TextEdit`) y no un nombre de app? */
+export const pareceBundle = (s: string) => /^[a-z0-9-]+(\.[a-z0-9_-]+){2,}$/i.test(s.trim())
+
+/** Respaldo sin sistema: el último tramo del bundle id («com.apple.TextEdit» → «TextEdit»). Puro. */
+export const nombreDeRespaldo = (bundle: string) => bundle.trim().split('.').filter(Boolean).pop() || bundle
+
+/** Corre un programa y devuelve su salida (vacía si falla o tarda). Inyectable en pruebas. */
+export type Ejecutar = (cmd: string, args: string[]) => Promise<string>
+const ejecutarDeVerdad: Ejecutar = (cmd, args) => new Promise(ok => {
+  execFile(cmd, args, { timeout: 1_500, encoding: 'utf8' }, (e, out) => ok(e ? '' : String(out)))
+})
+
+const nombresCache = new Map<string, string>()
+/**
+ * 3-dic-2026 (hallazgo 11 de la prueba de cliente): la tarjeta decía «¿Dejas que Nuri use com.apple.TextEdit?» cuando la
+ * app aún no corría y el agente la pidió por bundle id. Aquí se busca su nombre visible como lo ve la persona en el Dock
+ * y en el Finder (Spotlight, en el idioma de su Mac: «Editor de Texto»); si no se puede, el último tramo («TextEdit»).
+ * Nunca bloquea más de ~3 s y recuerda lo hallado.
+ */
+export async function nombreDeBundle(bundle: string, ejecutar: Ejecutar = ejecutarDeVerdad, plataforma: string = process.platform): Promise<string> {
+  const clave = bundle.trim().toLowerCase()
+  const ya = nombresCache.get(clave)
+  if (ya) return ya
+  let nombre = ''
+  if (plataforma === 'darwin' && /^[a-z0-9._-]+$/i.test(bundle)) {
+    const ruta = (await ejecutar('/usr/bin/mdfind', [`kMDItemCFBundleIdentifier == '${bundle.trim()}'`])).split('\n').map(l => l.trim()).find(l => l.endsWith('.app'))
+    if (ruta) nombre = (await ejecutar('/usr/bin/mdls', ['-name', 'kMDItemDisplayName', '-raw', ruta])).trim().replace(/\.app$/i, '')
+    if (nombre === '(null)') nombre = ''
+  }
+  nombre ||= nombreDeRespaldo(bundle)
+  nombresCache.set(clave, nombre)
+  return nombre
+}
+/** Solo pruebas. */
+export function _olvidarNombres(): void { nombresCache.clear() }
+
+/** Texto para el agente cuando la ventana pedida no existe: no se pregunta ni se toca nada (antes pasaba sin tarjeta). */
+export const textoSinVentana = (ventana: unknown) => `No encontré la ventana ${String(ventana)}: ya se cerró o no existe. No se tocó nada. Usa \`ventanas\` (o \`apps\`) para ver las que hay y repite con su id o con la app.`
+
 export class CapaApps implements Adaptador {
   readonly nombre: string
   /** Para qué declaró el agente que usa la app (lo pone `ejecutarManos` antes de cada llamada). */
   private para = ''
   /** Apps que ya pasaron en este proceso con «siempre» o «esta conversación» (se vuelve a preguntar al daemon igual). */
-  private readonly op: { cliente: () => boolean; daemon: DaemonPermisos; conversacion: () => string | null; esperaMs: () => number; cadaMs: number }
+  private readonly op: { cliente: () => boolean; daemon: DaemonPermisos; conversacion: () => string | null; esperaMs: () => number; cadaMs: number; nombreDeBundle: (b: string) => Promise<string> }
 
-  constructor(readonly interno: Adaptador, op: Partial<{ cliente: () => boolean; daemon: DaemonPermisos; conversacion: () => string | null; esperaMs: () => number; cadaMs: number }> = {}) {
+  constructor(readonly interno: Adaptador, op: Partial<{ cliente: () => boolean; daemon: DaemonPermisos; conversacion: () => string | null; esperaMs: () => number; cadaMs: number; nombreDeBundle: (b: string) => Promise<string> }> = {}) {
     this.nombre = interno.nombre
     this.op = {
       cliente: op.cliente ?? (() => esEdicionCliente()),
@@ -86,6 +126,7 @@ export class CapaApps implements Adaptador {
       conversacion: op.conversacion ?? (() => process.env.ARBRAIN_MANOS_CONVERSACION || null),
       esperaMs: op.esperaMs ?? ESPERA_MS,
       cadaMs: op.cadaMs ?? 500,
+      nombreDeBundle: op.nombreDeBundle ?? (b => nombreDeBundle(b)),
     }
   }
 
@@ -102,8 +143,9 @@ export class CapaApps implements Adaptador {
       const w = (await this.interno.ventanas().catch(() => [] as Ventana[])).find(x => x.id === Number(o.ventana))
       if (w) a = apps.find(x => x.pid === w.pid) ?? { nombre: w.app, pid: w.pid, activa: false }
     }
-    if (a) return { clave: minus(a.bundle || a.nombre), nombre: a.nombre || a.bundle || 'la app', pid: a.pid, activa: a.activa }
-    if (o.app) return { clave: minus(o.app), nombre: o.app }
+    if (a) return { clave: minus(a.bundle || a.nombre), nombre: a.nombre || (a.bundle ? await this.op.nombreDeBundle(a.bundle) : '') || 'la app', pid: a.pid, activa: a.activa }
+    // La app aún no corre: si la pidió por bundle id, la tarjeta dice su nombre visible, nunca el id (hallazgo 11).
+    if (o.app) return { clave: minus(o.app), nombre: pareceBundle(o.app) ? await this.op.nombreDeBundle(o.app) : o.app }
     return null
   }
 
@@ -113,7 +155,8 @@ export class CapaApps implements Adaptador {
     // Ventanas que abrieron las manos (navegar, abrir una app que no corría): ya pasaron su juicio.
     if (o.ventana != null && frenoDe(this.interno)?.propias.has(Number(o.ventana))) return null
     const app = await this.identificar(o)
-    if (!app) return null // sin objetivo: el adaptador dirá qué falta
+    // Una ventana que no aparece no pasa sin tarjeta (3-dic-2026, hallazgo 26): antes «sin app» = entrar sin preguntar.
+    if (!app) return o.ventana != null ? textoSinVentana(o.ventana) : null // sin objetivo: el adaptador dirá qué falta
     const conversacion = this.op.conversacion()
     let r = await this.op.daemon.pedir({ app: { clave: app.clave, nombre: app.nombre }, para: this.para, conversacion })
     const fin = Date.now() + this.op.esperaMs()

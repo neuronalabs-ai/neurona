@@ -42,7 +42,7 @@ test('explicación: apagado por cada apertura, el clic para lo irreversible y lo
     assert.match(e, /te pide tu clic/, p)
     assert.match(e, /banco/, p)
   }
-  assert.match(explicacionComputerUse('darwin'), /«ArbrainManos»: Accesibilidad y Grabación de pantalla/)
+  assert.match(explicacionComputerUse('darwin'), /«ArbrainManos» dos permisos, Accesibilidad y Grabación de pantalla/)
   assert.match(explicacionComputerUse('win32'), /no hay permisos extra/)
   assert.ok(!/ArbrainManos/.test(explicacionComputerUse('win32')))
   // Servidor Linux con pantalla virtual: lo que hace ahí y dónde mirarla; lo irreversible sigue pidiendo su clic.

@@ -20,8 +20,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, ExternalLink, Eye, EyeOff, KeyRound, Loader2, RefreshCw, ShieldCheck, Terminal, Trash2, TriangleAlert, Zap } from 'lucide-react'
 import {
-  abrirEnNavegador, AVISO_SIN_RESPUESTA_MS, conectarOpenRouter, elegirMotor, esperarDaemon, estadoSuscripcion, hayApp, iniciarSesionClaude,
-  llaveBorrar, llaveGuardar, llavesEstado, NOMBRE_ALMACEN, nombrePlan, PAUSA_REPROBAR_MS, probarConexion, quienCobra, RECARGAR,
+  abrirEnNavegador, AVISO_SIN_RESPUESTA_MS, conectarOpenRouter, elegirMotor, estadoSuscripcion, hayApp, iniciarSesionClaude,
+  llaveBorrar, llaveGuardar, llavesEstado, NOMBRE_ALMACEN, nombrePlan, PAUSA_REPROBAR_MS, probarConTope, quienCobra, RECARGAR,
   reprobarAlVolver, textoConectado, validarLlave, type EstadoLlaves, type EstadoSuscripcion, type NombreLlave, type PruebaLlave,
 } from '../lib/llaves'
 import { TopeDeGasto } from '@/features/seguridad/components/Seguridad'
@@ -89,7 +89,7 @@ export function usePruebaConexion(): PruebaConexion {
     if (enCurso.current) return enCurso.current
     setProbando(true)
     const p = (async () => {
-      try { await esperarDaemon(20_000); const r = await probarConexion(); setPrueba(r); return r } finally { setProbando(false); enCurso.current = null }
+      try { const r = await probarConTope(); setPrueba(r); return r } finally { setProbando(false); enCurso.current = null }
     })()
     enCurso.current = p
     return p

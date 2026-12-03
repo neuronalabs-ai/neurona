@@ -29,7 +29,7 @@ class CaptureTests(unittest.TestCase):
   self.assertEqual(m.clean('mi password: sk-ant-'+'b'*30),'mi password: [TOKEN REDACTED]')
  def test_n7_no_tapa_lo_que_no_es_secreto(self):
   for texto in ['La clave: enfocarse en 1 cosa, en la clase 8, versión 26.12.5.',
-   'La llave de Gemini va en Ajustes › Esta computadora › Voz en vivo, de https://aistudio.google.com/apikey',
+   'La llave de Gemini va en Ajustes › Voz en vivo, de https://aistudio.google.com/apikey',
    'Hoy tengo 3 juntas a las 10:30 y vendí 25000 pesos','Tu llave se queda en esta computadora. Clase 5, paso 2.']:
    self.assertEqual(m.clean(texto),texto)
  def test_incremental_repeated_capture_and_partial_line(self):

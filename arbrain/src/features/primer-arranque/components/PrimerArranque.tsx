@@ -31,6 +31,7 @@ import { fijarConsentimiento, PanelMonitoreo } from './PanelMonitoreo'
 import { VERSION_TEXTOS } from '../textos/legales'
 import { avisoSinSandbox, type EstadoSandbox } from '@/features/permisos/lib/confirmacion'
 import { explicacionComputerUse } from '@/features/permisos/lib/disponibilidad'
+import { PermisosManos, type EstadoPermisosManos } from '@/features/permisos/components/PermisosManos'
 import { CASILLAS_VACIAS, ConsentimientoAutonomia, listoParaAceptar, type Casillas } from '@/features/seguridad/components/ConsentimientoAutonomia'
 import { consentimientoVigente, cuerpoAceptacion, FICHAS_MODO, NOMBRE_MODO, type EstadoPermisosLevy, type ModoPermisos } from '@/features/seguridad/lib/seguridad'
 import { ETIQUETA, pasosVisibles, type Paso } from '../lib/pasos'
@@ -130,6 +131,18 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
   // El foco va al título de cada paso: el lector de pantalla anuncia dónde estás.
   useEffect(() => { titulo.current?.focus({ preventScroll: true }) }, [paso])
 
+  // 26.12.12 (decisión de producto, 3-dic): los permisos de macOS se piden aquí, al terminar la instalación, sin que la
+  // persona vaya a buscar nada. «Neurona Voz» pide el micrófono a su nombre (la voz sigue apagada y sin llave); los de
+  // «Neurona Manos» los pide <PermisosManos pedir /> si dejó manos y ojos encendidos. Una sola vez por bienvenida.
+  const [permisosManos, setPermisosManos] = useState<EstadoPermisosManos | null>(null)
+  const vozPedida = useRef(false)
+  const pedirPermisosMac = !demo && paso === 'listo' && cu.disponible && cu.plataforma === 'darwin'
+  useEffect(() => {
+    if (!pedirPermisosMac || vozPedida.current) return
+    vozPedida.current = true
+    void fetch('/api/ajustes-voz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'pedir-permisos' }) }).catch(() => {})
+  }, [pedirPermisosMac])
+
   const PASOS = useMemo(() => pasosVisibles(conMonitoreo, cu.disponible, reaceptacion), [conMonitoreo, cu.disponible, reaceptacion])
   const i = Math.max(0, PASOS.indexOf(paso))
   // En la re-aceptación corta el último paso es «autonomía»: al guardarlo vuelve al chat (ya no hay «Listo»).
@@ -159,6 +172,10 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
       }
       if (paso === 'monitoreo' && conMonitoreo) await fijarConsentimiento(monitoreo)
       if (paso === 'listo') {
+        // Si macOS no le dio sus permisos a Neurona Manos, manos y ojos quedan apagados (la clase 4 los vuelve a pedir).
+        if (!demo && computerUse && cu.plataforma === 'darwin' && permisosManos?.disponible && !permisosManos.ok) {
+          await fetch('/api/manos/interruptor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ encendido: false }) }).catch(() => {})
+        }
         const j = await post({ accion: 'completar' }) as { sesion?: string }
         // Recarga completa: entra al shell de la app (ya con el primer arranque cumplido) en la conversación de bienvenida.
         window.location.replace(j.sesion ? `/chat?session=${encodeURIComponent(j.sesion)}` : '/chat')
@@ -168,7 +185,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
       if (ultimo) { window.location.replace('/chat'); return }
       ir(PASOS[i + 1])
     } catch (e) { setError(e instanceof Error ? e.message : tr('No pude guardar. Reintenta.')) } finally { setOcupado(false) }
-  }, [paso, nombre, estado?.nombre, computerUse, cu.disponible, monitoreo, conMonitoreo, i, PASOS, ultimo, modo, permisos, vigente, demo])
+  }, [paso, nombre, estado?.nombre, computerUse, cu.disponible, cu.plataforma, permisosManos, monitoreo, conMonitoreo, i, PASOS, ultimo, modo, permisos, vigente, demo])
 
   // Vuelta 2 del primer uso (3 nov 2026): quien pulsó «Iniciar sesión con Claude» en Llaves no vuelve a tocar nada; en
   // cuanto su Claude Code tiene sesión y Levy lo usa, el arranque sigue solo al paso siguiente (una vez).
@@ -314,6 +331,17 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
                 {conMonitoreo && <Resumen tono="ok">{monitoreo ? tr('Compartes tu avance (solo cifras)') : tr('Monitoreo apagado: no sale nada')}</Resumen>}
                 {sandbox && !sandbox.disponible && modo !== 'autonomo' && <Resumen tono="neutro">{tr('Terminal sin sandbox en este equipo: cada comando te pedirá un clic')}</Resumen>}
               </ul>
+              {pedirPermisosMac && (
+                <div className="mx-auto mt-5 max-w-[420px] text-left" data-permisos-bienvenida>
+                  <p className="text-[13px] leading-relaxed text-muted">{tr('Ahora macOS te enseña sus avisos de permiso, uno por pieza de tu Neurona:')}</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] leading-snug text-muted">
+                    {computerUse && <li>{tr('«Neurona Manos» pide Accesibilidad (leer y operar tus apps) y Grabación de pantalla (ver una ventana cuando leerla no alcanza). Si se abre Ajustes del Sistema, enciende «Neurona Manos».')}</li>}
+                    <li>{tr('«Neurona Voz» pide el micrófono (y en algunas Mac, el reconocimiento de voz) para cuando enciendas la voz en vivo. Sigue apagada hasta que tú la enciendas.')}</li>
+                    <li>{tr('Si dices que no, no pasa nada: esa parte queda apagada y la clase 4 (manos) o la 5 (voz) te los vuelve a pedir.')}</li>
+                  </ul>
+                  {computerUse && <div className="mt-3 overflow-hidden rounded-xl border border-border-subtle"><PermisosManos pedir alCambiar={setPermisosManos} /></div>}
+                </div>
+              )}
               {sinCredito && (
                 <div className="mx-auto max-w-[420px]">
                   <PasoRecarga cobra={llaves.cobra} onReintentar={() => void pruebaLlave.probar()} probando={pruebaLlave.probando} className="mt-4" />
