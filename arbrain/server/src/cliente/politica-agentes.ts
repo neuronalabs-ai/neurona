@@ -23,7 +23,8 @@
  */
 import { computerUseDisponible, vozReciente } from '../manos/politica.js'
 import { nombraAccion } from '../manos/cubre.js'
-import { existsSync, globSync, realpathSync } from 'node:fs'
+import { existsSync, globSync, realpathSync, statSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { DIR_ARBRAIN } from '../edicion.js'
@@ -1376,6 +1377,43 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
   return { tipo: 'permitir' }
 }
 
+/**
+ * A1 (26.12.5, clientes de mentira): «Nuri, clase N» pedía un clic para `clase.mjs ficha N`, que solo lee la tabla de
+ * clases y el avance. De fábrica corren sin clic `node .claude/skills/clase/clase.mjs ver | ficha N | enlace N`
+ * (con `--idioma es|en`), y solo si el script es el de la versión firmada: idéntico al de `main` en git (la skill vive
+ * en una carpeta que el agente puede escribir; un script cambiado vuelve a pedir el clic). `marcar`, `comprobar` y lo
+ * demás siguen como cualquier comando.
+ */
+export const SCRIPT_CLASE = join('.claude', 'skills', 'clase', 'clase.mjs')
+const ORDENES_CLASE = /^(ver|ficha|enlace)$/
+let cacheClase: { clave: string; ok: boolean } | null = null
+export function esLecturaDeClase(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[]): boolean {
+  if (nombre !== 'node' || args.length < 2 || args.length > 5) return false
+  const [script, orden, ...resto] = args
+  if (!ORDENES_CLASE.test(orden)) return false
+  const sueltos = resto.filter((x, i) => !(x === '--idioma' || (i > 0 && resto[i - 1] === '--idioma')))
+  if (resto.includes('--idioma') && !/^(es|en)$/.test(resto[resto.indexOf('--idioma') + 1] ?? '')) return false
+  if (sueltos.length > (orden === 'ver' ? 0 : 1) || sueltos.some(x => !/^\d{1,2}$/.test(x))) return false
+  const esperado = join(ctx.home, SCRIPT_CLASE)
+  let real: string
+  try { real = realpathSync(esperado) } catch { return false }
+  if (real !== esperado && real !== realpathSync(ctx.home) + sep + SCRIPT_CLASE) return false
+  for (const cwd of cwds) {
+    try { if (realpathSync(isAbsolute(script) ? script : resolve(cwd, script)) !== real) return false } catch { return false }
+  }
+  // Idéntico al de la versión firmada (main). Se guarda por tamaño y fecha para no preguntarle a git en cada turno.
+  let st: ReturnType<typeof statSync>
+  try { st = statSync(real) } catch { return false }
+  const clave = `${real}:${st.size}:${st.mtimeMs}`
+  if (cacheClase?.clave === clave) return cacheClase.ok
+  const git = (a: string[]) => spawnSync('git', ['-C', ctx.home, ...a], { encoding: 'utf8', timeout: 5000 })
+  const firmado = git(['rev-parse', '--verify', '-q', `main:${SCRIPT_CLASE.split(sep).join('/')}`])
+  const actual = git(['hash-object', '--', real])
+  const ok = firmado.status === 0 && actual.status === 0 && !!firmado.stdout.trim() && firmado.stdout.trim() === actual.stdout.trim()
+  cacheClase = { clave, ok }
+  return ok
+}
+
 function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[]): { tipo: 'negar'; motivo: string } | { tipo: 'ok'; clase: Clase } {
   // Redirecciones: leer de un archivo se revisa como lectura; escribir solo a /dev/null es de solo lectura.
   let clase: Clase = { tipo: 'lectura' }
@@ -1454,6 +1492,7 @@ function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[])
       if (s) return { tipo: 'negar', motivo: MOTIVO_ANCESTRO(p, s) }
     }
   }
+  if (clase.tipo === 'lectura' && esLecturaDeClase(nombre, args, ctx, cwds)) return { tipo: 'ok', clase }
   const validar = base === 'git' ? claseGit : SOLO_LECTURA[base]
   if (!validar) return { tipo: 'ok', clase: { tipo: 'otro', motivo: base } }
   const mv = validar(args)
