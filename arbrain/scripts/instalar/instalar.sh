@@ -4,7 +4,7 @@
 # Lo corre el PASO 2 de INSTALAR.md DESPUÉS de verificar la firma de la versión, desde la etiqueta firmada misma
 # (`git show vX.Y.Z:arbrain/scripts/instalar/instalar.sh`): este archivo viaja firmado.
 #
-#   bash instalar.sh <carpeta de Arbrain> [--sin-sesion] [--reemplazar-app-vieja]
+#   bash instalar.sh <carpeta de Arbrain> [--idioma=es|en] [--sin-sesion] [--reemplazar-app-vieja]
 #
 # Reentrante: cada vez hace lo que falta y sale cuando necesita a la persona o cuando se acaba su plazo (9 min, para
 # caber en una llamada de Claude Code). Claude vuelve a correr EL MISMO bloque hasta `INSTALAR_OK`.
@@ -14,6 +14,10 @@
 # automático → esperar la sesión → la app. **La app no se abre sin sesión de Claude** (salvo --sin-sesion: quien no
 # paga Pro o Max y conectará OpenRouter en la pantalla Llaves). Arbrain nunca ve la sesión: la abre el Claude Code de
 # la persona con su login oficial; de `claude auth status` solo se toma si hay sesión (decisión del 12 oct 2026).
+#
+# `--idioma=en` (Neurona, 2-dic): la persona pidió instalar en inglés. Antes de arrancar se escribe `idioma.json` en la
+# carpeta de configuración del modo servidor (la misma que Ajustes › Idioma), y la app, la bienvenida, el agente y la voz
+# nacen en inglés. Solo si ese archivo no existe: lo que la persona ya eligió en Ajustes no se pisa.
 #
 # Salida: líneas «· …» de avance, `INSTALAR_FASE <fase> <ms> <resultado>` (para el marcador de primer uso; Claude no
 # se las enseña a nadie), `CARPETA_ANTERIOR <ruta> memorias=<n> skills=<m>` si encontró una carpeta de trabajo, y al
@@ -30,9 +34,9 @@
 # `claude auth login --claudeai`).
 set -uo pipefail
 
-D="${1:?uso: instalar.sh <carpeta de Arbrain> [--sin-sesion] [--reemplazar-app-vieja]}"; shift
-SIN_SESION=0; APP_VIEJA=""
-for a in "$@"; do case "$a" in --sin-sesion) SIN_SESION=1 ;; --reemplazar-app-vieja) APP_VIEJA=--reemplazar-app-vieja ;; *) echo "INSTALAR_FALTA opción desconocida: $a"; exit 2 ;; esac; done
+D="${1:?uso: instalar.sh <carpeta de Arbrain> [--idioma=es|en] [--sin-sesion] [--reemplazar-app-vieja]}"; shift
+SIN_SESION=0; APP_VIEJA=""; IDIOMA=""
+for a in "$@"; do case "$a" in --sin-sesion) SIN_SESION=1 ;; --reemplazar-app-vieja) APP_VIEJA=--reemplazar-app-vieja ;; --idioma=es|--idioma=en) IDIOMA="${a#--idioma=}" ;; *) echo "INSTALAR_FALTA opción desconocida: $a"; exit 2 ;; esac; done
 cd "$D" || { echo "INSTALAR_FALTA no encuentro $D"; exit 4; }
 ARB="$HOME/.arbrain"; mkdir -p "$ARB"
 PLAZO_S="${ARBRAIN_INSTALAR_PLAZO_S:-540}"
@@ -69,6 +73,16 @@ esac
 . "$ARB/entorno.sh"
 SES=no; case "$ULT" in *sesion=si*) SES=si ;; esac
 fase requisitos "sesion=$SES"
+
+# ── 2b. Su idioma: el de su mensaje de instalación, antes de que nazca la app (Ajustes › Idioma lo cambia después) ────
+if [ -n "$IDIOMA" ]; then
+  CFG="$(node --input-type=module -e 'import { dirDatosPorDefecto, rutasDe } from "./arbrain/scripts/servidor/rutas.mjs"; import { homedir, tmpdir } from "node:os"; console.log(rutasDe(dirDatosPorDefecto(process.platform, process.env, homedir()), tmpdir()).config)' 2>/dev/null)"
+  if [ -n "$CFG" ] && [ ! -f "$CFG/idioma.json" ]; then
+    mkdir -p "$CFG" && chmod 700 "$CFG" 2>/dev/null
+    printf '{\n "idioma": "%s",\n "fecha": "%s"\n}\n' "$IDIOMA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$CFG/idioma.json"
+  fi
+  fase idioma "$IDIOMA"
+fi
 
 # ── 3. Arranque en segundo plano: baja Arbrain ya compilado mientras sigue lo demás ──────────────────────────────────
 estado() { (cd arbrain && node scripts/servidor.mjs estado 2>/dev/null | head -1); }

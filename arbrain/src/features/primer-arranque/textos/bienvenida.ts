@@ -13,6 +13,7 @@
  * este mensaje queda en lo esencial y ya no anuncia la edición de video «en una versión próxima».
  */
 import { tr, trMarca } from '@/shared/i18n'
+import { MARCA_DE_FABRICA } from '@/lib/neurona-fabrica'
 import { FUENTE_TOUR } from '../lib/tour'
 
 /** Los tres pedidos para empezar. `texto` es lo que se envía tal cual al tocar el botón. */
@@ -40,7 +41,13 @@ export const VIVO_EN_SERVIDOR = trMarca('Vivo en tu servidor, prendido siempre: 
 /** El nivel de permisos que eligió (0.2.15): cambia la línea de «cuánto te pregunto» y la de computer use. */
 export type ModoBienvenida = 'preguntar' | 'carpeta' | 'autonomo'
 
-export function mensajeBienvenida(nombre?: string | null, opciones: { computerUse?: boolean; servidor?: boolean; modo?: ModoBienvenida } = {}): string {
+/**
+ * Neurona (2-dic): el saludo dice el nombre del asistente (Nuri de fábrica, o el que el dueño puso en mi-marca), no el
+ * del autor. Este mensaje se GUARDA en la conversación y el modelo lo lee como suyo: la capa de marca de la ventana solo
+ * cambia lo que se pinta, no lo que queda en la base.
+ */
+export function mensajeBienvenida(nombre?: string | null, opciones: { computerUse?: boolean; servidor?: boolean; modo?: ModoBienvenida; asistente?: string | null } = {}): string {
+  const asistente = opciones.asistente?.trim() || MARCA_DE_FABRICA.asistente
   const autonomo = opciones.modo === 'autonomo'
   const computerUse = opciones.computerUse
     ? (autonomo
@@ -52,7 +59,7 @@ export function mensajeBienvenida(nombre?: string | null, opciones: { computerUs
     : opciones.modo === 'carpeta'
       ? tr('- Elegiste «Automático en mi carpeta»: dentro de tu cerebro trabajo sin preguntar; antes de enviar, pagar, borrar, publicar o salir a internet te pido un clic. Para que deje de preguntar, toca el botón del modelo y elige «Autónomo».')
       : tr('- Antes de enviar, pagar, borrar o publicar algo te pido confirmación con un clic. Sin tu clic, no pasa.')
-  const hola = nombre?.trim() ? tr('Hola, {nombre}. Soy Levy.', { nombre: nombreVisible(nombre) }) : tr('Hola. Soy Levy.')
+  const hola = nombre?.trim() ? tr('Hola, {nombre}. Soy {asistente}.', { nombre: nombreVisible(nombre), asistente }) : tr('Hola. Soy {asistente}.', { asistente })
   const vivo = opciones.servidor
     ? tr('{vivo} Trabajo con tu cerebro: la carpeta donde guardamos lo que sabes, lo que decides y cómo trabajas. Hoy está casi vacía; se llena conversando.', { vivo: tr(VIVO_EN_SERVIDOR) })
     : tr('Vivo en tu computadora y trabajo con tu cerebro: la carpeta donde guardamos lo que sabes, lo que decides y cómo trabajas. Hoy está casi vacía; se llena conversando.')

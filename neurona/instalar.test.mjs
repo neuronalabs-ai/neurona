@@ -111,3 +111,51 @@ test('PASO 1: distingue instalar, actualizar y otro cerebro', () => {
     assert.match(l[2], /^\d+(\.\d+)*$/, 'versión de macOS')
   }
 })
+
+test('la parte de la persona también va en inglés, con su mensaje para pegar', () => {
+  assert.match(persona, /\*\*For the person \(English\)\.\*\*/)
+  assert.ok(persona.includes('> Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'))
+  assert.match(persona, /Apple silicon \(M1 or newer\) and macOS 15/)
+  assert.ok(persona.includes('Uninstall Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'))
+  const readme = readFileSync(join(RAIZ, 'README.md'), 'utf8')
+  assert.ok(readme.includes(PROMPT) && readme.includes('Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md'))
+})
+
+test('PASO 2 pasa el idioma de la persona al instalador (es por defecto; en si habla inglés)', () => {
+  const p2 = bloque('## PASO 2 ')
+  assert.match(p2, /^D=~\/Arbrain; OPC="--idioma=es"$/m)
+  assert.match(INSTALAR, /`OPC="--idioma=en"`/)
+  const en = /If they speak English:[\s\S]*?```text\n([\s\S]*?)\n```/.exec(INSTALAR)[1]
+  assert.match(en, /already in English/)
+})
+
+/** Corre el paso 2b de instalar.sh (su idioma) con un HOME falso, desde la raíz del repo. */
+function pasoIdioma(home, idioma) {
+  const sh = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/instalar.sh'), 'utf8')
+  const b = /\n(if \[ -n "\$IDIOMA" \]; then\n[\s\S]*?\nfi)\n/.exec(sh)[1]
+  return spawnSync('bash', ['-c', `fase() { echo "FASE $*"; }; IDIOMA=${idioma}\n${b}`], { cwd: RAIZ, env: { ...process.env, HOME: home, ARBRAIN_SERVIDOR_DATOS: '' }, encoding: 'utf8' })
+}
+
+test('instalar.sh --idioma=en escribe idioma.json donde lo leen la app, el agente y la voz, sin pisar lo elegido', { skip: process.platform !== 'darwin' }, () => {
+  const sh = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/instalar.sh'), 'utf8')
+  assert.match(sh, /--idioma=es\|--idioma=en\) IDIOMA="\$\{a#--idioma=\}"/)
+  const home = mkdtempSync(join(tmpdir(), 'neurona-idioma-'))
+  const r = pasoIdioma(home, 'en')
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /FASE idioma en/)
+  const archivo = join(home, 'Library', 'Application Support', 'ai.arbrain.servidor', 'daemon', 'config', 'idioma.json')
+  assert.equal(JSON.parse(readFileSync(archivo, 'utf8')).idioma, 'en')
+  writeFileSync(archivo, '{"idioma":"es"}\n')
+  pasoIdioma(home, 'en')
+  assert.equal(JSON.parse(readFileSync(archivo, 'utf8')).idioma, 'es', 'lo que eligió en Ajustes no se pisa')
+})
+
+test('SECURITY.md es de Neurona: reportes a neuronalabs-ai y las huellas del sello, nunca las del autor', async () => {
+  const seg = readFileSync(join(RAIZ, '.github/SECURITY.md'), 'utf8')
+  assert.ok(seg.includes('https://github.com/neuronalabs-ai/neurona/security/advisories/new'))
+  assert.doesNotMatch(seg, /arbrain-ai|arbrain\.ai|\bDani(el)?\b|git fetch dani/)
+  const { estado, HUELLAS_AJENAS } = await import('./sello/poner-llaves.mjs')
+  const { enSeguridad } = estado()
+  assert.equal(enSeguridad?.length, 2, 'publicación y reserva')
+  for (const h of enSeguridad) assert.ok(!HUELLAS_AJENAS.has(h), `huella del autor en SECURITY.md: ${h}`)
+})

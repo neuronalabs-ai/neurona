@@ -11,6 +11,7 @@ import { separarRutinas, type ListaRutinas } from '@/lib/rutinas-cliente'
 import { createServiceClient } from '@/lib/supabase/service'
 import { LOCAL_DESKTOP_USER_ID } from '@/lib/desktop-auth'
 import { tr } from '@/shared/i18n'
+import { paraGuardar } from '@/lib/neurona-guardar'
 import { guardarPrimerArranque, leerPrimerArranque } from '@/features/primer-arranque/lib/estado'
 import { textoGuia } from './guia'
 import {
@@ -66,14 +67,14 @@ export const marcarOfrecido = (ahora = new Date()) => guardarEstado({ ofrecido: 
 export const ocultar = (ahora = new Date()) => guardarEstado({ oculto: ahora.toISOString() })
 export const mostrar = () => guardarEstado({ oculto: null })
 
-/** Siembra la guía en su memoria si no existe (nunca la pisa). Devuelve si la escribió. */
-export function sembrarGuia(r?: string): boolean {
+/** Siembra la guía en su memoria si no existe (nunca la pisa), con los nombres de esta Neurona. Devuelve si la escribió. */
+export async function sembrarGuia(r?: string): Promise<boolean> {
   const base = raiz(r)
   if (!base) return false
   const ruta = join(base, RUTA_GUIA)
   if (existsSync(ruta)) return false
   mkdirSync(dirname(ruta), { recursive: true })
-  writeFileSync(ruta, textoGuia(), { flag: 'wx' })
+  writeFileSync(ruta, await paraGuardar(textoGuia()), { flag: 'wx' })
   return true
 }
 
@@ -86,10 +87,10 @@ export async function publicarOferta(texto: string, sesion: string | null, cread
   let id = sesion
   if (!id) {
     id = randomUUID()
-    const s = await db.from('chat_sessions').insert({ id, title: tr('Tu primer día'), profile_id: LOCAL_DESKTOP_USER_ID, account: null, last_message_at: creadoEn.toISOString(), is_favorite: false, archived_at: null })
+    const s = await db.from('chat_sessions').insert({ id, title: await paraGuardar(tr('Tu primer día')), profile_id: LOCAL_DESKTOP_USER_ID, account: null, last_message_at: creadoEn.toISOString(), is_favorite: false, archived_at: null })
     if (s.error) throw new Error(s.error.message)
   }
-  const m = await db.from('chat_messages').insert({ id: randomUUID(), session_id: id, role: 'assistant', content: texto, created_at: creadoEn.toISOString(), metadata: { source: 'primer-dia' } })
+  const m = await db.from('chat_messages').insert({ id: randomUUID(), session_id: id, role: 'assistant', content: await paraGuardar(texto), created_at: creadoEn.toISOString(), metadata: { source: 'primer-dia' } })
   if (m.error) throw new Error(m.error.message)
   await db.from('chat_sessions').update({ last_message_at: creadoEn.toISOString() }).eq('id', id)
   return id

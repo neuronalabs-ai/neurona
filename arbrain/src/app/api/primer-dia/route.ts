@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     if (body.accion === 'mostrar') return Response.json({ estado: mostrar() }, { headers: NOCACHE })
     if (body.accion === 'empezar') {
       if (!esPaso(body.paso)) return Response.json({ error: tr('Paso desconocido.') }, { status: 400, headers: NOCACHE })
-      sembrarGuia()
+      await sembrarGuia()
       const errores = Array.isArray(body.errores) ? body.errores.filter((x): x is string => typeof x === 'string').slice(0, 6) : undefined
       return Response.json({ mensaje: mensajePaso(body.paso, { errores }) }, { headers: NOCACHE })
     }
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       const e = leerPrimerArranque()
       // Una sola vez y nunca encima del recorrido: si ya se ofreció, o no toca, no se publica nada.
       if (!debeOfrecer({ bienvenidaCompleta: !!e.completado, tourPendiente: tourPendiente(), primerDia: leerEstado() })) return Response.json({ sesion: null }, { headers: NOCACHE })
-      sembrarGuia()
+      await sembrarGuia()
       marcarOfrecido()
       const sesion = await publicarOferta(mensajeOferta(e.nombre), e.sesionBienvenida)
       return Response.json({ sesion }, { headers: NOCACHE })
