@@ -15,6 +15,7 @@
 import { tr, trMarca } from '@/shared/i18n'
 import { MARCA_DE_FABRICA } from '@/lib/neurona-fabrica'
 import { FUENTE_TOUR } from '../lib/tour'
+import { esModoServidor } from '@/lib/modo-servidor'
 
 /** Los tres pedidos para empezar. `texto` es lo que se envía tal cual al tocar el botón. */
 export const PEDIDOS_BIENVENIDA = [
@@ -46,10 +47,16 @@ export type ModoBienvenida = 'preguntar' | 'carpeta' | 'autonomo'
  * del autor. Este mensaje se GUARDA en la conversación y el modelo lo lee como suyo: la capa de marca de la ventana solo
  * cambia lo que se pinta, no lo que queda en la base.
  */
-export function mensajeBienvenida(nombre?: string | null, opciones: { computerUse?: boolean; servidor?: boolean; modo?: ModoBienvenida; asistente?: string | null } = {}): string {
+export function mensajeBienvenida(nombre?: string | null, opciones: { computerUse?: boolean; manosEncendidas?: boolean; servidor?: boolean; modo?: ModoBienvenida; asistente?: string | null } = {}): string {
   const asistente = opciones.asistente?.trim() || MARCA_DE_FABRICA.asistente
   const autonomo = opciones.modo === 'autonomo'
-  const computerUse = opciones.computerUse
+  // 26.12.11: si la persona ya encendió manos y ojos en la bienvenida, el saludo lo dice igual que el resumen del paso
+  // «Todo listo» (antes decía «vienen apagados» y se contradecían).
+  const computerUse = opciones.computerUse && opciones.manosEncendidas
+    ? (autonomo
+      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos y en modo Autónomo quedan como los dejes; los apagas en Ajustes › Esta computadora.')
+      : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos por esta apertura: se apagan cuando cierras la app y los vuelves a encender en Ajustes › Esta computadora.'))
+    : opciones.computerUse
     ? (autonomo
       ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen apagados: los enciendes en Ajustes › Esta computadora y en modo Autónomo quedan como los dejes.')
       : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen apagados: los enciendes en Ajustes › Esta computadora y se apagan cada vez que cierras la app.'))
@@ -69,7 +76,7 @@ ${tr('**Para empezar, toca uno de los botones de abajo o escríbeme lo tuyo.**')
 
 ${permisos}
 ${computerUse}
-${opciones.servidor ? tr('- Tus llaves viven en tu servidor, en un archivo que solo lee Arbrain; nunca viajan a GitHub.') : tr('- Tus llaves están en el llavero de tu sistema y tus conversaciones se quedan aquí; el programa solo recibe cifras si lo activas en Ajustes › Privacidad.')}`
+${opciones.servidor ? tr('- Tus llaves viven en tu servidor, en un archivo que solo lee Arbrain; nunca viajan a GitHub.') : esModoServidor() ? tr('- Tus llaves están en un archivo privado de la app en esta computadora y tus conversaciones se quedan aquí.') : tr('- Tus llaves están en el llavero de tu sistema y tus conversaciones se quedan aquí.')}`
 }
 
 const fuenteDe = (m: { metadata?: unknown }) => (m.metadata as { source?: unknown } | undefined)?.source

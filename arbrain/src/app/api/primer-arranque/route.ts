@@ -8,6 +8,7 @@ import { VERSION_TEXTOS } from '@/features/primer-arranque/textos/legales'
 import { FUENTE_BIENVENIDA, mensajeBienvenida } from '@/features/primer-arranque/textos/bienvenida'
 import { estadoSandbox } from '@/features/permisos/lib/sandbox-server'
 import { computerUseDisponible, plataformaServidor } from '@/features/permisos/lib/disponibilidad'
+import { edicionCliente, leerComputerUse, leerComputerUseCliente } from '@/features/permisos/lib/computer-use'
 import { pantallaVirtualServidor } from '@/features/permisos/lib/pantalla-server'
 import { entregarSiguiente } from '@/features/primer-arranque/lib/tour-servidor'
 import { publicarCapitulo } from '@/features/primer-arranque/lib/tour-chat'
@@ -68,7 +69,16 @@ export async function POST(request: Request) {
         try { const r = await alDaemon('/permisos', { plazoMs: 2_000 }); if (r.ok) { const j = await r.json() as { modo?: unknown }; if (j.modo === 'preguntar' || j.modo === 'carpeta' || j.modo === 'autonomo') modo = j.modo } } catch { /* sin daemon: sin nivel */ }
         // Neurona: se guarda con el nombre del asistente de esta Neurona (lo lee el modelo; lib/neurona-guardar.ts).
         const marca = await marcaParaGuardar()
-        const texto = mensajeBienvenida(estado.nombre, { computerUse: computerUseDisponible(true, plataformaServidor(process.env, process.platform), pantallaVirtualServidor()), servidor: process.env.ARBRAIN_SERVIDOR_NUBE === '1', ...(modo ? { modo } : {}), asistente: marca.asistente })
+        // 26.12.11: el saludo dice si manos y ojos quedaron encendidos (lo eligió en el paso de autonomía), como el resumen.
+        const cuDisponible = computerUseDisponible(true, plataformaServidor(process.env, process.platform), pantallaVirtualServidor())
+        let manosEncendidas = false
+        if (cuDisponible) {
+          try {
+            if (edicionCliente()) { const r = await leerComputerUseCliente(alDaemon); manosEncendidas = !('error' in r) && r.estado.encendido }
+            else manosEncendidas = leerComputerUse().encendido
+          } catch { /* sin daemon: se dice cómo encenderlos */ }
+        }
+        const texto = mensajeBienvenida(estado.nombre, { computerUse: cuDisponible, manosEncendidas, servidor: process.env.ARBRAIN_SERVIDOR_NUBE === '1', ...(modo ? { modo } : {}), asistente: marca.asistente })
         const m = await db.from('chat_messages').insert({ session_id: sesion, role: 'assistant', content: await paraGuardar(texto, marca), created_at: ahora, metadata: { source: FUENTE_BIENVENIDA } })
         if (m.error) throw new Error(m.error.message)
       }

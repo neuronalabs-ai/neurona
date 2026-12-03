@@ -120,7 +120,8 @@ test('textos: bienvenida según el sistema; términos y privacidad nombran compu
   assert.match(TERMINOS.cuerpo, /banco, pagos, impuestos ni cripto/)
   assert.match(PRIVACIDAD.cuerpo, /capturas de tu pantalla/)
   // La bienvenida del servidor decide con la plataforma del servidor.
-  assert.match(fuente('src/app/api/primer-arranque/route.ts'), /computerUse: computerUseDisponible\(true, plataformaServidor\(process\.env, process\.platform\), pantallaVirtualServidor\(\)\)/)
+  // 26.12.11: la disponibilidad va en `cuDisponible` y el saludo además dice si quedaron encendidos.
+  assert.match(fuente('src/app/api/primer-arranque/route.ts'), /const cuDisponible = computerUseDisponible\(true, plataformaServidor\(process\.env, process\.platform\), pantallaVirtualServidor\(\)\)[\s\S]*computerUse: cuDisponible, manosEncendidas/)
 })
 
 test('A-5 y M-4: CSP de cliente sin https: en imágenes ni marcos; sin MCP de Next en cliente', () => {

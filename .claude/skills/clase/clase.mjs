@@ -108,12 +108,15 @@ export function avanceReal(tabla, avance, comprobar) {
   return { ...avance, hechas }
 }
 
-/** La siguiente: la primera no opcional sin terminar y lista; si no hay, la primera opcional lista sin terminar. */
+/** Se puede tomar: lista o beta (26.12.11: beta = se guía entera, avisando que es beta). Solo «pronto» no. */
+export const tomable = (c) => c.estado === 'lista' || c.estado === 'beta'
+
+/** La siguiente: la primera no opcional sin terminar y tomable; si no hay, la primera opcional tomable sin terminar. */
 export function siguiente(tabla, avance) {
   // «sugerir: false» (desinstalar) nunca se ofrece como la siguiente.
   const falta = (c) => !avance.hechas[String(c.n)] && c.sugerir !== false
-  return tabla.clases.find((c) => falta(c) && !c.opcional && c.estado === 'lista')
-    ?? tabla.clases.find((c) => falta(c) && c.opcional && c.estado === 'lista')
+  return tabla.clases.find((c) => falta(c) && !c.opcional && tomable(c))
+    ?? tabla.clases.find((c) => falta(c) && c.opcional && tomable(c))
     ?? null
 }
 

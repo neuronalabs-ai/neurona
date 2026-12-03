@@ -3,6 +3,24 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.11 · 3 dic 2026 · Manos y ojos y la voz en vivo ya se dan como clase
+
+**Qué trae**
+- **«Nuri, clase 4» (Manos y ojos) y «Nuri, clase 5» (Dale voz) ya funcionan.** Nuri ya no te dice que llegan pronto:
+  las dos están en la app. En la 5, Nuri te abre Google AI Studio y Ajustes › Esta computadora › Voz en vivo, y tú das
+  tres clics para tu llave de Gemini («Create API key», «Copiar» y «Pegar la llave copiada»).
+- **Las clases 7 (Rutinas con tope) y 9 (Respaldo en tu GitHub) ya se pueden tomar, en beta.**
+- **«Nuri, compruébame la clase N»** revisa si ya la tienes, sin volver a darla desde el principio. En la clase 2, si
+  ya le diste tu nombre en la bienvenida, Nuri no te lo vuelve a preguntar.
+- **El primer mensaje de Nuri dice lo real:** si encendiste Manos y ojos en la bienvenida, dice que están encendidos;
+  tus llaves están en un archivo privado de la app en esta computadora. Ya no menciona ningún «programa» ni
+  «expediente», tampoco en el recorrido.
+- **El aviso de la voz en vivo** ya no habla solo de pacientes: «No la uses con datos delicados de otras personas
+  (pacientes, clientes)».
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.10 · 3 dic 2026 · Al cerrar una clase, Nuri te da la siguiente que de verdad te toca
 
 **Qué trae**

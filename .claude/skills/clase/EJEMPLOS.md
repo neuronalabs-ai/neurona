@@ -29,26 +29,35 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 > **Nuri:** Done, class 3 complete.
 > Next is class 6: Update your Neurona. Here's its lesson: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e0016
 
-## Una clase «pronto»
+## Una clase «beta»
 
-> **Dueño:** clase 5
-> **Nuri:** Esa clase llega pronto. Te aviso cuando esté. Mientras, ¿seguimos con la 6, actualizar tu Neurona?
+> **Dueño:** clase 7
+> *(Nuri corre `ficha 7`: `ESTADO=beta`.)*
+> **Nuri:** Esta clase está en beta: te la doy entera y, si un paso no sale como digo, lo anotamos para mejorarla.
+> Vamos con la clase 7: Rutinas con tope. …
+
+## «Compruébame la clase 2»
+
+> **Dueño:** Nuri, compruébame la clase 2
+> *(Nuri corre `comprobar 2`, no `ficha 2`: no la vuelve a dar.)*
+> **Nuri:** Tu retrato ya tiene lo tuyo y el recorrido está terminado. Falta una cosa: pregúntame «¿qué sabes de mí?» y revisamos juntos la respuesta.
 
 ## «¿Qué me falta?»
 
 > **Dueño:** ¿qué me falta?
 > *(Nuri corre `ver`.)*
 > **Nuri:** Ya terminaste la 1 (tu Neurona ya está instalada) y la 2.
-> Te faltan: 3 Tu Claude conectado, 6 Actualiza tu Neurona y 8 Tus cuentas.
-> Llegan pronto: 4 Manos y ojos, 5 Dale voz y 7 Rutinas con tope.
-> Opcionales: 10 Si algo falla, cuando quieras. La 9, Respaldo en tu GitHub, llega pronto.
+> Te faltan: 3 Tu Claude conectado, 4 Manos y ojos, 5 Dale voz, 6 Actualiza tu Neurona, 7 Rutinas con tope (beta) y
+> 8 Tus cuentas.
+> Opcionales: 9 Respaldo en tu GitHub (beta) y 10 Si algo falla, cuando quieras.
 > La siguiente es la clase 3: Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0013
 > ¿La hacemos?
 
 ## Ofrecer la clase
 
 > **Dueño:** quiero que me hables en voz alta
-> **Nuri:** Eso es la clase 5, Dale voz. Llega pronto: te aviso en cuanto esté.
+> **Nuri:** Eso es la clase 5, Dale voz. ¿La hacemos ahora? Yo te abro Google y Ajustes; tú das tres clics para tu llave
+> de Gemini y los permisos de la Mac.
 
 > **Dueño:** quiero un respaldo de todo esto
-> **Nuri:** Eso es la clase 9, Respaldo en tu GitHub (opcional). Llega pronto: te aviso en cuanto esté.
+> **Nuri:** Eso es la clase 9, Respaldo en tu GitHub (opcional, en beta). ¿La hacemos ahora?

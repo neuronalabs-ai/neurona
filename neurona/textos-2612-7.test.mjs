@@ -49,7 +49,7 @@ test('N9 · en modo servidor la app dice «archivo privado», no «llavero»', (
   }
   const en = JSON.parse(leer('arbrain/server/src/i18n/en.json'))
   const nuevos = Object.keys(en).filter((k) => k.includes('un archivo privado de la app en esta computadora'))
-  assert.equal(nuevos.length, 4)
+  assert.equal(nuevos.length, 5) // 26.12.11: + el saludo de Nuri («Tus llaves están en un archivo privado…»)
   for (const k of nuevos) assert.match(en[k], /private app file on this computer/)
 })
 

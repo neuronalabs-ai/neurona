@@ -12,7 +12,7 @@ test('la tabla tiene 11 clases, en orden, con títulos en los dos idiomas y sin 
   assert.equal(t.clases.length, 11)
   for (const c of t.clases) {
     assert.ok(c.titulo.es && c.titulo.en, `clase ${c.n} sin título en algún idioma`)
-    assert.ok(['lista', 'pronto'].includes(c.estado))
+    assert.ok(['lista', 'beta', 'pronto'].includes(c.estado))
     for (const k of c.comprobaciones) if (k.tipo !== 'auto') assert.ok(k.es && k.en || k.tipo === 'skill' && k.id, `clase ${c.n}: comprobación sin texto en los dos idiomas`)
   }
   assert.deepEqual(t.clases.filter((c) => c.opcional).map((c) => c.n), [9, 10, 11]) // 10 opcional desde el 2-dic
@@ -32,16 +32,20 @@ test('enlaces: cada clase a su lección en el idioma del dueño; sin lección pu
   assert.equal(enlaceDe(t2, 4, 'en').tipo, 'leccion-es')
 })
 
-test('la siguiente: primero las base listas; luego las opcionales; nunca las «pronto» ni desinstalar', () => {
+test('la siguiente: primero las base tomables (lista o beta); luego las opcionales; nunca las «pronto» ni desinstalar', () => {
   const t = leerTabla()
   assert.equal(siguiente(t, { hechas: {} }).n, 1)
   assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x' } }).n, 3)
-  // 26.12.9: la 10 ya es «lista» (opcional) y la 9 sigue «pronto»: con las base listas hechas, sigue la 10; con la 10, nada.
-  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x' } }).n, 10)
-  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 10: 'x' } }), null)
+  // 26.12.11: 4 y 5 listas, 7 y 9 beta: todas se pueden tomar y salen en orden.
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x' } }).n, 4)
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 4: 'x', 5: 'x', 6: 'x' } }).n, 7)
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 4: 'x', 5: 'x', 6: 'x', 7: 'x', 8: 'x' } }).n, 9)
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 4: 'x', 5: 'x', 6: 'x', 7: 'x', 8: 'x', 9: 'x' } }).n, 10)
+  assert.equal(siguiente(t, { hechas: { 1: 'x', 2: 'x', 3: 'x', 4: 'x', 5: 'x', 6: 'x', 7: 'x', 8: 'x', 9: 'x', 10: 'x' } }), null)
+  // Una «pronto» se salta.
   const t2 = structuredClone(t)
-  t2.clases.find((c) => c.n === 9).estado = 'lista'
-  assert.equal(siguiente(t2, { hechas: { 1: 'x', 2: 'x', 3: 'x', 6: 'x', 8: 'x', 10: 'x' } }).n, 9)
+  t2.clases.find((c) => c.n === 7).estado = 'pronto'
+  assert.equal(siguiente(t2, { hechas: { 1: 'x', 2: 'x', 3: 'x', 4: 'x', 5: 'x', 6: 'x' } }).n, 8)
 })
 
 test('clase 2 de punta a punta: comprobar falla con el retrato vacío, pasa lleno; marcar guarda el avance y da la siguiente', () => {
@@ -69,13 +73,13 @@ test('clase 2 de punta a punta: comprobar falla con el retrato vacío, pasa llen
   r = correr(CLASE, ['ver', '--idioma', 'en'], c)
   assert.equal(r.k.HECHAS, '2')
   assert.equal(r.k.SIGUIENTE, '1')
-  assert.match(r.k.CLASE_9, /^falta\|pronto\|opcional\|Backup to your GitHub/)
+  assert.match(r.k.CLASE_9, /^falta\|beta\|opcional\|Backup to your GitHub/)
 })
 
-test('ficha de una clase «pronto» y de la 11 (la nota dice que no la da Nuri)', () => {
+test('ficha de una clase «beta» y de la 11 (la nota dice que no la da Nuri)', () => {
   const c = casa()
   let r = correr(CLASE, ['ficha', '7'], c)
-  assert.equal(r.k.ESTADO, 'pronto')
+  assert.equal(r.k.ESTADO, 'beta')
   r = correr(CLASE, ['ficha', '3', '--idioma', 'en'], c)
   assert.match(r.k.PASO_1, /Settings › Keys/)
   // 26.12.10: la siguiente de la ficha es la que de verdad toca (sin copia instalada en esta casa, la 1), no la 4 «pronto».
@@ -107,10 +111,12 @@ test('lo que sabe Nuri: la tabla de clases de CLAUDE.md dice lo mismo que clases
   // La línea «Listas» y la de «Pronto» pueden seguir en el renglón de abajo (sangría de dos espacios).
   const bloque = (palabra) => { const ls = claude.split('\n'); const i = ls.indexOf(linea(palabra)); return i < 0 ? '' : [ls[i], ...ls.slice(i + 1).filter((l, k, arr) => arr.slice(0, k + 1).every((x) => x.startsWith('  ')))].join(' ') }
   const listas = t.clases.filter((c) => c.estado === 'lista').map((c) => c.n)
+  const beta = t.clases.filter((c) => c.estado === 'beta').map((c) => c.n)
   const pronto = t.clases.filter((c) => c.estado === 'pronto').map((c) => c.n)
   assert.deepEqual(enLinea(bloque('Listas')), listas, 'CLAUDE.md › Listas')
+  assert.deepEqual(enLinea(bloque('Beta')), beta, 'CLAUDE.md › Beta')
   assert.deepEqual(enLinea(bloque('Pronto')), pronto, 'CLAUDE.md › Pronto')
-  for (const c of t.clases) assert.ok(bloque(c.estado === 'lista' ? 'Listas' : 'Pronto').replace(/\s+/g, ' ').includes(`${c.n} ${c.titulo.es}`), `CLAUDE.md sin el título de la clase ${c.n}`)
+  for (const c of t.clases) assert.ok(bloque({ lista: 'Listas', beta: 'Beta', pronto: 'Pronto' }[c.estado]).replace(/\s+/g, ' ').includes(`${c.n} ${c.titulo.es}`), `CLAUDE.md sin el título de la clase ${c.n}`)
   const ocho = t.clases.find((c) => c.n === 8)
   assert.doesNotMatch(JSON.stringify([ocho.abre, ocho.temas]), /icloud/i)
 })

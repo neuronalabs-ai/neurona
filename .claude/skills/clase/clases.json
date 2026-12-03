@@ -12,7 +12,8 @@
   "_hecha_si": "hecha_si: la comprobación automática que, si pasa, da la clase por hecha aunque nadie la marcó (la 1: si Nuri ya corre en una copia instalada, instalar ya pasó). Solo cuenta para elegir la siguiente y para «qué me falta».",
   "estados": {
     "lista": "Nuri ya puede guiarla de punta a punta en esta versión.",
-    "pronto": "La pieza todavía no está terminada en esta versión: Nuri no improvisa pasos, dice que llega pronto y ofrece avisar."
+    "beta": "Nuri la guía de punta a punta igual que una lista, avisando antes, en una línea, que es beta: si un paso no sale como dice, se anota para mejorarla. Cuenta como tomable (puede ser la siguiente).",
+    "pronto": "La pieza todavía no está terminada en esta versión: Nuri no improvisa pasos, dice que llega pronto y ofrece avisar. Nunca se usa para algo que la app ya tiene (si está en Ajustes o tiene su skill, la clase va en lista o beta)."
   },
   "clases": [
     {
@@ -179,7 +180,7 @@
         "es": "Manos y ojos",
         "en": "Computer use"
       },
-      "estado": "pronto",
+      "estado": "lista",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -229,7 +230,7 @@
         "es": "Dale voz",
         "en": "Give her a voice"
       },
-      "estado": "pronto",
+      "estado": "lista",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -333,7 +334,7 @@
         "es": "Rutinas con tope",
         "en": "Routines with a spending cap"
       },
-      "estado": "pronto",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -429,7 +430,7 @@
         "es": "Respaldo en tu GitHub (opcional)",
         "en": "Backup to your GitHub (optional)"
       },
-      "estado": "pronto",
+      "estado": "beta",
       "opcional": true,
       "publicada": {
         "es": true,

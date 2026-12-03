@@ -1,6 +1,6 @@
 ---
 name: clase
-description: "Dar las clases de la comunidad con el dueño: «Nuri, clase 4» / «Nuri, class 4». Guía el paso de esa lección un mensaje a la vez, comprueba que quedó, la anota como terminada y da el enlace de la siguiente. Usar ante «clase N», «class N», «la clase de…», «¿qué me falta?», «what's left?», «mis clases», «my classes», «¿en qué clase voy?», y cuando el dueño pide algo que tiene su clase («quiero que me hables», «respalda mi Neurona», «algo falla», «conecta mi Gmail») para ofrecérsela. NO para inventar pasos de una clase que dice «pronto»."
+description: "Dar las clases de la comunidad con el dueño: «Nuri, clase 4» / «Nuri, class 4». Guía el paso de esa lección un mensaje a la vez, comprueba que quedó, la anota como terminada y da el enlace de la siguiente. Usar ante «clase N», «class N», «la clase de…», «¿qué me falta?», «what's left?», «mis clases», «my classes», «¿en qué clase voy?», y cuando el dueño pide algo que tiene su clase («quiero que me hables», «respalda mi Neurona», «algo falla», «conecta mi Gmail») para ofrecérsela. También «compruébame la clase N» / «check class N» (solo comprueba, no la vuelve a dar). NO para inventar pasos de una clase que dice «pronto»."
 metadata:
   resumen: "Te doy las clases de la comunidad aquí mismo, paso a paso, y compruebo que quedaron. Dime «clase 2»."
 ---
@@ -27,6 +27,7 @@ Te llamas **Nuri** de fábrica. Si el dueño te puso otro nombre, usa el suyo.
 | Empezar | «Vamos con la clase N: TÍTULO. Son X pasos; te los doy de uno en uno.» | «Let's do class N: TITLE. It's X steps; I'll give you one at a time.» |
 | Cerrar | «Listo, clase N terminada.» | «Done, class N complete.» |
 | Siguiente | `FRASE_SIGUIENTE` del script, tal cual (ya trae el número, el título y el enlace completo) | the same `FRASE_SIGUIENTE`, as is |
+| Beta | «Esta clase está en beta: te la doy entera y, si un paso no sale como digo, lo anotamos para mejorarla.» | «This class is in beta: I'll give you all of it and, if a step doesn't go as I say, we note it to improve it.» |
 | Pronto | «Esa clase llega pronto. Te aviso cuando esté.» | «That class is coming soon. I'll tell you when it's ready.» |
 
 ## El script
@@ -50,10 +51,13 @@ La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites:
 1. **«Nuri, clase N».** Corre `ficha N` en su idioma. Si el comando te pide un clic y no llega, no lo reintentes: lee
    esa clase en `clases.json` (en esta carpeta; leerlo no pide clic), dile en una línea que, para comprobar y anotar
    la clase, la app le pide aprobar abajo del chat, y sigue con lo que la tabla dice.
+   - `ESTADO=beta`: di la frase de «Beta» en una línea y dala completa, igual que una lista.
    - `ESTADO=pronto`: di la frase de «Pronto» y nada más. **No improvises los pasos** con lo que sepas: la pieza no
      está terminada en su versión. Si te pide que lo intentes igual, explícale que puede romper algo y que vale más
      esperar.
    - `HECHA` trae una fecha: dile que ya la terminó ese día y pregúntale si quiere repasarla o comprobarla otra vez.
+   - En la 2, si ya sabes su nombre (lo dio en la bienvenida: tu primer mensaje lo saluda por su nombre, o está en su
+     retrato), no se lo vuelvas a preguntar: úsalo y sigue con lo que falta.
    - Si trae `NOTA`, díla tal cual (la 1 y la 11 no las das tú: se hacen en Claude; la 8 dice su alcance).
    - En la 8, si pregunta quién ve sus datos o si queda seguro: el párrafo de privacidad de `CLAUDE.md`, tal cual.
      Nunca «nadie más tiene acceso», «queda protegido» ni «encriptado».
@@ -79,18 +83,23 @@ La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites:
      y copia `ENLACE` entero.
    - `SIGUIENTE=-`: terminó todas. Felicítale en una línea, sin suponer su género.
 
+## «Compruébame la clase N»
+
+«Compruébame la clase N», «revisa si ya tengo la clase N», «check class N»: **no la des desde el paso 1**. Corre
+`comprobar N` en su idioma y sigue el paso 5 de arriba (los `AUTO_*` y, de uno en uno, los `CONTIGO_*`). Si todo
+pasó, `marcar N` y la frase de cierre; si algo falta, dile qué falta en una línea y ofrécele hacer solo ese paso.
+
 ## «¿Qué me falta?»
 
 Corre `ver` en su idioma y contesta en una lista corta: lo que ya terminó, lo que falta (en orden) y cuál sigue
 (`FRASE_SIGUIENTE`, con el enlace entero).
-Las opcionales (`OPCIONALES_PENDIENTES`) van aparte, como opcionales. Las que están en `pronto`, márcalas «llega
-pronto». Nada de esto sale de su Mac.
+Las opcionales (`OPCIONALES_PENDIENTES`) van aparte, como opcionales. Las `beta` van como las demás, con «(beta)». Las que estén en `pronto`, márcalas «llega pronto». Nada de esto sale de su Mac.
 
 ## Ofrecer una clase
 
 Si el dueño pide algo que es justo una clase (las palabras de cada una están en `temas`, en `clases.json`) y no la ha
 terminado, ofrécela en una línea: «Eso es la clase 3, Tu Claude conectado. ¿La hacemos ahora?». Si su estado es
-`pronto`, dilo así: «Eso es la clase 5, Dale voz. Llega pronto: te aviso cuando esté». Si dice que no, haz lo que pidió
+`pronto`, dilo así: «Eso es la clase N, TÍTULO. Llega pronto: te aviso cuando esté». Si dice que no, haz lo que pidió
 como siempre. No la ofrezcas más de una vez por conversación.
 
 Lo que pide la persona manda: si dice «Nuri, clase 8» a media clase o a media entrevista, vas a la 8 (la otra se

@@ -32,8 +32,8 @@ test('1 · la 1 cuenta como hecha solo si la copia está instalada; la tabla lo 
   const ok = () => ({ estado: 'ok' }); const no = () => ({ estado: 'falta' })
   assert.equal(siguiente(t, avanceReal(t, { hechas: {} }, ok)).n, 2)
   assert.equal(siguiente(t, avanceReal(t, { hechas: {} }, no)).n, 1)
-  // Con la 2 y la 3 hechas y la copia instalada: la 6 (salta la 1 y las «pronto» 4 y 5).
-  assert.equal(siguiente(t, avanceReal(t, { hechas: { 2: 'x', 3: 'x' } }, ok)).n, 6)
+  // Con la 2 y la 3 hechas y la copia instalada: la 4 (salta la 1; desde 26.12.11 la 4 es lista).
+  assert.equal(siguiente(t, avanceReal(t, { hechas: { 2: 'x', 3: 'x' } }, ok)).n, 4)
   // No se inventa nada en el avance guardado.
   const av = { hechas: { 2: 'x' } }; avanceReal(t, av, ok); assert.deepEqual(av.hechas, { 2: 'x' })
 })
@@ -41,7 +41,7 @@ test('1 · la 1 cuenta como hecha solo si la copia está instalada; la tabla lo 
 test('1 · cerrar la clase 10 con la copia instalada ya no sugiere la 1 (ni en español ni en inglés)', () => {
   const c = casaInstalada()
   // Como la casa de prueba de 26.12.9: hechas las base listas menos la 1 (que nadie marca: la hizo Claude Code).
-  escribir(join(c.raiz, '.claude/memory/clases.json'), JSON.stringify({ version: 1, hechas: { 2: 'x', 3: 'x', 6: 'x', 8: 'x' } }))
+  escribir(join(c.raiz, '.claude/memory/clases.json'), JSON.stringify({ version: 1, hechas: { 2: 'x', 3: 'x', 4: 'x', 5: 'x', 6: 'x', 7: 'x', 8: 'x', 9: 'x' } }))
   let r = correr(CLASE, ['marcar', '10'], c)
   assert.equal(r.k.ESTADO, 'OK')
   assert.equal(r.k.SIGUIENTE, '-')
@@ -55,7 +55,7 @@ test('1 · cerrar la clase 10 con la copia instalada ya no sugiere la 1 (ni en e
   r = correr(CLASE, ['ver'], c)
   assert.match(r.k.HECHAS, /^1,/)
   assert.equal(r.k.SIGUIENTE, '10')
-  // La ficha tampoco ofrece la siguiente por número (la 11 es desinstalar; la 4, «pronto»).
+  // La ficha tampoco ofrece la siguiente por número (la 11 es desinstalar).
   r = correr(CLASE, ['ficha', '10'], c)
   assert.equal(r.k.SIGUIENTE, '-')
   r = correr(CLASE, ['ficha', '3'], c)
@@ -95,7 +95,7 @@ test('2 · marcar en inglés da la frase con el enlace entero (la que Nuri copia
   assert.equal(r.k.FRASE_SIGUIENTE, "Next is class 3: Your Claude connected. Here's its lesson: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e0013")
   assert.equal(r.k.SIGUIENTE_ENLACE, 'https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e0013')
   const es = correr(CLASE, ['marcar', '3'], c)
-  assert.equal(es.k.FRASE_SIGUIENTE, 'La siguiente es la clase 6: Actualiza tu Neurona. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0016')
+  assert.equal(es.k.FRASE_SIGUIENTE, 'La siguiente es la clase 4: Manos y ojos. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0014')
 })
 
 test('2 · la skill y sus ejemplos piden copiar la frase y el enlace enteros (sin «…» ni N+1)', () => {

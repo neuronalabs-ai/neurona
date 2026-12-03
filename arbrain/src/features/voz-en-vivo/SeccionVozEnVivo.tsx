@@ -111,7 +111,7 @@ export function SeccionVozEnVivo() {
         {estado?.aviso?.razon === 'tope_dia' && new Date(estado.aviso.t).toDateString() === new Date().toDateString() && (
           <Aviso tono="alerta" className="mt-2">{tr('Por hoy ya se usaron los minutos de voz. Mañana se renuevan.')}</Aviso>
         )}
-        <Aviso tono="info" className="mt-3">{tr('Mientras la llamada está abierta, tu voz, el resumen de tu día y las respuestas de tu cerebro viajan a Google (Gemini). Lo delicado (pagar, borrar, mandar algo a otra persona) siempre se confirma en la pantalla, nunca por voz. No la uses con datos de pacientes.')}</Aviso>
+        <Aviso tono="info" className="mt-3">{tr('Mientras la llamada está abierta, tu voz, el resumen de tu día y las respuestas de tu cerebro viajan a Google (Gemini). Lo delicado (pagar, borrar, mandar algo a otra persona) siempre se confirma en la pantalla, nunca por voz. No la uses con datos delicados de otras personas (pacientes, clientes).')}</Aviso>
       </section>
 
       <section className="rounded-2xl border border-border-subtle bg-surface/70 p-4" aria-label={tr('Llave de Gemini')}>

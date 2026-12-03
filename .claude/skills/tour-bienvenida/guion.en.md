@@ -57,8 +57,7 @@ Want me to talk differently, or like someone you admire? Tell me “talk to me l
 ## meta · Your goal
 <!-- mostrar: calendario:mes -->
 
-Everything hangs off your 90-day goal: one number and one date. If you connected your brain to the program
-(Settings › Privacy), I already have it. If not, tell me and I'll save it.
+Everything hangs off your 90-day goal: one number and one date. Tell me and I'll save it.
 
 We bring it down to earth in three levels: **the month** (one number), **the week** (3 to 5 results) and **the day**
 (one goal and 3 tasks). I left the calendar on the month. Tell me “break down my month” and we'll build it.
@@ -68,8 +67,7 @@ We bring it down to earth in three levels: **the month** (one number), **the wee
 Your portrait is the page where I write who you are: what you do, where you're headed, how you decide and how you want
 me to talk to you. I read it in every conversation so I can answer the way you would.
 
-If you connected your brain to the program, it already has a draft from your intake. If not, tell me “interview me”
-and we'll fill it in together. Anything in quotes is word for word from you: I never make up a sentence or a number
+It starts out empty: tell me “interview me” and we'll fill it in together. Anything in quotes is word for word from you: I never make up a sentence or a number
 of yours.
 
 ## contexto · What's happening today

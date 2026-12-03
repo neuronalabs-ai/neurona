@@ -59,8 +59,7 @@ mentor? Dime «háblame como…» y lo cambiamos.
 ## meta · Tu meta
 <!-- mostrar: calendario:mes -->
 
-Todo cuelga de tu meta a 90 días: un número y una fecha. Si conectaste tu cerebro con el programa (Ajustes ›
-Privacidad), ya me llegó. Si no, me la dices y la guardo.
+Todo cuelga de tu meta a 90 días: un número y una fecha. Dímela y la guardo.
 
 La bajamos a tierra en tres pisos: **el mes** (un número), **la semana** (3 a 5 resultados) y **el día** (un objetivo
 y 3 tareas). Te dejé el calendario en el mes. Dime «bájame a tierra el mes» y lo armamos.
@@ -70,8 +69,7 @@ y 3 tareas). Te dejé el calendario en el mes. Dime «bájame a tierra el mes» 
 Tu retrato es la página donde escribo quién eres: a qué te dedicas, a dónde vas, cómo decides y cómo quieres que te
 hable. La leo en cada conversación para responderte como tú lo harías.
 
-Si conectaste tu cerebro con el programa, ya trae un borrador con tu expediente. Si no, dime «entrevístame» y lo
-llenamos juntos. Lo que va entre «» es textual tuyo: nunca invento una frase tuya ni una cifra.
+Al principio está vacío: dime «entrevístame» y lo llenamos juntos. Lo que va entre «» es textual tuyo: nunca invento una frase tuya ni una cifra.
 
 ## contexto · Lo que pasa hoy
 
