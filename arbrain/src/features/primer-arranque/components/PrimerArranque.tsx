@@ -152,7 +152,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
           if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? tr('No pude guardar tu nivel de permisos.'))
           if (cu.disponible) {
             const c = await fetch('/api/manos/interruptor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ encendido: computerUse }) })
-            if (!c.ok) throw new Error((await c.json().catch(() => ({}))).error ?? tr('No pude guardar computer use.'))
+            if (!c.ok) throw new Error((await c.json().catch(() => ({}))).error ?? tr('No pude guardar manos y ojos.'))
           }
         }
       }
@@ -270,7 +270,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
                 <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-border-subtle bg-surface/70 p-3.5">
                   <input type="checkbox" checked={computerUse} onChange={e => setComputerUse(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]" />
                   <span className="min-w-0">
-                    <span className="flex items-center gap-2 text-[13.5px] font-semibold text-foreground/90"><MousePointerClick className="size-4" aria-hidden /> {tr('Que también use tu pantalla (computer use)')}</span>
+                    <span className="flex items-center gap-2 text-[13.5px] font-semibold text-foreground/90"><MousePointerClick className="size-4" aria-hidden /> {tr('Que también use tu pantalla (manos y ojos)')}</span>
                     <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{tr(explicacionComputerUse(cu.plataforma, modo === 'autonomo'))}</span>
                   </span>
                 </label>
@@ -308,8 +308,8 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
                   : <Resumen tono="ok">{pruebaLlave.prueba?.ok ? tr('Levy conectado y probado con tu cuenta') : tr('Levy conectado con tu llave')}</Resumen>}
                 <Resumen tono="ok">{modo === 'autonomo' ? tr('Modo Autónomo: Levy actúa sin pedirte clic, salvo dinero, secretos, borrados grandes y envíos a muchos') : modo === 'carpeta' ? tr('Automático en mi carpeta: Levy pregunta antes de lo que sale de tu computadora') : tr('Preguntar siempre: Levy te pide un clic para casi todo')}</Resumen>
                 {cu.disponible
-                  ? <Resumen tono="ok">{computerUse ? (modo === 'autonomo' ? tr('Computer use encendido; en Autónomo queda como lo dejes') : tr('Computer use encendido por esta apertura; lo irreversible te pide tu clic')) : tr('Computer use apagado: lo enciendes en Ajustes › Esta computadora')}</Resumen>
-                  : <Resumen tono="neutro">{tr('Computer use no está disponible en este sistema; Levy trabaja con tus archivos y en el chat')}</Resumen>}
+                  ? <Resumen tono="ok">{computerUse ? (modo === 'autonomo' ? tr('Manos y ojos encendidos; en Autónomo quedan como los dejes') : tr('Manos y ojos encendidos por esta apertura; lo irreversible te pide tu clic')) : tr('Manos y ojos apagados: los enciendes en Ajustes › Esta computadora')}</Resumen>
+                  : <Resumen tono="neutro">{tr('Manos y ojos no están disponibles en este sistema; Levy trabaja con tus archivos y en el chat')}</Resumen>}
                 {conMonitoreo && <Resumen tono="ok">{monitoreo ? tr('Compartes tu avance (solo cifras)') : tr('Monitoreo apagado: no sale nada')}</Resumen>}
                 {sandbox && !sandbox.disponible && modo !== 'autonomo' && <Resumen tono="neutro">{tr('Terminal sin sandbox en este equipo: cada comando te pedirá un clic')}</Resumen>}
               </ul>

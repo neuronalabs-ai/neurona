@@ -966,7 +966,7 @@ function decidirSinContexto(herramienta: string, input: unknown, ctx: ContextoPo
     if (servidor === 'live') return { tipo: 'permitir' }
     // 0.1.2: computer use en macOS y Windows. El MCP de manos trae su propio freno (freno-cliente.ts, juicio-url.ts,
     // cita + clic I8) y su interruptor; aquí solo se niega donde no existe (Linux), como segunda capa del MCP vacío.
-    if (servidor === 'manos') return computerUseDisponible() ? { tipo: 'permitir' } : negar(tr('computer use no está disponible en este sistema'))
+    if (servidor === 'manos') return computerUseDisponible() ? { tipo: 'permitir' } : negar(tr('manos y ojos no están disponibles en este sistema'))
     // Un servidor de terceros lee lo que se le pasa por ruta (adjuntos, «subir archivo»): una ruta a un secreto se niega,
     // ni con clic ni con el freno quitado (red team del freno quitado, 23 oct 2026).
     const secretoMcp = rutaSecretaEnInput(input, ctx)

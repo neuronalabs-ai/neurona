@@ -62,7 +62,7 @@ export function TarjetaComputerUse() {
         <div className="flex items-start gap-3 px-4 py-3 sm:px-5">
           <MousePointerClick size={16} className="mt-0.5 shrink-0 text-foreground/70" aria-hidden />
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-foreground/90">{tr('Computer use · no disponible en Linux')}</h3>
+            <h3 className="text-sm font-semibold text-foreground/90">{tr('Manos y ojos · no disponible en Linux')}</h3>
             <p className="mt-0.5 text-xs leading-snug text-muted">{tr(COMPUTER_USE_NO_DISPONIBLE)}</p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export function TarjetaComputerUse() {
         <div className="flex min-w-0 items-start gap-3">
           <MousePointerClick size={16} className="mt-0.5 shrink-0 text-foreground/70" aria-hidden />
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-foreground/90">{estado.encendido ? tr('Computer use encendido') : tr('Computer use apagado')}</h3>
+            <h3 className="text-sm font-semibold text-foreground/90">{estado.encendido ? tr('Manos y ojos encendidos') : tr('Manos y ojos apagados')}</h3>
             <p className="mt-0.5 text-xs leading-snug text-muted">{explicacion}</p>
             {estado.edicion === 'cliente' && estado.plataforma === 'linux' && (
               <a href="/pantalla" className="mt-1 inline-block text-xs font-medium text-foreground/80 underline underline-offset-2">{tr('Ver la pantalla de tu servidor')}</a>
@@ -85,7 +85,7 @@ export function TarjetaComputerUse() {
             {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
           </div>
         </div>
-        <Interruptor activo={estado.encendido} onCambio={fijar} etiqueta={estado.encendido ? tr('Apagar computer use') : tr('Encender computer use')} disabled={ocupado} />
+        <Interruptor activo={estado.encendido} onCambio={fijar} etiqueta={estado.encendido ? tr('Apagar manos y ojos') : tr('Encender manos y ojos')} disabled={ocupado} />
       </div>
       {estado.edicion === 'cliente' && <AppsSiempre />}
       {sandbox}

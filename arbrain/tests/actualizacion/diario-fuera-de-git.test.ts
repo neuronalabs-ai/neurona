@@ -86,7 +86,7 @@ test('C1: llaves pegadas en el chat → actualizar → respaldar: ni el diario, 
   ].join('\n') + '\n')
   const gancho = spawnSync('python3', [join(c.raiz, '.claude/hooks/capture-conversation.py'), '--runtime', 'claude'], {
     cwd: c.raiz, encoding: 'utf8', input: JSON.stringify({ transcript_path: transcript, session_id: c.sesion, cwd: c.raiz }),
-    env: { PATH: process.env.PATH, HOME: c.home, ARBRAIN_EDICION: 'cliente', ARBRAIN_TZ: 'UTC' },
+    env: { PATH: process.env.PATH, HOME: c.home, ARBRAIN_EDICION: 'cliente', ARBRAIN_TZ: 'UTC' } as unknown as NodeJS.ProcessEnv,
   })
   assert.equal(gancho.status, 0, gancho.stderr)
   const diarios = readdirSync(join(c.raiz, '.claude/daily')).filter(f => f.endsWith('.md'))
@@ -110,7 +110,7 @@ test('C1: llaves pegadas en el chat → actualizar → respaldar: ni el diario, 
 
   // 3. Respaldar (clase 9): sube mi-arbrain sin el diario.
   const r = spawnSync(process.execPath, [join(c.raiz, '.claude/skills/respaldo-github/respaldo.mjs'), 'respaldar'], {
-    encoding: 'utf8', env: { PATH: process.env.PATH, HOME: c.home, NEURONA_RAIZ: c.raiz, NEURONA_GH: c.gh, ...GIT_ENV },
+    encoding: 'utf8', env: { PATH: process.env.PATH, HOME: c.home, NEURONA_RAIZ: c.raiz, NEURONA_GH: c.gh, ...GIT_ENV } as unknown as NodeJS.ProcessEnv,
   })
   assert.match(r.stdout, /^ESTADO=OK$/m, `${r.stdout}\n${r.stderr}`.slice(0, 1500))
   assert.equal(sh('git', ['--git-dir', c.github, 'ls-tree', '-r', '--name-only', 'mi-arbrain', '--', '.claude/daily'], c.base), '', 'el respaldo no lleva el diario')

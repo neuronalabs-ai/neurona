@@ -29,7 +29,7 @@ const conComputerUse = () => computerUseDisponible(true, plataforma(), pantallaV
 async function soloDueno() {
   if (await isDesktopAuthBypassFromHeaders()) return
   const principal = await requireChatPrincipal()
-  if (!principal.owner) throw new ChatAccessError(tr('Solo la dueña o el dueño de esta Mac decide sobre computer use.'), 403)
+  if (!principal.owner) throw new ChatAccessError(tr('Solo la dueña o el dueño de esta Mac decide sobre manos y ojos.'), 403)
 }
 
 export async function GET() {

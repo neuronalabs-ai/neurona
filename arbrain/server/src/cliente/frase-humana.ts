@@ -89,7 +89,7 @@ export function fraseComando(cmd: string): string {
   const texto = cmd.trim()
   if (!texto) return tr('Correr un comando vacío')
   const a = analizarShell(texto, '')
-  if (!a.ok) return tr('Correr un comando que Arbrain no puede leer por completo: revisa el texto exacto antes de decidir')
+  if (!a.ok) return tr('Correr un comando que no se puede leer por completo: revisa el texto exacto antes de decidir')
   const frases = a.comandos.map(c => fraseSimple(c.argv.map(w => w.texto))).filter(Boolean) as string[]
   if (!frases.length) return tr('Correr un comando que no reconozco: revisa el texto exacto antes de decidir')
   if (frases.length === 1) return frases[0]

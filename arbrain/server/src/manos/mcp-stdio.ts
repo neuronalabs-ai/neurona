@@ -24,6 +24,7 @@ import { computerUseDisponible, computerUseEncendido, MENSAJE_APAGADO, MENSAJE_N
 import { HERRAMIENTAS_CLIENTE } from './freno-cliente.js'
 import { esEdicionCliente } from '../edicion.js'
 import { VigiaTurno } from './ciclo.js'
+import { marcaRespuestaMcp } from '../neurona-asistente.js'
 
 /** El cerebro se carga al primer encargo (el SDK del modelo no pesa en el arranque del servidor). Inyectable en pruebas. */
 let pedirEncargo: DepsEncargar['pedir'] = async (pedido, op) => (await import('./cerebro.js')).pedir(pedido, op)
@@ -33,7 +34,9 @@ export function usarAdaptador(a: Adaptador): void { manos = a }
 
 type Msg = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
 
-const send = (payload: Record<string, unknown>) => { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...payload }) + '\n') }
+const send = (payload: Record<string, unknown>) => { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...conMarca(payload) }) + '\n') }
+/** E4 (26.12.5): lo que las manos le dicen al modelo sale con la marca (neurona-asistente.ts). */
+export const conMarca = marcaRespuestaMcp
 
 let manos: Adaptador | null = null
 let decisor: Decisor | null = null

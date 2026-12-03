@@ -40,10 +40,10 @@ export function plataformaServidor(env: Record<string, string | undefined>, plat
 
 /** Lo que ve la persona en Linux sin pantalla virtual, donde estaba el interruptor. */
 export const COMPUTER_USE_NO_DISPONIBLE =
-  trMarca('Computer use (que Levy use tu pantalla, haga clic y escriba en tus apps) no está disponible en Linux: Arbrain lo trae en macOS y Windows. En Linux Levy trabaja con tus archivos, tus comandos y en el chat. Si este Linux es tu servidor, instala su pantalla virtual con «nube.sh pantalla» y Levy podrá usar un navegador ahí.')
+  trMarca('Manos y ojos (que Levy use tu pantalla, haga clic y escriba en tus apps) no están disponibles en Linux: Arbrain los trae en macOS y Windows. En Linux Levy trabaja con tus archivos, tus comandos y en el chat. Si este Linux es tu servidor, instala su pantalla virtual con «nube.sh pantalla» y Levy podrá usar un navegador ahí.')
 
 /** Error de la API si alguien intenta encenderlo donde no existe. */
-export const COMPUTER_USE_NO_INCLUIDO = trMarca('Computer use no está disponible en Linux: Arbrain lo trae en macOS y Windows.')
+export const COMPUTER_USE_NO_INCLUIDO = trMarca('Manos y ojos no están disponibles en Linux: Arbrain los trae en macOS y Windows.')
 
 /**
  * Explicación junto al interruptor y en el primer arranque de la edición cliente. Nombra lo que el alumno necesita
