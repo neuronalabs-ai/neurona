@@ -3,6 +3,25 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.6 · 3 dic 2026 · Nuri dice con claridad qué pasa con tus datos
+
+**Qué trae**
+- **Quitar Neurona sin sustos.** Si pides quitarla o que borre lo que sabe de ti, Nuri te dice la verdad: no se borra
+  nada, se mueve a una carpeta Neurona-respaldos en tu carpeta personal. Sin rutas ni menús de otros programas.
+- **Dónde viven tus llaves, dicho una sola vez.** En un archivo privado de la app, en esta computadora, que solo tu
+  usuario puede abrir. Con «Mi Claude Code» Neurona no guarda ninguna llave.
+- **La llave de Gemini** (voz en vivo) va en Ajustes › Esta computadora › Voz en vivo, y sale de Google AI Studio.
+- **Trato.** Si le hablas de usted, Nuri te habla de usted, y no supone tu género. Sin mayúsculas de alarma ni plazos
+  inventados.
+- **Si algo falla**, Nuri lo revisa contigo con la clase 10. Si no contesta, te lleva a Ajustes › Llaves › «Mi Claude
+  Code» › «Iniciar sesión con Claude».
+- **En inglés, «Computer use»**, como en la app: así se llama también la clase 4.
+- **El diario tapa también contraseñas y llaves cortas** cuando hablas de una contraseña, una llave o un código.
+- **El instalador habla en el idioma de tu instalación** y dice Neurona.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.5 · 2 dic 2026 · Nuri más claro y más cuidadoso
 
 **Qué trae**
