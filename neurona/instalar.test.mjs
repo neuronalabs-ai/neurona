@@ -96,7 +96,7 @@ test('PASO 2: el bloque que corre el ensayo C2 y las dos copias del ancla que es
   const p2 = bloque('## PASO 2 ')
   assert.ok(p2.includes('bash "$S" "$D" $OPC'), 'el ensayo sustituye esta línea literal')
   assert.match(p2, /git clone -q --origin dani https:\/\/github\.com\/neuronalabs-ai\/neurona\.git/)
-  assert.match(p2, /git show "\$V:arbrain\/scripts\/instalar\/instalar\.sh"/)
+  assert.match(p2, /git show "\$\{V\}:arbrain\/scripts\/instalar\/instalar\.sh"/)
   assert.match(p2, /verify-tag "\$V"/)
   assert.equal([...GUION.matchAll(/<<'LLAVES'\n[\s\S]*?\nLLAVES\n/g)].length, 2, 'poner-llaves y el candado esperan 2 bloques en el guion')
   assert.equal([...INSTALAR.matchAll(/<<'LLAVES'/g)].length, 0, 'INSTALAR.md ya no lleva bloques de llaves')
@@ -293,4 +293,73 @@ test('N2 · las líneas para la persona salen en su idioma y con la marca Neuron
   const req = readFileSync(join(RAIZ, 'arbrain/scripts/instalar/requisitos.sh'), 'utf8')
   assert.match(req, /tx\(\) \{ if \[ "\$\{NEURONA_IDIOMA:-\}" = en \]/)
   assert.match(sh, /NEURONA_IDIOMA="\$IDIOMA" bash arbrain\/scripts\/instalar\/requisitos\.sh/)
+})
+
+// 26.12.14 · ronda de laboratorio 1: Claude Code corre los bloques con el shell de la persona, y en una Mac es zsh. En zsh
+// `"$V:arbrain/…"` se lee como `$V:a` (modificador «ruta absoluta») y el PASO 2 fallaba en todos los clientes. Aquí los
+// bloques del guion se corren de verdad con `zsh -f` (sin archivos de inicio), con un repo y una llave de prueba.
+const ZSH = ['/bin/zsh', '/usr/bin/zsh'].find((z) => existsSync(z))
+const sinZsh = { skip: !ZSH && 'sin zsh' }
+const bloques = () => [...GUION.matchAll(/```bash\n([\s\S]*?)\n```/g)].map((m) => m[1])
+const g = (cwd, ...a) => spawnSync('git', ['-c', 'user.name=Prueba', '-c', 'user.email=prueba@example.invalid', '-c', 'commit.gpgsign=false', ...a], { cwd, encoding: 'utf8' })
+const SH_INSTALAR = readFileSync(join(RAIZ, 'arbrain', 'scripts', 'instalar', 'instalar.sh'), 'utf8')
+// La cabecera real del instalador (cómo lee sus opciones), para que el de prueba lea igual que el de verdad.
+const LEER_OPCIONES = /^D="\$\{1:\?[^\n]*\n(?:#[^\n]*\n)*SIN_SESION=0[^\n]*\n(?:#[^\n]*\n)*for a in [^\n]*done$/m.exec(SH_INSTALAR)?.[0]
+
+/** Una casa falsa con ~/.config/neurona/firmas-permitidas de una llave de prueba y un repo «publicado» con su etiqueta firmada. */
+function casaConVersion(version = '26.99.1') {
+  const home = mkdtempSync(join(tmpdir(), 'neurona-zsh-'))
+  const llave = join(home, 'llave')
+  assert.equal(spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', 'prueba', '-f', llave]).status, 0)
+  mkdirSync(join(home, '.config', 'neurona'), { recursive: true })
+  writeFileSync(join(home, '.config', 'neurona', 'firmas-permitidas'), `neurona-prueba namespaces="git" ${readFileSync(`${llave}.pub`, 'utf8')}`)
+  const origen = join(home, 'origen')
+  mkdirSync(join(origen, 'arbrain', 'scripts', 'instalar'), { recursive: true })
+  writeFileSync(join(origen, 'VERSION'), `${version}\n`)
+  writeFileSync(join(origen, 'arbrain', 'scripts', 'instalar', 'instalar.sh'), `${LEER_OPCIONES}\necho "INSTALADOR_DE_PRUEBA carpeta=$D idioma=$IDIOMA sin_sesion=$SIN_SESION"\n`)
+  writeFileSync(join(origen, 'arbrain', 'scripts', 'instalar', 'desinstalar.sh'), 'echo "DESINSTALADO de-prueba"\n')
+  g(origen, 'init', '-q', '-b', 'main'); g(origen, 'add', '-A'); g(origen, 'commit', '-qm', 'v')
+  const t = g(origen, '-c', 'gpg.format=ssh', '-c', `user.signingkey=${llave}`, 'tag', '-s', `v${version}`, '-m', `Neurona ${version}`)
+  assert.equal(t.status, 0, t.stderr)
+  return { home, origen }
+}
+const enZsh = (home, codigo) => spawnSync(ZSH, ['-f', '-c', codigo], { cwd: home, env: { PATH: process.env.PATH, HOME: home, TMPDIR: join(home, 'tmp') }, encoding: 'utf8' })
+
+test('zsh · todos los bloques del guion se leen sin errores en zsh y ninguno pega «$VAR:» (modificador de zsh)', sinZsh, () => {
+  const bs = bloques()
+  assert.ok(bs.length >= 5, `bloques: ${bs.length}`)
+  for (const b of bs) {
+    const r = spawnSync(ZSH, ['-f', '-n', '-c', b], { encoding: 'utf8' })
+    assert.equal(r.status, 0, `${r.stderr}\n${b.slice(0, 200)}`)
+    assert.doesNotMatch(b, /\$[A-Za-z_][A-Za-z0-9_]*:[A-Za-z]/, `usa \${VAR}: en vez de $VAR: · ${b.slice(0, 120)}`)
+  }
+})
+
+test('zsh · PASO 1 da lo mismo que en bash', sinZsh, () => {
+  const home = mkdtempSync(join(tmpdir(), 'neurona-paso1-zsh-'))
+  const r = enZsh(home, bloque('## PASO 1 '))
+  assert.equal(r.stdout.trim().split('\n').at(-1), 'NO_INSTALADO', r.stderr)
+})
+
+test('zsh · PASO 2 tal cual verifica la firma y corre el instalador de la etiqueta con sus opciones', { skip: !ZSH || !LEER_OPCIONES ? 'sin zsh o sin cabecera' : false }, () => {
+  const { home, origen } = casaConVersion()
+  mkdirSync(join(home, 'tmp'))
+  assert.equal(g(home, 'clone', '-q', origen, 'Arbrain').status, 0)
+  const p2 = bloque('## PASO 2 ')
+  const r = enZsh(home, p2)
+  assert.match(r.stdout, /^FIRMA_OK v26\.99\.1$/m, r.stdout + r.stderr)
+  assert.match(r.stdout, /^INSTALADOR_DE_PRUEBA carpeta=.*\/Arbrain idioma=es sin_sesion=0$/m, r.stdout + r.stderr)
+  assert.doesNotMatch(r.stdout + r.stderr, /ambiguous argument|unknown revision/)
+  // Las variantes que el guion manda escribir: inglés y sin sesión (en zsh `$OPC` llega en una sola palabra).
+  const sinSesion = enZsh(home, p2.replace('OPC="--idioma=es"', 'OPC="--idioma=en --sin-sesion"'))
+  assert.match(sinSesion.stdout, /^INSTALADOR_DE_PRUEBA carpeta=.*\/Arbrain idioma=en sin_sesion=1$/m, sinSesion.stdout + sinSesion.stderr)
+})
+
+test('zsh · Desinstalar sin desinstalador en la copia lo toma de la última etiqueta firmada', sinZsh, () => {
+  const { home, origen } = casaConVersion()
+  mkdirSync(join(home, 'tmp'))
+  mkdirSync(join(home, 'Arbrain'))
+  g(join(home, 'Arbrain'), 'init', '-q'); g(join(home, 'Arbrain'), 'remote', 'add', 'dani', origen)
+  const r = enZsh(home, bloque('## Desinstalar'))
+  assert.match(r.stdout, /^DESINSTALADO de-prueba$/m, r.stdout + r.stderr)
 })

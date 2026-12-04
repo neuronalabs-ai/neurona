@@ -118,7 +118,7 @@ F=(-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile
 if git "${F[@]}" verify-tag "$V" >/dev/null 2>&1 && git merge-base --is-ancestor "$V" HEAD && git diff --quiet "$V" -- arbrain \
    && { [ "$(git rev-parse HEAD)" = "$(git rev-parse "$V^{commit}")" ] || [ "$(git branch --show-current)" = mi-arbrain ]; }; then
   echo "FIRMA_OK $V"; S="${TMPDIR:-/tmp}/arbrain-instalar.sh"
-  git show "$V:arbrain/scripts/instalar/instalar.sh" > "$S" && bash "$S" "$D" $OPC
+  git show "${V}:arbrain/scripts/instalar/instalar.sh" > "$S" && bash "$S" "$D" $OPC
 else
   echo "FIRMA_FALLA $V"; git "${F[@]}" verify-tag "$V"
 fi
@@ -296,7 +296,7 @@ neurona-reserva namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9kZAGYjSF
 LLAVES
   git -C ~/Arbrain fetch -q dani --tags; V="$(git -C ~/Arbrain tag -l 'v*' --sort=-v:refname | head -1)"; D="${TMPDIR:-/tmp}/desinstalar-neurona.sh"
   git -C ~/Arbrain -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile="$HOME/.config/neurona/firmas-permitidas" \
-    verify-tag "$V" >/dev/null 2>&1 && git -C ~/Arbrain show "$V:arbrain/scripts/instalar/desinstalar.sh" > "$D" || D=""
+    verify-tag "$V" >/dev/null 2>&1 && git -C ~/Arbrain show "${V}:arbrain/scripts/instalar/desinstalar.sh" > "$D" || D=""
 fi
 if [ -n "$D" ]; then bash "$D"; else echo "DESINSTALAR_FALTA no pude verificar el desinstalador de Neurona"; fi
 ```

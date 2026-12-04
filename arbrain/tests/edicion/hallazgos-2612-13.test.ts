@@ -75,7 +75,8 @@ test('decisión 3-dic 16:10: en Mac, un paso «Permisos» pide seguidos todos lo
   const ui = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
   assert.match(ui, /<PasoPermisosMac alCambiarManos=\{setPermisosManos\} \/>/)
   assert.doesNotMatch(ui, /data-permisos-bienvenida|accion: 'pedir-permisos'/, '«Listo» ya no pide nada')
-  assert.match(ui, /if \(conPermisosMac && computerUse && permisosManos\?\.disponible && !permisosManos\.ok\)/, 'sin permisos de manos, manos y ojos queda apagado')
+  // 26.12.14 (ronda de laboratorio 1): sin permisos de manos ya no se apaga al salir; se dice «encendidos, falta el permiso…».
+  assert.match(ui, /const faltaManos = conPermisosMac && permisosManos\?\.disponible && !permisosManos\.ok/, 'sin permisos de manos se dice qué falta')
   assert.match(fuente('src/app/api/ajustes-voz/route.ts'), /'permisos-estado', 'pedir-permiso'/)
   assert.match(fuente('src/app/api/primer-arranque/route.ts'), /alDaemon\('\/avisos\/prueba'/)
   assert.match(fuente('server/src/server.ts'), /ruta === '\/avisos\/prueba'/)

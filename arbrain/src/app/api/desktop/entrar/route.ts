@@ -4,6 +4,7 @@ import { cookieSesion, crearFreno, esModoServidor, origenDeEntrada, paseValido, 
 import { llegaPorTelefono } from '@/features/telefono/host-telefono'
 import { pareceCodigo } from '@/features/telefono/codigo'
 import { tr } from '@/shared/i18n'
+import { MARCA_DE_FABRICA } from '@/lib/neurona-fabrica'
 
 // Entrada por navegador del modo servidor (21 oct 2026; docs/builds/modo-servidor-2026-10-21/REPORTE.md).
 //   GET  ?pase=<64 hex>   el supervisor abre el navegador con un pase de un solo uso y 2 minutos; se canjea con él.
@@ -33,8 +34,9 @@ const ir = (a: string, cookie?: string) =>
 // La cookie es SameSite=Strict: si esta entrada llegó desde otro contexto (el enlace que abre la terminal, una extensión),
 // un 303 directo a /chat sigue siendo «navegación ajena» y el navegador no manda la cookie recién puesta. Una página
 // mínima de esta misma web hace el salto: ese segundo paso ya es del mismo sitio.
+// 26.12.14 (ronda de laboratorio 1): esta página se ve unos segundos al abrir la app; lleva el nombre de la marca.
 const conSesion = (segura = false) => new Response(
-  '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/chat"><title>Arbrain</title><a href="/chat">Entrar a Arbrain</a>',
+  `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/chat"><title>${MARCA_DE_FABRICA.nombre}</title><a href="/chat">${tr('Entrar a {nombre}', { nombre: MARCA_DE_FABRICA.nombre })}</a>`,
   { status: 200, headers: { ...NOCACHE, 'Content-Type': 'text/html; charset=utf-8', 'Set-Cookie': cookieSesion(DESKTOP_SESSION_COOKIE, tokenSesionServidor()!, segura) } },
 )
 

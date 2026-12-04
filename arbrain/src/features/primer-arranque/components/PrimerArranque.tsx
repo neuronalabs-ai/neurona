@@ -137,6 +137,9 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
   // pedían de golpe al final; ahora «Listo» ya no pide nada.
   const [permisosManos, setPermisosManos] = useState<EstadoPermisosManos | null>(null)
   const conPermisosMac = !demo && !enServidor && cu.disponible && cu.plataforma === 'darwin'
+  // 26.12.14: el permiso de macOS que le falta a Neurona Manos tras el paso «Permisos» (null = nada o no se pudo leer).
+  const faltaManos = conPermisosMac && permisosManos?.disponible && !permisosManos.ok
+    ? (!permisosManos.accesibilidad ? 'Accesibilidad' : 'Grabación de pantalla') : null
 
   const PASOS = useMemo(() => pasosVisibles(conMonitoreo, cu.disponible, reaceptacion, conPermisosMac), [conMonitoreo, cu.disponible, reaceptacion, conPermisosMac])
   const i = Math.max(0, PASOS.indexOf(paso))
@@ -167,10 +170,10 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
       }
       if (paso === 'monitoreo' && conMonitoreo) await fijarConsentimiento(monitoreo)
       if (paso === 'listo') {
-        // Si macOS no le dio sus permisos a Neurona Manos, manos y ojos quedan apagados (la clase 4 los vuelve a pedir).
-        if (conPermisosMac && computerUse && permisosManos?.disponible && !permisosManos.ok) {
-          await fetch('/api/manos/interruptor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ encendido: false }) }).catch(() => {})
-        }
+        // 26.12.14 (ronda de laboratorio 1, hallazgo 1): si macOS todavía no le dio sus permisos a Neurona Manos, manos y
+        // ojos se QUEDAN como los eligió (encendidos) y todo lo dice igual: «encendidos, falta el permiso de Accesibilidad».
+        // Antes se apagaban aquí y este paso decía «encendidos» y el primer mensaje «vienen apagados». Sin el permiso las
+        // manos no actúan (casa.ts) y Ajustes › Esta computadora lo relee solo: al darlo, funcionan sin tocar nada más.
         const j = await post({ accion: 'completar' }) as { sesion?: string }
         // Recarga completa: entra al shell de la app (ya con el primer arranque cumplido) en la conversación de bienvenida.
         window.location.replace(j.sesion ? `/chat?session=${encodeURIComponent(j.sesion)}` : '/chat')
@@ -180,7 +183,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
       if (ultimo) { window.location.replace('/chat'); return }
       ir(PASOS[i + 1])
     } catch (e) { setError(e instanceof Error ? e.message : tr('No pude guardar. Reintenta.')) } finally { setOcupado(false) }
-  }, [paso, nombre, estado?.nombre, computerUse, cu.disponible, conPermisosMac, permisosManos, monitoreo, conMonitoreo, i, PASOS, ultimo, modo, permisos, vigente, demo])
+  }, [paso, nombre, estado?.nombre, computerUse, cu.disponible, monitoreo, conMonitoreo, i, PASOS, ultimo, modo, permisos, vigente, demo])
 
   // Vuelta 2 del primer uso (3 nov 2026): quien pulsó «Iniciar sesión con Claude» en Llaves no vuelve a tocar nada; en
   // cuanto su Claude Code tiene sesión y Levy lo usa, el arranque sigue solo al paso siguiente (una vez).
@@ -328,7 +331,9 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
                   : <Resumen tono="ok">{pruebaLlave.prueba?.ok ? tr('Levy conectado y probado con tu cuenta') : tr('Levy conectado con tu llave')}</Resumen>}
                 <Resumen tono="ok">{modo === 'autonomo' ? tr('Modo Autónomo: Levy actúa sin pedirte clic, salvo dinero, secretos, borrados grandes y envíos a muchos') : modo === 'carpeta' ? tr('Automático en mi carpeta: Levy pregunta antes de lo que sale de tu computadora') : tr('Preguntar siempre: Levy te pide un clic para casi todo')}</Resumen>
                 {cu.disponible
-                  ? <Resumen tono="ok">{computerUse ? (modo === 'autonomo' ? tr('Manos y ojos encendidos; en Autónomo quedan como los dejes') : tr('Manos y ojos encendidos por esta apertura; lo irreversible te pide tu clic')) : tr('Manos y ojos apagados: los enciendes en Ajustes › Esta computadora')}</Resumen>
+                  ? (computerUse && faltaManos
+                    ? <Resumen tono="alerta">{tr('Manos y ojos encendidos, pero falta el permiso de {permiso} de macOS: dalo en Ajustes › Esta computadora («Dar permisos a Neurona Manos»)', { permiso: tr(faltaManos) })}</Resumen>
+                    : <Resumen tono="ok">{computerUse ? (modo === 'autonomo' ? tr('Manos y ojos encendidos; en Autónomo quedan como los dejes') : tr('Manos y ojos encendidos por esta apertura; lo irreversible te pide tu clic')) : tr('Manos y ojos apagados: los enciendes en Ajustes › Esta computadora')}</Resumen>)
                   : <Resumen tono="neutro">{tr('Manos y ojos no están disponibles en este sistema; Levy trabaja con tus archivos y en el chat')}</Resumen>}
                 {conMonitoreo && <Resumen tono="ok">{monitoreo ? tr('Compartes tu avance (solo cifras)') : tr('Monitoreo apagado: no sale nada')}</Resumen>}
                 {sandbox && !sandbox.disponible && modo !== 'autonomo' && <Resumen tono="neutro">{tr('Terminal sin sandbox en este equipo: cada comando te pedirá un clic')}</Resumen>}

@@ -3,6 +3,25 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.14 · 3 dic 2026 · La instalación sin sobresaltos
+
+**Qué trae**
+- **La instalación funciona a la primera en cualquier Mac.** El bloque que corre Claude se rompía en la terminal de
+  fábrica de macOS y Claude tenía que arreglarlo sobre la marcha; ya no.
+- **Instalar ya no te pide acceso a tus Documentos, Escritorio, Fotos, Música ni Descargas.** Para buscar tu carpeta
+  de trabajo anterior, Neurona ya no entra a las carpetas que macOS protege.
+- **Nuri dice bien cómo están sus manos:** si las encendiste y falta el permiso de Accesibilidad, te dice eso (no que
+  están apagadas) y te lleva a «Dar permisos a Neurona Manos». En modo Autónomo ya no te dice que se apagan al abrir.
+- **La bienvenida y el primer mensaje dicen lo mismo:** si elegiste manos y ojos y falta un permiso, quedan
+  encendidos y los dos te dicen qué permiso falta.
+- **Te avisamos antes de la contraseña de tu Mac:** al activar Accesibilidad, macOS te la pide; el paso «Permisos» y
+  la clase 4 te lo dicen antes. Se escribe en la ventana de macOS, nunca en el chat.
+- **Clase 7:** el primer paso te da las dos formas de conectar OpenRouter, también pegar una llave que ya tengas.
+- **«Tu primer día»** te habla de tu negocio, y la app ya no dice «Arbrain» al abrir.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.13 · 3 dic 2026 · Tu Chrome no se toca y los permisos se comprueban solos
 
 **Qué trae**

@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$ETIQUETA" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::etiqueta inválida"; exit 1; }
-          git fetch -q --force origin "refs/tags/$ETIQUETA:refs/tags/$ETIQUETA"
+          git fetch -q --force origin "refs/tags/${ETIQUETA}:refs/tags/$ETIQUETA"
           [ "$(git cat-file -t "$ETIQUETA")" = tag ] || { echo "::error::$ETIQUETA no es anotada"; exit 1; }
           git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=.github/firmas-permitidas verify-tag "$ETIQUETA"
           [ "$(cat VERSION)" = "${ETIQUETA#v}" ] || { echo "::error::VERSION no coincide con $ETIQUETA"; exit 1; }

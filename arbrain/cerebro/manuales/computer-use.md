@@ -18,7 +18,8 @@ servidor: la pantalla virtual»).
 ### Cómo encenderlo
 
 A la persona son **3 pasos**: (1) encenderlo, (2) los dos permisos de macOS si faltan, (3) una prueba («abro Notas y
-escribo hola»). Di «Son 3 pasos».
+escribo hola»). Di «Son 3 pasos». En el paso 2, **antes** de que pulse, avísale en una línea: «macOS te va a pedir la
+contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su ventana, nunca en este chat».
 
 1. En Neurona, abre **Ajustes › Esta computadora** y enciende **manos y ojos** («Computer use» en inglés). En la
    bienvenida también se pregunta.
@@ -37,8 +38,11 @@ escribo hola»). Di «Son 3 pasos».
    **«Dar permisos a Neurona Manos»**; si en la lista de macOS ya ve «Neurona Manos» encendida y aun así falta (una
    versión anterior de las manos se quedó con ese permiso), ese mismo botón la vuelve a registrar con esta versión.
    Nunca le pidas que la agregue a mano con «+».
+   **Activar Accesibilidad (y Grabación de pantalla) hace que macOS pida la contraseña de la Mac** (o la huella): es
+   normal; la persona la escribe en la ventana de macOS, nunca en el chat. Avísale antes de que pulse.
    Si una herramienta te dice que a Neurona Manos le falta Accesibilidad: no reintentes ni escribas a ciegas; dile
-   exactamente eso y el botón de arriba, y espera.
+   exactamente eso y el botón de arriba, y espera. Con el interruptor encendido y sin ese permiso, manos y ojos **no está
+   apagado**: di «Manos y ojos está encendido, pero falta el permiso de Accesibilidad».
    **Para saber si los tiene, usa la herramienta `permisos` de las manos** (se lo pregunta a la propia «Neurona
    Manos» y solo lee). Nunca abras, observes ni pidas manos sobre Ajustes del Sistema / Configuración del Sistema para
    leer permisos: son los ajustes de seguridad de la persona. Si `permisos` dice que falta algo, es el botón de arriba.

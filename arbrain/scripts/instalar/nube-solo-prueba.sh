@@ -47,7 +47,7 @@ if [ ! -d "$T/espejo.git" ]; then
   V="v$(cat "$T/trabajo/VERSION")"
   MSJ="Arbrain $V (prueba de solo servidor, no es una versión)"
   if [ "$HUELLAS" = publicadas ]; then
-    git -C "$T/trabajo" fetch -q --no-tags https://github.com/arbrain-ai/arbrain.git "refs/tags/$V:refs/tags/real-$V" \
+    git -C "$T/trabajo" fetch -q --no-tags https://github.com/arbrain-ai/arbrain.git "refs/tags/${V}:refs/tags/real-$V" \
       && MSJ="$MSJ
 
 $(git -C "$T/trabajo" tag -l --format='%(contents)' "real-$V" | grep -E '^programa ')" && git -C "$T/trabajo" tag -d "real-$V" >/dev/null

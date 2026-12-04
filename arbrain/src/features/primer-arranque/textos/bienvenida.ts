@@ -47,12 +47,15 @@ export type ModoBienvenida = 'preguntar' | 'carpeta' | 'autonomo'
  * del autor. Este mensaje se GUARDA en la conversación y el modelo lo lee como suyo: la capa de marca de la ventana solo
  * cambia lo que se pinta, no lo que queda en la base.
  */
-export function mensajeBienvenida(nombre?: string | null, opciones: { computerUse?: boolean; manosEncendidas?: boolean; servidor?: boolean; modo?: ModoBienvenida; asistente?: string | null } = {}): string {
+export function mensajeBienvenida(nombre?: string | null, opciones: { computerUse?: boolean; manosEncendidas?: boolean; manosFalta?: 'Accesibilidad' | 'Grabación de pantalla' | null; servidor?: boolean; modo?: ModoBienvenida; asistente?: string | null } = {}): string {
   const asistente = opciones.asistente?.trim() || MARCA_DE_FABRICA.asistente
   const autonomo = opciones.modo === 'autonomo'
   // 26.12.11: si la persona ya encendió manos y ojos en la bienvenida, el saludo lo dice igual que el resumen del paso
   // «Todo listo» (antes decía «vienen apagados» y se contradecían).
-  const computerUse = opciones.computerUse && opciones.manosEncendidas
+  // 26.12.14 (ronda de laboratorio 1): encendidos pero sin el permiso de macOS, lo mismo que dice «Todo listo».
+  const computerUse = opciones.computerUse && opciones.manosEncendidas && opciones.manosFalta
+    ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos, pero falta el permiso de {permiso} de macOS: dalo en Ajustes › Esta computadora con «Dar permisos a Neurona Manos» (macOS te pedirá la contraseña de tu Mac en su ventana).', { permiso: tr(opciones.manosFalta) })
+    : opciones.computerUse && opciones.manosEncendidas
     ? (autonomo
       ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos y en modo Autónomo quedan como los dejes; los apagas en Ajustes › Esta computadora.')
       : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos por esta apertura: se apagan cuando cierras la app y los vuelves a encender en Ajustes › Esta computadora.'))

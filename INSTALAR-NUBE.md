@@ -170,7 +170,7 @@ U="$(systemctl show -p User --value arbrain)"; H="$(getent passwd "${U:-arbrain}
 V="v$(cat "$H/Arbrain/VERSION" 2>/dev/null)"
 printf '%s' "$V" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "COPIA_RAIZ_FALTA no sé qué versión tiene $U"; exit 0; }
 cd ~/Arbrain || { echo "COPIA_RAIZ_FALTA no hay ~/Arbrain"; exit 0; }
-git fetch -q dani "+refs/tags/$V:refs/tags/$V" || { echo "COPIA_RAIZ_FALTA no pude bajar $V"; exit 0; }
+git fetch -q dani "+refs/tags/${V}:refs/tags/$V" || { echo "COPIA_RAIZ_FALTA no pude bajar $V"; exit 0; }
 if git -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c gpg.ssh.allowedSignersFile="$HOME/.config/arbrain/firmas-permitidas" \
      verify-tag "$V" >/dev/null 2>&1; then git checkout -q --detach "$V" && echo "COPIA_RAIZ_OK $V"; else echo "FIRMA_FALLA $V"; fi
 ```

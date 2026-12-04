@@ -121,7 +121,7 @@ test('INSTALAR.md: el camino «en tu computadora» son dos bloques y el instalad
   assert.equal(bloques(seccion('## PASO 1 ')), 1)
   assert.equal(bloques(seccion('## PASO 2 ')), 1)
   const paso2 = seccion('## PASO 2 ')
-  assert.match(paso2, /git show "\$V:arbrain\/scripts\/instalar\/instalar\.sh"/, 'corre el instalador de la versión firmada, no el de la copia')
+  assert.match(paso2, /git show "\$\{V\}:arbrain\/scripts\/instalar\/instalar\.sh"/, 'corre el instalador de la versión firmada, no el de la copia')
   assert.match(paso2, /verify-tag "\$V"/)
   assert.match(paso2, /git diff --quiet "\$V" -- arbrain/, 'en las corridas siguientes, nada de arbrain/ cambió respecto de la etiqueta')
   assert.doesNotMatch(guia, /setup-token|CLAUDE_CODE_OAUTH_TOKEN/)

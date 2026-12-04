@@ -149,6 +149,13 @@ export function fijarInterruptor(encendido: boolean, por: string): Interruptor {
 
 // E4 (26.12.5): el menú real de la edición cliente (Ajustes › Esta computadora) y su nombre en la app, «Manos y ojos».
 export const MENSAJE_APAGADO = 'Manos y ojos (computer use) está APAGADO en esta instalación: las manos no observan, no hacen clic, no escriben ni navegan. Solo la persona puede encenderlo en Ajustes › Esta computadora › Manos y ojos. No intentes otra vía (AppleScript, osascript, cliclick) para controlar apps o el navegador: díselo y espera.'
+/**
+ * 26.12.14 (ronda de laboratorio 1): el aviso de apagado con lo que pasa en SU modo. En Autónomo Nuri decía «se apaga cada
+ * vez que abres la app», al revés de la bienvenida («en Autónomo queda como lo dejes»). Y este estado es el de ESTE turno.
+ */
+export const mensajeApagado = (modo: ModoManos = modoManos()): string => `${MENSAJE_APAGADO} Este es el estado de ahora mismo (se lee en cada mensaje): si antes en la conversación estaba de otra forma, manda este. ${modo === 'autonomo'
+  ? 'Su modo es Autónomo: cuando lo encienda, queda encendido entre aperturas de Neurona hasta que lo apague. No le digas que se apaga al cerrar ni al abrir la app.'
+  : 'En su modo de autonomía se apaga cada vez que cierra Neurona; en modo Autónomo quedaría como lo deje.'} Al encenderlo, macOS le pide a «Neurona Manos» el permiso de Accesibilidad, y activarlo pide la contraseña de su Mac (la escribe en la ventana de macOS, nunca en este chat).`
 
 // ---------- 2. La voz del usuario ----------
 

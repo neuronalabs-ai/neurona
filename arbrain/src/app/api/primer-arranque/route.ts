@@ -85,7 +85,15 @@ export async function POST(request: Request) {
             else manosEncendidas = leerComputerUse().encendido
           } catch { /* sin daemon: se dice cómo encenderlos */ }
         }
-        const texto = mensajeBienvenida(estado.nombre, { computerUse: cuDisponible, manosEncendidas, servidor: process.env.ARBRAIN_SERVIDOR_NUBE === '1', ...(modo ? { modo } : {}), asistente: marca.asistente })
+        // 26.12.14 (ronda de laboratorio 1): encendidos pero sin el permiso de macOS, el saludo lo dice igual que «Todo listo».
+        let manosFalta: 'Accesibilidad' | 'Grabación de pantalla' | null = null
+        if (manosEncendidas && edicionCliente() && process.platform === 'darwin') {
+          try {
+            const r = await alDaemon('/manos/permisos?ligero=1', { plazoMs: 8_000 })
+            if (r.ok) { const p = await r.json() as { disponible?: boolean; ok?: boolean; accesibilidad?: boolean }; if (p.disponible && p.ok === false) manosFalta = p.accesibilidad === false ? 'Accesibilidad' : 'Grabación de pantalla' }
+          } catch { /* sin respuesta: el saludo de siempre */ }
+        }
+        const texto = mensajeBienvenida(estado.nombre, { computerUse: cuDisponible, manosEncendidas, manosFalta, servidor: process.env.ARBRAIN_SERVIDOR_NUBE === '1', ...(modo ? { modo } : {}), asistente: marca.asistente })
         const m = await db.from('chat_messages').insert({ session_id: sesion, role: 'assistant', content: await paraGuardar(texto, marca), created_at: ahora, metadata: { source: FUENTE_BIENVENIDA } })
         if (m.error) throw new Error(m.error.message)
       }

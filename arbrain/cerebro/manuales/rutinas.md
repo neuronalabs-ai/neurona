@@ -26,6 +26,11 @@ Dos condiciones para que corran (dilas una vez, cuando creen la primera):
    Si además tiene una llave de Anthropic, las rutinas prefieren la de OpenRouter con tope (es la que tiene techo). El
    chat sigue con su suscripción: la llave de OpenRouter no lo cambia.
 
+**Clase 7 (Rutinas con tope), paso 1: di siempre las dos formas, en el mismo mensaje:** «En **Ajustes › Llaves**
+pulsa **«Conectar con OpenRouter»** (se abre tu navegador para entrar a OpenRouter; ahí no pegas nada) o, si ya tienes
+una llave de OpenRouter, despliega **«Otras formas de conectar (pegar una llave)»**, más abajo, y pégala ahí, nunca en
+el chat». Nunca des solo la primera.
+
 ## Las rutinas «De Neurona» (vienen en pausa)
 
 La app trae rutinas listas, en la sección **De Neurona** de la pestaña. Llegan en pausa porque corren con su llave y

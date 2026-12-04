@@ -7,8 +7,9 @@
  *   2. «Neurona Voz»: el micrófono.
  *   3. «Neurona Voz»: el reconocimiento de voz (solo en las Mac que lo necesitan).
  *   4. Los avisos (notificaciones): uno de prueba por el mismo camino que los de verdad.
- * Mientras falte algo se comprueba solo cada pocos segundos (sin «Ya los di: comprobar»). Lo que se rechace queda
- * apagado: manos y ojos se apaga al salir de la bienvenida y la voz sigue apagada; la clase 4 o la 5 lo vuelven a pedir.
+ * Mientras falte algo se comprueba solo cada pocos segundos (sin «Ya los di: comprobar»). Lo que se rechace no se usa:
+ * manos y ojos queda como lo eligió pero sin actuar hasta tener su permiso (26.12.14: ya no se apaga al salir, y todo dice
+ * «encendidos, falta el permiso…») y la voz sigue apagada; la clase 4 o la 5 lo vuelven a pedir.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell, Check, Loader2, Mic, MousePointerClick, AudioLines, X } from 'lucide-react'
@@ -34,7 +35,7 @@ export const ESPERA_PIEZA_MS = 90_000
 export const PAUSA_FRASE_MS = 2_500
 
 const FRASE: Record<PiezaPermiso, string> = {
-  manos: trMarca('Primero, mis manos. «Neurona Manos» te pide dos permisos seguidos: Accesibilidad, para leer tus apps por dentro, hacer clic y escribir; y Grabación de pantalla, para ver una ventana cuando leerla no alcanza. Si se abre Ajustes del Sistema, enciende «Neurona Manos» y vuelve aquí.'),
+  manos: trMarca('Primero, mis manos. «Neurona Manos» te pide dos permisos seguidos: Accesibilidad, para leer tus apps por dentro, hacer clic y escribir; y Grabación de pantalla, para ver una ventana cuando leerla no alcanza. Si se abre Ajustes del Sistema, enciende «Neurona Manos» y vuelve aquí. Al encenderla, macOS te pide la contraseña de tu Mac (o tu huella): es normal; escríbela en la ventana de macOS, nunca en el chat.'),
   mic: trMarca('Ahora, mi oído. «Neurona Voz» te pide el micrófono, para oírte cuando me digas «Oye Levy». La voz sigue apagada hasta que tú la enciendas.'),
   speech: trMarca('«Neurona Voz» te pide también el reconocimiento de voz, para entender en tu Mac lo que me dices.'),
   avisos: trMarca('Por último, los avisos: te mando uno de prueba. Así te aviso cuando necesito tu clic y mi ventana está tapada. Si macOS te pregunta, dale Permitir.'),
@@ -137,6 +138,8 @@ export function PasoPermisosMac({ alCambiarManos }: { alCambiarManos?: (e: Estad
 
   return (
     <div className="mt-5 text-left" data-paso-permisos-mac>
+      {/* 26.12.14 (ronda de laboratorio 1): activar Accesibilidad pide la contraseña de la Mac; se avisa antes, siempre a la vista. */}
+      <p className="mb-3 rounded-xl border border-border-subtle bg-surface/60 px-3 py-2 text-[12.5px] leading-snug text-muted" data-aviso-contrasena-mac>{tr('Al activar Accesibilidad y Grabación de pantalla, macOS te pedirá la contraseña de tu Mac (o tu huella). Es normal: escríbela en la ventana de macOS, nunca en el chat.')}</p>
       <ol className="grid gap-2">
         {piezas.map(p => {
           const e = estado[p]
@@ -164,7 +167,7 @@ export function PasoPermisosMac({ alCambiarManos }: { alCambiarManos?: (e: Estad
           <span className="text-[11.5px] text-muted">{tr('Se comprueba solo cada pocos segundos.')}</span>
         </div>
       )}
-      <p className="mt-3 text-[12px] leading-snug text-muted/85">{tr('Si dices que no a alguno, esa parte queda apagada y la clase 4 (manos) o la 5 (voz) te lo vuelve a pedir.')}</p>
+      <p className="mt-3 text-[12px] leading-snug text-muted/85">{tr('Si dices que no a alguno, la clase 4 (manos) o la 5 (voz) te lo vuelve a pedir. Sin su permiso, las manos no tocan nada y la voz sigue apagada.')}</p>
     </div>
   )
 }

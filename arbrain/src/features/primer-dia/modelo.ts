@@ -71,8 +71,8 @@ export const PASOS: readonly DefPaso[] = [
   { id: 'negocio', titulo: trMarca('Quién eres y tu negocio'), que: trMarca('Tu oficio, a quién sirves hoy, tu equipo y qué te quita más tiempo.'), deja: trMarca('Tu ficha de negocio, en tu memoria.') },
   { id: 'oferta', titulo: trMarca('Tu oferta y tu nicho'), que: trMarca('La industria que ya conoces por dentro, tu cliente ideal y qué le prometes.'), deja: trMarca('Tu oferta escrita: promesa, entrega, precio y garantía.') },
   { id: 'embudo', titulo: trMarca('Tu embudo'), que: trMarca('Cómo llega, compra y se queda tu cliente, etapa por etapa, y dónde se atora.'), deja: trMarca('Tu embudo completo, con quién mueve cada etapa.') },
-  { id: 'rutinas', titulo: trMarca('Tus primeras 2 rutinas'), que: trMarca('Qué revisión quieres que corra sola: el resumen de la mañana y una para tu cuello.'), deja: trMarca('Dos rutinas trabajando para ti, sin que se lo pidas.') },
-  { id: 'habilidades', titulo: trMarca('Tu primera habilidad'), que: trMarca('El proceso que más repites en tu cuello, escrito para que tu equipo y tu Levy lo hagan igual.'), deja: trMarca('Una habilidad tuya, colgada de su etapa del embudo.') },
+  { id: 'rutinas', titulo: trMarca('Tus primeras 2 rutinas'), que: trMarca('Qué revisión quieres que corra sola: el resumen de la mañana y una para la etapa donde se atora tu negocio.'), deja: trMarca('Dos rutinas trabajando para ti, sin que se lo pidas.') },
+  { id: 'habilidades', titulo: trMarca('Tu primera habilidad'), que: trMarca('El proceso que más repites en la etapa donde se atora tu negocio, escrito para que tu equipo y tu Levy lo hagan igual.'), deja: trMarca('Una habilidad tuya, colgada de su etapa del embudo.') },
 ]
 
 // ── Lo que se lee (servidor.ts lo junta; aquí solo se juzga) ──
@@ -207,7 +207,7 @@ export function mensajeOferta(nombre: string | null): string {
     tr('Son cinco pasos y cada uno deja algo escrito en tu memoria:'),
     ...PASOS.map((p, i) => `${i + 1}. **${tr(p.titulo)}.** ${tr(p.que)}`),
     '',
-    tr('A la derecha, en el **Taller › Tu primer día**, ves el avance. Toca **Empezar con Levy** en el paso 1 o escríbeme «empecemos mi primer día». Lo que hagamos aquí es justo lo que después le vas a instalar a tu primer cliente.'),
+    tr('A la derecha, en el **Taller › Tu primer día**, ves el avance. Toca **Empezar con Levy** en el paso 1 o escríbeme «empecemos mi primer día». Todo queda escrito en tu memoria: desde ahí trabajo con tu negocio dentro.'),
   ].join('\n')
 }
 

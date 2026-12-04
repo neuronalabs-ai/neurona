@@ -36,7 +36,9 @@ set -uo pipefail
 
 D="${1:?uso: instalar.sh <carpeta de Arbrain> [--idioma=es|en] [--sin-sesion] [--reemplazar-app-vieja]}"; shift
 SIN_SESION=0; APP_VIEJA=""; IDIOMA=""
-for a in "$@"; do case "$a" in --sin-sesion) SIN_SESION=1 ;; --reemplazar-app-vieja) APP_VIEJA=--reemplazar-app-vieja ;; --idioma=es|--idioma=en) IDIOMA="${a#--idioma=}" ;; *) echo "INSTALAR_FALTA opción desconocida: $a"; exit 2 ;; esac; done
+# 26.12.14: `$*` sin comillas a propósito. En zsh (el shell de fábrica de macOS, el que usa Claude Code) el `$OPC` del
+# guion no se parte en palabras: `OPC="--idioma=es --sin-sesion"` llega como UNA opción. Aquí se parte (ninguna lleva espacios).
+for a in $*; do case "$a" in --sin-sesion) SIN_SESION=1 ;; --reemplazar-app-vieja) APP_VIEJA=--reemplazar-app-vieja ;; --idioma=es|--idioma=en) IDIOMA="${a#--idioma=}" ;; *) echo "INSTALAR_FALTA opción desconocida: $a"; exit 2 ;; esac; done
 cd "$D" || { echo "INSTALAR_FALTA no encuentro $D"; exit 4; }
 ARB="$HOME/.arbrain"; mkdir -p "$ARB"
 PLAZO_S="${ARBRAIN_INSTALAR_PLAZO_S:-540}"
@@ -121,11 +123,17 @@ if [ ! -f "$ARB/carpetas-anteriores.txt" ]; then
   esac
   {
     ls -d "$APPDIR/cerebro" 2>/dev/null
-    for r in "$HOME/Developer" "$HOME/Documents" "$HOME/Desktop" "$HOME/Projects" "$HOME"; do
-      find "$r" -maxdepth 3 \( -name node_modules -o -name .git -o -name Library -o -name AppData -o -path "$HOME/Arbrain*" \) -prune \
+    # 26.12.14: nunca se entra a las carpetas que macOS protege (Documentos, Escritorio, Descargas, Imágenes/Fotos,
+    # Música, Películas, Library, papelera): solo mirarlas hace que la Mac pida permiso a la app de Claude a mitad de la
+    # instalación (cinco avisos seguidos en la ronda de laboratorio 1). Se busca en la carpeta personal y en Developer y
+    # Projects, saltando esas.
+    PROTEGIDAS=(-name Desktop -o -name Documents -o -name Downloads -o -name Pictures -o -name Music -o -name Movies -o -name Library -o -name .Trash)
+    for r in "$HOME/Developer" "$HOME/Projects" "$HOME"; do
+      [ -d "$r" ] || continue
+      find "$r" -maxdepth 3 \( "${PROTEGIDAS[@]}" -o -name node_modules -o -name .git -o -name AppData -o -path "$HOME/Arbrain*" \) -prune \
         -o -name CLAUDE.md -print 2>/dev/null
     done | while read -r f; do d="$(dirname "$f")"; [ -d "$d/.claude" ] && echo "$d"; done
-    find "$HOME" "$HOME/Desktop" "$HOME/Documents" -maxdepth 2 -type d -name semilla-cerebro 2>/dev/null
+    find "$HOME" -maxdepth 2 \( "${PROTEGIDAS[@]}" \) -prune -o -type d -name semilla-cerebro -print 2>/dev/null
   } | sort -u > "$ARB/carpetas-anteriores.txt"
 fi
 N_CARPETAS=0

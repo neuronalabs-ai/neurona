@@ -55,7 +55,9 @@ test('2 · el primer mensaje y la plantilla de Levy no prometen video; el calend
   // Modo servidor (1 nov 2026): salvo su servidor con la pantalla virtual, que el dueño mira sin poder escribir ahí.
   assert.match(c, /salvo en su servidor con la pantalla virtual \(`nube\.sh pantalla`/)
   assert.match(c, /«Ver la pantalla de tu servidor»: solo mirar/)
-  assert.match(c, /Nace apagado en cada apertura/)
+  // 26.12.14: viene apagado; en Autónomo queda como lo deje y en los demás modos se apaga al cerrar (antes «Nace apagado en cada apertura», falso en Autónomo).
+  assert.match(c, /Viene apagado y solo la persona lo enciende/)
+  assert.match(c, /en modo Autónomo queda como lo deje entre aperturas/)
 })
 
 test('3 · errores del splash: qué pasó y qué hacer, con el texto técnico intacto en «Ver detalles»', () => {
