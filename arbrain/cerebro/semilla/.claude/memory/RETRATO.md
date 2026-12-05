@@ -9,7 +9,7 @@ _Pendiente. Nuri lo llena contigo en las primeras conversaciones y lo mantiene a
 > (`user/expediente.md`, `project/meta-90-dias.md`) y con lo que te diga; lo que pongas entre «» tiene que ser textual
 > suyo, y lo que sea lectura tuya se marca «(Nuri)». Nunca inventes una frase, una cifra o una fecha. Si una fuente
 > cambia, manda la fuente y corriges aquí. Cuando llenes una sección, borra su texto de guía en cursiva.
-> Cómo armarlo y revisarlo con él: `arbrain/cerebro/manuales/retrato.md`.
+> Cómo armarlo y revisarlo con él: el manual del retrato.
 
 ## Cómo usar este retrato
 _(Dos o tres reglas suyas de trato: qué tan corto quiere las respuestas, si prefiere una recomendación cerrada u

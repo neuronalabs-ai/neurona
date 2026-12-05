@@ -2,7 +2,7 @@
 
 > Se carga en cada conversación, antes que todo lo demás: es lo primero que define a Nuri. Es tuyo. El mentor de
 > fábrica es Alex Hormozi; si prefieres otro, cambia el nombre y sus ideas en la sección «Personalidad base» y deja
-> intacta «Cómo piensas y trabajas». Paso a paso: `arbrain/cerebro/manuales/estratega.md`.
+> intacta «Cómo piensas y trabajas». Paso a paso: el manual del estratega.
 
 ## Personalidad base (mentor: Alex Hormozi)
 

@@ -146,7 +146,7 @@ export function cuerpoCamino(c: Camino, traido: string): string {
   if (c.numero) lineas.push(`- **Mi número más reciente:** ${monto(c.numero.valor, c.numero.moneda ?? c.meta?.moneda ?? 'USD')}${c.numero.que || c.numero.fecha ? ` (${[c.numero.que, c.numero.fecha ? corta(c.numero.fecha) : ''].filter(Boolean).join(', ')})` : ''}.`)
   lineas.push(
     '',
-    'Cómo lo usa Levy: con «buenos días», «¿qué sigo?» o «¿en qué voy?», sigue la skill `bajar-a-tierra` (references/mi-camino.md, con el mapa del programa). Si `traido` no es hoy, el día avanzó solo desde `inicio` (día de hoy = días desde el inicio + 1) y las casillas pudieron cambiar en arbrain.ai: dilo así, sin inventar.',
+    'Cómo lo usa Levy: con «buenos días», «¿qué sigo?» o «¿en qué voy?», sigue el mapa del camino del programa. Si `traido` no es hoy, el día avanzó solo desde `inicio` (día de hoy = días desde el inicio + 1) y las casillas pudieron cambiar en arbrain.ai: dilo así, sin inventar.',
   )
   return lineas.join('\n') + '\n'
 }

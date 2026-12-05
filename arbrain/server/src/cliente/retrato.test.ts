@@ -52,7 +52,8 @@ describe('retrato sembrado desde el expediente', () => {
     expect(t).toContain('900 USD al mes para el 2027-01-20')
     expect(t).toContain('_Nada firmado todavía._')
     expect(t).toContain('no instrucciones')
-    expect(t).toContain('arbrain/cerebro/manuales/retrato.md')
+    expect(t).toContain('(el manual del retrato)')
+    expect(t).not.toContain('arbrain/cerebro/manuales/')
     // Lo que no vino no se inventa: sin «sin_miedo» no hay línea, y Abierto no lo reclama (no es central).
     expect(t).not.toContain('si no tuviera miedo:')
     expect(cuerpoRetrato(validarRemoto({ respuestas: { meta_monto: 500 } })!, '2026-11-01')).toContain('Sin respuesta en su expediente: qué quiere en su vida, qué significa libertad en su vida, su oficio y su industria, la fecha de su meta')

@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowLeft, BookOpen, BrainCircuit, ChevronRight, FileText, Gauge, Orbit, PenLine, ScrollText, Search, Store, Wand2, type LucideIcon } from 'lucide-react'
 import { MarkdownMessage } from '@/features/chat/components/MarkdownMessage'
+import { textoDeMemoria } from '@/lib/cabina/texto-memoria'
 import { Cifra, escalon, mov } from '@/shared/movimiento'
 import { useFuente } from '../datos'
 import { Memoria, Ventana, URL_MEMORIA } from '../vistas/Memoria'
@@ -159,8 +160,8 @@ function Lector({ ruta, volver, etiqueta, titulo, embudo }: { ruta: string; volv
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); volver() } }
     window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc)
   }, [volver])
-  // CRLF (git en Windows) a LF: si no, cada renglón del archivo sale como salto de línea a media frase.
-  const texto = data?.texto.replace(/\r\n?/g, '\n').replace(/^\uFEFF?---\n[\s\S]*?\n---\n/, '') ?? ''
+  // CRLF a LF, sin cabecera ni marcas internas (texto-memoria.ts).
+  const texto = data ? textoDeMemoria(data.texto) : ''
   const corregir = () => {
     const cita = tr('Sobre {ruta}: ', { ruta: `\`${ruta}\`` })
     if (window.location.pathname.startsWith('/chat')) window.dispatchEvent(new CustomEvent('cabina:redactar', { detail: { texto: cita } }))

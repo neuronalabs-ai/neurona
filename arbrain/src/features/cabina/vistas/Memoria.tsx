@@ -13,6 +13,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ChevronRight, Lock, PenLine, RefreshCw, Search } from 'lucide-react'
 import { MarkdownMessage } from '@/features/chat/components/MarkdownMessage'
+import { textoDeMemoria } from '@/lib/cabina/texto-memoria'
 import { releer, useFuente } from '../datos'
 import { useConversacionActiva, useTituloConversacion } from '../conversaciones'
 import { escalon } from '../movimiento'
@@ -111,7 +112,7 @@ function Lector({ archivo, volver }: { archivo: ArchivoMemoria; volver: () => vo
     {archivo.triggers.length > 0 && <p className={m.lectorMeta}>{tr('Se recuerda cuando dices: {lista}', { lista: archivo.triggers.join(', ') })}</p>}
     {!data ? <div className={m.cargando}>{error ? <p className={l.aviso}>{error}</p> : tr('Abriendo…')}</div>
       : data.oculto ? <p className={m.oculto}><Lock size={14} aria-hidden />{tr('Contenido oculto: guarda credenciales. Aquí solo se ve el nombre.')}</p>
-      : <div className={m.texto}><MarkdownMessage content={data.texto} /></div>}
+      : <div className={m.texto}><MarkdownMessage content={textoDeMemoria(data.texto)} /></div>}
   </div>
 }
 
