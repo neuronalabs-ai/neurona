@@ -20,7 +20,10 @@ test('lienzos de inicio: cada uno trae su versión en inglés, sin español ni o
     assert.equal(p.en.regionId, undefined, 'la región es la misma en los dos idiomas')
     const en = JSON.stringify(p.en)
     for (const es of ['Semana', 'Objetivo', 'Meta de', 'Mes ', 'Revisión', 'Dile', 'agenda"']) assert.ok(!en.includes(es), `${f}: «${es}» en inglés`)
-    assert.doesNotMatch(JSON.stringify(p), /Levy|Arbrain/)
+    // `textosAnteriores` no se pinta nunca: solo sirve para reconocer lo que sembró la 26.12.16 (que decía «Levy»).
+    const { textosAnteriores, ...pintable } = p
+    assert.ok(textosAnteriores === undefined || textosAnteriores.every((t: string) => !JSON.stringify(pintable).includes(t)), `${f}: un texto anterior se pinta`)
+    assert.doesNotMatch(JSON.stringify(pintable), /Levy|Arbrain/)
     nombres.push(p.en.nombre)
   }
   assert.deepEqual(nombres.sort(), ['12-week calendar', 'My plan · month, week and day'])

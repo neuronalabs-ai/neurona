@@ -55,7 +55,7 @@ página de Google, nunca en este chat)». Nunca «tu cuenta de Google y tu contr
    la hay. No lo juzgues por la línea de estado: con la voz apagada dice «Está apagada.» («It's off.») haya llave o no. Si tus manos están apagadas, pídele en una frase que las encienda en Ajustes ›
    Esta computadora (solo ella puede; nacen apagadas en cada apertura) para el plan A, o sigue con el plan B. Con las
    manos encendidas, llama a `permisos` (solo lee; nunca abras Configuración del Sistema para esto): si dice FALTA,
-   pídele que pulse «Dar permisos a Neurona Manos» en Ajustes › Esta computadora, o sigue con el plan B. Ofrece «yo
+   pídele que pulse «Dar permisos a Neurona Manos» (Give permissions to Neurona Manos) en Ajustes › Esta computadora, o sigue con el plan B. Ofrece «yo
    pulso los botones» solo cuando las dos cosas estén bien.
 3. **Abre Google AI Studio** en https://aistudio.google.com/apikey: con manos, `navegar` (ventana nueva, tuya; si su
    Chrome ya está abierto, es una ventana aparte de Chrome con el perfil de las manos y sus pestañas no se tocan); sin

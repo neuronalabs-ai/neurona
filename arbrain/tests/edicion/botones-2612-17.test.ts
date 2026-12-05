@@ -91,6 +91,17 @@ test('cada «Ajustes › …» que lee Nuri es una sección real (en el idioma d
   assert.deepEqual(mal, [])
 })
 
+// Ronda 11: Nuri leyó computer-use.md (sin inglés) y a una persona en inglés le dijo «Pause all» por «Pause everything».
+// Cada documento que cita uno de estos botones trae también su nombre en inglés, para que nunca lo traduzca ella.
+test('cada documento que cita un botón trae también su inglés', () => {
+  const mal: string[] = []
+  for (const f of documentos()) {
+    const t = sinSaltos(raiz(f))
+    for (const [es, eng] of BOTONES) if ((t.includes(`«${es}»`) || t.includes(`**${es}**`)) && !t.includes(eng)) mal.push(`${f}: ${es} (${eng})`)
+  }
+  assert.deepEqual(mal, [])
+})
+
 test('no vuelven los nombres viejos de secciones', () => {
   for (const f of documentos()) {
     const t = sinSaltos(raiz(f)).replace(/\*\*/g, '')

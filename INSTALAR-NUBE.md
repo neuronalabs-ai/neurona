@@ -327,7 +327,7 @@ Dale estos pasos según su dispositivo (en todos, Tailscale encendido con **la m
   escribe el código.
 
 Cada dispositivo nuevo necesita su código: desde uno donde ya entró, Ajustes › **Teléfono** (Settings › Phone) ›
-«Código para entrar», o en su terminal `… nube.sh codigo`. Si la página no carga: Tailscale de ese dispositivo está
+«Código para entrar» (Sign-in code), o en su terminal `… nube.sh codigo`. Si la página no carga: Tailscale de ese dispositivo está
 apagado o con otra cuenta.
 
 ### N9 · El espejo (solo con `MODO=espejo`)

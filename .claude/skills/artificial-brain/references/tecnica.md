@@ -79,8 +79,8 @@ La vía para pedir trabajo futuro es la herramienta **`despertador`** de Nuri:
 
 Todo lo que envía, paga, borra o publica (por ejemplo `git push`, `npm publish`, `rm`, un `curl`
 que hace POST, herramientas cuyo nombre dice send, publish, delete o pay) no corre con la palabra
-del modelo: crea una confirmación pendiente y la app te muestra el botón para aprobar («Sí, enviarlo», «Sí, borrar»,
-«Sí, publicarlo» o «Permitir esta acción») o «Rechazar». El turno espera hasta 90 s; si nadie la aprueba, se niega y Nuri recibe el motivo.
+del modelo: crea una confirmación pendiente y la app te muestra el botón para aprobar («Sí, enviarlo» (Yes, send it), «Sí, borrar» (Yes, delete),
+«Sí, publicarlo» (Yes, publish it) o «Permitir esta acción» (Allow this action)) o «Rechazar». El turno espera hasta 90 s; si nadie la aprueba, se niega y Nuri recibe el motivo.
 El modelo puede pedir confirmaciones, nunca aprobarlas.
 
 ## Lo que está apagado por diseño

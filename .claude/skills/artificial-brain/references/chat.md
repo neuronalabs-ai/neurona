@@ -41,7 +41,7 @@ Claude: agrégala en Ajustes › Llaves.» (en inglés, en Settings › Keys). L
 - Editar un mensaje crea una rama: el historial anterior se conserva con una nota de
   continuación.
 - **Confirmaciones del freno:** si Nuri intenta enviar, borrar, pagar o publicar, aparece
-  una tarjeta con «Sí, enviarlo», «Sí, borrar», «Sí, publicarlo» o, para lo demás, «Permitir esta acción». Solo tu clic la aprueba; vence si nadie responde.
+  una tarjeta con «Sí, enviarlo» (Yes, send it), «Sí, borrar» (Yes, delete), «Sí, publicarlo» (Yes, publish it) o, para lo demás, «Permitir esta acción» (Allow this action). Solo tu clic la aprueba; vence si nadie responde.
 
 ## Diagnóstico rápido
 

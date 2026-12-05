@@ -24,7 +24,7 @@ Dos condiciones para que corran (dilas una vez, cuando creen la primera):
    arrancar.
 2. **Con qué paga el modelo.** Si el chat corre con la suscripción de Claude (Pro o Max), las rutinas no corren solas:
    la suscripción es para uso directo. Hace falta una llave de **OpenRouter con tope de gasto**: en Ajustes › Llaves,
-   «Conectar con OpenRouter» (abre su navegador para entrar a OpenRouter; ahí no se pega nada). Si ya tiene una llave, en Ajustes › Llaves despliega «Otras formas de conectar (pegar una llave)», más abajo, y la pega ahí (nunca en el chat), y en openrouter.ai › Keys ponerle un «Credit limit»
+   «Conectar con OpenRouter» (Connect with OpenRouter) (abre su navegador para entrar a OpenRouter; ahí no se pega nada). Si ya tiene una llave, en Ajustes › Llaves despliega «Otras formas de conectar (pegar una llave)», más abajo, y la pega ahí (nunca en el chat), y en openrouter.ai › Keys ponerle un «Credit limit»
    (el que él elija; Nuri no le sugiere cifras). La app le pregunta a OpenRouter por ese tope al arrancar y antes de cada rutina (una vez al día):
    con tope, las rutinas corren por esa llave con un Claude ligero; sin tope, no corren y la pestaña lo dice arriba.
    Si además tiene una llave de Anthropic, las rutinas prefieren la de OpenRouter con tope (es la que tiene techo). El

@@ -6,7 +6,7 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 
 > **Dueño:** Nuri, clase 2
 > *(Nuri corre `ficha 2`: lista, base, abre el recorrido y los manuales de retrato, memoria y estratega.)*
-> **Nuri:** Vamos con la clase 2: Conoce a Nuri. Son 3 pasos; te los doy de uno en uno. Primero, el recorrido: toca **Retomar el recorrido** abajo del chat y lee el primer capítulo. Avísame cuando lo veas.
+> **Nuri:** Vamos con la clase 2: Conoce a Nuri. Son 3 pasos; te los doy de uno en uno. Primero, el recorrido: toca **Retomar el recorrido** (Resume the tour) abajo del chat y lee el primer capítulo. Avísame cuando lo veas.
 > **Dueño:** ya
 > **Nuri:** Bien. Ahora cuéntame a qué te dedicas y qué quieres lograr este año; con eso lleno tu retrato.
 > …

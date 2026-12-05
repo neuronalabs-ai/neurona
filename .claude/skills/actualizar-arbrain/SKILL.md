@@ -24,7 +24,7 @@ paso por dentro: `docs/ACTUALIZAR-EXPLICADO.md`.
 En corto (lo que el dueño vive):
 1. Dice «actualiza Neurona». Tú corres `revisar`, le cuentas en 5 líneas lo nuevo y corres `aplicar`. Nada más.
 2. Antes de tocar nada, el script guarda lo suyo y crea una rama de respaldo: si algo no le gusta, se vuelve a como estaba.
-3. En «Autónomo» o «Automático en mi carpeta» no tiene que dar ningún clic; en «Preguntar siempre», uno solo.
+3. En «Autónomo» (Autonomous) o «Automático en mi carpeta» (Automatic in my folder) no tiene que dar ningún clic; en «Preguntar siempre» (Always ask), uno solo.
 4. Si su copia se separó de la del autor (cambió cosas en main, está en otra rama, el remoto es el viejo), el script se
    detiene sin perder nada y te dice el motivo: PASO 4.
 5. Al final le confirmas la versión que ya corre (PASO 7).

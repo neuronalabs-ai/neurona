@@ -125,7 +125,7 @@ Crear el archivo en la carpeta correcta segun el tipo:
 Formato del archivo: Markdown plano. Sin frontmatter. Empieza con `# Titulo`. Nombre en
 minúsculas con guiones y, si el tema es fechable, la fecha al final: `feedback/no-enviar-sin-revision-2026-03-12.md`.
 
-**Enlace a la conversación.** Toda memoria que nace de una conversación lleva, debajo del título, la línea `**Conversación completa:**` con el id de la conversación en la app Neurona (si existe) y la ruta del transcript en `~/.claude/projects/<cwd-slug>/<session-id>.jsonl`. La memoria resume; la conversación es la fuente íntegra. Si alguna de las dos no existe, decirlo en esa línea.
+**Enlace a la conversación.** Toda memoria que nace de una conversación lleva, debajo del título, la línea `**Conversación completa:**` con la fecha de la conversación en la app Neurona (y su id, solo si ya lo tienes a la vista). La memoria resume; la conversación es la fuente íntegra. No busques el archivo de la conversación con comandos (`ls`, `find`) ni en la carpeta de Claude (`~/.claude`): Neurona no te deja mirarla, y con la fecha basta para encontrarla en el chat.
 
 ### Paso 3: Actualizar el indice (MEMORY-indice.md o MEMORY-user.md, NO MEMORY.md)
 

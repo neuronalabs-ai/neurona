@@ -23,7 +23,7 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
 
 1. En Neurona, abre **Ajustes › Esta computadora** y enciende **manos y ojos** («Computer use» en inglés). En la
    bienvenida también se pregunta.
-2. **Se apaga cada vez que cierras Neurona**, salvo en el modo **Autónomo**, donde queda como lo dejaste. Nadie más lo
+2. **Se apaga cada vez que cierras Neurona**, salvo en el modo **Autónomo** (Autonomous), donde queda como lo dejaste. Nadie más lo
    puede encender: ni Nuri, ni un archivo, ni una página. Si Nuri lo ve apagado, te lo dice y espera.
 3. **Mac: los permisos se piden solos.** Al instalar, en el paso **«Permisos»** de la bienvenida (y otra vez al encenderlo si faltan), macOS le pide a **«Neurona
    Manos»** (la pieza de Neurona que mueve las manos; así sale en la lista de macOS, no la app Neurona ni tu terminal)
@@ -32,10 +32,10 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
      seguridad › Accesibilidad › enciende «Neurona Manos».
    - **Grabación de pantalla** (ver una ventana cuando leerla no alcanza): Ajustes del Sistema › Privacidad y
      seguridad › Grabación de pantalla y audio del sistema › enciende «Neurona Manos».
-   Debajo del interruptor, en Ajustes › Esta computadora, se ve si ya los tiene («Permitido» / «Falta»). Mientras
+   Debajo del interruptor, en Ajustes › Esta computadora, se ve si ya los tiene («Permitido» (Allowed) / «Falta» (Missing)). Mientras
    falte alguno se comprueba sola cada pocos segundos (y otra vez al volver a Neurona), y las manos se reinician solas:
-   no hay que cerrar nada ni pulsar «Ya los di: comprobar». Si falta alguno, pídele que pulse
-   **«Dar permisos a Neurona Manos»**; si en la lista de macOS ya ve «Neurona Manos» encendida y aun así falta (una
+   no hay que cerrar nada ni pulsar «Ya los di: comprobar» (I gave them: check). Si falta alguno, pídele que pulse
+   **«Dar permisos a Neurona Manos» (Give permissions to Neurona Manos)**; si en la lista de macOS ya ve «Neurona Manos» encendida y aun así falta (una
    versión anterior de las manos se quedó con ese permiso), ese mismo botón la vuelve a registrar con esta versión.
    Nunca le pidas que la agregue a mano con «+».
    **Activar Accesibilidad (y Grabación de pantalla) hace que macOS pida la contraseña de la Mac** (o la huella): es
@@ -72,7 +72,7 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
 - **En esta versión no trae:** encargos de varios pasos de una sola llamada, recetas grabadas, el lienzo de
   pantalla ni la extensión de Neurona para Chrome (no hace falta: la ventana aparte de arriba la sustituye). Nuri va
   paso a paso. Nunca le pidas a la persona que instale o conecte una extensión de Neurona ni que cierre su Chrome.
-- **Lo apagas cuando quieras:** el mismo interruptor en Ajustes › Esta computadora, o **Pausar todo** en Ajustes ›
+- **Lo apagas cuando quieras:** el mismo interruptor en Ajustes › Esta computadora, o **Pausar todo** (Pause everything) en Ajustes ›
   Permisos y seguridad. Cerrar la app también lo apaga.
 
 **Para Nuri:** si estás dentro de la app Neurona en Mac o Windows y el dueño te pide usar su pantalla:
@@ -239,7 +239,7 @@ Con la app Neurona (Mac o Windows), primero enciende manos y ojos en Ajustes ›
 
 | Ves | Qué hacer |
 |---|---|
-| Neurona: Nuri dice que manos y ojos está apagado | En «Preguntar siempre» y «Automático en mi carpeta» se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
+| Neurona: Nuri dice que manos y ojos está apagado | En «Preguntar siempre» (Always ask) y «Automático en mi carpeta» (Automatic in my folder) se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
 | Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «Neurona Manos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
 | Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic (en Autónomo, solo si no lo pediste tú). Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
 | Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal, con un clic tuyo por comando. |
