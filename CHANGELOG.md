@@ -3,6 +3,58 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.18 · 5 dic 2026 · Lo que solo mira no te pide clic
+
+**Qué trae**
+- **Menos clics para lo que solo mira.** La revisión de tu sistema, tus números, tus finanzas, la radiografía y el
+  mapa de tu negocio, tu registro de contactos y tus tareas de Todoist ya no te piden clic para leer. Escribir algo
+  sigue pidiéndolo según tu modo.
+- **Hablar con tu propia Neurona ya no sale como «Enviar datos a internet».** Lo que Nuri le pide a tu Neurona en esta
+  computadora se ve como lo que es; y repasar varios archivos seguidos ya no pide un clic.
+- **Tu memoria sin rutas internas.** En Taller › Memoria tu retrato, tu personalidad y «Mi camino» ya no enseñan
+  nombres de carpetas ni marcas internas. Al actualizar se quita solo eso; lo tuyo no se toca.
+- **Nuri dice lo que ya está comprobado:** que «Oye Nuri» y «Hey Nuri» la despiertan, que mientras espera esa frase
+  la escucha es dentro de tu Mac, y que las capturas de manos y ojos también quedan en tu Mac.
+- **Un trato más cuidado:** sin corregirse a media respuesta y sin adivinar tu género por tu nombre.
+
+**Qué tienes que hacer tú**
+- Nada.
+
+## v26.12.17 · 5 dic 2026 · Cada botón con su nombre
+
+**Qué trae**
+- **Nuri nombra cada botón como lo ves.** En español y en inglés, tal como sale en tu pantalla; si un texto no está en
+  sus manuales, te lo describe en vez de inventarle un nombre.
+- **Lo que te dice de tu respaldo, tus actualizaciones y tu sincronización cuadra con lo que hace la app:** qué
+  guarda el respaldo en tu GitHub y qué no (conversaciones, llaves, lienzos y rutinas no viajan).
+- **Dinero, siempre igual:** nada con dinero, ni con tu permiso. Y lo que borra va antes a una carpeta aparte en
+  todos los modos.
+- **Menos clics para lo que solo mira:** leer tu correo, el estado de tu plan y las revisiones de tu memoria ya no
+  piden clic.
+- **Tu carpeta se llama «tu carpeta de Neurona»** en todo lo que ves: tarjetas, permisos y «Lo que hizo Nuri».
+- **Si tu Neurona está en inglés,** las páginas de inicio del lienzo pasan a inglés al actualizar; si ya dibujaste
+  tu plan en ellas, el contenido no se toca.
+
+**Qué tienes que hacer tú**
+- Nada.
+
+## v26.12.16 · 5 dic 2026 · La app se baja aunque se corte la conexión
+
+**Qué trae**
+- **La app de escritorio se baja aunque se corte la conexión.** Si la descarga se cae a la mitad, sigue desde donde
+  iba y comprueba la huella antes de instalar. Si no se puede terminar, te deja Neurona abierta en el navegador.
+- **Menos clics para lo que solo mira.** Ver la versión de tu Mac, revisar qué archivos quedan fuera de tu respaldo,
+  leer el diagnóstico que acaba de armar y listar tus rutinas ya no te piden clic.
+- **Guardar en tu memoria después de una clase ya no pide un clic por cada cambio.**
+- **La clase 2 se puede terminar sin el recorrido de la app:** el recorrido queda pendiente para hacerlo en vivo y
+  las clases siguientes ya no insisten.
+- **Tu retrato aprobado queda limpio:** sin la guía con la que empezó.
+- **Nuri no promete minutos** ni te dice cuánto va a tardar algo.
+- **Su nombre en todas partes:** fuera los restos del nombre anterior en lo que ves.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.15 · 4 dic 2026 · Menos clics y tarjetas que dicen todo
 
 **Qué trae**
