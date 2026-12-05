@@ -13,6 +13,10 @@
  * No entiende (devuelve `ok: false` con el motivo): `$` fuera de comillas simples (variables, `$(…)`, `$((…))`,
  * `${…}`), `` ` ``, subshells `( )`, llaves `{ }`, `&` de fondo, `<(`/`>(`, here-docs `<<`, `~usuario`, asignaciones
  * `VAR=x cmd`, comillas sin cerrar.
+ *
+ * 26.12.18: un bucle `for VAR in palabras; do …; done` sencillo (sin anidar, palabras literales) se despliega antes de
+ * analizar: el cuerpo se repite con cada palabra en lugar de `$VAR`. Así `for f in a.md b.md; do echo "== $f"; cat "$f";
+ * done` se entiende como `echo "== a.md"; cat a.md; echo "== b.md"; cat b.md`. Cualquier otro `$` sigue sin entenderse.
  */
 import { tr } from '../i18n/tr.js'
 
@@ -36,8 +40,46 @@ export interface ComandoSimple {
 
 export type Analisis = { ok: true; comandos: ComandoSimple[] } | { ok: false; motivo: string }
 
+const PALABRA_BUCLE = /^[\w./*?~@%+,:=-]+$/
+const RESERVADAS = /(^|[\s;|&])(for|do|done|while|until|if|then|else|elif|fi|case|esac|select|function|break|continue)(?=$|[\s;|&])/
+
+/**
+ * Despliega los bucles `for` sencillos de `cmd` (ver la cabecera). Devuelve el texto desplegado o `null` si no hay
+ * bucle o no es de los que se entienden (entonces se analiza el original y el `$` lo deja sin entender). Pura.
+ */
+export function desplegarBucles(cmd: string): string | null {
+  const BUCLE = /(^|[;\n]|&&|\|\|?)(\s*)for\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*?)\s*[;\n]\s*do\s+([\s\S]*?)(?:;|\n)\s*done(?=$|[\s;|&])/g
+  let cambio = false, fallo = false
+  const fuera = cmd.replace(BUCLE, (_t, antes: string, esp: string, v: string, lista: string, cuerpo: string) => {
+    const palabras = lista.trim().split(/\s+/).filter(Boolean)
+    if (!palabras.length || palabras.some(p => !PALABRA_BUCLE.test(p)) || RESERVADAS.test(cuerpo) || /'|\\\$/.test(cuerpo)) { fallo = true; return _t }
+    const nombre = new RegExp(`"\\$(?:${v}|\\{${v}\\})"|\\$\\{${v}\\}|\\$${v}(?![A-Za-z0-9_])`, 'g')
+    // Todo `$` del cuerpo tiene que ser esta variable.
+    if ((cuerpo.match(/\$/g) ?? []).length !== (cuerpo.match(new RegExp(`\\$(?:\\{${v}\\}|${v}(?![A-Za-z0-9_]))`, 'g')) ?? []).length) { fallo = true; return _t }
+    // Dentro de un texto más largo (`"== $f"`), una palabra con comodín o `~` no se expande: solo vale para echo/printf.
+    const delicada = palabras.some(p => /[*?[~]/.test(p))
+    for (const seg of cuerpo.split(/;|\n|&&|\|\|?/)) {
+      const sueltas = seg.replace(nombre, (m, off: number, s: string) => {
+        const a = s[off - 1], d = s[off + m.length]
+        return (a === undefined || /\s/.test(a)) && (d === undefined || /[\s<>]/.test(d)) ? '' : m
+      })
+      if (delicada && /\$/.test(sueltas) && !/^\s*(echo|printf)(\s|$)/.test(seg)) { fallo = true; return _t }
+    }
+    cambio = true
+    return antes + esp + palabras.map(p => cuerpo.replace(nombre, (m, off: number, s: string) => {
+      const a = s[off - 1], d = s[off + m.length]
+      const entera = (a === undefined || /\s/.test(a)) && (d === undefined || /[\s<>;|&]/.test(d))
+      if (entera) return p
+      // Parte de un texto: entre comillas dobles queda literal; fuera de comillas, igual que la palabra.
+      return m.startsWith('"') ? `"${p}"` : p
+    })).join('; ')
+  })
+  return cambio && !fallo ? fuera : null
+}
+
 /** Analiza `cmd`. `home` sirve para expandir `~`. */
 export function analizarShell(cmd: string, home: string): Analisis {
+  cmd = desplegarBucles(cmd) ?? cmd
   const comandos: ComandoSimple[] = []
   let actual: ComandoSimple = { argv: [], redirecciones: [] }
   let i = 0

@@ -16,6 +16,7 @@ import type Database from 'better-sqlite3'
 import { avisoPatron, botonConsecuencia, frasePatron } from './frase-humana.js'
 import { venceSegunTexto, type MotivoCaducidad } from '../autonomia/caducidad.js'
 import { tr, trMarca } from '../i18n/tr.js'
+import { comandosCrudos, curlSoloLocal } from './destino-local.js'
 import { marcaCliente } from '../neurona-asistente.js'
 
 export type CategoriaConfirmacion = 'enviar' | 'pagar' | 'borrar' | 'publicar' | 'otra'
@@ -597,7 +598,14 @@ export function vistaParaPase(c: Confirmacion | null): { id: string; estado: Est
 
 export interface AccionIrreversible { categoria: CategoriaConfirmacion; resumen: string; detalle?: string }
 
-const BASH_IRREVERSIBLE: Array<{ re: RegExp; categoria: CategoriaConfirmacion; que: string }> = [
+/** 26.12.18: un curl que solo habla con esta computadora (la propia Neurona) no es «Enviar datos a internet». */
+function enviaSoloALocal(cmd: string): boolean {
+  const curls = comandosCrudos(cmd).filter(a => /\bcurl$/.test(a[0] ?? ''))
+  // Si hay otra forma de mandar (wget, Invoke-WebRequest) en el mismo comando, no se exime.
+  return curls.length > 0 && curls.every(curlSoloLocal) && !/\bwget\b|\bInvoke-(?:WebRequest|RestMethod)\b/i.test(cmd)
+}
+
+const BASH_IRREVERSIBLE: Array<{ re: RegExp; categoria: CategoriaConfirmacion; que: string; local?: true }> = [
   { re: /\bgit\s+push\b/, categoria: 'publicar', que: trMarca('Subir cambios (git push)') },
   { re: /\b(?:npm|pnpm|yarn|bun)\s+publish\b|\bcargo\s+publish\b|\btwine\s+upload\b|\bgem\s+push\b/, categoria: 'publicar', que: trMarca('Publicar un paquete') },
   { re: /\bgh\s+(?:release\s+create|pr\s+(?:create|merge)|repo\s+(?:create|delete)|issue\s+create|gist\s+create)\b/, categoria: 'publicar', que: trMarca('Publicar en GitHub') },
@@ -605,7 +613,7 @@ const BASH_IRREVERSIBLE: Array<{ re: RegExp; categoria: CategoriaConfirmacion; q
   { re: /(?:^|[;&|(]\s*|\s)(?:rm|rmdir|unlink|shred|trash)\s+\S/, categoria: 'borrar', que: trMarca('Borrar archivos') },
   { re: /\bfind\b[^|;&]*\s-delete\b|\bgit\s+branch\s+-D\b|\bRemove-Item\b|(?:^|[;&|]\s*)(?:del|rd)\s+\S/i, categoria: 'borrar', que: trMarca('Borrar archivos o ramas') },
   { re: /\b(?:sendmail|mailx?|mutt)\b|\bgog\s+gmail\s+send\b/, categoria: 'enviar', que: trMarca('Enviar un correo') },
-  { re: /\bcurl\b[^|;&]*(?:\s-X\s*(?:POST|PUT|PATCH|DELETE)\b|\s--request\s+(?:POST|PUT|PATCH|DELETE)\b|\s(?:-d|--data(?:-\w+)?|-F|--form|--json)\s)|\bwget\b[^|;&]*--post-(?:data|file)\b|\bInvoke-(?:WebRequest|RestMethod)\b[^|;&]*-Method\s+(?:Post|Put|Patch|Delete)\b/i, categoria: 'enviar', que: trMarca('Enviar datos a internet') },
+  { re: /\bcurl\b[^|;&]*(?:\s-X\s*(?:POST|PUT|PATCH|DELETE)\b|\s--request\s+(?:POST|PUT|PATCH|DELETE)\b|\s(?:-d|--data(?:-\w+)?|-F|--form|--json)\s)|\bwget\b[^|;&]*--post-(?:data|file)\b|\bInvoke-(?:WebRequest|RestMethod)\b[^|;&]*-Method\s+(?:Post|Put|Patch|Delete)\b/i, categoria: 'enviar', que: trMarca('Enviar datos a internet'), local: true },
   { re: /\bstripe\b[^|;&]*\b(?:create|pay|confirm|capture|refund|refunds|payouts|transfers|charges|payment_intents)\b/, categoria: 'pagar', que: trMarca('Cobrar o pagar') },
 ]
 
@@ -621,7 +629,7 @@ export function accionIrreversible(herramienta: string, input: unknown): AccionI
   const i = (input ?? {}) as Record<string, unknown>
   if (herramienta === 'Bash' || /(^|__)(bash|shell|exec)$/i.test(herramienta)) {
     const cmd = typeof i.command === 'string' ? i.command : typeof i.cmd === 'string' ? i.cmd : ''
-    for (const p of BASH_IRREVERSIBLE) if (p.re.test(cmd)) return { categoria: p.categoria, resumen: `${tr(p.que)}: ${cmd.replace(/\s+/g, ' ').trim().slice(0, 160)}`, detalle: cmd.slice(0, 2000) }
+    for (const p of BASH_IRREVERSIBLE) if (p.re.test(cmd) && !(p.local && enviaSoloALocal(cmd))) return { categoria: p.categoria, resumen: `${tr(p.que)}: ${cmd.replace(/\s+/g, ' ').trim().slice(0, 160)}`, detalle: cmd.slice(0, 2000) }
     return null
   }
   if (herramienta.startsWith('mcp__')) {

@@ -40,6 +40,7 @@ import { reglaQueAplica, reglasSiempre, type ReglaSiempre } from './reglas-siemp
 import { HERRAMIENTAS_CICLO_SUBAGENTE, motivoSubagenteCliente } from './subagentes-sdk.js'
 import { decidirActualizar } from './actualizar-arbrain.js'
 import { tr, trMarca } from '../i18n/tr.js'
+import { comandosCrudos, curlSoloLocal } from './destino-local.js'
 
 export type DecisionPolitica =
   | {
@@ -827,6 +828,8 @@ export function fuenteExterna(herramienta: string, input: unknown, ctx: Contexto
       if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd], 'limpias')) continue
       // Hallazgo 6: la salida de red solo cuenta por el PROGRAMA (argv[0]), no por una palabra suelta del comando
       // (`grep npx notas` leía notas, no la red). git solo con fetch/pull/clone.
+      // 26.12.18: un curl a la propia Neurona (127.0.0.1, localhost) no trae nada de internet.
+      if (base === 'curl' && curlSoloLocal(c.argv.map(w => w.texto))) continue
       if (base === 'git' ? c.argv.slice(1).some(w => /^(fetch|pull|clone)$/.test(w.texto)) : PROGRAMAS_RED.test(base)) return tr('la salida de un comando con internet')
       // `cat`/`grep` de un adjunto o una descarga: lo mismo que Read. Solo palabras que parecen ruta y existen. (Las notas
       // propias marcadas por procedencia van en `fuenteLigera`, hallazgo 2 acotado a la R6.)
@@ -1153,7 +1156,12 @@ const AVISOS: Array<[RegExp, string]> = [
   [/\b(base64|xxd\s+-r|openssl\s+enc)\b/, trMarca('decodifica texto: puede esconder lo que de verdad hace')],
   [/\b(rm|rmdir|unlink|shred|trash|mv|truncate)\b/, trMarca('puede borrar o mover archivos')],
 ]
-const avisosDe = (cmd: string) => AVISOS.filter(([re]) => re.test(cmd)).map(([, t]) => tr(t))
+const avisosDe = (cmd: string) => {
+  // 26.12.18: si lo único con red es un curl a la propia Neurona (127.0.0.1, localhost), no avisa de internet.
+  const partes = comandosCrudos(cmd)
+  const soloLocal = partes.some(p => curlSoloLocal(p)) && partes.every(p => curlSoloLocal(p) || !AVISOS[0][0].test(p.join(' ')))
+  return AVISOS.filter(([re], k) => re.test(cmd) && !(k === 0 && soloLocal)).map(([, t]) => tr(t))
+}
 
 type Clase = { tipo: 'lectura' } | { tipo: 'escritura-local' } | { tipo: 'otro'; motivo: string }
 
@@ -1392,7 +1400,9 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
   for (const c of a.comandos) {
     const r = revisarComando(c, ctx, cwds)
     if (r.tipo === 'negar') return negar(r.motivo)
-    if (r.clase.tipo === 'otro') { noLectura(r.clase.motivo); soloEnSuCarpeta = false }
+    // 26.12.18: un curl a la propia Neurona (127.0.0.1, localhost) es algo interno, no salida a internet.
+    if (r.clase.tipo === 'otro' && curlSoloLocal(c.argv.map(w => w.texto))) noLectura(tr('habla con tu Neurona en esta computadora'))
+    else if (r.clase.tipo === 'otro') { noLectura(r.clase.motivo); soloEnSuCarpeta = false }
     else if (r.clase.tipo === 'escritura-local' && !ctx.sandbox) noLectura(tr('crea archivos'))
   }
   if (!soloLectura) {
