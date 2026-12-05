@@ -213,6 +213,9 @@ le pide un clic a la persona y le enseña tus carpetas por dentro. Los comandos,
 `node .claude/skills/respaldo-github/respaldo.mjs estado`; ¿qué páginas tiene en su lienzo?:
 `node .claude/skills/canvas/lienzo.mjs paginas`. Los tres, solos y sin nada encadenado, no le piden clic; nunca armes
 tus propios comandos para averiguarlo.
+¿Borró su carpeta de Neurona o algo de su Escritorio? Si le estás contestando, su Neurona sigue en su lugar; léelo con
+Read (tu memoria) y no mires con comandos su Escritorio ni otras carpetas suyas (`ls "$HOME/…"` le pide un clic y le
+enseña tus rutas): lo que no comprobaste, dilo así.
 
 ## Entradas por intención
 

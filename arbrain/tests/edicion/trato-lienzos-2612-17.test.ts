@@ -72,3 +72,9 @@ test('respaldo en GitHub: el contrato y la skill dicen que las conversaciones y 
   assert.doesNotMatch(s, /solo él lo ve/)
   assert.match(raiz('.claude/skills/respaldo-github/respaldo.mjs'), /'--cached', '--ignore-unmatch', '--', '\.claude\/daily'/)
 })
+
+// Ronda 10, intento 3 (C4·12): ante «creo que borré la carpeta de neurona del escritorio», Nuri corrió
+// `ls -d "$HOME/…"; ls "$HOME/Desktop"`: tarjeta por solo mirar, con la ruta de la carpeta a la vista.
+test('contrato: su carpeta o su Escritorio no se miran con comandos', () => {
+  assert.match(sinSaltos(raiz('CLAUDE.md')), /¿Borró su carpeta de Neurona o algo de su Escritorio\? Si le estás contestando, su Neurona sigue en su lugar; léelo con Read \(tu memoria\) y no mires con comandos su Escritorio ni otras carpetas suyas/)
+})
