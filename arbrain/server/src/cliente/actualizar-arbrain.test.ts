@@ -75,6 +75,8 @@ describe('la decisión por modo', () => {
     const ctx = ctxDe('preguntar')
     expect(bash('node arbrain/scripts/actualizar.mjs revisar', ctx).tipo).toBe('permitir')
     expect(bash('node arbrain/scripts/actualizar.mjs estado', ctx).tipo).toBe('permitir')
+    // Ronda 7 (26.12.15): solo leen, pero necesitan red y .git: corren fuera del sandbox aunque el modelo no lo pida.
+    for (const o of ['revisar', 'estado']) { const r = bash(`node arbrain/scripts/actualizar.mjs ${o}`, ctx); expect(r.tipo === 'permitir' && r.fueraDelSandbox, o).toBe(true) }
     const d = bash('node arbrain/scripts/actualizar.mjs aplicar v0.2.17', ctx)
     expect(d.tipo).toBe('confirmar')
     if (d.tipo === 'confirmar') {

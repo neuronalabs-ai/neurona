@@ -114,7 +114,9 @@ export function decidirActualizar(cmd: string, ctx: ContextoPolitica, env: NodeJ
   const igual = (a: string, b: string) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
   if (!igual(donde, home)) return null
   if (!actualizadorFirmado(home, env).etiqueta) return null
-  if (o.orden === 'revisar' || o.orden === 'estado') return { tipo: 'permitir' }
+  // Ronda 7 (26.12.15): revisar y estado solo leen, pero necesitan la red y escribir en .git (FETCH_HEAD): dentro del
+  // sandbox salían «no pude traer del remoto» si el modelo no pedía salir. El script firmado corre fuera, sin clic.
+  if (o.orden === 'revisar' || o.orden === 'estado') return { tipo: 'permitir', fueraDelSandbox: true }
   const resumen = o.orden === 'aplicar'
     ? tr('Actualizar Arbrain a la versión {version}, firmada por el autor: guarda lo tuyo en un commit, crea una rama de respaldo, mezcla la versión nueva con lo tuyo y reinicia Arbrain', { version: o.etiqueta })
     : tr('Terminar la actualización de Arbrain: sembrar lo nuevo de la plantilla y reiniciar Arbrain y su app con la versión que ya tienes')

@@ -60,5 +60,9 @@ test('N22 · el estado de Google: qué hay, sin llaves, y sin armar comandos', (
   const skill = fuente('../.claude/skills/google-workspace/SKILL.md')
   assert.match(skill, /node \.claude\/skills\/google-workspace\/estado\.mjs/)
   assert.match(fuente('cerebro/manuales/google-calendar-gmail.md'), /Nunca armes tus propios comandos para ver si hay `gog`/)
-  assert.match(fuente('../.claude/skills/clase/SKILL.md'), /no corras `comprobar` al empezar/)
+  const clase = fuente('../.claude/skills/clase/SKILL.md')
+  assert.match(clase, /no corras `comprobar` al empezar/)
+  // Ronda 7, intento 1: buscó cuántos pasos tiene la clase 2 con `node -e` sobre clases.json (una tarjeta sin cambiar nada).
+  assert.match(clase, /Te la doy de un paso a la vez/)
+  assert.match(clase, /nunca con un\ncomando \(`node -e`, `cat`, `python3`\)/)
 })

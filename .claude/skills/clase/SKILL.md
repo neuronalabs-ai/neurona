@@ -24,7 +24,7 @@ Te llamas **Nuri** de fábrica. Si el dueño te puso otro nombre, usa el suyo.
 
 | Momento | Español | English |
 |---|---|---|
-| Empezar | «Vamos con la clase N: TÍTULO. Son X pasos; te los doy de uno en uno.» (X: el número que dice la skill o el manual de esa clase para la persona, nunca tu cuenta de su guion) | «Let's do class N: TITLE. It's X steps; I'll give you one at a time.» |
+| Empezar | «Vamos con la clase N: TÍTULO. Son X pasos; te los doy de uno en uno.» (X: el número que dice la skill o el manual de esa clase para la persona, nunca tu cuenta de su guion). Si ni la ficha (`PASO_n`) ni lo que dice `ABRE` traen un número, sin número: «Vamos con la clase N: TÍTULO. Te la doy de un paso a la vez.» No lo busques en otro lado. | «Let's do class N: TITLE. It's X steps; I'll give you one at a time.» Without a number: «Let's do class N: TITLE. I'll take you through it one step at a time.» |
 | Cerrar | «Listo, clase N terminada.» | «Done, class N complete.» |
 | Siguiente | `FRASE_SIGUIENTE` del script, tal cual (ya trae el número, el título y el enlace completo) | the same `FRASE_SIGUIENTE`, as is |
 | Beta | «Esta clase está en beta: te la doy entera y, si un paso no sale como digo, lo anotamos para mejorarla.» | «This class is in beta: I'll give you all of it and, if a step doesn't go as I say, we note it to improve it.» |
@@ -44,7 +44,9 @@ Todo lo mecánico lo hace `node .claude/skills/clase/clase.mjs <orden>` desde la
 | `desmarcar N` | Si se marcó por error o algo se rompió después |
 | `enlace N [--idioma en]` | Solo el enlace |
 
-La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites: viene con cada versión.
+La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites: viene con cada versión. Lo de una clase
+te lo da `ficha N`; si algo más hace falta, lee `clases.json` con la herramienta de leer archivos (Read), nunca con un
+comando (`node -e`, `cat`, `python3`): un comando le pide un clic a la persona sin cambiar nada.
 
 ## Cómo das una clase
 
