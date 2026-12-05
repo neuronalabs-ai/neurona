@@ -124,7 +124,7 @@ export async function bajarReanudable(url, destino, { bytes, sha256, avisar = ()
       const ya = existsSync(destino) ? statSync(destino).size : 0
       avisar(idioma === 'en'
         ? `The download was cut off (${mb(ya)} of ${mb(bytes)} MB so far). Resuming from there, attempt ${n + 1} of ${intentos}…`
-        : `Se cortó la descarga (${motivo}; llevo ${mb(ya)} de ${mb(bytes)} MB). Sigo desde ahí, intento ${n + 1} de ${intentos}…`)
+        : `Se cortó la descarga (llevo ${mb(ya)} de ${mb(bytes)} MB). Sigo desde ahí, intento ${n + 1} de ${intentos}…`)
       await dormir(pausa * n)
     }
   }

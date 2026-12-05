@@ -16,10 +16,13 @@ export async function authenticateDraw3(request: Request): Promise<boolean> {
   // 1. Desktop localhost bypass (fast, no cookie read)
   if (isDesktopAuthBypassRequest(request)) return true
 
-  // 2. Agent gateway token
+  // 2. Agent gateway token, o el pase de agente (26.12.17). Contrato v2: los agentes de la edición cliente ya no tienen
+  //    el token del daemon; dibujan con `ARBRAIN_PASE_AGENTE` (ayudante `.claude/skills/canvas/lienzo.mjs`). El proxy ya
+  //    lo dejaba pasar a /api/canvas (`bearerDelDaemon`), pero aquí se rechazaba: el lienzo contestaba 401 a Nuri.
   const authHeader = request.headers.get('authorization')
   const token = process.env.OPENCLAW_GATEWAY_TOKEN
   if (token && authHeader && sameSecret(authHeader.replace('Bearer ', ''), token)) return true
+  if (paseDeAgente(authHeader)) return true
 
   // 3. Authenticated web session (Supabase cookie). server.ts also resolves the
   //    desktop bypass user, so this covers logged-in web users.
@@ -30,4 +33,10 @@ export async function authenticateDraw3(request: Request): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/** ¿Trae el pase de agente (32+ caracteres, como `proxy-cliente.ts › bearerDelDaemon`)? Pura salvo el entorno. */
+export function paseDeAgente(autorizacion: string | null, pase = process.env.ARBRAIN_PASE_AGENTE ?? ''): boolean {
+  if (!autorizacion?.startsWith('Bearer ') || pase.length < 32) return false
+  return sameSecret(autorizacion.slice(7).trim(), pase)
 }
