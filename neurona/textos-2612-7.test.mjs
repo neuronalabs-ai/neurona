@@ -33,7 +33,8 @@ test('B3 · una llave pegada en el chat: dónde va la nueva (Gemini en Voz en vi
 test('N10 / N13 · computer-use.md: tu cuenta de Claude y «Neurona Manos»', () => {
   const cu = leer('arbrain/cerebro/manuales/computer-use.md')
   assert.doesNotMatch(cu, /ArbrainManos/)
-  assert.equal((cu.match(/«Neurona Manos»/g) ?? []).length, 4)
+  // 4 desde la 26.12.7; la 26.12.17 suma el encabezado real de la app («Neurona Manos» · Accesibilidad…, en es y en).
+  assert.ok((cu.match(/«Neurona Manos»/g) ?? []).length >= 4)
   const privacidad = cu.slice(0, cu.indexOf('## Lo primero'))
   assert.doesNotMatch(privacidad, /ChatGPT/)
   assert.match(privacidad, /tu cuenta de Claude/)

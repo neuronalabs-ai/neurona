@@ -32,7 +32,8 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
      seguridad › Accesibilidad › enciende «Neurona Manos».
    - **Grabación de pantalla** (ver una ventana cuando leerla no alcanza): Ajustes del Sistema › Privacidad y
      seguridad › Grabación de pantalla y audio del sistema › enciende «Neurona Manos».
-   Debajo del interruptor, en Ajustes › Esta computadora, se ve si ya los tiene («Permitido» (Allowed) / «Falta» (Missing)). Mientras
+   Debajo del interruptor, en Ajustes › Esta computadora, bajo ««Neurona Manos» · Accesibilidad y Grabación de pantalla»
+   («Neurona Manos» · Accessibility and Screen Recording), se ve si ya los tiene («Permitido» (Allowed) / «Falta» (Missing)). Mientras
    falte alguno se comprueba sola cada pocos segundos (y otra vez al volver a Neurona), y las manos se reinician solas:
    no hay que cerrar nada ni pulsar «Ya los di: comprobar» (I gave them: check). Si falta alguno, pídele que pulse
    **«Dar permisos a Neurona Manos» (Give permissions to Neurona Manos)**; si en la lista de macOS ya ve «Neurona Manos» encendida y aun así falta (una

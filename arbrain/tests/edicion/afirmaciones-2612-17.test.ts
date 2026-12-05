@@ -47,3 +47,16 @@ test('los respaldos de la instalación van a Neurona-respaldos (código y docume
   assert.match(raiz('neurona/GUION-INSTALAR.md'), /\$HOME\/Neurona-respaldos\//)
   assert.doesNotMatch(raiz('docs/ACTUALIZAR-EXPLICADO.md'), /Arbrain-respaldos/)
 })
+
+// Ronda 11, intento 2: «tus pagos se manejan con tus reglas» (C2), «en Preguntar siempre… lo que se borra no desaparece»
+// (C1, condicionado al modo), un encabezado de pantalla inventado entre negritas (C3) y títulos de clase parafraseados.
+test('intento 2: dinero, borrar en todos los modos, textos de pantalla y títulos de clase en inglés', () => {
+  const c = sinSaltos(raiz('CLAUDE.md'))
+  assert.match(c, /el dinero va así: «nada con dinero: no pago, no cobro ni entro a tu banco, ni con tu permiso»; nunca que sus pagos o cobros «se manejan con sus reglas»/)
+  assert.match(c, /esto vale en todos los modos \(no lo condiciones al modo; el modo solo decide si pide su clic\): nunca más de 20 archivos de golpe/)
+  assert.match(c, /Un texto de pantalla que no esté ahí no lo pongas entre comillas ni en negritas como si fuera su nombre/)
+  assert.match(sinSaltos(raiz('arbrain/cerebro/manuales/computer-use.md')), /\(«Neurona Manos» · Accessibility and Screen Recording\)/)
+  // Los títulos en inglés del contrato son los de clases.json (la fuente de clase.mjs).
+  const lista = JSON.parse(raiz('.claude/skills/clase/clases.json')).clases as Array<{ n: number; titulo: { en: string } }>
+  for (const k of lista) { const t = k.titulo.en.replace(/ \(optional\)$/, ""); assert.ok(c.includes(`${k.n} ${t}`), `${k.n} ${t}`) }
+})
