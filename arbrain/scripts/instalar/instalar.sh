@@ -165,6 +165,14 @@ fase semilla
 LISTO=""
 while :; do
   if estado | grep -q Corriendo; then LISTO=1; break; fi
+  # 26.12.17: la red no dejó terminar la descarga del programa (se cortó varias veces). Lo bajado quedó guardado y la
+  # siguiente corrida de este bloque arranca otra vez y sigue desde ahí (Range): no es un error, es «repite».
+  if ! vivo "$ARB/arranque.pid" && grep -q 'PROGRAMA_SIN_BAJAR' "$ARB/arranque.log" 2>/dev/null; then
+    fase programa sin-bajar
+    echo "INSTALAR_SIGUE bajando $(tx 'No pude terminar de bajar Neurona: la conexión se cortó varias veces. Lo que ya bajó quedó guardado; revisa tu internet y vuelvo a intentarlo desde donde se quedó.' \
+      "I couldn't finish downloading Neurona: the connection kept dropping. What was downloaded is saved; check your internet and I'll try again from where it stopped.")"
+    exit 0
+  fi
   if ! vivo "$ARB/arranque.pid" && grep -q 'ERROR' "$ARB/arranque.log" 2>/dev/null; then
     fase programa error
     echo "INSTALAR_FALTA $(tx 'Neurona no arrancó' 'Neurona did not start'): $(grep 'ERROR' "$ARB/arranque.log" | tail -1 | cut -c1-240)"

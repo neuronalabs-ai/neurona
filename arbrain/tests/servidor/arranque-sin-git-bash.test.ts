@@ -49,6 +49,7 @@ test('servidor.mjs: asegura git antes de verificar el programa, usa la regla nue
   assert.doesNotMatch(s, /h === 'sin-git'\) return/, 'ya no se reutiliza cualquier compilación sin git')
   assert.match(s, /if \(reutilizarCompilado\(\{ hay, forzar, huella: h, marca: leerJson\(marca\) \}\)\) return/)
   assert.ok(s.indexOf('if (!asegurarGit())') > 0 && s.indexOf('if (!asegurarGit())') < s.indexOf('await programaYaCompilado({'), 'git antes de la firma')
-  assert.match(s, /registrar\(`Web: \$\{S\.webDir\} \(\$\{listo \? 'programa ya compilado' : 'compilado aquí'\}\) · Node: \$\{S\.node\}/)
+  assert.match(s, /registrar\(t\(`Web: \$\{S\.webDir\} \(\$\{listo \? 'programa ya compilado' : 'compilado aquí'\}\) · Node: \$\{S\.node\}/)
+  assert.match(s, /`Web: \$\{S\.webDir\} \(\$\{listo \? 'ready-made program' : 'built here'\}\) · Node: \$\{S\.node\}/)
   assert.match(s, /return huellaSinGit\(versionRepo\(\) \|\| versionArbrain\(\)\)/)
 })

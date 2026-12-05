@@ -45,6 +45,7 @@ import {
 } from './servidor/rutas.mjs'
 import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
 import { armarPaquete, programaYaCompilado } from './servidor/programa.mjs'
+import { en2, idiomaPersona } from './servidor/idioma.mjs'
 import { asegurarManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
 import { crearVozMotor, LLAVE_VOZ, sinLlavesDeVoz } from '../../neurona/voz/motor.mjs'
 import { asegurarVoz } from '../../neurona/voz/modulo.mjs'
@@ -74,6 +75,9 @@ const orden = posicionales[0] ?? 'iniciar'
 
 const DATOS = resolve(opcion('--datos') ?? dirDatosPorDefecto(process.platform, process.env, homedir()))
 const R = rutasDe(DATOS, tmpdir())
+// 26.12.17: lo que se ve mientras enciende (pantalla de carga de la app, «INSTALAR_SIGUE bajando (…)») va en su idioma.
+const idioma = () => idiomaPersona({ config: R.config, repo: REPO })
+const t = (es, en) => en2(idioma(), es, en)
 
 // ── Utilidades ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -273,12 +277,12 @@ function instalarDependencias() {
   // `--include=dev` siempre: compilar necesita TypeScript y las herramientas de Next aunque la terminal tenga
   // NODE_ENV=production (con ella, `npm ci` omite las dependencias de desarrollo).
   if (!existsSync(join(ARBRAIN, 'node_modules', 'next', 'package.json')) || !existsSync(join(ARBRAIN, 'node_modules', 'typescript', 'package.json'))) {
-    registrar('Instalando dependencias de la web (una sola vez, unos minutos)…')
+    registrar(t('Instalando dependencias de la web (una sola vez, unos minutos)…', 'Installing the web dependencies (only once, a few minutes)…'))
     const r = instalarEn(ARBRAIN)
     if (r.codigo !== 0) fallar(`Falló \`npm ${r.orden}\` en arbrain/. Revisa tu conexión y vuelve a correr \`npm run servidor\`.`)
   }
   if (!existsSync(join(SERVER, 'node_modules', 'typescript', 'package.json'))) {
-    registrar('Instalando dependencias del daemon…')
+    registrar(t('Instalando dependencias del daemon…', 'Installing the daemon dependencies…'))
     const r = instalarEn(SERVER)
     if (r.codigo !== 0) fallar(`Falló \`npm ${r.orden}\` en arbrain/server.`)
   }
@@ -292,7 +296,7 @@ async function compilarWeb(forzar) {
   const marca = join(R.programa, 'web.json')
   const hay = existsSync(join(STANDALONE, 'server.js'))
   if (reutilizarCompilado({ hay, forzar, huella: h, marca: leerJson(marca) })) return
-  registrar('Compilando la web (edición cliente, modo servidor). Tarda unos minutos la primera vez…')
+  registrar(t('Compilando la web (edición cliente, modo servidor). Tarda unos minutos la primera vez…', 'Building the web (client edition, server mode). It takes a few minutes the first time…'))
   const env = { ...entornoLimpio(process.env), ARBRAIN_EDICION: 'cliente', ARBRAIN_MODO_SERVIDOR: '1', NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1' }
   const next = join(ARBRAIN, 'node_modules', 'next', 'dist', 'bin', 'next')
   // `next build` reescribe next-env.d.ts (versionado; en desarrollo apunta a .next/dev/types): se deja como venía para que
@@ -312,7 +316,7 @@ async function compilarWeb(forzar) {
     restaurarNextEnv()
     if (codigo === 0) break
     if (intento >= 3) { marcadores.devolver(); fallar('Falló la compilación de la web. El detalle está arriba.') }
-    registrar(`La compilación de la web falló (intento ${intento} de 3; suele ser la descarga de fuentes). Reintento en 15 s…`)
+    registrar(t(`La compilación de la web falló (intento ${intento} de 3; suele ser la descarga de fuentes). Reintento en 15 s…`, `The web build failed (attempt ${intento} of 3; usually the font download). Retrying in 15 s…`))
     await dormir(15_000)
   }
   marcadores.devolver()
@@ -335,7 +339,7 @@ function compilarDaemon(forzar) {
   const listo = existsSync(join(destino, 'dist', 'index.js'))
   if (listo && !forzar) return destino
   if (listo && forzar) rmSync(destino, { recursive: true, force: true })
-  registrar('Compilando el daemon para este sistema…')
+  registrar(t('Compilando el daemon para este sistema…', 'Building the daemon for this system…'))
   const tmp = `${destino}.tmp-${process.pid}`
   rmSync(tmp, { recursive: true, force: true })
   if (correr(process.execPath, [join(SERVER, 'scripts', 'build-cliente.mjs'), tmp], SERVER, entornoLimpio(process.env)) !== 0) {
@@ -550,7 +554,7 @@ function apagarHuerfano() {
   if (!Number.isInteger(pid) || pid <= 1 || pid === process.pid) return
   const cmd = spawnSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).stdout ?? ''
   if (!cmd.includes(R.programa)) return
-  registrar(`Daemon huérfano de una corrida anterior (pid ${pid}): se apaga.`)
+  registrar(t(`Daemon huérfano de una corrida anterior (pid ${pid}): se apaga.`, `Leftover daemon from an earlier run (pid ${pid}): shutting it down.`))
   try { process.kill(pid, 'SIGTERM') } catch { return }
   const fin = Date.now() + 6000
   while (Date.now() < fin) { try { process.kill(pid, 0) } catch { return } spawnSync('sleep', ['0.2']) }
@@ -579,12 +583,12 @@ async function mudarWeb() {
   S.mudanzasWeb++
   const antes = S.puertoWeb
   S.puertoWeb = await elegirPuerto('puerto-web', null, [antes, S.puertoDaemon, S.puertoControl])
-  registrar(`El puerto ${antes} lo tiene otro programa: la web pasa al ${S.puertoWeb}.`)
+  registrar(t(`El puerto ${antes} lo tiene otro programa: la web pasa al ${S.puertoWeb}.`, `Another program has port ${antes}: the web moves to ${S.puertoWeb}.`))
   escribirProceso()
   await reiniciarDaemon()
   if (S.apagando || S.web) return
   lanzarWeb()
-  if (await esperar(webSana, 90_000)) { S.webLista = true; registrar(`La web contesta en el puerto ${S.puertoWeb}.`) }
+  if (await esperar(webSana, 90_000)) { S.webLista = true; registrar(t(`La web contesta en el puerto ${S.puertoWeb}.`, `The web answers on port ${S.puertoWeb}.`)) }
 }
 
 async function apagarHijo(nombre) {
@@ -643,10 +647,10 @@ async function apagarTodo(codigo = 0) {
   S.conector?.detener()
   await S.voz?.apagar()
   clearTimeout(S.espera.daemon); clearTimeout(S.espera.web)
-  registrar('Apagando Neurona…')
+  registrar(t('Apagando Neurona…', 'Shutting down Neurona…'))
   await Promise.all([apagarHijo('web'), apagarHijo('daemon')])
   try { if (leerJson(R.proceso)?.pid === process.pid) rmSync(R.proceso, { force: true }) } catch { /* */ }
-  registrar('Listo, Neurona quedó apagada.')
+  registrar(t('Listo, Neurona quedó apagada.', 'Done, Neurona is off.'))
   process.exit(codigo)
 }
 
@@ -809,7 +813,7 @@ function resolverCerebro() {
 async function iniciar() {
   const [mayor, menor] = process.versions.node.split('.').map(Number)
   if (mayor < 20 || (mayor === 20 && menor < 9)) fallar(`Necesitas Node 22 (tienes ${process.version}). Instálalo desde https://nodejs.org y vuelve a correr \`npm run servidor\`.`)
-  if (mayor < 22) registrar(`Aviso: probado con Node 22; tienes ${process.version}.`)
+  if (mayor < 22) registrar(t(`Aviso: probado con Node 22; tienes ${process.version}.`, `Note: tested with Node 22; you have ${process.version}.`))
   if (!existsSync(join(ARBRAIN, 'EDICION')) && !bandera('--repo-original')) {
     fallar('Esta carpeta no es la copia del alumno (falta arbrain/EDICION). En el repo original el modo servidor compilaría encima de su .next; si de verdad quieres, agrega --repo-original.')
   }
@@ -824,13 +828,17 @@ async function iniciar() {
   if (ya) {
     // Otro Arbrain con esta carpeta de datos: de otra versión o de otra copia (una reinstalación con el anterior todavía
     // encendido, 23 oct 2026). Sin esto la instalación nueva diría «Corriendo» con el programa viejo. Se apaga y sigue.
-    registrar(`Hay una Neurona anterior corriendo (pid ${ya.pid}, versión ${ya.version || 'anterior a la 0.2.9'}): lo apago para arrancar la ${versionRepo() || 'de esta copia'}.`)
+    registrar(t(`Hay una Neurona anterior corriendo (pid ${ya.pid}, versión ${ya.version || 'anterior a la 0.2.9'}): lo apago para arrancar la ${versionRepo() || 'de esta copia'}.`, `An earlier Neurona is running (pid ${ya.pid}, version ${ya.version || 'before 0.2.9'}): shutting it down to start ${versionRepo() || 'this copy'}.`))
     await pedir(ya.puertoControl, '/detener', { metodo: 'POST', token: ya.tokenCli, cuerpo: {} })
     if (!(await esperar(async () => !(await vivo()), 20_000))) fallar('Hay una Neurona anterior corriendo y no se apagó. Corre `npm run servidor -- detener` y vuelve a intentarlo.')
   }
 
-  if (!asegurarGit()) registrar('Aviso: no encontré git; no puedo verificar el programa ya compilado de esta versión.')
-  const listo = bandera('--compilar') ? null : await programaYaCompilado({ repo: REPO, dirProgramas: R.programa, version: versionRepo(), avisar: registrar })
+  if (!asegurarGit()) registrar(t('Aviso: no encontré git; no puedo verificar el programa ya compilado de esta versión.', "Note: I couldn't find git; I can't verify this version's ready-made program."))
+  const listo = bandera('--compilar') ? null : await programaYaCompilado({ repo: REPO, dirProgramas: R.programa, version: versionRepo(), avisar: registrar, idioma: idioma() })
+  // 26.12.17: la red no dejó terminar la descarga. Compilar aquí tampoco serviría (necesita la red y tarda mucho): se
+  // detiene con el aviso claro ya dicho (programa.mjs) y lo bajado queda guardado; el instalador reconoce la marca y
+  // pide repetir el bloque, y la app de escritorio enseña el aviso con «Reintentar». Las dos siguen desde ahí.
+  if (listo?.sinBajar) fallar(`PROGRAMA_SIN_BAJAR ${listo.motivo}`)
   if (listo) {
     S.webDir = listo.web
     S.daemonDir = listo.daemon
@@ -841,9 +849,9 @@ async function iniciar() {
     S.daemonDir = compilarDaemon(bandera('--compilar'))
   }
   // Neurona (2-dic): baja Neurona Manos ya compilada si la etiqueta firmada trae otra huella; si no, no la toca.
-  if (process.platform === 'darwin') await asegurarManos({ repo: REPO, version: versionRepo(), avisar: registrar })
+  if (process.platform === 'darwin') await asegurarManos({ repo: REPO, version: versionRepo(), avisar: registrar, idioma: idioma() })
   // Neurona (pre-mortem M2): el módulo de voz, ya armado y con su huella en la etiqueta, igual que las manos. No lo prende.
-  if (process.platform === 'darwin') await asegurarVoz({ repo: REPO, version: versionRepo(), avisar: registrar })
+  if (process.platform === 'darwin') await asegurarVoz({ repo: REPO, version: versionRepo(), avisar: registrar, idioma: idioma() })
   S.home = resolverCerebro()
   privada(S.home)
   // Igual que la app (`desktop_env::mark_client_edition`): la marca de edición vive en SU configuración, nunca en ~/.config/arbrain.
@@ -865,27 +873,27 @@ async function iniciar() {
   escribirProceso()
 
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => void apagarTodo(0))
-  process.on('uncaughtException', (e) => { registrar(`Error inesperado del supervisor: ${e?.stack ?? e}`); void apagarTodo(1) })
+  process.on('uncaughtException', (e) => { registrar(t(`Error inesperado del supervisor: ${e?.stack ?? e}`, `Unexpected supervisor error: ${e?.stack ?? e}`)); void apagarTodo(1) })
 
-  registrar(`Datos: ${DATOS}`)
-  registrar(`Cerebro: ${S.home}`)
+  registrar(t(`Datos: ${DATOS}`, `Data: ${DATOS}`))
+  registrar(t(`Cerebro: ${S.home}`, `Brain: ${S.home}`))
   // Qué web y qué Node corren en este arranque (soporte 29 oct: «¿qué web contesta?» según quién lo encendió).
-  registrar(`Web: ${S.webDir} (${listo ? 'programa ya compilado' : 'compilado aquí'}) · Node: ${S.node} · versión ${versionRepo() || '?'}`)
+  registrar(t(`Web: ${S.webDir} (${listo ? 'programa ya compilado' : 'compilado aquí'}) · Node: ${S.node} · versión ${versionRepo() || '?'}`, `Web: ${S.webDir} (${listo ? 'ready-made program' : 'built here'}) · Node: ${S.node} · version ${versionRepo() || '?'}`))
   apagarHuerfano()
   lanzarDaemon()
   if (!(await esperar(daemonSano, 60_000))) {
-    registrar(`El daemon no respondió en 60 s. Revisa ${join(R.logs, 'daemon.log')}.`)
+    registrar(t(`El daemon no respondió en 60 s. Revisa ${join(R.logs, 'daemon.log')}.`, `The daemon didn't answer in 60 s. Check ${join(R.logs, 'daemon.log')}.`))
     return apagarTodo(1)
   }
   lanzarWeb()
   // Ronda 6 (N25): si la web se muda de puerto (el suyo lo tenía otro programa), el plazo cubre la mudanza.
   if (!(await esperar(webSana, 150_000))) {
-    registrar(`La web no respondió en 150 s. Revisa ${join(R.logs, 'web.log')}.`)
+    registrar(t(`La web no respondió en 150 s. Revisa ${join(R.logs, 'web.log')}.`, `The web didn't answer in 150 s. Check ${join(R.logs, 'web.log')}.`))
     return apagarTodo(1)
   }
   S.webLista = true
-  try { await sembrarLienzos() } catch (e) { registrar(`Lienzos de inicio: ${e?.message ?? e}`) }
-  void telefono.alArrancar({ R, puertoWeb: S.puertoWeb, registrar }).catch((e) => registrar(`Teléfono: ${e?.message ?? e}`))
+  try { await sembrarLienzos() } catch (e) { registrar(t(`Lienzos de inicio: ${e?.message ?? e}`, `Starter canvases: ${e?.message ?? e}`)) }
+  void telefono.alArrancar({ R, puertoWeb: S.puertoWeb, registrar }).catch((e) => registrar(t(`Teléfono: ${e?.message ?? e}`, `Phone: ${e?.message ?? e}`)))
   if (conectar.leerEstado(R).encendido) conectorDe().arrancar()
   S.espejo = arrancarEspejo({ cerebro: S.home, registrar, alCambiarRol: () => void reiniciarDaemon() })
   // Neurona (voz en vivo, V4): apagada de fábrica; solo arranca con voz.json encendida, llave de Gemini y el módulo.
@@ -918,7 +926,7 @@ async function sembrarLienzos() {
   if (!existsSync(dir)) return
   const token = S.secretos.daemon
   const lista = await pedir(S.puertoWeb, '/api/canvas/pages', { token, plazo: 15_000 })
-  if (lista.status !== 200) { registrar(`Lienzos de inicio: el lienzo no respondió (${lista.status}); se intenta en el próximo arranque.`); return }
+  if (lista.status !== 200) { registrar(t(`Lienzos de inicio: el lienzo no respondió (${lista.status}); se intenta en el próximo arranque.`, `Starter canvases: the canvas didn't answer (${lista.status}); I'll try on the next start.`)); return }
   const paginas = lista.json?.paginas ?? lista.json?.pages ?? []
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
     let p
@@ -927,11 +935,11 @@ async function sembrarLienzos() {
     if (!paginas.some((x) => (x.nombre ?? x.name) === p.nombre)) {
       const nueva = await pedir(S.puertoWeb, '/api/canvas/pages', { metodo: 'POST', token, cuerpo: { nombre: p.nombre }, plazo: 15_000 })
       const id = nueva.json?.pagina?.id
-      if (!id) { registrar(`Lienzos de inicio: no se pudo crear «${p.nombre}» (${nueva.status}).`); continue }
+      if (!id) { registrar(t(`Lienzos de inicio: no se pudo crear «${p.nombre}» (${nueva.status}).`, `Starter canvases: couldn't create «${p.nombre}» (${nueva.status}).`)); continue }
       const r = await pedir(S.puertoWeb, `/api/canvas/pages/${encodeURIComponent(id)}/region`, { metodo: 'POST', token, plazo: 60_000,
         cuerpo: { regionId: p.regionId, theme: p.theme, targetAspect: p.targetAspect, spec: p.spec } })
-      if (r.status !== 200 || r.json?.ok === false) { registrar(`Lienzos de inicio: «${p.nombre}» quedó sin dibujar (${r.status}).`); continue }
-      registrar(`Lienzos de inicio: creé «${p.nombre}».`)
+      if (r.status !== 200 || r.json?.ok === false) { registrar(t(`Lienzos de inicio: «${p.nombre}» quedó sin dibujar (${r.status}).`, `Starter canvases: «${p.nombre}» wasn't drawn (${r.status}).`)); continue }
+      registrar(t(`Lienzos de inicio: creé «${p.nombre}».`, `Starter canvases: created «${p.nombre}».`))
     }
     hechos.push(p.regionId)
   }

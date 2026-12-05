@@ -278,7 +278,7 @@ pub fn arrancar(cfg: &Config, node: &Path, path: &OsString) -> std::io::Result<C
     let log = cfg.log();
     fs::create_dir_all(log.parent().unwrap_or(Path::new(".")))?;
     let mut f = fs::OpenOptions::new().create(true).append(true).open(&log)?;
-    let _ = writeln!(f, "\n── La app de escritorio enciende Arbrain ({}) ──", cfg.repo.display());
+    let _ = writeln!(f, "\n── La app de escritorio enciende Neurona ({}) ──", cfg.repo.display());
     let err = f.try_clone()?;
     let mut cmd = Command::new(node);
     cmd.arg(cfg.servidor_mjs())

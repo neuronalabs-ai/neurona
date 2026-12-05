@@ -88,7 +88,7 @@ export function texto(r) {
     for (const s of r.npm) l.push(`    ${s.alInstalar ? '[CORRE SOLO AL INSTALAR] ' : ''}${s.archivo} › ${s.script}${s.nuevo ? ' (nuevo)' : ''}: ${s.comando.slice(0, 300)}`)
   }
   if (r.atributos.length) {
-    l.push('', '• .gitattributes con filtros que ejecutan programas (no es normal en Arbrain):')
+    l.push('', '• .gitattributes con filtros que ejecutan programas (no es normal en Neurona):')
     for (const a of r.atributos) l.push(`    ${a.archivo}: ${a.linea.slice(0, 200)}`)
   }
   l.push('', 'Para ver el detalle de un archivo: git diff --no-ext-diff --no-textconv ' + `${r.desde} ${r.hasta} -- <archivo>`)

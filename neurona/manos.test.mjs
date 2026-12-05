@@ -29,7 +29,7 @@ test('hayArbrain: cuenta limpia no; ancla, app o copia de Daniel sí', () => {
   const home2 = mkdtempSync(join(tmpdir(), 'nm-home-'))
   mkdirSync(join(home2, 'Arbrain', '.git'), { recursive: true })
   const git = () => ({ stdout: 'dani\thttps://github.com/arbrain-ai/arbrain.git (fetch)\n' })
-  assert.match(hayArbrain(home2, { git })[0], /arbrain-ai\/arbrain/)
+  assert.equal(hayArbrain(home2, { git })[0], join(home2, 'Arbrain')) // 26.12.17: la ruta, sin el nombre del otro producto
   const otra = () => ({ stdout: 'dani\thttps://github.com/neuronalabs-ai/neurona.git (fetch)\n' })
   assert.deepEqual(hayArbrain(home2, { git: otra }), [])
 })
@@ -160,7 +160,7 @@ test('se niega donde ya hay una Arbrain', { skip: !ZIP && 'sin NEURONA_MANOS_ZIP
   try {
     const r = await asegurarManos({ repo, version: '0.0.1', home, ancla, base: `http://127.0.0.1:${s.address().port}` })
     assert.equal(r.estado, 'no')
-    assert.match(r.motivo, /no instalo Neurona donde ya hay una Arbrain/)
+    assert.match(r.motivo, /no instalo Neurona donde ya hay otra app de cerebro artificial/)
     assert.ok(!existsSync(rutaApp(home)))
   } finally { s.close() }
 })

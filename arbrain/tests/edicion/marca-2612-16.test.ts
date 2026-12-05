@@ -28,7 +28,8 @@ test('lo que imprimen el supervisor, el teléfono, los reintentos y la actualiza
 })
 
 test('la app de escritorio: sus mensajes de error no dicen «tu carpeta Arbrain» ni la ruta ~/Arbrain', () => {
-  const rs = fuente('escritorio/src/main.rs')
+  // 26.12.17: sin el módulo de pruebas del final (busca justo esos nombres para asegurar que no salen).
+  const rs = fuente('escritorio/src/main.rs').split('#[cfg(test)]')[0]
   const literales = rs.split('\n').filter((l) => !/^\s*\/\//.test(l) && /"[^"]*"/.test(l))
   assert.deepEqual(literales.filter((l) => /Arbrain/.test(l)), [])
   assert.equal((rs.match(/tu carpeta de Neurona y dile/g) ?? []).length, 3)

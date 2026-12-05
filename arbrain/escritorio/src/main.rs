@@ -39,7 +39,81 @@ enum Ev {
 
 const CARGANDO: &str = include_str!("cargando.html");
 const LOGO_PNG_B64: &str = include_str!("../iconos/logo.png.b64");
-const ENCENDIENDO: &str = "Encendiendo tu Neurona…";
+/// Lo que dice la pantalla de carga, en el idioma de la persona (26.12.17: en una casa en inglés salía en español).
+/// El aviso de abajo es la última línea del servidor, que ya la escribe en su idioma (`servidor/idioma.mjs`).
+struct Carga {
+    encendiendo: &'static str,
+    preparando: &'static str,
+    no_encuentro: &'static str,
+    no_encuentro_detalle: &'static str,
+    falta_node: &'static str,
+    falta_node_detalle: &'static str,
+    no_pude: &'static str,
+    no_pudo: &'static str,
+    no_pudo_detalle: &'static str,
+    tarda: &'static str,
+    tarda_detalle: &'static str,
+    responde_sin_entrar: &'static str,
+    apagada: &'static str,
+    apagada_detalle: &'static str,
+    reintentar: &'static str,
+    registro: &'static str,
+    encender: &'static str,
+}
+
+fn carga(idioma: &str) -> Carga {
+    if idioma == "en" {
+        Carga {
+            encendiendo: "Starting your Neurona…",
+            preparando: "Getting ready…",
+            no_encuentro: "I can't find your Neurona",
+            no_encuentro_detalle: "I looked in {}. If you haven't installed it yet, open Claude Code and paste: «Install Neurona following https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md».",
+            falta_node: "Node is missing on this computer",
+            falta_node_detalle: "Neurona needs Node 22 or newer. Open Claude Code in your Neurona folder and say: «install Node 22 for Neurona».",
+            no_pude: "I couldn't start Neurona",
+            no_pudo: "Neurona couldn't start",
+            no_pudo_detalle: "The server stopped ({}). Below, its latest messages. If you're not sure what to do, open Claude Code in your Neurona folder and say «Neurona won't start, check the log».",
+            tarda: "Neurona is taking too long to start",
+            tarda_detalle: "It keeps working in the background. Try again in a few minutes, or open Claude Code in your Neurona folder and say «Neurona won't start, check the log».",
+            responde_sin_entrar: "Your Neurona answers but won't let me in yet: {}.",
+            apagada: "Your Neurona is off",
+            apagada_detalle: "If it's updating, it comes back on its own as soon as it finishes.",
+            reintentar: "Try again",
+            registro: "Show the full log",
+            encender: "Start now",
+        }
+    } else {
+        Carga {
+            encendiendo: "Encendiendo tu Neurona…",
+            preparando: "Preparando…",
+            no_encuentro: "No encuentro tu Neurona",
+            no_encuentro_detalle: "Lo busqué en {}. Si todavía no lo instalas, abre Claude Code y pega: «Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md».",
+            falta_node: "Falta Node en esta computadora",
+            falta_node_detalle: "Neurona necesita Node 22 o más nuevo. Abre Claude Code en tu carpeta de Neurona y dile: «instala Node 22 para Neurona».",
+            no_pude: "No pude encender Neurona",
+            no_pudo: "Neurona no pudo encenderse",
+            no_pudo_detalle: "El servidor se detuvo ({}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro».",
+            tarda: "Neurona tarda demasiado en encender",
+            tarda_detalle: "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro».",
+            responde_sin_entrar: "Tu Neurona responde pero todavía no me deja entrar: {}.",
+            apagada: "Tu Neurona está apagada",
+            apagada_detalle: "Si se está actualizando, vuelve solo en cuanto termine.",
+            reintentar: "Reintentar",
+            registro: "Ver el registro completo",
+            encender: "Encender ahora",
+        }
+    }
+}
+
+/// La Carga del idioma de Ajustes en este momento (se lee en cada pantalla: cambiarlo se nota sin reiniciar).
+fn carga_actual() -> Carga {
+    carga(servidor::idioma(&servidor::Config::cargar()))
+}
+
+/// Los rótulos de los botones de la pantalla de carga, como llamada de JavaScript (va antes de estado/espera/fallo, con coma).
+fn botones_js(c: &Carga) -> String {
+    format!("botones({},{},{}),", js(c.reintentar), js(c.registro), js(c.encender))
+}
 const PLAZO_ARRANQUE: Duration = Duration::from_secs(40 * 60);
 
 fn js(s: &str) -> String {
@@ -62,42 +136,32 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
     if let Some(url) = servidor::pase(&cfg) {
         return Ok(url);
     }
+    let c = carga(servidor::idioma(&cfg));
     if !cfg.servidor_mjs().is_file() {
-        return Err(fallo(
-            "No encuentro tu Neurona",
-            format!(
-                "Lo busqué en {}. Si todavía no lo instalas, abre Claude Code y pega: «Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md».",
-                cfg.repo.display()
-            ),
-            "",
-        ));
+        return Err(fallo(c.no_encuentro, c.no_encuentro_detalle.replace("{}", &cfg.repo.display().to_string()), ""));
     }
     let path = servidor::path_completo(&cfg);
     let Some(node) = servidor::encontrar_node(&cfg, &path) else {
-        return Err(fallo(
-            "Falta Node en esta computadora",
-            "Neurona necesita Node 22 o más nuevo. Abre Claude Code en tu carpeta de Neurona y dile: «instala Node 22 para Neurona».",
-            "",
-        ));
+        return Err(fallo(c.falta_node, c.falta_node_detalle, ""));
     };
     // Otro arranque en curso (por ejemplo «actualizar» lo reinició): se espera a ese en vez de encender otro.
     let inicio = Instant::now();
-    let mut motivo = Motivo::nuevo();
+    let mut motivo = Motivo::nuevo(c.responde_sin_entrar);
     while servidor::otro_arrancando(&cfg) && inicio.elapsed() < PLAZO_ARRANQUE {
         let aviso = servidor::ultimo_aviso(&cfg.datos.join("logs").join("servidor.log")).unwrap_or_default();
-        let _ = proxy.send_event(Ev::Estado(ENCENDIENDO.into(), motivo.detalle(aviso)));
+        let _ = proxy.send_event(Ev::Estado(c.encendiendo.into(), motivo.detalle(aviso)));
         sleep(Duration::from_secs(2));
         match servidor::pase_o_motivo(&cfg) {
             Ok(url) => return Ok(url),
             Err(m) => motivo.anotar(&cfg, "esperando otro arranque", m),
         }
     }
-    let _ = proxy.send_event(Ev::Estado(ENCENDIENDO.into(), "Preparando…".into()));
+    let _ = proxy.send_event(Ev::Estado(c.encendiendo.into(), c.preparando.into()));
     let log = cfg.log();
-    let mut hijo = servidor::arrancar(&cfg, &node, &path).map_err(|e| fallo("No pude encender Neurona", e.to_string(), ""))?;
+    let mut hijo = servidor::arrancar(&cfg, &node, &path).map_err(|e| fallo(c.no_pude, e.to_string(), ""))?;
     let inicio = Instant::now();
     let mut ultima = String::new();
-    let mut motivo = Motivo::nuevo();
+    let mut motivo = Motivo::nuevo(c.responde_sin_entrar);
     loop {
         sleep(Duration::from_millis(800));
         match servidor::pase_o_motivo(&cfg) {
@@ -109,24 +173,14 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
             if let Some(url) = servidor::pase(&cfg) {
                 return Ok(url);
             }
-            return Err(fallo(
-                "Neurona no pudo encenderse",
-                format!(
-                    "El servidor se detuvo ({salida}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro»."
-                ),
-                servidor::ultimos_avisos(&log, 12).join("\n"),
-            ));
+            return Err(fallo(c.no_pudo, c.no_pudo_detalle.replace("{}", &salida.to_string()), servidor::ultimos_avisos(&log, 12).join("\n")));
         }
         if inicio.elapsed() > PLAZO_ARRANQUE {
-            return Err(fallo(
-                "Neurona tarda demasiado en encender",
-                "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro».",
-                servidor::ultimos_avisos(&log, 12).join("\n"),
-            ));
+            return Err(fallo(c.tarda, c.tarda_detalle, servidor::ultimos_avisos(&log, 12).join("\n")));
         }
-        let linea = motivo.detalle(servidor::ultimo_aviso(&log).unwrap_or_else(|| "Preparando…".into()));
+        let linea = motivo.detalle(servidor::ultimo_aviso(&log).unwrap_or_else(|| c.preparando.into()));
         if linea != ultima {
-            let _ = proxy.send_event(Ev::Estado(ENCENDIENDO.into(), linea.clone()));
+            let _ = proxy.send_event(Ev::Estado(c.encendiendo.into(), linea.clone()));
             ultima = linea;
         }
     }
@@ -138,11 +192,13 @@ struct Motivo {
     inicio: Instant,
     anotado: Option<Instant>,
     ultimo: Option<String>,
+    /// «Tu Neurona responde pero todavía no me deja entrar: {}.» en su idioma.
+    frase: &'static str,
 }
 
 impl Motivo {
-    fn nuevo() -> Motivo {
-        Motivo { inicio: Instant::now(), anotado: None, ultimo: None }
+    fn nuevo(frase: &'static str) -> Motivo {
+        Motivo { inicio: Instant::now(), anotado: None, ultimo: None, frase }
     }
 
     fn anotar(&mut self, cfg: &servidor::Config, etapa: &str, m: String) {
@@ -157,7 +213,7 @@ impl Motivo {
     fn detalle(&self, aviso: String) -> String {
         match &self.ultimo {
             Some(m) if self.inicio.elapsed() > Duration::from_secs(60) && !m.starts_with("no hay servidor.json") && !m.starts_with("el control (") => {
-                format!("{aviso}\nTu Neurona responde pero todavía no me deja entrar: {m}.")
+                format!("{aviso}\n{}", self.frase.replace("{}", m))
             }
             _ => aviso,
         }
@@ -180,10 +236,8 @@ fn vigilar(proxy: &EventLoopProxy<Ev>, reintentar: &mpsc::Receiver<()>) {
         if fallos < 3 {
             continue;
         }
-        let _ = proxy.send_event(Ev::Apagado(
-            "Tu Neurona está apagada".into(),
-            "Si se está actualizando, vuelve solo en cuanto termine.".into(),
-        ));
+        let c = carga(servidor::idioma(&cfg));
+        let _ = proxy.send_event(Ev::Apagado(c.apagada.into(), c.apagada_detalle.into()));
         while reintentar.try_recv().is_ok() {}
         loop {
             match reintentar.recv_timeout(Duration::from_secs(2)) {
@@ -211,7 +265,7 @@ fn vigia(proxy: EventLoopProxy<Ev>, reintentar: mpsc::Receiver<()>) {
                 if reintentar.recv().is_err() {
                     return;
                 }
-                let _ = proxy.send_event(Ev::Estado(ENCENDIENDO.into(), String::new()));
+                let _ = proxy.send_event(Ev::Estado(carga_actual().encendiendo.into(), String::new()));
             }
         }
     }
@@ -281,7 +335,10 @@ fn main() {
     let (tx_reintentar, rx_reintentar) = mpsc::channel::<()>();
     let mut contexto = WebContext::new(dir_perfil());
     let builder = WebViewBuilder::new_with_web_context(&mut contexto)
-        .with_html(pagina(""))
+        .with_html(pagina(&{
+            let c = carga(idioma_inicial);
+            format!("({}estado({},''))", botones_js(&c), js(c.encendiendo))
+        }))
         .with_background_color((5, 5, 8, 255))
         .with_devtools(cfg!(debug_assertions) || std::env::var_os("ARBRAIN_DEVTOOLS").is_some())
         .with_clipboard(true)
@@ -348,7 +405,7 @@ fn main() {
                 let _ = webview.load_url(&url);
             }
             Event::UserEvent(Ev::Estado(titulo, detalle)) => {
-                let llamada = format!("estado({},{})", js(&titulo), js(&detalle));
+                let llamada = format!("({}estado({},{}))", botones_js(&carga_actual()), js(&titulo), js(&detalle));
                 if en_web.swap(false, Ordering::SeqCst) {
                     let _ = webview.load_html(&pagina(&llamada));
                 } else {
@@ -356,7 +413,7 @@ fn main() {
                 }
             }
             Event::UserEvent(Ev::Apagado(titulo, detalle)) => {
-                let llamada = format!("espera({},{})", js(&titulo), js(&detalle));
+                let llamada = format!("({}espera({},{}))", botones_js(&carga_actual()), js(&titulo), js(&detalle));
                 if en_web.swap(false, Ordering::SeqCst) {
                     let _ = webview.load_html(&pagina(&llamada));
                 } else {
@@ -364,7 +421,7 @@ fn main() {
                 }
             }
             Event::UserEvent(Ev::Fallo(titulo, detalle, registro)) => {
-                let llamada = format!("fallo({},{},{})", js(&titulo), js(&detalle), js(&registro));
+                let llamada = format!("({}fallo({},{},{}))", botones_js(&carga_actual()), js(&titulo), js(&detalle), js(&registro));
                 if en_web.swap(false, Ordering::SeqCst) {
                     let _ = webview.load_html(&pagina(&llamada));
                 } else {
@@ -505,5 +562,32 @@ mod menu {
             }
         }));
         menu
+    }
+}
+
+#[cfg(test)]
+mod pruebas_carga {
+    use super::*;
+
+    /// 26.12.17: la pantalla de carga en los dos idiomas, con la marca Neurona y sin nombres ajenos.
+    #[test]
+    fn la_pantalla_de_carga_habla_el_idioma_de_la_persona() {
+        for (idioma, encendiendo, reintentar) in [("es", "Encendiendo tu Neurona…", "Reintentar"), ("en", "Starting your Neurona…", "Try again")] {
+            let c = carga(idioma);
+            assert_eq!(c.encendiendo, encendiendo);
+            assert_eq!(c.reintentar, reintentar);
+            let todo = [
+                c.encendiendo, c.preparando, c.no_encuentro, c.no_encuentro_detalle, c.falta_node, c.falta_node_detalle, c.no_pude, c.no_pudo,
+                c.no_pudo_detalle, c.tarda, c.tarda_detalle, c.responde_sin_entrar, c.apagada, c.apagada_detalle, c.reintentar, c.registro, c.encender,
+            ]
+            .join(" ");
+            for ajeno in ["Arbrain", "Levy", "Daniel"] {
+                assert!(!todo.contains(ajeno), "{idioma}: {ajeno}");
+            }
+            assert!(todo.contains("Neurona"));
+        }
+        let en = carga("en");
+        assert!(!format!("{} {} {}", en.no_pudo_detalle, en.tarda_detalle, en.apagada_detalle).contains(" tu "));
+        assert_eq!(botones_js(&en), "botones(\"Try again\",\"Show the full log\",\"Start now\"),");
     }
 }

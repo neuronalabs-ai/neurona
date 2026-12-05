@@ -8,7 +8,12 @@
  * servidor no sabe de rangos (200), se vuelve a empezar desde cero. Al final se comprueban el tamaño y la huella
  * sha256 que vienen de la etiqueta firmada; si no cuadran tras reanudar, se baja entera otra vez.
  *
- *   await bajarReanudable(url, destino, { bytes, sha256, avisar })  →  { intentos, reanudada }
+ *   await bajarReanudable(url, destino, { bytes, sha256, avisar, idioma, progreso, conservar })  →  { intentos, reanudada }
+ *
+ * 26.12.17: también baja el programa (271 MB). `progreso(llevo)` dice cuántos bytes van; `idioma` ('es'|'en') es el de
+ * los avisos (la pantalla de carga los repite); `conservar: true` deja lo bajado si se acaban los intentos por la red,
+ * para que la siguiente corrida siga desde ahí (lo que ya estaba en `destino` se retoma con `Range` y, si no cuadra con
+ * la huella, se baja entero otra vez).
  *
  * Lanza `DescargaFallida` con `reintentable: true` si se acabaron los intentos por la red (cortes, servidor caído,
  * 5xx), y `reintentable: false` si el servidor dice que no existe (4xx) o si lo que llega no es lo firmado.
@@ -53,7 +58,7 @@ async function pedir(url, desde, saltos = 0) {
 }
 
 /** Un tramo: escribe lo que llegue (añadiendo si el servidor respetó el rango). Devuelve si reanudó. */
-async function tramo(url, destino, bytes, desde) {
+async function tramo(url, destino, bytes, desde, progreso) {
   const res = await pedir(url, desde)
   const st = res.statusCode
   if (st === 416) { res.resume(); rmSync(destino, { force: true }); throw new Corte('el servidor no aceptó el rango pedido; empiezo de cero') }
@@ -71,6 +76,7 @@ async function tramo(url, destino, bytes, desde) {
     transform(parte, _c, listo) {
       llevo += parte.length
       if (llevo > bytes) return listo(new DescargaFallida('llegó más de lo que dice la etiqueta firmada', { reintentable: false }))
+      progreso(llevo)
       listo(null, parte)
     },
   })
@@ -86,18 +92,20 @@ async function tramo(url, destino, bytes, desde) {
 /**
  * @param {string} url
  * @param {string} destino
- * @param {{ bytes: number, sha256: string, avisar?: (mensaje: string) => void }} opciones
+ * @param {{ bytes: number, sha256: string, avisar?: (mensaje: string) => void, idioma?: 'es' | 'en', progreso?: (llevo: number) => void, conservar?: boolean }} opciones
  * @returns {Promise<{ intentos: number, reanudada: boolean }>}
  */
-export async function bajarReanudable(url, destino, { bytes, sha256, avisar = () => {} }) {
+export async function bajarReanudable(url, destino, { bytes, sha256, avisar = () => {}, idioma = 'es', progreso = () => {}, conservar = false }) {
   const intentos = Math.max(1, numeroEnv('ARBRAIN_DESCARGA_INTENTOS', 6))
   const pausa = numeroEnv('ARBRAIN_DESCARGA_PAUSA_MS', 2000)
-  let reanudada = false, motivo = ''
+  // Lo que quedó de una corrida anterior se retoma; si mide más de lo firmado, no sirve.
+  if (existsSync(destino) && statSync(destino).size > bytes) rmSync(destino, { force: true })
+  let reanudada = existsSync(destino) && statSync(destino).size > 0, motivo = ''
   for (let n = 1; n <= intentos; n++) {
     motivo = ''
     const desde = existsSync(destino) ? statSync(destino).size : 0
     try {
-      if (desde < bytes) reanudada = (await tramo(url, destino, bytes, desde)) || reanudada
+      if (desde < bytes) reanudada = (await tramo(url, destino, bytes, desde, progreso)) || reanudada
     } catch (e) {
       if (!(e instanceof Corte)) throw e
       motivo = e.message
@@ -114,10 +122,12 @@ export async function bajarReanudable(url, destino, { bytes, sha256, avisar = ()
     }
     if (n < intentos) {
       const ya = existsSync(destino) ? statSync(destino).size : 0
-      avisar(`Se cortó la descarga (${motivo}; llevo ${mb(ya)} de ${mb(bytes)} MB). Sigo desde ahí, intento ${n + 1} de ${intentos}…`)
+      avisar(idioma === 'en'
+        ? `The download was cut off (${mb(ya)} of ${mb(bytes)} MB so far). Resuming from there, attempt ${n + 1} of ${intentos}…`
+        : `Se cortó la descarga (${motivo}; llevo ${mb(ya)} de ${mb(bytes)} MB). Sigo desde ahí, intento ${n + 1} de ${intentos}…`)
       await dormir(pausa * n)
     }
   }
-  rmSync(destino, { force: true })
+  if (!conservar) rmSync(destino, { force: true })
   throw new DescargaFallida(`la descarga se cortó ${intentos} veces (${motivo || 'sin terminar'})`, { reintentable: true })
 }

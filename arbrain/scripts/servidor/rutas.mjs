@@ -138,7 +138,7 @@ export function errorDeLlave(nombre, valor) {
   const v = limpiarLlave(valor)
   if (!v) return 'Pega tu llave para continuar.'
   if (/\s/.test(v) || v.length > 4096) return 'La llave no tiene el formato correcto.'
-  if (/^sk-ant-oat/i.test(v)) return 'Ese es un token de tu suscripción de Claude y Arbrain no lo usa.'
+  if (/^sk-ant-oat/i.test(v)) return 'Ese es un token de tu suscripción de Claude y Neurona no lo usa.'
   if (nombre === 'OPENROUTER_API_KEY' && !v.startsWith('sk-or-')) return 'Las llaves de OpenRouter empiezan con «sk-or-».'
   if (nombre === 'ANTHROPIC_API_KEY' && !v.startsWith('sk-ant-')) return 'Las llaves de Anthropic empiezan con «sk-ant-».'
   if (nombre === 'GROQ_API_KEY' && !v.startsWith('gsk_')) return 'Las llaves de Groq empiezan con «gsk_».'

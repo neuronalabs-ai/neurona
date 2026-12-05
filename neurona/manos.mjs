@@ -72,7 +72,7 @@ export function hayArbrain(home = homedir(), { git = gitEn } = {}) {
   for (const repo of repos) {
     if (!existsSync(join(repo, '.git'))) continue
     const remotos = git(repo, ['remote', '-v']).stdout ?? ''
-    if (/arbrain-ai\/arbrain(\.git)?\b/i.test(remotos)) hallado.push(`${repo} (copia de arbrain-ai/arbrain)`)
+    if (/arbrain-ai\/arbrain(\.git)?\b/i.test(remotos)) hallado.push(repo)
   }
   return hallado
 }
@@ -153,14 +153,17 @@ function leerMarca(home) {
  */
 export async function asegurarManos({
   repo, version, home = homedir(), ancla = anclaPorDefecto(home), avisar = () => {},
-  base = process.env.NEURONA_MANOS_BASE?.trim() || '', plat = plataforma(), git = gitEn,
+  base = process.env.NEURONA_MANOS_BASE?.trim() || '', plat = plataforma(), git = gitEn, idioma = 'es',
 } = {}) {
   const app = rutaApp(home)
+  // 26.12.17: lo que se ve en la pantalla de carga, en su idioma (`idioma` = el de la persona, 'es' o 'en').
+  const t = (es, en) => (idioma === 'en' ? en : es)
   const no = (motivo) => { avisar(`Neurona Manos: ${motivo}`); return { estado: 'no', motivo, app } }
   try {
     if (!PLATAFORMAS.includes(plat)) return no(`por ahora solo hay manos para Mac con Apple Silicon (este equipo es ${plat}).`)
     const arbrain = hayArbrain(home, { git })
-    if (arbrain.length) return no(`no instalo Neurona donde ya hay una Arbrain (${arbrain.join(', ')}). Neurona y Arbrain no conviven en la misma cuenta de la Mac.`)
+    // 26.12.17: sin el nombre de otro producto en lo que ve la persona (las rutas sí, para que sepa cuál es).
+    if (arbrain.length) return no(t(`no instalo Neurona donde ya hay otra app de cerebro artificial (${arbrain.join(', ')}). Las dos no conviven en la misma cuenta de la Mac.`, `I won't install Neurona where there's already another artificial-brain app (${arbrain.join(', ')}). The two can't share the same Mac account.`))
     if (!/^\d+\.\d+\.\d+$/.test(String(version))) return no('no sé qué versión de Neurona es esta copia (falta el archivo VERSION).')
     const etiqueta = `v${version}`
     if (!existsSync(ancla)) return no(`falta el sello de confianza de Neurona (${ancla}); sin él no compruebo la versión firmada.`)
@@ -174,7 +177,7 @@ export async function asegurarManos({
     if (marca?.sha256 === huella.sha256 && existsSync(app)) {
       const f = firmaDe(app)
       if (f.ok && f.cdhash === marca.cdhash) return { estado: 'al-dia', app, clave: huella.clave }
-      avisar(`Neurona Manos: la app instalada no es la que bajé (${f.ok ? 'cambió su cdhash' : f.motivo}); la vuelvo a poner.`)
+      avisar(t(`Neurona Manos: la app instalada no es la que bajé (${f.ok ? 'cambió su cdhash' : f.motivo}); la vuelvo a poner.`, `Neurona Manos: the installed app isn't the one I downloaded; putting it back.`))
     }
 
     const carpeta = dirname(app)
@@ -182,7 +185,8 @@ export async function asegurarManos({
     const parcial = join(carpeta, `.neurona-manos-${process.pid}.zip`)
     const tmp = join(carpeta, `.neurona-manos-${process.pid}`)
     const origen = (base || `https://github.com/${REPO_NEURONA}/releases/download/${etiqueta}`).replace(/\/+$/, '')
-    avisar(`Neurona Manos: bajando la app ya compilada (${huella.bytes < 1e6 ? `${Math.round(huella.bytes / 1e3)} KB` : `${Math.round(huella.bytes / 1e6)} MB`})…`)
+    const tam = huella.bytes < 1e6 ? `${Math.round(huella.bytes / 1e3)} KB` : `${Math.round(huella.bytes / 1e6)} MB`
+    avisar(t(`Neurona Manos: bajando la app ya compilada (${tam})…`, `Neurona Manos: downloading the ready-made app (${tam})…`))
     try {
       try { await descargar(`${origen}/${nombreArchivo(huella.clave, plat)}`, parcial, huella.bytes) } catch (e) { return no(`no pude bajarla (${e?.message ?? e}).`) }
       const sha = await sha256Archivo(parcial)
@@ -207,7 +211,7 @@ export async function asegurarManos({
       rmSync(vieja, { recursive: true, force: true })
       mkdirSync(dirNeurona(home), { recursive: true, mode: 0o700 })
       writeFileSync(rutaMarca(home), JSON.stringify({ clave: huella.clave, sha256: huella.sha256, bytes: huella.bytes, cdhash, etiqueta, instalada: new Date().toISOString() }, null, 1) + '\n')
-      avisar(`Neurona Manos lista en ${app} (huella ${huella.sha256.slice(0, 12)}…, firmada en ${etiqueta}).`)
+      avisar(t(`Neurona Manos lista en ${app} (huella ${huella.sha256.slice(0, 12)}…, firmada en ${etiqueta}).`, `Neurona Manos ready in ${app} (fingerprint ${huella.sha256.slice(0, 12)}…, signed in ${etiqueta}).`))
       return { estado: 'instalada', app, clave: huella.clave }
     } finally {
       rmSync(parcial, { force: true })

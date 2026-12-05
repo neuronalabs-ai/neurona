@@ -71,10 +71,12 @@ function leerMarca(home) {
  */
 export async function asegurarVoz({
   repo, version, home = homedir(), env = process.env, ancla = anclaPorDefecto(home), avisar = () => {},
-  base = env.NEURONA_VOZ_BASE?.trim() || '', plat = plataforma(),
+  base = env.NEURONA_VOZ_BASE?.trim() || '', plat = plataforma(), idioma = 'es',
 } = {}) {
   const dir = dirModulo(home, env)
-  const no = (motivo) => { avisar(`Voz en vivo: ${motivo}`); return { estado: 'no', motivo, dir } }
+  // 26.12.17: lo que se ve en la pantalla de carga, en su idioma (`idioma` = el de la persona, 'es' o 'en').
+  const t = (es, en) => (idioma === 'en' ? en : es)
+  const no = (motivo) => { avisar(t(`Voz en vivo: ${motivo}`, `Live voice: ${motivo}`)); return { estado: 'no', motivo, dir } }
   try {
     if (!PLATAFORMAS_VOZ.includes(plat)) return no(`por ahora el módulo de voz solo es para Mac con Apple Silicon (este equipo es ${plat}).`)
     if (!/^\d+\.\d+\.\d+$/.test(String(version))) return no('no sé qué versión de Neurona es esta copia (falta el archivo VERSION).')
@@ -90,7 +92,7 @@ export async function asegurarVoz({
     if (marca?.sha256 === huella.sha256 && existsSync(rutaMiniApp(dir))) {
       const f = firmaDe(rutaMiniApp(dir))
       if (f.ok && f.cdhash === marca.cdhash && existsSync(rutaNucleo(dir))) return { estado: 'al-dia', dir, clave: huella.clave }
-      avisar(`Voz en vivo: el módulo instalado no es el que bajé (${f.ok ? 'cambió su cdhash' : f.motivo}); lo vuelvo a poner.`)
+      avisar(t(`Voz en vivo: el módulo instalado no es el que bajé (${f.ok ? 'cambió su cdhash' : f.motivo}); lo vuelvo a poner.`, `Live voice: the installed module isn't the one I downloaded; putting it back.`))
     }
 
     const padre = dirname(dir)
@@ -98,7 +100,7 @@ export async function asegurarVoz({
     const parcial = join(padre, `.neurona-voz-${process.pid}.zip`)
     const tmp = join(padre, `.neurona-voz-${process.pid}`)
     const origen = (base || `https://github.com/${REPO_NEURONA}/releases/download/${etiqueta}`).replace(/\/+$/, '')
-    avisar(`Voz en vivo: bajando el módulo ya armado (${Math.max(1, Math.round(huella.bytes / 1e6))} MB)…`)
+    avisar(t(`Voz en vivo: bajando el módulo ya armado (${Math.max(1, Math.round(huella.bytes / 1e6))} MB)…`, `Live voice: downloading the ready-made module (${Math.max(1, Math.round(huella.bytes / 1e6))} MB)…`))
     try {
       try { await descargar(`${origen}/${nombreArchivoVoz(huella.clave, plat)}`, parcial, huella.bytes) } catch (e) { return no(`no pude bajar el módulo (${e?.message ?? e}).`) }
       const sha = await sha256Archivo(parcial)
@@ -123,7 +125,7 @@ export async function asegurarVoz({
       rmSync(viejo, { recursive: true, force: true })
       mkdirSync(dirNeurona(home), { recursive: true, mode: 0o700 })
       writeFileSync(rutaMarcaVoz(home), JSON.stringify({ clave: huella.clave, sha256: huella.sha256, bytes: huella.bytes, cdhash, etiqueta, instalado: new Date().toISOString() }, null, 1) + '\n')
-      avisar(`Voz en vivo: módulo listo en ${dir} (huella ${huella.sha256.slice(0, 12)}…, firmado en ${etiqueta}). Sigue apagado hasta que la prendas.`)
+      avisar(t(`Voz en vivo: módulo listo en ${dir} (huella ${huella.sha256.slice(0, 12)}…, firmado en ${etiqueta}). Sigue apagado hasta que la prendas.`, `Live voice: module ready in ${dir} (fingerprint ${huella.sha256.slice(0, 12)}…, signed in ${etiqueta}). It stays off until you turn it on.`))
       return { estado: 'instalado', dir, clave: huella.clave }
     } finally {
       rmSync(parcial, { force: true })

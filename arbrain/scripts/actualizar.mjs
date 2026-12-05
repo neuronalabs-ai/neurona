@@ -420,6 +420,14 @@ export function nodeParaHijos(version, { actual = process.execPath, dirProgramas
   return existe(nuevo) ? nuevo : 'node'
 }
 
+/** El último aviso del servidor («[arbrain hh:mm] …») en un registro, sin la hora. Puro salvo la lectura. */
+export function ultimoAviso(ruta) {
+  let texto = ''
+  try { texto = readFileSync(ruta, 'utf8').slice(-64 * 1024) } catch { return 'sin registro' }
+  const l = texto.split(/\r?\n/).filter((x) => /\[arbrain [^\]]*\] /.test(x)).pop()
+  return l ? l.replace(/^.*?\[arbrain [^\]]*\] /, '').trim().slice(0, 300) : 'sin avisos'
+}
+
 /** El trabajo del proceso aparte: espera el turno, reinicia el servidor y pone al día la app. */
 async function reiniciador(argv) {
   const op = Object.fromEntries(argv.map(a => /^--([\w-]+)=(.*)$/.exec(a)).filter(Boolean).map(m => [m[1], m[2]]))
@@ -433,6 +441,7 @@ async function reiniciador(argv) {
       await esperarFinDeTurno({ pidTurno: Number(op.pid) || null, registrar: log })
     }
     const servidor = join(ARBRAIN, 'scripts', 'servidor.mjs')
+    let salida = null
     const antes = await servidorVivo()
     if (antes) {
       log(`apago la Neurona que corre (versión ${antes.version || '?'})`)
@@ -451,6 +460,7 @@ async function reiniciador(argv) {
       log(`arranco Neurona ${version} (si no hay programa ya compilado para esta versión, se compila: unos minutos)`)
       const fd = openSync(LOG_REINICIO, 'a')
       const h = spawn(process.execPath, [servidor, '--sin-navegador'], { cwd: ARBRAIN, detached: true, stdio: ['ignore', fd, fd], windowsHide: true })
+      h.on('exit', (codigo) => { salida = codigo ?? 'señal' })
       h.unref(); closeSync(fd)
     }
     const tope = Date.now() + 45 * 60_000
@@ -458,6 +468,9 @@ async function reiniciador(argv) {
     while (Date.now() < tope) {
       vivo = await servidorVivo()
       if (vivo && vivo.version === version) break
+      // 26.12.17: si el arranque se detuvo (p. ej. la red no dejó bajar el programa), no se esperan 45 min: se dice ya,
+      // con su último aviso (en el idioma de la persona). Otro arranque que ya corra (la app, la terminal) también sirve.
+      if (salida !== null && !(await servidorVivo())) throw new Error(`Neurona ${version} se detuvo al arrancar (código ${salida}): ${ultimoAviso(LOG_REINICIO)}`)
       await dormir(5000)
     }
     if (!vivo || vivo.version !== version) throw new Error(`Neurona no quedó corriendo en la versión ${version} en 45 minutos (mira ${LOG_REINICIO})`)

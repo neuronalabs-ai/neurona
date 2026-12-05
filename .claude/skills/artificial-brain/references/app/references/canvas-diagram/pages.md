@@ -16,46 +16,44 @@ valida, versiona y reconcilia.
 
 ## La API
 
-Base: `$MISSION_CONTROL_ORIGIN/api/canvas` (la web local de la app). Autorización: la sesión de la app o el
-Bearer del daemon (`$ARBRAIN_PASE_AGENTE`, ya está en tu entorno; no lo imprimas).
+Todo pasa por el ayudante `node .claude/skills/canvas/lienzo.mjs`: habla con la web local de la app con su pase, que
+ya está en tu entorno (nunca lo escribas ni lo imprimas, y nunca uses `curl` para el lienzo). Lo que solo lee no pide
+clic; lo que escribe, según el modo. El JSON va como último argumento, entre comillas simples.
 
 ```bash
-B="$MISSION_CONTROL_ORIGIN/api/canvas"
-H=(-H "Authorization: Bearer $ARBRAIN_PASE_AGENTE" -H "Content-Type: application/json")
-
-# Listar páginas (no borradas, más recientes primero)
-curl -s "$B/pages" "${H[@]}"
+# Listar páginas (no borradas, más recientes primero) · solo lee
+node .claude/skills/canvas/lienzo.mjs paginas
 # -> { ok, paginas: [{ id, nombre, folderId, actualizado, version, elementos, esV4, fijado, archivado, ... }] }
 
-# Crear página (opcional en carpeta)
-curl -s -X POST "$B/pages" "${H[@]}" -d '{"nombre":"Mapa del negocio","folderId":null}'
-
-# Duplicar una página
-curl -s -X POST "$B/pages" "${H[@]}" -d '{"duplicarDe":"PAGE_ID"}'
-
-# Leer una página
-curl -s "$B/pages/PAGE_ID" "${H[@]}"
+# Leer una página · solo lee
+node .claude/skills/canvas/lienzo.mjs pagina PAGE_ID
 # -> { ok, pagina: { id, nombre, folderId, version, esV4, elements, camera } }
 
-# Versión actual (barato, para saber si cambió)
-curl -s "$B/pages/PAGE_ID/version" "${H[@]}"
+# Versión actual (barato, para saber si cambió) · solo lee
+node .claude/skills/canvas/lienzo.mjs version PAGE_ID
+
+# Carpetas · solo lee
+node .claude/skills/canvas/lienzo.mjs carpetas
+
+# Crear página (opcional en carpeta) o duplicar una
+node .claude/skills/canvas/lienzo.mjs crear '{"nombre":"Mapa del negocio","folderId":null}'
+node .claude/skills/canvas/lienzo.mjs crear '{"duplicarDe":"PAGE_ID"}'
 
 # Fijar o archivar (no toca el documento ni la versión)
-curl -s -X PATCH "$B/pages/PAGE_ID" "${H[@]}" -d '{"archivar":true}'
+node .claude/skills/canvas/lienzo.mjs cambiar PAGE_ID '{"archivar":true}'
 
 # Borrado blando (va a la papelera; se puede recuperar)
-curl -s -X DELETE "$B/pages/PAGE_ID" "${H[@]}"
+node .claude/skills/canvas/lienzo.mjs borrar PAGE_ID
 
-# Carpetas
-curl -s "$B/folders" "${H[@]}"
-curl -s -X POST  "$B/folders" "${H[@]}" -d '{"nombre":"Clientes"}'
-curl -s -X PATCH "$B/folders" "${H[@]}" -d '{"accion":"renombrar","id":"FOLDER_ID","nombre":"Clientes 2026"}'
-curl -s -X PATCH "$B/folders" "${H[@]}" -d '{"accion":"mover","paginaId":"PAGE_ID","folderId":"FOLDER_ID"}'
+# Carpetas: crear, renombrar, mover una página
+node .claude/skills/canvas/lienzo.mjs carpeta '{"nombre":"Clientes"}'
+node .claude/skills/canvas/lienzo.mjs mover '{"accion":"renombrar","id":"FOLDER_ID","nombre":"Clientes 2026"}'
+node .claude/skills/canvas/lienzo.mjs mover '{"accion":"mover","paginaId":"PAGE_ID","folderId":"FOLDER_ID"}'
 ```
 
-Otras acciones de `PATCH /folders`: `renombrarPagina`, `anidar`, `archivar`, `borrar`.
+Otras acciones de `mover` (el cambio de carpetas): `renombrarPagina`, `anidar`, `archivar`, `borrar`.
 
-Si una llamada responde 401 «Abre Neurona desde la app», esta edición no está aceptando el Bearer del daemon para
+Si algo falla, la primera línea dice `ERROR=<código>`. Si responde `ERROR=401` «Abre Neurona desde la app», esta edición no está aceptando el pase de Nuri para
 el lienzo: dilo al dueño tal cual y pídele que haga el paso desde la sección Lienzo. No intentes leer ni copiar la
 cookie de la app.
 
@@ -67,9 +65,9 @@ abrirla él en la sección Lienzo.
 ## Triggers
 
 - «¿qué lienzos tengo?», «¿qué diagramas guardé?» → listar.
-- «borra el lienzo X» → confirmar con el dueño y borrar blando. Nunca borrado físico.
-- «archívalo», «fíjalo arriba» → `PATCH` de la página.
-- «ponlo en la carpeta Clientes» → `PATCH /folders` con `accion: mover`.
+- «borra el lienzo X» → confirmar con el dueño y `borrar` (blando). Nunca borrado físico.
+- «archívalo», «fíjalo arriba» → `cambiar` de la página.
+- «ponlo en la carpeta Clientes» → `mover` con `accion: mover`.
 
 ## Reglas
 

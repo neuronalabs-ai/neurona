@@ -35,6 +35,7 @@ test('la skill de lienzos del alumno usa la web de SU Arbrain y su pase, en cual
   const enRepo = 'empaquetado/plantillas/skills/canvas/SKILL.md'
   const s = leer(existsSync(path.join(WEB, enRepo)) ? enRepo : '../.claude/skills/canvas/SKILL.md')
   assert.doesNotMatch(s, /localhost:3000/)
-  assert.match(s, /\$MISSION_CONTROL_ORIGIN\/api\/canvas/)
-  assert.match(s, /Authorization: Bearer \$ARBRAIN_PASE_AGENTE/)
+  // 26.12.17: por el ayudante (`lienzo.mjs` toma la web y el pase del entorno); ni curl ni el pase a la vista.
+  assert.match(s, /node \.claude\/skills\/canvas\/lienzo\.mjs compilar/)
+  assert.doesNotMatch(s, /curl -s|\$ARBRAIN_PASE_AGENTE|Authorization: Bearer/)
 })

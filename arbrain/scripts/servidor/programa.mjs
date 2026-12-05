@@ -17,9 +17,11 @@
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, relative } from 'node:path'
+import { bajarReanudable, DescargaFallida } from './descarga.mjs'
+import { en2 } from './idioma.mjs'
 
 export const REPO_PUBLICO = 'neuronalabs-ai/neurona'
 
@@ -92,37 +94,6 @@ export function sha256Archivo(ruta) {
   })
 }
 
-/**
- * Descarga con http/https y pipeline (no fetch: el fetch de Node 22 tumbó el proceso en Windows con
- * `assert(!this.paused)` de undici al pausar por contrapresión; CI 22 oct). Sigue hasta 5 redirecciones (GitHub manda
- * los releases a su CDN) y corta si llega más de lo que dice la etiqueta firmada.
- */
-async function descargar(url, destino, bytesEsperados, avisar, saltos = 0) {
-  const { get } = await import(url.startsWith('https:') ? 'node:https' : 'node:http')
-  const res = await new Promise((ok, mal) => {
-    const req = get(url, { headers: { 'User-Agent': 'arbrain-servidor' }, timeout: 60_000 }, ok)
-    req.on('timeout', () => req.destroy(new Error('la descarga no respondió en 60 s')))
-    req.on('error', mal)
-  })
-  if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && saltos < 5) {
-    res.resume()
-    return descargar(new URL(res.headers.location, url).toString(), destino, bytesEsperados, avisar, saltos + 1)
-  }
-  if (res.statusCode !== 200) { res.resume(); throw new Error(`la descarga respondió ${res.statusCode}`) }
-  const { pipeline } = await import('node:stream/promises')
-  const { Transform } = await import('node:stream')
-  let llevo = 0, siguiente = 0.25
-  const contar = new Transform({
-    transform(parte, _c, listo) {
-      llevo += parte.length
-      if (llevo > bytesEsperados) return listo(new Error('llegó más de lo que dice la etiqueta firmada'))
-      while (bytesEsperados && llevo / bytesEsperados >= siguiente) { avisar(`  ${Math.round(siguiente * 100)} %`); siguiente += 0.25 }
-      listo(null, parte)
-    },
-  })
-  await pipeline(res, contar, createWriteStream(destino))
-}
-
 function tar() {
   // En Windows, el tar del sistema (bsdtar) entiende rutas C:\…; el de Git Bash (GNU) no.
   const tarWindows = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
@@ -140,14 +111,23 @@ export function programasAnteriores(nombres, dirProgramas, destino, enUso = proc
 
 /**
  * Deja listo el programa ya compilado de esta versión y plataforma en `<programa>/v<ver>-<plat>/` o devuelve null con
- * el motivo en `avisar`. Nunca lanza: cualquier problema = compilar como antes.
+ * el motivo en `avisar` (entonces se compila como antes). Nunca lanza.
+ *
+ * 26.12.17: la descarga reanuda con `Range` si se corta (los adjuntos del release contestan 206) y comprueba la huella
+ * sha256 de la etiqueta firmada (`descarga.mjs`). Si se acaban los intentos por la red, devuelve `{ sinBajar }` con un
+ * aviso claro en el idioma de la persona y deja lo bajado en `<programa>/<archivo>.parcial`: la siguiente corrida (repetir
+ * el bloque de instalar, «Encender ahora» de la app) sigue desde ahí. Compilar no sirve en ese caso: también necesita la
+ * red, tarda mucho y solo daba errores de npm.
+ *
+ * @param {{ repo: string, dirProgramas: string, version: string, avisar?: (mensaje: string) => void, ancla?: string, idioma?: 'es' | 'en' }} opciones
  */
-export async function programaYaCompilado({ repo, dirProgramas, version, avisar = () => {}, ancla }) {
+export async function programaYaCompilado({ repo, dirProgramas, version, avisar = () => {}, ancla, idioma = 'es' }) {
   const plat = plataforma()
   const etiqueta = `v${version}`
+  const t = (es, en) => en2(idioma, es, en)
   const destino = join(dirProgramas, `v${version}-${plat}`)
   const rutas = { dir: destino, web: join(destino, 'web'), daemon: join(destino, 'daemon'), node: nodeDe(destino) }
-  const noUsar = (motivo) => { avisar(`Compilo aquí en vez de usar el programa ya compilado: ${motivo}.`); return null }
+  const noUsar = (motivo) => { avisar(t(`Compilo aquí en vez de usar el programa ya compilado: ${motivo}.`, `Building here instead of using the ready-made program: ${motivo}.`)); return null }
   try {
     if (process.env.ARBRAIN_PROGRAMA === 'compilar') return null
     if (!/^\d+\.\d+\.\d+$/.test(version)) return noUsar('versión desconocida')
@@ -162,15 +142,33 @@ export async function programaYaCompilado({ repo, dirProgramas, version, avisar 
     if (existsSync(marca) && readFileSync(marca, 'utf8').trim() === huella.sha256 && existsSync(rutas.node)) return rutas
 
     mkdirSync(dirProgramas, { recursive: true })
-    const archivo = join(dirProgramas, `${nombreArchivo(version, plat)}.${process.pid}.parcial`)
+    // Nombre fijo (sin pid): si la descarga se corta y se acaban los intentos, la siguiente corrida la retoma.
+    const archivo = join(dirProgramas, `${nombreArchivo(version, plat)}.parcial`)
     // ARBRAIN_PROGRAMA_BASE solo cambia DE DÓNDE se baja (pruebas, espejo): la huella sigue saliendo de la etiqueta firmada.
     const base = process.env.ARBRAIN_PROGRAMA_BASE?.trim() || `https://github.com/${REPO_PUBLICO}/releases/download/${etiqueta}`
     const url = `${base.replace(/\/+$/, '')}/${nombreArchivo(version, plat)}`
-    avisar(`Bajando Neurona ${etiqueta} ya compilada para tu sistema (${Math.round(huella.bytes / 1e6)} MB)…`)
+    const mbTotal = Math.round(huella.bytes / 1e6)
+    const ya = existsSync(archivo) ? statSync(archivo).size : 0
+    avisar(ya > 0 && ya < huella.bytes
+      ? t(`Sigo bajando Neurona ${etiqueta} desde donde se quedó (${Math.round(ya / 1e6)} de ${mbTotal} MB)…`, `Resuming the Neurona ${etiqueta} download where it stopped (${Math.round(ya / 1e6)} of ${mbTotal} MB)…`)
+      : t(`Bajando Neurona ${etiqueta} ya compilada para tu sistema (${mbTotal} MB)…`, `Downloading Neurona ${etiqueta}, ready-made for your system (${mbTotal} MB)…`))
+    let siguiente = 0.25
+    const progreso = (llevo) => { while (llevo / huella.bytes >= siguiente && siguiente < 1) { avisar(`  ${Math.round(siguiente * 100)} %`); siguiente += 0.25 } }
     try {
-      await descargar(url, archivo, huella.bytes, avisar)
-      const sha = await sha256Archivo(archivo)
-      if (sha !== huella.sha256 || statSync(archivo).size !== huella.bytes) return noUsar('lo que bajó no coincide con la huella firmada')
+      const r = await bajarReanudable(url, archivo, { bytes: huella.bytes, sha256: huella.sha256, avisar, idioma, progreso, conservar: true })
+      if (r.intentos > 1 || r.reanudada) avisar(t(`Bajada completa${r.reanudada ? ', reanudando donde se cortó' : ''} (${r.intentos} ${r.intentos === 1 ? 'intento' : 'intentos'}).`, `Download complete${r.reanudada ? ', resumed where it was cut off' : ''} (${r.intentos} ${r.intentos === 1 ? 'attempt' : 'attempts'}).`))
+    } catch (e) {
+      if (e instanceof DescargaFallida && e.reintentable) {
+        const guardado = existsSync(archivo) ? Math.round(statSync(archivo).size / 1e6) : 0
+        const sinBajar = t(
+          `No pude bajar Neurona ${etiqueta}: la conexión se cortó varias veces (llevo ${guardado} de ${mbTotal} MB, guardados). Revisa tu internet y vuelve a intentarlo: sigue desde donde se quedó.`,
+          `I couldn't download Neurona ${etiqueta}: the connection kept dropping (${guardado} of ${mbTotal} MB saved). Check your internet and try again: it resumes where it stopped.`)
+        avisar(sinBajar)
+        return { sinBajar, motivo: e.message }
+      }
+      return noUsar(e?.message ?? String(e))
+    }
+    try {
       const tmp = `${destino}.tmp-${process.pid}`
       rmSync(tmp, { recursive: true, force: true })
       mkdirSync(tmp, { recursive: true })
@@ -189,8 +187,10 @@ export async function programaYaCompilado({ repo, dirProgramas, version, avisar 
     // Versiones anteriores ya compiladas: son nuestras y se regeneran; se quitan (queda esta). Nunca la del Node que
     // corre este proceso: al actualizar, el reinicio y este supervisor siguen con el Node de la versión anterior y lo
     // necesitan para sus pasos siguientes (3-dic, 26.12.10 → 26.12.11: «Hubo un error al reiniciar»). Se va en la próxima.
+    // Los `.parcial` de otras versiones tampoco sirven ya.
     for (const d of programasAnteriores(readdirSync(dirProgramas), dirProgramas, destino)) rmSync(join(dirProgramas, d), { recursive: true, force: true })
-    avisar(`Programa ${etiqueta} verificado con la firma de la versión: no hace falta compilar.`)
+    for (const d of readdirSync(dirProgramas)) if (d.endsWith('.parcial')) rmSync(join(dirProgramas, d), { force: true })
+    avisar(t(`Programa ${etiqueta} verificado con la firma de la versión: no hace falta compilar.`, `Program ${etiqueta} verified with the version's signature: no need to build.`))
     return rutas
   } catch (e) {
     return noUsar(e?.message ?? String(e))
@@ -236,4 +236,3 @@ export async function armarPaquete({ salida, version, web, daemon, arbrain, regi
   return { archivo, plat, sha256, bytes }
 }
 
-export const _interno = { descargar }

@@ -36,12 +36,19 @@
   <pre id="registro"></pre>
   <div class="botones">
     <button id="principal" class="principal" onclick="window.ipc.postMessage('reintentar')">Reintentar</button>
-    <button onclick="window.ipc.postMessage('registro')">Ver el registro completo</button>
+    <button id="verRegistro" onclick="window.ipc.postMessage('registro')">Ver el registro completo</button>
   </div>
 </main>
 <script>
   const $ = (id) => document.getElementById(id)
   let desde = Date.now()
+  // 26.12.17: los rótulos llegan de la app en el idioma de la persona (español por omisión).
+  const rotulos = { reintentar: 'Reintentar', registro: 'Ver el registro completo', encender: 'Encender ahora' }
+  window.botones = (reintentar, registro, encender) => {
+    Object.assign(rotulos, { reintentar, registro, encender })
+    $('verRegistro').textContent = registro
+    document.documentElement.lang = reintentar === 'Reintentar' ? 'es' : 'en'
+  }
   setInterval(() => {
     if (!$('caja').classList.contains('vivo')) return
     const s = Math.round((Date.now() - desde) / 1000)
@@ -49,7 +56,7 @@
   }, 1000)
   window.estado = (titulo, detalle) => {
     $('caja').className = 'vivo'
-    $('principal').textContent = 'Reintentar'
+    $('principal').textContent = rotulos.reintentar
     if ($('titulo').textContent !== titulo) desde = Date.now()
     $('titulo').textContent = titulo
     $('detalle').textContent = detalle || ''
@@ -57,10 +64,10 @@
   window.espera = (titulo, detalle) => {
     window.estado(titulo, detalle)
     $('caja').className = 'vivo espera'
-    $('principal').textContent = 'Encender ahora'
+    $('principal').textContent = rotulos.encender
   }
   window.fallo = (titulo, detalle, registro) => {
-    $('principal').textContent = 'Reintentar'
+    $('principal').textContent = rotulos.reintentar
     $('caja').className = 'fallo'
     $('titulo').textContent = titulo
     $('detalle').textContent = detalle || ''

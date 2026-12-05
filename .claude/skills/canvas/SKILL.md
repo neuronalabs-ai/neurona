@@ -44,14 +44,13 @@ Antes de insertar un visual, lee completo el estándar visual:
 Devuelve elementos listos + el veredicto del juez. Úsala para previsualizar o
 para generar sin escribir en una página.
 
-La web local de Neurona está en `$MISSION_CONTROL_ORIGIN` y se entra con el pase de agente
-(`$ARBRAIN_PASE_AGENTE`, ya está en tu entorno; nunca lo imprimas). Sin el pase responde 401. Funciona igual en
-Mac, Linux y Windows (en Windows, Claude Code corre estos comandos en Git Bash).
+Todo pasa por el ayudante `node .claude/skills/canvas/lienzo.mjs`: habla con la web local de Neurona con el pase
+que ya está en tu entorno (nunca lo escribas ni lo imprimas; nunca `curl` para el lienzo). Compilar, listar y leer no
+piden clic; escribir en una página, según el modo. Páginas y carpetas:
+`.claude/skills/artificial-brain/references/app/references/canvas-diagram/pages.md`.
 
 ```bash
-B="$MISSION_CONTROL_ORIGIN/api/canvas"
-H=(-H "Authorization: Bearer $ARBRAIN_PASE_AGENTE" -H "Content-Type: application/json")
-curl -s -X POST "$B/compile" "${H[@]}" -d '{
+node .claude/skills/canvas/lienzo.mjs compilar '{
   "theme": "claro",
   "targetAspect": 1.6,
   "spec": {
@@ -77,7 +76,7 @@ curl -s -X POST "$B/compile" "${H[@]}" -d '{
 
 ### 2 · Escribir en una página — `POST /api/canvas/pages/<id>/region`
 
-Mismo `spec`, más un `regionId`. **Reconcilia**: los nodos que ya existían se
+`node .claude/skills/canvas/lienzo.mjs dibujar PAGE_ID '<json>'`. Mismo `spec`, más un `regionId`. **Reconcilia**: los nodos que ya existían se
 ACTUALIZAN por su `nodeId`, no se destruyen y recrean, así que el trabajo humano
 sobrevive a recompilar. Devuelve `diff`, `bloqueados`, `pinsHuerfanos` y `judge`.
 

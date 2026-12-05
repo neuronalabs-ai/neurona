@@ -219,8 +219,8 @@ function instalarLinux(armado) {
 
 function abrirApp(ruta) {
   const r = abrirOEnfocarApp(ruta, { plataforma: SO, avisar: di })
-  if (r === 'enfocada') di('Arbrain ya estaba abierto: lo traje al frente.')
-  if (r === 'ya-abierta') di('Arbrain ya está abierto en su ventana.')
+  if (r === 'enfocada') di('Neurona ya estaba abierta: la traje al frente.')
+  if (r === 'ya-abierta') di('Neurona ya está abierta en su ventana.')
 }
 
 /**

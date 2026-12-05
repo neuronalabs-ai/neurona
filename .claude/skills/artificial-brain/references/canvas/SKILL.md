@@ -27,20 +27,16 @@ hace falta que el dueño diga «usa nuestro diseño».
 
 ## La API
 
-Base: `$MISSION_CONTROL_ORIGIN/api/canvas` (la web local de la app). Autorización: la sesión de la app o el
-Bearer del daemon (`$ARBRAIN_PASE_AGENTE`, ya está en tu entorno; nunca lo imprimas).
+Todo pasa por el ayudante `node .claude/skills/canvas/lienzo.mjs` (habla con la web local de la app con su pase, que
+ya está en tu entorno; nunca escribas ni imprimas el pase, y nunca uses `curl` para el lienzo). Listar, leer y
+compilar sin guardar solo leen y no piden clic; crear, dibujar, archivar y borrar sí, según el modo.
 
-```bash
-B="$MISSION_CONTROL_ORIGIN/api/canvas"
-H=(-H "Authorization: Bearer $ARBRAIN_PASE_AGENTE" -H "Content-Type: application/json")
-```
-
-### Puerta 1 · Compilar sin guardar: `POST /compile`
+### Puerta 1 · Compilar sin guardar: `compilar`
 
 Devuelve los elementos listos y el veredicto del juez. Sirve para previsualizar.
 
 ```bash
-curl -s -X POST "$B/compile" "${H[@]}" -d '{
+node .claude/skills/canvas/lienzo.mjs compilar '{
   "theme": "claro",
   "targetAspect": 1.6,
   "spec": {
@@ -62,19 +58,18 @@ curl -s -X POST "$B/compile" "${H[@]}" -d '{
 }'
 ```
 
-### Puerta 2 · Escribir en una página: `POST /pages/<id>/region`
+### Puerta 2 · Escribir en una página: `dibujar`
 
 Mismo `spec`, más un `regionId` (default `principal`). **Reconcilia:** los nodos que ya existían se actualizan por
 su `id`, no se destruyen y recrean, así que el trabajo a mano sobrevive. El spec se guarda con la página: la
 segunda pasada es un diff.
 
 ```bash
-curl -s -X POST "$B/pages/PAGE_ID/region" "${H[@]}" \
-  -d '{"regionId":"modelo","theme":"claro","targetAspect":1.6,"spec":{ ... }}'
+node .claude/skills/canvas/lienzo.mjs dibujar PAGE_ID '{"regionId":"modelo","theme":"claro","targetAspect":1.6,"spec":{ ... }}'
 # -> { ok, version, layout: { direccion, crucesDeTexto }, diff, pinsHuerfanos, bloqueados, judge }
 ```
 
-Para crear la página primero: `POST $B/pages` con `{"nombre": "..."}` (ver pages.md).
+Para crear la página primero: `node .claude/skills/canvas/lienzo.mjs crear '{"nombre":"..."}'` (ver pages.md).
 
 ## El vocabulario (lo único que declaras)
 
@@ -123,14 +118,14 @@ relación, no solo su dirección: un hueco declarado y un flujo probado no puede
    pises en silencio.
 7. **Misma idea, misma página.** Antes de crear una página, revisa si el tema ya tiene una; agrega ahí con otra
    `regionId`.
-8. **Nunca escribas el documento de una página a mano** ni edites la base local. Todo pasa por la API.
+8. **Nunca escribas el documento de una página a mano** ni edites la base local. Todo pasa por el ayudante.
 
 ## Workflow
 
 1. Lee completo `references/estandar-visual.md`.
-2. Decide página: existente del mismo tema o nueva (`POST /pages`).
+2. Decide página: existente del mismo tema (`lienzo.mjs paginas`) o nueva (`lienzo.mjs crear`).
 3. Arma el spec: nodos con rol, títulos cortos, captions afuera, aristas con su clase.
-4. Previsualiza con `/compile` si dudas; escribe con `/pages/<id>/region`.
+4. Previsualiza con `lienzo.mjs compilar` si dudas; escribe con `lienzo.mjs dibujar`.
 5. Revisa `judge`, `issues`, `bloqueados` y `pinsHuerfanos`. Corrige el spec y recompila hasta que pase.
 6. Muéstralo: `mostrar {vista: 'lienzo', paginaId}` del MCP `cabina`.
 7. Si no lo verificaste visualmente, dilo.
@@ -151,8 +146,8 @@ Si pregunta «¿para qué sirve este botón?», la mejor respuesta suele ser: «
 
 | Respuesta | Qué significa | Qué hacer |
 |---|---|---|
-| 401 «Abre Neurona desde la app» | Esta edición no aceptó el Bearer del daemon para el lienzo | Decirlo al dueño tal cual; no intentar leer la cookie de la app |
-| 400 `falta spec.nodes` | Spec vacío o mal formado | Revisar el JSON |
-| 404 `no existe la pagina` | `PAGE_ID` equivocado o borrado | Listar páginas |
-| 409 esquema distinto | Página de un formato anterior | No convertirla sin pedido del dueño |
+| `ERROR=401` «Abre Neurona desde la app» | Esta edición no aceptó el pase de Nuri para el lienzo | Decirlo al dueño tal cual; no intentar leer la cookie de la app |
+| `ERROR=400` `falta spec.nodes` | Spec vacío o mal formado | Revisar el JSON |
+| `ERROR=404` `no existe la pagina` | `PAGE_ID` equivocado o borrado | Listar páginas |
+| `ERROR=409` esquema distinto | Página de un formato anterior | No convertirla sin pedido del dueño |
 | `judge` con `fail` | Diagrama roto | Ajustar spec y recompilar |

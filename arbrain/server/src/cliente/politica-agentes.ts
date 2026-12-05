@@ -1431,6 +1431,11 @@ export const SCRIPT_GOOGLE_ESTADO = join('.claude', 'skills', 'google-workspace'
 export const SCRIPT_RESPALDO = join('.claude', 'skills', 'respaldo-github', 'respaldo.mjs')
 /** 26.12.16 (ronda de lecciones 1): listar las rutinas sin `curl` ni variables a la vista (`GET /schedule` con el pase). */
 export const SCRIPT_RUTINAS = join('.claude', 'skills', 'artificial-brain', 'rutinas.mjs')
+/** 26.12.17: el lienzo sin `curl` ni el pase a la vista (las skills del lienzo lo usaban hasta para listar páginas). */
+export const SCRIPT_LIENZO = join('.claude', 'skills', 'canvas', 'lienzo.mjs')
+const ID_LIENZO = /^[\w-]{1,120}$/
+/** `compilar '<json>'`: un solo objeto JSON (compila sin guardar nada). */
+const jsonDeCompilar = (t: string | undefined) => { try { const v = JSON.parse(t ?? ''); return !!v && typeof v === 'object' && !Array.isArray(v) } catch { return false } }
 /**
  * `deps`: lo que el script carga (también idéntico a `main`; si no, un archivo cambiado correría sin clic). `fuera`: necesita
  * la red o el llavero, así que corre fuera del sandbox y solo cuando es el único comando (ver decidirBash).
@@ -1457,6 +1462,10 @@ const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto:
   // `trae`: el último resultado de una rutina puede citar lo que leyó afuera (un correo, una página), así que su salida
   // sigue contando como contenido de afuera aunque correrlo no pida clic.
   { programa: 'node', script: SCRIPT_RUTINAS, args: (resto) => resto.length === 0, fuera: true, trae: true },
+  // 26.12.17: listar páginas y carpetas, su versión y compilar sin guardar solo leen (fuera: hablan con la web local).
+  // Leer una página entera trae lo que tenga escrito, que puede venir de afuera: esa sí cuenta como contenido de afuera.
+  { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => (resto.length === 1 && /^(paginas|carpetas)$/.test(resto[0])) || (resto.length === 2 && resto[0] === 'version' && ID_LIENZO.test(resto[1])) || (resto.length === 2 && resto[0] === 'compilar' && jsonDeCompilar(resto[1])), fuera: true },
+  { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => resto.length === 2 && resto[0] === 'pagina' && ID_LIENZO.test(resto[1]), fuera: true, trae: true },
   // 26.12.16 (ronda de lecciones 1, A4): `marcar`/`desmarcar` escriben el avance (siguen pidiendo su clic según el modo),
   // pero su salida es la tabla de clases firmada: no trae nada de afuera. Antes `node` contaba como «comando con
   // internet» y, tras anotar una clase, cada cambio de memoria del propio cliente pedía un clic. Solo para procedencia.
