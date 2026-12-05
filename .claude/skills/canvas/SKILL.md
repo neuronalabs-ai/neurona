@@ -49,6 +49,15 @@ que ya está en tu entorno (nunca lo escribas ni lo imprimas; nunca `curl` para 
 piden clic; escribir en una página, según el modo. Páginas y carpetas:
 `.claude/skills/artificial-brain/references/app/references/canvas-diagram/pages.md`.
 
+Lo que solo lee, tal cual, cada uno solo y sin nada encadenado (ni `| head`, ni `2>&1`, ni `;`): así no pide clic.
+
+```bash
+node .claude/skills/canvas/lienzo.mjs paginas            # qué páginas tiene
+node .claude/skills/canvas/lienzo.mjs carpetas           # sus carpetas
+node .claude/skills/canvas/lienzo.mjs pagina PAGE_ID     # una página con sus elementos
+node .claude/skills/canvas/lienzo.mjs version PAGE_ID    # si cambió
+```
+
 ```bash
 node .claude/skills/canvas/lienzo.mjs compilar '{
   "theme": "claro",

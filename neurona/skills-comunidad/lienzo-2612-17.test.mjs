@@ -20,6 +20,14 @@ test('las skills del lienzo no enseñan curl ni el pase; enseñan el ayudante', 
   }
 })
 
+test('ronda 9: la skill del lienzo y el contrato dicen el comando exacto para listar (sin ir a buscar el uso)', () => {
+  const skill = readFileSync(join(OBRA, '.claude/skills/canvas/SKILL.md'), 'utf8')
+  for (const o of ['paginas', 'carpetas', 'pagina PAGE_ID', 'version PAGE_ID'])
+    assert.match(skill, new RegExp(`^node \\.claude/skills/canvas/lienzo\\.mjs ${o}\\b`, 'm'), o)
+  assert.match(skill, /sin nada encadenado/)
+  assert.match(readFileSync(join(OBRA, 'CLAUDE.md'), 'utf8'), /`node \.claude\/skills\/canvas\/lienzo\.mjs paginas`/)
+})
+
 test('origenLocal: el pase solo va a la web de esta computadora', () => {
   assert.equal(origenLocal('http://127.0.0.1:4312'), 'http://127.0.0.1:4312')
   assert.equal(origenLocal('http://localhost:4312/'), 'http://localhost:4312')

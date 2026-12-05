@@ -28,7 +28,7 @@ afterAll(() => { if (previo === undefined) delete process.env.ARBRAIN_EDICION; e
 
 const ctx = (modo: ContextoPolitica['modo'] = 'preguntar'): ContextoPolitica => ({ home, cwd: home, usuario, protegidas: [datos], lecturaExtra: [], abiertas: [], sandbox: true, modo, reglas: [] })
 const bash = (cmd: string, modo: ContextoPolitica['modo'] = 'preguntar') => decidirHerramienta('Bash', { command: cmd }, ctx(modo))
-const LECTURAS = [`${L} paginas`, `${L} carpetas`, `${L} version pg-123`, `${L} pagina pg-123`,
+const LECTURAS = [L, `${L} paginas`, `${L} carpetas`, `${L} version pg-123`, `${L} pagina pg-123`,
   `${L} compilar '{"theme":"claro","targetAspect":1.6,"spec":{"title":"Mi negocio","nodes":[{"id":"a","role":"card","title":"Contenido"}],"edges":[]}}'`]
 
 describe('lienzo.mjs: lo que solo lee no pide clic', () => {
@@ -45,7 +45,7 @@ describe('lienzo.mjs: lo que solo lee no pide clic', () => {
       expect(bash(c).tipo, c).not.toBe('permitir')
   })
   it('encadenado, redirigido, con otros argumentos o con el ayudante cambiado, pide el clic', () => {
-    for (const c of [`${L} paginas; echo x`, `${L} paginas > a.txt`, `${L} paginas extra`, `${L} pagina '../x'`, `${L} compilar 'no es json'`, `${L} compilar '[1]'`])
+    for (const c of [`${L} 2>&1 | head -30`, `${L} paginas | head`, `${L} paginas; echo x`, `${L} paginas > a.txt`, `${L} paginas extra`, `${L} pagina '../x'`, `${L} compilar 'no es json'`, `${L} compilar '[1]'`])
       expect(bash(c).tipo, c).not.toBe('permitir')
     appendFileSync(join(home, '.claude', 'skills', 'canvas', 'lienzo.mjs'), 'process.exit(0)\n')
     expect(bash(`${L} paginas`).tipo).not.toBe('permitir')

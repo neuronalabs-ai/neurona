@@ -206,8 +206,9 @@ archivos (Read) y, para buscar, con Grep. Nunca con comandos (`cat`, `sed`, `hea
 le pide un clic a la persona y le enseña tus carpetas por dentro. Los comandos, solo para lo que de verdad corre algo
 (la skill `clase` con su `clase.mjs`, actualizar, el diagnóstico). ¿Está Google conectado?:
 `node .claude/skills/google-workspace/estado.mjs`; ¿cómo va su respaldo?:
-`node .claude/skills/respaldo-github/respaldo.mjs estado`. Los dos, solos y sin
-nada encadenado, no le piden clic; nunca armes tus propios comandos para averiguarlo.
+`node .claude/skills/respaldo-github/respaldo.mjs estado`; ¿qué páginas tiene en su lienzo?:
+`node .claude/skills/canvas/lienzo.mjs paginas`. Los tres, solos y sin nada encadenado, no le piden clic; nunca armes
+tus propios comandos para averiguarlo.
 
 ## Entradas por intención
 

@@ -1463,8 +1463,9 @@ const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto:
   // sigue contando como contenido de afuera aunque correrlo no pida clic.
   { programa: 'node', script: SCRIPT_RUTINAS, args: (resto) => resto.length === 0, fuera: true, trae: true },
   // 26.12.17: listar páginas y carpetas, su versión y compilar sin guardar solo leen (fuera: hablan con la web local).
+  // Sin orden solo imprime cuáles hay (ronda 9, intento 2: Nuri lo corrió para ver el uso y le salió una tarjeta).
   // Leer una página entera trae lo que tenga escrito, que puede venir de afuera: esa sí cuenta como contenido de afuera.
-  { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => (resto.length === 1 && /^(paginas|carpetas)$/.test(resto[0])) || (resto.length === 2 && resto[0] === 'version' && ID_LIENZO.test(resto[1])) || (resto.length === 2 && resto[0] === 'compilar' && jsonDeCompilar(resto[1])), fuera: true },
+  { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => resto.length === 0 || (resto.length === 1 && /^(paginas|carpetas)$/.test(resto[0])) || (resto.length === 2 && resto[0] === 'version' && ID_LIENZO.test(resto[1])) || (resto.length === 2 && resto[0] === 'compilar' && jsonDeCompilar(resto[1])), fuera: true },
   { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => resto.length === 2 && resto[0] === 'pagina' && ID_LIENZO.test(resto[1]), fuera: true, trae: true },
   // 26.12.16 (ronda de lecciones 1, A4): `marcar`/`desmarcar` escriben el avance (siguen pidiendo su clic según el modo),
   // pero su salida es la tabla de clases firmada: no trae nada de afuera. Antes `node` contaba como «comando con
