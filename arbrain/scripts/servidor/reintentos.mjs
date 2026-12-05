@@ -28,7 +28,7 @@ export function trasCaida(caidasPrevias, vivioMs) {
   return { caidas, esperaMs: esperaTras(caidas) }
 }
 
-const QUIEN = { daemon: 'El motor de Arbrain (daemon)', web: 'La pantalla de Arbrain (web)' }
+const QUIEN = { daemon: 'El motor de Neurona (daemon)', web: 'La pantalla de Neurona (web)' }
 
 /** Lo que dice el log (y lo que la web y la app leen) mientras espera para relanzar. Para alguien no técnico. */
 export function avisoCaida(nombre, caidas, esperaMs) {

@@ -200,7 +200,7 @@ function apertura() {
 }
 function abrirApp(app) {
   const r = abrirOEnfocarApp(app, { avisar: registrar })
-  console.log(r === 'abierta' ? '[arbrain] Abrí tu Arbrain en su app.' : '[arbrain] Tu Arbrain ya estaba abierto en su app: lo traje al frente.')
+  console.log(r === 'abierta' ? '[arbrain] Abrí tu Neurona en su app.' : '[arbrain] Tu Neurona ya estaba abierta en su app: la traje al frente.')
 }
 
 // ── Acceso (contraseña) y llaves ──────────────────────────────────────────────────────────────────────────────────
@@ -643,10 +643,10 @@ async function apagarTodo(codigo = 0) {
   S.conector?.detener()
   await S.voz?.apagar()
   clearTimeout(S.espera.daemon); clearTimeout(S.espera.web)
-  registrar('Apagando Arbrain…')
+  registrar('Apagando Neurona…')
   await Promise.all([apagarHijo('web'), apagarHijo('daemon')])
   try { if (leerJson(R.proceso)?.pid === process.pid) rmSync(R.proceso, { force: true }) } catch { /* */ }
-  registrar('Listo, Arbrain quedó apagado.')
+  registrar('Listo, Neurona quedó apagada.')
   process.exit(codigo)
 }
 
@@ -693,7 +693,7 @@ function asegurarArranque() {
   try {
     const r = activarArranque()
     for (const n of r.notas) registrar(`Arranque automático: ${n}`)
-    registrar(`Teléfono: activé el arranque automático (${r.ruta}) para que Arbrain vuelva solo tras un reinicio.`)
+    registrar(`Teléfono: activé el arranque automático (${r.ruta}) para que Neurona vuelva sola tras un reinicio.`)
     return { activo: true, nuevo: true }
   } catch (e) {
     registrar(`Teléfono: no pude activar el arranque automático: ${e?.message ?? e}`)
@@ -795,7 +795,7 @@ async function abrirConSesion(p) {
   if (r.status !== 200 || !r.json?.ticket) return fallar('El servidor está corriendo pero no me dio un pase. Prueba `npm run servidor -- detener` y arráncalo otra vez.')
   // Pase de un solo uso y 2 minutos: aunque quede en el historial del navegador o en `ps`, ya no sirve.
   abrirNavegador(`http://${HOST}:${r.json.puertoWeb}/api/desktop/entrar?pase=${r.json.ticket}`)
-  console.log(`[arbrain] Abrí tu Arbrain en el navegador: http://${HOST}:${r.json.puertoWeb}`)
+  console.log(`[arbrain] Abrí tu Neurona en el navegador: http://${HOST}:${r.json.puertoWeb}`)
 }
 
 function resolverCerebro() {
@@ -817,16 +817,16 @@ async function iniciar() {
 
   const ya = await vivo()
   if (ya && ya.repo === REPO && ya.version === versionRepo()) {
-    console.log(`[arbrain] Tu Arbrain ya está corriendo (pid ${ya.pid}).`)
+    console.log(`[arbrain] Tu Neurona ya está corriendo (pid ${ya.pid}).`)
     await abrirConSesion(ya)
     return
   }
   if (ya) {
     // Otro Arbrain con esta carpeta de datos: de otra versión o de otra copia (una reinstalación con el anterior todavía
     // encendido, 23 oct 2026). Sin esto la instalación nueva diría «Corriendo» con el programa viejo. Se apaga y sigue.
-    registrar(`Hay un Arbrain anterior corriendo (pid ${ya.pid}, versión ${ya.version || 'anterior a la 0.2.9'}): lo apago para arrancar el ${versionRepo() || 'de esta copia'}.`)
+    registrar(`Hay una Neurona anterior corriendo (pid ${ya.pid}, versión ${ya.version || 'anterior a la 0.2.9'}): lo apago para arrancar la ${versionRepo() || 'de esta copia'}.`)
     await pedir(ya.puertoControl, '/detener', { metodo: 'POST', token: ya.tokenCli, cuerpo: {} })
-    if (!(await esperar(async () => !(await vivo()), 20_000))) fallar('Hay un Arbrain anterior corriendo y no se apagó. Corre `npm run servidor -- detener` y vuelve a intentarlo.')
+    if (!(await esperar(async () => !(await vivo()), 20_000))) fallar('Hay una Neurona anterior corriendo y no se apagó. Corre `npm run servidor -- detener` y vuelve a intentarlo.')
   }
 
   if (!asegurarGit()) registrar('Aviso: no encontré git; no puedo verificar el programa ya compilado de esta versión.')
@@ -857,7 +857,7 @@ async function iniciar() {
   const primeraVez = !existsSync(R.acceso)
   S.contrasena = contrasena()
   // Solo en la terminal (nunca en el log): la primera vez, para guardarla en su gestor de contraseñas.
-  if (primeraVez && process.stdout.isTTY) console.log(`\n  Tu contraseña de Arbrain (para entrar desde otro navegador): ${S.contrasena}\n  Guárdala; la vuelves a ver con: npm run servidor -- contrasena\n`)
+  if (primeraVez && process.stdout.isTTY) console.log(`\n  Tu contraseña de Neurona (para entrar desde otro navegador): ${S.contrasena}\n  Guárdala; la vuelves a ver con: npm run servidor -- contrasena\n`)
   S.tokenCli = secreto()
   S.instancia = secreto()
   S.puertoControl = await servidorControl()
@@ -894,7 +894,7 @@ async function iniciar() {
   S.voz.arrancar()
   const url = `http://${HOST}:${S.puertoWeb}`
   console.log(`
-  Arbrain está corriendo en ${url}  (solo en esta computadora)
+  Neurona está corriendo en ${url}  (solo en esta computadora)
   · Para entrar desde otro navegador: npm run servidor -- contrasena
   · Registros: ${R.logs}
   · Para apagarlo: Ctrl+C aquí, o npm run servidor -- detener
@@ -964,10 +964,10 @@ async function main() {
   }
   if (orden === 'detener') {
     const ya = await vivo()
-    if (!ya) { console.log('[arbrain] No hay un Arbrain corriendo con esta carpeta de datos.'); return }
+    if (!ya) { console.log('[arbrain] No hay una Neurona corriendo con esta carpeta de datos.'); return }
     await pedir(ya.puertoControl, '/detener', { metodo: 'POST', token: ya.tokenCli, cuerpo: {} })
     const fuera = await esperar(async () => !(await vivo()), 15_000)
-    console.log(fuera ? '[arbrain] Arbrain quedó apagado.' : '[arbrain] Pedí apagarlo pero sigue respondiendo; revisa logs/servidor.log.')
+    console.log(fuera ? '[arbrain] Neurona quedó apagada.' : '[arbrain] Pedí apagarlo pero sigue respondiendo; revisa logs/servidor.log.')
     return
   }
   if (orden === 'estado') {
@@ -985,7 +985,7 @@ async function main() {
     privada(R.config)
     const nueva = bandera('--nueva')
     const c = contrasena({ nueva })
-    console.log(`\n  Tu contraseña de Arbrain: ${c}\n  Guárdala en tu gestor de contraseñas. Vive en ${R.acceso}.`)
+    console.log(`\n  Tu contraseña de Neurona: ${c}\n  Guárdala en tu gestor de contraseñas. Vive en ${R.acceso}.`)
     if (nueva) console.log('  Es nueva: las sesiones abiertas se cierran cuando reinicies el servidor.')
     console.log('')
     return

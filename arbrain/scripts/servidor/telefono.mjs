@@ -471,8 +471,8 @@ function imprimir(r, { cuenta } = {}) {
     if (r.enlace) linea(`Enlace: ${r.enlace}`)
     if (r.detalle) linea(`Detalle: ${r.detalle}`)
   }
-  if (r.arranque?.nuevo) linea('Activé el arranque automático: Arbrain vuelve solo cuando reinicies la computadora, y tu teléfono con él.')
-  else if (r.arranque && !r.arranque.activo) linea('Ojo: el arranque automático está apagado; si reinicias, el teléfono se queda sin Arbrain. Actívalo: npm run servidor -- arranque-automatico activar')
+  if (r.arranque?.nuevo) linea('Activé el arranque automático: Neurona vuelve sola cuando reinicies la computadora, y tu teléfono con ella.')
+  else if (r.arranque && !r.arranque.activo) linea('Ojo: el arranque automático está apagado; si reinicias, el teléfono se queda sin Neurona. Actívalo: npm run servidor -- arranque-automatico activar')
   if (cuenta) linea(cuenta)
   // Última línea para quien lo lee por guion (TELEFONO.md): estado y, si hay, la dirección o el enlace.
   console.log(`TELEFONO_${r.estado.toUpperCase().replace(/-/g, '_')}${r.url ? ` ${r.url}` : r.enlace ? ` ${r.enlace}` : ''}`)
@@ -491,7 +491,7 @@ export async function orden(ctx) {
   }
   const ya = await ctx.vivo()
   if (sub === 'codigo') {
-    if (!ya) { console.log('[arbrain] Arbrain no está corriendo: arráncalo y vuelve a pedir el código.'); console.log('TELEFONO_SIN_SERVIDOR'); return }
+    if (!ya) { console.log('[arbrain] Neurona no está corriendo: arráncala y vuelve a pedir el código.'); console.log('TELEFONO_SIN_SERVIDOR'); return }
     const r = await ctx.pedir(ya.puertoControl, '/telefono/codigo', { metodo: 'POST', token: ya.tokenCli, cuerpo: {} })
     if (r.status !== 200 || !r.json?.codigo) { console.log('TELEFONO_ERROR'); return }
     console.log(`[arbrain] Código para entrar desde tu teléfono (un solo uso, 10 minutos): ${r.json.codigo}`)
@@ -506,9 +506,9 @@ export async function orden(ctx) {
     // 404: un supervisor de una versión anterior (sin teléfono) sigue corriendo. Se hace aquí y se pide reiniciarlo.
   }
   const puertoWeb = ya?.puertoWeb ?? ctx.puertoGuardado()
-  if (!puertoWeb) { console.log('[arbrain] Arranca Arbrain una vez (npm run servidor) antes de encender el teléfono.'); console.log('TELEFONO_SIN_SERVIDOR'); return }
+  if (!puertoWeb) { console.log('[arbrain] Arranca Neurona una vez (npm run servidor) antes de encender el teléfono.'); console.log('TELEFONO_SIN_SERVIDOR'); return }
   const base = { R: ctx.R, puertoWeb, registrar: (m) => console.log(`[arbrain] ${m}`) }
   const r = sub === 'encender' ? await encender(base) : sub === 'apagar' ? await apagar(base) : await estado(base)
   if (sub === 'encender' && r.estado === 'encendido' && ctx.asegurarArranque) r.arranque = ctx.asegurarArranque()
-  imprimir(r, { cuenta: ya && sub !== 'estado' ? 'Reinicia Arbrain para aplicarlo: npm run servidor -- detener && npm run servidor' : !ya && sub === 'encender' ? 'Arbrain no está corriendo: se aplica cuando arranque.' : undefined })
+  imprimir(r, { cuenta: ya && sub !== 'estado' ? 'Reinicia Neurona para aplicarlo: npm run servidor -- detener && npm run servidor' : !ya && sub === 'encender' ? 'Neurona no está corriendo: se aplica cuando arranque.' : undefined })
 }

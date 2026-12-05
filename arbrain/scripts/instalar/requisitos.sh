@@ -90,7 +90,7 @@ if [ "$(node_mayor)" -lt 22 ]; then
   else
     for perfil in "$HOME/.zprofile" "$HOME/.bash_profile" "$HOME/.profile"; do
       { [ -f "$perfil" ] || [ "$perfil" = "$HOME/.zprofile" -a "$SO" = mac ] || [ "$perfil" = "$HOME/.profile" -a "$SO" = linux ]; } || continue
-      grep -q '.arbrain/node/bin' "$perfil" 2>/dev/null || printf '\n# Arbrain: Node 22\nexport PATH="$HOME/.arbrain/node/bin:$PATH"\n' >> "$perfil"
+      grep -q '.arbrain/node/bin' "$perfil" 2>/dev/null || printf '\n# Neurona: Node 22\nexport PATH="$HOME/.arbrain/node/bin:$PATH"\n' >> "$perfil"
     done
   fi
   . "$ARB/entorno.sh"

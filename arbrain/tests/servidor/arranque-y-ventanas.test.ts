@@ -156,7 +156,7 @@ test('si aguantó arriba un rato, vuelve a la espera corta', () => {
 
 test('el aviso dice que reintenta solo (lo leen la app y la web), sin mandar a la terminal', () => {
   const t = avisoCaida('daemon', 4, 30_000)
-  assert.match(t, /motor de Arbrain/)
+  assert.match(t, /motor de Neurona/)
   assert.match(t, /4 veces seguidas/)
   assert.match(t, /solo en 30 s/)
   assert.match(t, /no tienes que hacer nada/)

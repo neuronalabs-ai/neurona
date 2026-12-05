@@ -343,11 +343,11 @@ self.addEventListener('push', (event) => {
     try {
       payload = event.data.json()
     } catch {
-      payload = { title: 'Arbrain', body: event.data.text() }
+      payload = { title: 'Neurona', body: event.data.text() }
     }
   }
 
-  const title = payload.title ?? 'Arbrain'
+  const title = payload.title ?? 'Neurona'
   const options = {
     body: payload.body ?? '',
     icon: payload.icon ?? '/icon-192.png',

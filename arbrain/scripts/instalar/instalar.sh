@@ -60,7 +60,7 @@ if [ "$(git branch --show-current)" != mi-arbrain ]; then
   git switch -q mi-arbrain 2>/dev/null || git switch -q -c mi-arbrain || { echo "INSTALAR_FALTA no pude crear la rama mi-arbrain"; exit 4; }
 fi
 git config --local pull.ff only
-git config user.name >/dev/null || git config --local user.name "Mi Arbrain"
+git config user.name >/dev/null || git config --local user.name "Mi Neurona"
 git config user.email >/dev/null || git config --local user.email "yo@mi-arbrain.local"
 fase rama
 
@@ -225,11 +225,23 @@ else
   case $EC in
     0) ;;
     3) fase app app-vieja; printf '%s\n' "$E" | tail -3; echo "INSTALAR_PREGUNTA app-vieja"; exit 0 ;;
+    # 26.12.16 (ronda 7): la salida cruda de escritorio.mjs («· app: Node.js v22…») no le decía nada a la persona. Va al
+    # registro y aquí sale una línea clara en su idioma. Con 5 (la descarga se cortó tras sus reintentos) o un fallo
+    # inesperado no se marca la versión como «navegador»: correr otra vez el mismo bloque vuelve a intentar la app.
     *) APP=navegador
-       printf '%s\n' "$E" | tail -2 | sed 's/^/· app: /'
-       [ "${ARBRAIN_INSTALAR_APP_SIN_ABRIR:-}" = 1 ] || (cd arbrain && node scripts/servidor.mjs abrir --navegador >/dev/null 2>&1) ;;
+       printf '%s\n' "$E" > "$ARB/escritorio-instalar.log"
+       [ "${ARBRAIN_INSTALAR_APP_SIN_ABRIR:-}" = 1 ] || (cd arbrain && node scripts/servidor.mjs abrir --navegador >/dev/null 2>&1)
+       case $EC in
+         4) printf '· app: %s\n' "$(tx 'No instalé la app de escritorio porque no la pude verificar con la firma de esta versión. Neurona funciona igual en tu navegador.' \
+              "I didn't install the desktop app because I couldn't verify it with this version's signature. Neurona works the same in your browser.")" ;;
+         5) printf '· app: %s\n' "$(tx 'No pude bajar la app de escritorio: la conexión se cortó varias veces. Neurona funciona igual en tu navegador. Para tener la app, vuelve a instalar más tarde: no se pierde nada.' \
+              "I couldn't download the desktop app: the connection kept dropping. Neurona works the same in your browser. To get the app, install again later: nothing is lost.")" ;;
+         *) printf '· app: %s\n' "$(tx 'No pude instalar la app de escritorio por un fallo inesperado (quedó anotado). Neurona funciona igual en tu navegador. Para tener la app, vuelve a instalar más tarde: no se pierde nada.' \
+              "I couldn't install the desktop app because of an unexpected error (it was logged). Neurona works the same in your browser. To get the app, install again later: nothing is lost.")" ;;
+       esac ;;
   esac
-  echo "$APP" > "$ARB/instalado-$V"
+  # Solo «instalada/abierta» o «no verifica» (4) quedan fijas para esta versión; un corte o un fallo se reintenta.
+  case $EC in 0|4) echo "$APP" > "$ARB/instalado-$V" ;; esac
 fi
 fase app "$APP"
 

@@ -21,6 +21,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { expandirRuta, rutaReal, type ContextoPolitica, type DecisionPolitica } from './politica-agentes.js'
 import { tr } from '../i18n/tr.js'
+import { marcaCliente } from '../neurona-asistente.js'
 
 /** Lo que ejecuta el comando de actualizar (rutas relativas a la carpeta del cerebro). */
 export const RUTAS_ACTUALIZADOR = [
@@ -117,9 +118,10 @@ export function decidirActualizar(cmd: string, ctx: ContextoPolitica, env: NodeJ
   // Ronda 7 (26.12.15): revisar y estado solo leen, pero necesitan la red y escribir en .git (FETCH_HEAD): dentro del
   // sandbox salían «no pude traer del remoto» si el modelo no pedía salir. El script firmado corre fuera, sin clic.
   if (o.orden === 'revisar' || o.orden === 'estado') return { tipo: 'permitir', fueraDelSandbox: true }
-  const resumen = o.orden === 'aplicar'
+  // 26.12.16: la tarjeta y sus avisos dicen la marca (Neurona), no «Arbrain».
+  const resumen = marcaCliente(o.orden === 'aplicar'
     ? tr('Actualizar Arbrain a la versión {version}, firmada por el autor: guarda lo tuyo en un commit, crea una rama de respaldo, mezcla la versión nueva con lo tuyo y reinicia Arbrain', { version: o.etiqueta })
-    : tr('Terminar la actualización de Arbrain: sembrar lo nuevo de la plantilla y reiniciar Arbrain y su app con la versión que ya tienes')
+    : tr('Terminar la actualización de Arbrain: sembrar lo nuevo de la plantilla y reiniciar Arbrain y su app con la versión que ya tienes'))
   return { tipo: 'confirmar', categoria: 'otra', resumen, literal: cmd, avisos: [tr('nada tuyo se borra: si algo no te gusta, vuelves con la rama de respaldo')], relajable: 'carpeta' }
 }
 

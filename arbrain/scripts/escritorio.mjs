@@ -27,16 +27,17 @@
  * `abrir` enfoca la ventana si la app ya está abierta en vez de crear otra.
  *
  * Salidas: 0 listo · 2 argumentos · 3 hay otra app «Arbrain» (la 0.1.x) y falta --reemplazar-app-vieja · 4 no se
- * pudo verificar o bajar (se sigue con el navegador) · 1 otro error.
+ * pudo verificar (se sigue con el navegador) · 5 la descarga se cortó tras todos sus reintentos (se sigue con el navegador;
+ * correrlo otra vez lo vuelve a intentar) · 1 otro error.
  * Opciones de prueba: --archivo <tar.gz> (no baja; la huella sigue saliendo de la etiqueta), --destino <carpeta>,
  * ARBRAIN_ESCRITORIO_BASE (otra dirección de descarga; la huella también sale de la etiqueta).
  */
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { accessSync, constants, copyFileSync, cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { accessSync, constants, copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { bajarReanudable, DescargaFallida, sha256DeArchivo } from './servidor/descarga.mjs'
 import { dirDatosPorDefecto } from './servidor/rutas.mjs'
 import { abrirOEnfocarApp, avisoAppVieja, buscarAppsViejas, nombreRespaldo, patronProcesoBundle } from './servidor/ventanas.mjs'
 
@@ -98,27 +99,6 @@ function huellaFirmada(v) {
     if (m && m[1] === plat) return { etiqueta, sha256: m[2], bytes: Number(m[3]) }
   }
   throw new Alto(`${etiqueta} no trae app de escritorio para ${plat}`, 4)
-}
-
-const sha256 = (ruta) => new Promise((ok, mal) => {
-  const h = createHash('sha256')
-  createReadStream(ruta).on('data', (d) => h.update(d)).on('end', () => ok(h.digest('hex'))).on('error', mal)
-})
-
-async function bajar(url, destino, bytes) {
-  const res = await fetch(url, { redirect: 'follow' })
-  if (!res.ok || !res.body) throw new Alto(`la descarga respondió ${res.status} (${url})`, 4)
-  const out = createWriteStream(destino)
-  let llevo = 0
-  try {
-    for await (const parte of res.body) {
-      llevo += parte.length
-      if (llevo > bytes) throw new Alto('llegó más de lo que dice la etiqueta firmada', 4)
-      if (!out.write(parte)) await new Promise((ok) => out.once('drain', ok))
-    }
-  } finally {
-    await new Promise((ok) => out.end(ok))
-  }
 }
 
 function tar() {
@@ -288,9 +268,16 @@ async function instalar() {
     else {
       const base = process.env.ARBRAIN_ESCRITORIO_BASE?.trim() || `https://github.com/${REPO_PUBLICO}/releases/download/${h.etiqueta}`
       di(`Bajando la app (${(h.bytes / 1e6).toFixed(1)} MB)…`)
-      await bajar(`${base.replace(/\/+$/, '')}/${nombre}`, archivo, h.bytes)
+      // 26.12.16: si la conexión se corta, reanuda desde el último byte (o empieza de cero) y comprueba la huella firmada.
+      try {
+        const r = await bajarReanudable(`${base.replace(/\/+$/, '')}/${nombre}`, archivo, { bytes: h.bytes, sha256: h.sha256, avisar: di })
+        if (r.intentos > 1) di(`Bajada completa en ${r.intentos} intentos${r.reanudada ? ', reanudando donde se cortó' : ''}.`)
+      } catch (e) {
+        if (e instanceof DescargaFallida) throw new Alto(`no pude bajar la app: ${e.message}`, e.reintentable ? 5 : 4)
+        throw e
+      }
     }
-    const sha = await sha256(archivo)
+    const sha = await sha256DeArchivo(archivo)
     if (sha !== h.sha256 || statSync(archivo).size !== h.bytes) throw new Alto('lo que bajó no coincide con la huella firmada: no instalo nada', 4)
     di('La huella coincide con la etiqueta firmada.')
     correr(tar(), ['-xzf', archivo, '-C', join(trabajo, 'armado')], 'no pude abrir el paquete')
@@ -298,7 +285,7 @@ async function instalar() {
     guardarConfig(app, h)
     di(`Instalada: ${app}`)
     revisarAppsViejas(app)
-    if (!bandera('--sin-abrir')) { abrirApp(app); di('Abrí Arbrain.') }
+    if (!bandera('--sin-abrir')) { abrirApp(app); di('Abrí Neurona.') }
   } finally {
     rmSync(trabajo, { recursive: true, force: true })
   }
@@ -344,6 +331,6 @@ async function main() {
 
 main().catch((e) => {
   console.error(`[escritorio] ${e instanceof Alto ? '' : 'ERROR '}${e.message}`)
-  if (e instanceof Alto && e.codigo === 4) console.error('[escritorio] Sigue con el navegador: npm run servidor -- abrir')
+  if (e instanceof Alto && (e.codigo === 4 || e.codigo === 5)) console.error('[escritorio] Sigue con el navegador: npm run servidor -- abrir')
   process.exit(e instanceof Alto ? e.codigo : 1)
 })

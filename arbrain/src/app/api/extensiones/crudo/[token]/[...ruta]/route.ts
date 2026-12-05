@@ -6,6 +6,7 @@ import { bytesDelDaemon } from '@/lib/extensiones/servidor'
 import { CSP_PANEL, rutaPedida } from '@/features/extensiones/crudo'
 import { blindarSrcDoc } from '@/features/chat/lib/html-blindado'
 import { tr } from '@/shared/i18n'
+import { tituloConMarca } from '@/lib/titulo-marca'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -17,7 +18,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ token: str
   const pedida = rutaPedida(verificar(token), ruta)
   if (!pedida) return no(403, tr('Enlace vencido: vuelve a abrir el panel.'))
   const r = await bytesDelDaemon(`/extensiones/${pedida.id}/panel/${pedida.ruta.split('/').map(encodeURIComponent).join('/')}`)
-  if (!r) return no(502, tr('Tu Arbrain local no responde.'))
+  // 26.12.16: este texto se pinta dentro del iframe, fuera de la capa de marca de la ventana.
+  if (!r) return no(502, await tituloConMarca(tr('Tu Arbrain local no responde.')))
   if (r.status !== 200) return no(r.status === 404 ? 404 : 502, tr('No existe.'))
   const headers: Record<string, string> = { 'Content-Type': r.tipo, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }
   if (/^text\/html|^image\/svg/.test(r.tipo)) {

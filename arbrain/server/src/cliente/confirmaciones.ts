@@ -16,6 +16,7 @@ import type Database from 'better-sqlite3'
 import { avisoPatron, botonConsecuencia, frasePatron } from './frase-humana.js'
 import { venceSegunTexto, type MotivoCaducidad } from '../autonomia/caducidad.js'
 import { tr, trMarca } from '../i18n/tr.js'
+import { marcaCliente } from '../neurona-asistente.js'
 
 export type CategoriaConfirmacion = 'enviar' | 'pagar' | 'borrar' | 'publicar' | 'otra'
 /**
@@ -576,7 +577,8 @@ export function pedidoManos(cuerpo: Record<string, unknown>): { error: string; s
   const motivo = typeof cuerpo.motivo === 'string' ? cuerpo.motivo.replace(/\s+/g, ' ').trim().slice(0, 200) : ''
   return {
     herramienta, literal, categoria, huella: huellaManos(herramienta, cuerpo.partes),
-    resumen: tr('Levy usando tu computadora: {accion}', { accion: literal.slice(0, 160) }),
+    // 26.12.16: el resumen también sale fuera de la ventana (cola, avisos): con la marca desde aquí.
+    resumen: marcaCliente(tr('Levy usando tu computadora: {accion}', { accion: literal.slice(0, 160) })),
     ...(motivo ? { detalle: tr('Motivo que declaró quien la pidió (sin verificar): {motivo}', { motivo }) } : {}),
   }
 }

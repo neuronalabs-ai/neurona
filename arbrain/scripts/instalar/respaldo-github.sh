@@ -22,7 +22,7 @@ falta() { printf 'RESPALDO_FALTA %s\n' "$*"; exit 4; }
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 abrir() { case "$(uname -s)" in Darwin) open "$1" ;; MINGW*|MSYS*|CYGWIN*) cmd.exe //c start "" "$1" ;; *) xdg-open "$1" ;; esac >/dev/null 2>&1 || true; }
 
-git -C "$CARPETA" rev-parse --is-inside-work-tree >/dev/null 2>&1 || falta "no encuentro tu Arbrain en $CARPETA"
+git -C "$CARPETA" rev-parse --is-inside-work-tree >/dev/null 2>&1 || falta "no encuentro tu Neurona en $CARPETA"
 
 # ── gh ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 if ! command -v gh >/dev/null 2>&1; then
@@ -64,7 +64,7 @@ rm -f "$ARB/gh-login.pid" "$ARB/gh-login.log"
 # ── Repo privado mi-arbrain y empuje de tu rama ───────────────────────────────────────────────────────────────────────
 YO="$(gh api user --jq .login)" || falta "no pude leer tu usuario de GitHub"
 gh repo view "$YO/mi-arbrain" >/dev/null 2>&1 \
-  || gh repo create "$YO/mi-arbrain" --private --description "Mi Arbrain: respaldo privado" >/dev/null \
+  || gh repo create "$YO/mi-arbrain" --private --description "Mi Neurona: respaldo privado" >/dev/null \
   || falta "no pude crear tu repositorio privado mi-arbrain"
 [ "$(gh repo view "$YO/mi-arbrain" --json visibility --jq .visibility)" = "PRIVATE" ] || falta "github.com/$YO/mi-arbrain ya existe y NO es privado: no subo nada ahí"
 URL="https://github.com/$YO/mi-arbrain.git"

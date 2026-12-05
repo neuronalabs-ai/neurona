@@ -76,7 +76,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
     let Some(node) = servidor::encontrar_node(&cfg, &path) else {
         return Err(fallo(
             "Falta Node en esta computadora",
-            "Neurona necesita Node 22 o más nuevo. Abre Claude Code en tu carpeta Arbrain y dile: «instala Node 22 para Neurona».",
+            "Neurona necesita Node 22 o más nuevo. Abre Claude Code en tu carpeta de Neurona y dile: «instala Node 22 para Neurona».",
             "",
         ));
     };
@@ -112,7 +112,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
             return Err(fallo(
                 "Neurona no pudo encenderse",
                 format!(
-                    "El servidor se detuvo ({salida}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta Arbrain y dile «Neurona no enciende, revisa el registro»."
+                    "El servidor se detuvo ({salida}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro»."
                 ),
                 servidor::ultimos_avisos(&log, 12).join("\n"),
             ));
@@ -120,7 +120,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
         if inicio.elapsed() > PLAZO_ARRANQUE {
             return Err(fallo(
                 "Neurona tarda demasiado en encender",
-                "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta Arbrain y dile «Neurona no enciende, revisa el registro».",
+                "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro».",
                 servidor::ultimos_avisos(&log, 12).join("\n"),
             ));
         }

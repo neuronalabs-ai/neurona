@@ -166,7 +166,7 @@ export async function programaYaCompilado({ repo, dirProgramas, version, avisar 
     // ARBRAIN_PROGRAMA_BASE solo cambia DE DÓNDE se baja (pruebas, espejo): la huella sigue saliendo de la etiqueta firmada.
     const base = process.env.ARBRAIN_PROGRAMA_BASE?.trim() || `https://github.com/${REPO_PUBLICO}/releases/download/${etiqueta}`
     const url = `${base.replace(/\/+$/, '')}/${nombreArchivo(version, plat)}`
-    avisar(`Bajando Arbrain ${etiqueta} ya compilado para tu sistema (${Math.round(huella.bytes / 1e6)} MB)…`)
+    avisar(`Bajando Neurona ${etiqueta} ya compilada para tu sistema (${Math.round(huella.bytes / 1e6)} MB)…`)
     try {
       await descargar(url, archivo, huella.bytes, avisar)
       const sha = await sha256Archivo(archivo)

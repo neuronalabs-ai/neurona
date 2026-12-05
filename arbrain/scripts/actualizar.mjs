@@ -131,7 +131,7 @@ export function guardarLoMio(mensaje, cwd = REPO) {
 }
 
 function asegurarIdentidad() {
-  if (!salida(['config', 'user.name'], { ok: false })) git(['config', '--local', 'user.name', 'Mi Arbrain'])
+  if (!salida(['config', 'user.name'], { ok: false })) git(['config', '--local', 'user.name', 'Mi Neurona'])
   if (!salida(['config', 'user.email'], { ok: false })) git(['config', '--local', 'user.email', 'yo@mi-arbrain.local'])
 }
 
@@ -139,10 +139,10 @@ function asegurarIdentidad() {
 
 /** PASO 1: remoto oficial, rama mi-arbrain, sin mezcla a medias. `arreglar` = pasar de main a mi-arbrain. */
 function ubicarse({ arreglar }) {
-  if (!existsSync(join(REPO, '.git'))) throw new Alto('ENTORNO', `${REPO} no es una carpeta de git: este Arbrain no se instaló por GitHub; usa el prompt de instalación`)
+  if (!existsSync(join(REPO, '.git'))) throw new Alto('ENTORNO', `${REPO} no es una carpeta de git: esta Neurona no se instaló por GitHub; usa el prompt de instalación`)
   // La dirección tal cual está en la configuración (`get-url` aplicaría reescrituras insteadOf).
   const url = salida(['config', '--get', `remote.${REMOTO}.url`], { ok: false })
-  if (!url) throw new Alto('ENTORNO', `no hay remoto «${REMOTO}»: este Arbrain no se instaló por GitHub; usa el prompt de instalación`)
+  if (!url) throw new Alto('ENTORNO', `no hay remoto «${REMOTO}»: esta Neurona no se instaló por GitHub; usa el prompt de instalación`)
   if (!URL_OFICIAL.test(url)) {
     if (URL_VIEJA.test(url)) throw new Alto('DETENIDO', `el remoto «${REMOTO}» apunta a la dirección vieja (${url}). Con el sí de la persona: git remote set-url ${REMOTO} https://github.com/neuronalabs-ai/neurona`, { MOTIVO: 'remoto-viejo' })
     throw new Alto('DETENIDO', `el remoto «${REMOTO}» apunta a ${url}, que no es el oficial. No sigo: enséñaselo a la persona`, { MOTIVO: 'remoto-ajeno' })
@@ -435,20 +435,20 @@ async function reiniciador(argv) {
     const servidor = join(ARBRAIN, 'scripts', 'servidor.mjs')
     const antes = await servidorVivo()
     if (antes) {
-      log(`apago el Arbrain que corre (versión ${antes.version || '?'})`)
+      log(`apago la Neurona que corre (versión ${antes.version || '?'})`)
       spawnSync(process.execPath, [servidor, 'detener'], { cwd: ARBRAIN, stdio: 'inherit', windowsHide: true, timeout: 60_000 })
       for (let i = 0; i < 15 && (await servidorVivo()); i++) await dormir(1000)
     }
     let ya = await servidorVivo()
     if (ya && ya.version !== version) {
-      log(`sigue un Arbrain de otra versión (${ya.version}); lo vuelvo a apagar`)
+      log(`sigue una Neurona de otra versión (${ya.version}); lo vuelvo a apagar`)
       spawnSync(process.execPath, [servidor, 'detener'], { cwd: ARBRAIN, stdio: 'inherit', windowsHide: true, timeout: 60_000 })
       ya = null
     }
     if (!ya && bajoUnidadNube()) {
-      log(`tu servidor arranca Arbrain ${version} solo (systemd, arbrain.service); espero a que responda`)
+      log(`tu servidor arranca Neurona ${version} sola (systemd, arbrain.service); espero a que responda`)
     } else if (!ya) {
-      log(`arranco Arbrain ${version} (si no hay programa ya compilado para esta versión, se compila: unos minutos)`)
+      log(`arranco Neurona ${version} (si no hay programa ya compilado para esta versión, se compila: unos minutos)`)
       const fd = openSync(LOG_REINICIO, 'a')
       const h = spawn(process.execPath, [servidor, '--sin-navegador'], { cwd: ARBRAIN, detached: true, stdio: ['ignore', fd, fd], windowsHide: true })
       h.unref(); closeSync(fd)
@@ -460,7 +460,7 @@ async function reiniciador(argv) {
       if (vivo && vivo.version === version) break
       await dormir(5000)
     }
-    if (!vivo || vivo.version !== version) throw new Error(`Arbrain no quedó corriendo en la versión ${version} en 45 minutos (mira ${LOG_REINICIO})`)
+    if (!vivo || vivo.version !== version) throw new Error(`Neurona no quedó corriendo en la versión ${version} en 45 minutos (mira ${LOG_REINICIO})`)
     log(`Corriendo (pid ${vivo.pid}) en la versión ${version}`)
     let app = 'sin-cambio'
     let motivoApp
@@ -519,17 +519,17 @@ async function reiniciar() {
   escribirResultado({ estado: 'pedido' })
   lanzarReiniciador({ id: ID_PEDIDO, 'esperar-turno': turno ? '1' : '0', pid: turno ?? '' })
   if (turno) {
-    di('Arbrain se reinicia con la versión nueva en cuanto termine esta respuesta; la ventana abierta vuelve sola.')
+    di('Neurona se reinicia con la versión nueva en cuanto termine esta respuesta; la ventana abierta vuelve sola.')
     return { REINICIO: 'al-terminar-el-turno', SIGUIENTE: 'node arbrain/scripts/actualizar.mjs estado' }
   }
   const espera = Number(process.env.ARBRAIN_ACTUALIZAR_ESPERA_MIN || 8) * 60_000
-  di(vivo ? 'Reinicio Arbrain con la versión nueva…' : 'Arranco Arbrain con la versión nueva…')
+  di(vivo ? 'Reinicio Neurona con la versión nueva…' : 'Arranco Neurona con la versión nueva…')
   const fin = Date.now() + espera
   await dormir(1500)
   while (Date.now() < fin) {
     const r = leerJson(RESULTADO)
     if (r?.id !== ID_PEDIDO) { await dormir(3000); continue }
-    if (r?.estado === 'listo') { di(`Arbrain corriendo en la versión ${r.version} (${r.url}).`); return { REINICIO: 'listo', APP: r.app, ...(r.motivo_app ? { MOTIVO_APP: r.motivo_app } : {}) } }
+    if (r?.estado === 'listo') { di(`Neurona corriendo en la versión ${r.version} (${r.url}).`); return { REINICIO: 'listo', APP: r.app, ...(r.motivo_app ? { MOTIVO_APP: r.motivo_app } : {}) } }
     if (r?.estado === 'fallo') return { REINICIO: 'fallo', MOTIVO_REINICIO: r.motivo, LOG: r.log }
     await dormir(3000)
   }
@@ -667,7 +667,7 @@ async function ordenEstado() {
   const r = leerJson(RESULTADO)
   const vivo = await servidorVivo()
   if (r) di(`Último reinicio: ${r.estado}${r.version ? ` (versión ${r.version})` : ''}${r.motivo ? ` · ${r.motivo}` : ''}`)
-  di(vivo ? `Arbrain corriendo en la versión ${vivo.version || '?'} (http://127.0.0.1:${vivo.puertoWeb}).` : 'Arbrain no está corriendo.')
+  di(vivo ? `Neurona corriendo en la versión ${vivo.version || '?'} (http://127.0.0.1:${vivo.puertoWeb}).` : 'Neurona no está corriendo.')
   // «Falló» pero la versión nueva sí corre: lo que falló fue el último paso (poner al día la app), no el reinicio. Así lo
   // escribía el reinicio hasta 26.12.11; se dice como lo que es (3-dic, hallazgo 12).
   if (r?.estado === 'fallo' && vivo && r.version && vivo.version === r.version) {
