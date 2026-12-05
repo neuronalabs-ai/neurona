@@ -1,6 +1,6 @@
 ---
 name: respaldo-github
-description: "Respaldo OPCIONAL de la Neurona en un repositorio privado del GitHub del propio dueño (clase 9): instalar la herramienta oficial de GitHub si falta, iniciar sesión en su navegador, crear el repo privado, revisar llaves, subir su rama y comprobar que se puede recuperar un archivo. También «recupera X de mi respaldo». Usar ante «respalda mi Neurona», «respaldo en GitHub», «haz un respaldo», «¿cuándo fue mi último respaldo?», «recupera … del respaldo», «back up my Neurona», «backup to GitHub», «restore … from my backup». No es parte de la instalación: solo si el dueño lo pide."
+description: "Respaldo OPCIONAL de la Neurona en un repositorio privado del GitHub del propio dueño (clase 9): instalar la herramienta oficial de GitHub si falta, iniciar sesión en su navegador, crear el repo privado, revisar llaves, subir su rama (memoria, retrato, plan, notas y skills; nunca sus conversaciones ni sus llaves) y comprobar que se puede recuperar un archivo. También «recupera X de mi respaldo». Usar ante «respalda mi Neurona», «respaldo en GitHub», «haz un respaldo», «¿cuándo fue mi último respaldo?», «recupera … del respaldo», «back up my Neurona», «backup to GitHub», «restore … from my backup». No es parte de la instalación: solo si el dueño lo pide."
 metadata:
   resumen: "Una copia privada de tu Neurona en tu propio GitHub, por si tu Mac falla. Opcional. Dime «respalda mi Neurona»."
 ---
@@ -16,8 +16,9 @@ Contesta siempre en el idioma en que te habla el dueño. Te llamas Nuri de fábr
 ## Antes de empezar, dilo en cuatro líneas
 
 1. Necesita una cuenta de GitHub (gratis). Si no tiene, la crea en https://github.com/signup.
-2. El repositorio queda **privado** y en **su** cuenta: solo él lo ve. Neurona no tiene acceso.
-3. Ahí van su memoria y sus notas. GitHub las guarda en sus servidores. Si trabaja con datos muy delicados (pacientes,
+2. El repositorio queda **privado** y en **su** cuenta: solo esa persona lo ve. Neurona no tiene acceso.
+3. Ahí van su memoria, su retrato, su plan, sus notas y sus skills; **sus conversaciones y sus llaves no viajan nunca**
+   (el script las deja fuera). GitHub guarda lo demás en sus servidores. Si trabaja con datos muy delicados (pacientes,
    clientes), que lo piense antes.
 4. Unos 10 minutos la primera vez. Después, un respaldo es una frase: «respalda mi Neurona».
 

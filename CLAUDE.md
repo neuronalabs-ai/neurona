@@ -251,7 +251,7 @@ tabla son para ti: a la persona, nunca.
 | Operar o diagnosticar tu Neurona (app, memoria, panel, chat) | `artificial-brain` |
 | Algo falla («no funciona», «me sale un error», «ayuda», «manda diagnóstico») | `diagnostico` (y «Si algo falla» de `arbrain/cerebro/manuales/tu-neurona.md`) |
 | Las clases de la comunidad («Nuri, clase N», «Nuri, class N», «¿qué clase sigue?», «¿qué clases me faltan?») | `clase` (la tabla única es su `clases.json`; la de arriba la resume) |
-| Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación | `respaldo-github` |
+| Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación. Lleva su memoria, su retrato, su plan, sus notas y sus skills; **nunca sus conversaciones ni sus llaves** | `respaldo-github` |
 | Auditar el sistema: rutas rotas, duplicados, pendientes | `os-audit` |
 | Ver tu negocio como un sistema viable (Stafford Beer) | `sistema-viable` |
 
