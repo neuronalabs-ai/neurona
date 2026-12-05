@@ -68,7 +68,8 @@ node .claude/skills/diagnostico/armar.mjs --idioma es
 Reglas:
 - No leas tú los registros para «ayudar» al script, ni abras la carpeta de configuración de la app (ahí viven llaves y
   contraseñas). Lo que va en el diagnóstico lo decide el script, con su lista fija.
-- No agregues tú nada al archivo.
+- No agregues ni quites tú nada del archivo, ni le ofrezcas «limpiarlo» a mano: si ve algo que no quiere compartir
+  (un nombre, por ejemplo), lo borra la persona (paso 4).
 
 ## 4 · Que lo vea antes de mandarlo
 

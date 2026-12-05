@@ -15,7 +15,9 @@ export const MARCA_NOMBRE = '<!-- neurona:nombre -->'
 
 const limpio = (n: string) => n.replace(/[\r\n<>`*_#]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)
 
-export const lineaNombre = (nombre: string) => `- Se llama ${limpio(nombre)} (lo dio en la bienvenida de la app): llámale así y no se lo vuelvas a preguntar. ${MARCA_NOMBRE}`
+// 26.12.17 (ronda 10): con el nombre de la bienvenida, Nuri le decía a «Ana» «usted misma», «estacionada» o «juntas» sin
+// que dijera su género. La misma línea lo recuerda donde Nuri lee el nombre.
+export const lineaNombre = (nombre: string) => `- Se llama ${limpio(nombre)} (lo dio en la bienvenida de la app): llámale así y no se lo vuelvas a preguntar. Su nombre no dice su género: mientras no lo diga, ninguna palabra con género sobre la persona (ni «tranquila», «misma», «juntas», «estacionada»). ${MARCA_NOMBRE}`
 
 /** El texto de MEMORY.md con la línea del nombre puesta o al día. Puro. */
 export function conNombre(texto: string, nombre: string): string {

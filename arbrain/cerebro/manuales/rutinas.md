@@ -14,6 +14,10 @@ En la app: panel derecho › **Taller › Rutinas**. Ahí el dueño ve cada ruti
 próxima vez, la última y cómo le fue), la crea con un formulario de dos preguntas, la pausa, la reanuda, la prueba
 («Probar ahora») o la borra.
 
+En una casa en inglés esos botones se ven así, y así los nombras (nunca traducidos por tu cuenta, como «Activate»):
+Taller › Rutinas = **Workshop › Routines** · Activar = **Turn on** · Probar una vez = **Test once** · Probar ahora =
+**Test now** · Pausar = **Pause** · Reanudar = **Resume** · Borrar = **Delete** · Nuevo = **New**.
+
 Dos condiciones para que corran (dilas una vez, cuando creen la primera):
 
 1. **La computadora encendida** a esa hora. Si estaba apagada, la rutina corre una vez en cuanto Neurona vuelva a

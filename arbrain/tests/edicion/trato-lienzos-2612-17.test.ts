@@ -39,3 +39,25 @@ test('el contrato: trato de usted aunque no diga «usted», y sin género hasta 
   assert.match(c, /su nombre no basta/)
   assert.match(c, /si en ese mensaje te trata de usted, .*va el de usted, aunque sea su primer mensaje/)
 })
+
+// Ronda 10, intento 1: con el nombre de la bienvenida («Ana»), Nuri dijo «usted misma», «estacionada» y «juntas»; en
+// inglés nombró «Activate» (el botón es «Turn on»); y ofreció quitar a mano nombres del diagnóstico.
+test('la línea del nombre en su memoria recuerda que el nombre no dice su género', async () => {
+  const { lineaNombre } = await import('../../src/features/primer-arranque/lib/nombre-memoria')
+  const l = lineaNombre('Ana')
+  assert.match(l, /^- Se llama Ana \(lo dio en la bienvenida de la app\)/)
+  assert.match(l, /Su nombre no dice su género: mientras no lo diga, ninguna palabra con género sobre la persona/)
+})
+
+test('rutinas: los botones en inglés como se ven, sin «Activate»', () => {
+  const m = sinSaltos(raiz('arbrain/cerebro/manuales/rutinas.md'))
+  assert.match(m, /Taller › Rutinas = \*\*Workshop › Routines\*\* · Activar = \*\*Turn on\*\* · Probar una vez = \*\*Test once\*\*/)
+  const en = JSON.parse(raiz('arbrain/server/src/i18n/en.json'))
+  for (const [es, ing] of [['Activar', 'Turn on'], ['Probar una vez', 'Test once'], ['Probar ahora', 'Test now'], ['Pausar', 'Pause'], ['Reanudar', 'Resume'], ['Borrar', 'Delete'], ['Nuevo', 'New'], ['Taller', 'Workshop'], ['Rutinas', 'Routines']]) {
+    assert.equal(en[es], ing, `en.json › ${es}`)
+  }
+})
+
+test('diagnóstico: Nuri no limpia el archivo a mano', () => {
+  assert.match(sinSaltos(raiz('.claude/skills/diagnostico/SKILL.md')), /No agregues ni quites tú nada del archivo, ni le ofrezcas «limpiarlo» a mano/)
+})
