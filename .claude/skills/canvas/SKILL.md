@@ -58,6 +58,9 @@ node .claude/skills/canvas/lienzo.mjs pagina PAGE_ID     # una página con sus e
 node .claude/skills/canvas/lienzo.mjs version PAGE_ID    # si cambió
 ```
 
+Lo que hay dentro de una página se dice solo después de abrirla con `pagina`: el nombre de la lista no dice si está
+vacía, es una plantilla o ya tiene su trabajo («plantillas vacías» sin abrirlas fue una afirmación falsa).
+
 ```bash
 node .claude/skills/canvas/lienzo.mjs compilar '{
   "theme": "claro",

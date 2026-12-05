@@ -5,7 +5,8 @@ riesgosa, así que va al final de la fila: primero un comando o una API (`gog`, 
 al final el escritorio. Este manual dice qué existe hoy en cada sistema y cómo encenderlo.
 
 > **Privacidad:** cuando Nuri usa tu pantalla, toma capturas que se mandan al modelo con el que piensa tu Neurona
-> (tu cuenta de Claude) para decidir el siguiente clic. Tus llaves no viajan, pero lo que esté en la pantalla sí. Cierra lo que
+> (tu cuenta de Claude) para decidir el siguiente clic; además quedan en tu Mac, como archivos privados de tu usuario.
+> Tus llaves no viajan, pero lo que esté en la pantalla sí. Cierra lo que
 > no quieras que vea antes de pedirle algo así.
 
 ## Lo primero: la app Neurona opera tu pantalla en Mac y Windows (no en Linux, salvo en tu servidor)

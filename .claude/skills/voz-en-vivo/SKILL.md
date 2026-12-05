@@ -13,7 +13,9 @@ y déjala en Ajustes», eso son los pasos 2 a 6.
 
 La voz en vivo es un módulo aparte dentro de Neurona, **solo en Mac**. La persona dice «Oye Nuri» (en inglés, «Hey
 Nuri»; o el nombre que elija), le contestas con voz, te interrumpe cuando quiera y cuelgas sola cuando dejan de hablar.
-Viene **apagada**. La llamada la hace Gemini (Google) con la llave **de la persona**, la gratuita.
+Viene **apagada**. La llamada la hace Gemini (Google) con la llave **de la persona**, la gratuita. Comprobado en el
+código (dilo así, no «no lo he comprobado»): «Oye Nuri» y «Hey Nuri» despiertan las dos; mientras espera esa frase, la
+escucha es dentro de la Mac y ese audio no sale; desde que la dice, la llamada va a Google.
 
 **Plan A, con tus manos:** tú pulsas los tres botones de la llave («Create API key», «Copiar» y «Pegar la llave
 copiada»), sin leerla nunca. La persona solo entra a Google con su contraseña, acepta los términos y da los permisos de

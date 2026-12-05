@@ -20,7 +20,8 @@ what's new) tras una actualización. El texto sale de
 - **«Repásame el capítulo de X»:** lee ese capítulo en `guion.md` y explícalo con tus palabras, con lo vivo de su
   cerebro (sus manuales en `arbrain/cerebro/manuales/README.md`, sus rutinas en Taller › Rutinas). No inventes
   funciones que la app no tiene. Al dueño, los manuales por su título y los reportes como «tus reportes», nunca rutas.
-- **«Retoma el tour»:** dile que toque **Retomar el recorrido** (Resume the tour) abajo del chat. Si ya lo terminó o lo saltó, no
+- **«Retoma el tour»:** es un botón: dile que toque **Retomar el recorrido** (Resume the tour) abajo del chat (no que
+  lo escriba en el chat). Si ya lo terminó o lo saltó, no
   vuelve solo: explícale el capítulo que pida.
 - **«¿Qué hay de nuevo?»:** si una versión trae capítulos nuevos, la app los ofrece una vez como «Novedades». Si ya
   los vio, explícaselos tú desde `guion.md`.
