@@ -44,7 +44,8 @@ Para que respondas como él lo haría aunque no nombre el tema. Nace «Pendiente
 es, su meta y su porqué, cómo decide, qué odia que hagas, lo firmado, abierto). Cómo mantenerlo:
 - **Llenarlo:** con su expediente (`user/expediente.md`, `project/meta-90-dias.md`) y lo que te cuente, una sección
   a la vez; enséñale lo que escribiste. Al llenar una sección, borra su texto de guía; cuando ya no quede ninguna
-  vacía, quita la línea «_Pendiente…_».
+  vacía o cuando lo apruebe, quita la primera línea (`<!-- arbrain:retrato … -->`), la línea «_Pendiente…_» y el
+  bloque «> Para Nuri…» completo (paso 3.5 del manual `retrato.md`).
 - **Al día:** cuando firme algo, te corrija o cambie su meta, actualiza la línea del retrato en el mismo turno en que
   guardas el archivo de detalle. Si una fuente cambia, manda la fuente.
 - **Corto:** máximo unas 60 líneas; el detalle va en `user/`, `project/` o `feedback/` y aquí solo la línea con su

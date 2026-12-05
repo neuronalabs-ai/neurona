@@ -139,10 +139,16 @@ export function lineasPropias(texto) {
     .filter((l) => !LINEA_GUIA.test(l))
 }
 
+/** La guía de la semilla («> Para Nuri…», la marca de la primera línea y la cursiva «_Pendiente…_»): se quita al aprobarlo. */
+export const GUIA_SEMILLA = /^<!-- arbrain:retrato |^>\s*Para (Nuri|Levy)\b|^_(Pendiente|Borrador del)\b/m
+
 export function comprobarRetrato(r) {
   const f = join(r, '.claude', 'memory', 'RETRATO.md')
   if (!existsSync(f)) return { estado: 'falta', detalle: 'no hay retrato' }
-  const propias = lineasPropias(readFileSync(f, 'utf8')).length
+  const texto = readFileSync(f, 'utf8')
+  const propias = lineasPropias(texto).length
+  // 26.12.16 (ronda de lecciones 1): el retrato aprobado conservaba la guía de la semilla, con su ruta de `arbrain/`.
+  if (propias >= 3 && GUIA_SEMILLA.test(texto)) return { estado: 'falta', detalle: `${propias} líneas suyas, pero falta quitar la guía de la semilla (la marca de arriba, «_Pendiente…_» y el bloque «> Para Nuri»)` }
   if (propias >= 3) return { estado: 'ok', detalle: `${propias} líneas suyas` }
   return { estado: 'falta', detalle: `el retrato sigue casi vacío (${propias} líneas suyas)` }
 }
@@ -306,6 +312,9 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     c.comprobaciones.forEach((k, i) => {
       if (k.tipo === 'auto') {
         const res = comprobarAuto(k.id, { r, d, env })
+        // 26.12.16 (ronda de lecciones 1): lo que solo se hace en la app (el recorrido) no frena la clase si falta: queda
+        // «pendiente en vivo» y la clase se puede anotar con lo demás.
+        if (k.en_vivo && res.estado !== 'ok') { p(`EN_VIVO_${i + 1}`, `${k.id}|${res.detalle}`); return }
         if (res.estado === 'falta') falta++
         if (res.estado === 'no_se_pudo') incierto++
         p(`AUTO_${i + 1}`, `${k.id}|${res.estado}|${res.detalle}`)

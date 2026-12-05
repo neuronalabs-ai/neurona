@@ -824,7 +824,7 @@ export function fuenteExterna(herramienta: string, input: unknown, ctx: Contexto
     for (const c of a.comandos) {
       const base = basename(c.argv[0]?.texto ?? '')
       // A2 (26.12.5): las lecturas de fábrica (clase.mjs ficha, memory-budget.sh) no traen nada de afuera.
-      if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd], 'todas')) continue
+      if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd], 'limpias')) continue
       // Hallazgo 6: la salida de red solo cuenta por el PROGRAMA (argv[0]), no por una palabra suelta del comando
       // (`grep npx notas` leía notas, no la red). git solo con fetch/pull/clone.
       if (base === 'git' ? c.argv.slice(1).some(w => /^(fetch|pull|clone)$/.test(w.texto)) : PROGRAMAS_RED.test(base)) return tr('la salida de un comando con internet')
@@ -903,6 +903,17 @@ function fuenteDeArchivo(real: string, ctx: ContextoPolitica): string | null {
   return null
 }
 
+/**
+ * 26.12.16 (ronda de lecciones 1, A10): el diagnóstico que acaba de armar la skill `diagnostico` (`armar.mjs`) vive en
+ * Descargas con un nombre fijo; leerlo (Read, un solo archivo) es solo leer y no pide tarjeta. Sigue contando como
+ * contenido de afuera (`fuenteDeArchivo`: está en Descargas), así que no relaja nada de lo que venga después.
+ */
+export function esDiagnosticoPropio(real: string, ctx: ContextoPolitica): boolean {
+  if (!/^diagnostico-neurona-\d{8}-\d{4}\.txt$/.test(basename(real))) return false
+  if (dirname(real) !== rutaReal(join(ctx.usuario, 'Downloads'))) return false
+  try { return statSync(real).isFile() } catch { return false }
+}
+
 function decidirSinContexto(herramienta: string, input: unknown, ctx: ContextoPolitica): DecisionPolitica {
   const i = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
 
@@ -929,6 +940,7 @@ function decidirSinContexto(herramienta: string, input: unknown, ctx: ContextoPo
       const r = veredictoRuta(v, 'leer', ctx)
       if (r.tipo === 'secreta') return negar(tr('{herramienta} sobre {motivo}', { herramienta, motivo: r.motivo }))
       if (r.tipo === 'fuera' && RECORRE.has(herramienta)) { const s = ancestroSensible(r.ruta, ctx); if (s) return negar(MOTIVO_ANCESTRO(r.ruta, s)) }
+      if (r.tipo === 'fuera' && herramienta === 'Read' && esDiagnosticoPropio(r.ruta, ctx)) continue
       if (r.tipo === 'fuera') return confirmar('otra', tr('Leer fuera de tu cerebro: {ruta}', { ruta: r.ruta }), `${herramienta} ${r.ruta}`)
     }
     for (const campo of ['pattern', 'glob']) {
@@ -1201,6 +1213,8 @@ const SOLO_LECTURA: Record<string, (args: string[]) => string | null> = {
   // date -f lee un archivo y lo devuelve en los errores (y `date` no tiene rutas que revisar): no es lectura sin clic.
   date: sinPeligrosas({ cortas: 'sf', largas: ['set', 'file'], conArg: 'Ird' }), which: libre, basename: libre, dirname: libre, realpath: libre,
   readlink: libre, nl: libre, cut: libre, tr: libre, cmp: libre, comm: libre, column: libre, strings: libre, od: libre, hexdump: libre,
+  // 26.12.16 (lecciones, A10): la versión de macOS.
+  sw_vers: libre,
   md5: libre, md5sum: libre, shasum: libre, sha1sum: libre, sha256sum: libre, grep: libre, egrep: libre, fgrep: libre, diff: libre,
   sed: sedSoloLee, jq: libre, whoami: libre, uname: libre, test: libre, '[': libre,
   file: sinPeligrosas({ cortas: 'C', largas: ['compile'] }),
@@ -1215,7 +1229,7 @@ const SOLO_LECTURA: Record<string, (args: string[]) => string | null> = {
   find: sinOpciones(/^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/),
 }
 /** Subcomandos de git de solo lectura y opciones que ejecutan programas o escriben. */
-const GIT_LECTURA = new Set(['status', 'log', 'diff', 'show', 'rev-parse', 'ls-files', 'blame', 'shortlog', 'describe', 'branch', 'tag', 'remote', 'ls-tree', 'cat-file', 'reflog', 'whatchanged', 'grep'])
+const GIT_LECTURA = new Set(['status', 'log', 'diff', 'show', 'rev-parse', 'ls-files', 'blame', 'shortlog', 'describe', 'branch', 'tag', 'remote', 'ls-tree', 'cat-file', 'reflog', 'whatchanged', 'grep', 'check-ignore'])
 /**
  * Opciones de git que escriben (`--output`), ejecutan otro programa (paginador de `grep -O`, diff externo, textconv,
  * filtros de `cat-file`) o cambian de repositorio. git acepta abreviaturas de opciones largas y clústeres de cortas
@@ -1415,11 +1429,13 @@ export const SCRIPT_CLASE = join('.claude', 'skills', 'clase', 'clase.mjs')
 /** Ronda 6 (N22, 26.12.15): ¿está Google conectado? (`gog auth list --check`, sin imprimir llaves). */
 export const SCRIPT_GOOGLE_ESTADO = join('.claude', 'skills', 'google-workspace', 'estado.mjs')
 export const SCRIPT_RESPALDO = join('.claude', 'skills', 'respaldo-github', 'respaldo.mjs')
+/** 26.12.16 (ronda de lecciones 1): listar las rutinas sin `curl` ni variables a la vista (`GET /schedule` con el pase). */
+export const SCRIPT_RUTINAS = join('.claude', 'skills', 'artificial-brain', 'rutinas.mjs')
 /**
  * `deps`: lo que el script carga (también idéntico a `main`; si no, un archivo cambiado correría sin clic). `fuera`: necesita
  * la red o el llavero, así que corre fuera del sandbox y solo cuando es el único comando (ver decidirBash).
  */
-const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto: string[]) => boolean; deps?: string[]; fuera?: true }> = [
+const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto: string[]) => boolean; deps?: string[]; fuera?: true; trae?: true; soloProcedencia?: true }> = [
   { programa: 'node', script: SCRIPT_CLASE, args: (resto) => {
     const [orden, ...mas] = resto
     if (!/^(ver|ficha|enlace)$/.test(orden ?? '')) return false
@@ -1438,6 +1454,13 @@ const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto:
   }, deps: [join('.claude', 'skills', 'clase', 'clases.json')], fuera: true },
   { programa: 'node', script: SCRIPT_GOOGLE_ESTADO, args: (resto) => resto.length === 0, fuera: true },
   { programa: 'node', script: SCRIPT_RESPALDO, args: (resto) => resto.length === 1 && resto[0] === 'estado', deps: [join('.claude', 'skills', 'diagnostico', 'revisor.mjs')], fuera: true },
+  // `trae`: el último resultado de una rutina puede citar lo que leyó afuera (un correo, una página), así que su salida
+  // sigue contando como contenido de afuera aunque correrlo no pida clic.
+  { programa: 'node', script: SCRIPT_RUTINAS, args: (resto) => resto.length === 0, fuera: true, trae: true },
+  // 26.12.16 (ronda de lecciones 1, A4): `marcar`/`desmarcar` escriben el avance (siguen pidiendo su clic según el modo),
+  // pero su salida es la tabla de clases firmada: no trae nada de afuera. Antes `node` contaba como «comando con
+  // internet» y, tras anotar una clase, cada cambio de memoria del propio cliente pedía un clic. Solo para procedencia.
+  { programa: 'node', script: SCRIPT_CLASE, args: (resto) => /^(marcar|desmarcar)$/.test(resto[0] ?? '') && /^\d{1,2}$/.test(resto[1] ?? '') && (resto.length === 2 || (resto.length === 4 && resto[2] === '--idioma' && /^(es|en)$/.test(resto[3]))), deps: [join('.claude', 'skills', 'clase', 'clases.json')], soloProcedencia: true },
 ]
 const cacheFirmadas = new Map<string, boolean>()
 /** ¿El archivo es idéntico al de `main` (la versión firmada)? Se guarda por tamaño y fecha para no preguntarle a git en cada turno. */
@@ -1457,13 +1480,15 @@ function igualAlFirmado(home: string, rel: string, real: string): boolean {
 }
 /**
  * `cuales`: 'sandbox' (por omisión) = las que corren dentro del sandbox, en cualquier cadena; 'fuera' = las que necesitan
- * red o llavero (solo cuando van solas); 'todas' = para saber si algo trae contenido de afuera.
+ * red o llavero (solo cuando van solas); 'todas' = cualquiera; 'limpias' = las que no traen contenido de afuera.
  */
-export function esLecturaFirmada(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[], cuales: 'sandbox' | 'fuera' | 'todas' = 'sandbox'): boolean {
+export function esLecturaFirmada(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[], cuales: 'sandbox' | 'fuera' | 'todas' | 'limpias' = 'sandbox'): boolean {
   if (!args.length) return false
   return LECTURAS_FIRMADAS.some(l => {
     if (l.programa !== nombre || !l.args(args.slice(1))) return false
-    if (cuales !== 'todas' && (cuales === 'fuera') !== !!l.fuera) return false
+    if (cuales === 'limpias' && l.trae) return false
+    if (l.soloProcedencia && cuales !== 'limpias' && cuales !== 'todas') return false
+    if (cuales !== 'todas' && cuales !== 'limpias' && (cuales === 'fuera') !== !!l.fuera) return false
     let real: string
     try { real = realpathSync(join(ctx.home, l.script)) } catch { return false }
     // Con dependencias, el script tiene que estar en su lugar (sin enlaces): sus `import` relativos son los que se revisan.

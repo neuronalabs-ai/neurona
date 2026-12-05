@@ -104,7 +104,8 @@
         },
         {
           "tipo": "auto",
-          "id": "tour"
+          "id": "tour",
+          "en_vivo": true
         },
         {
           "tipo": "prueba",

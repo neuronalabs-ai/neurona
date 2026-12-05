@@ -26,3 +26,19 @@ test('el manual de computer use: el freno, el sitio nuevo y la prueba dicen qué
   assert.match(m, /en el modo Autónomo, el sitio que pediste se abre sin ese clic/)
   assert.match(m, /\*\*El freno\*\* \(en «Preguntar siempre» o «Automático en mi carpeta»\)/)
 })
+
+// Intento 2: «Give me five minutes» al abrir el primer encuentro (C3), un tiempo inventado. Venía del «Son 5 minutos»
+// del manual del retrato; el contrato ya prohíbe minutos por su cuenta («Cifras y tiempos»).
+test('el primer encuentro y el retrato no prometen minutos', () => {
+  const c = sinSaltos(raiz('CLAUDE.md'))
+  assert.match(c, /Pregunta, de una en una y sin prometer cuántos minutos toma:/)
+  const r = sinSaltos(raiz('arbrain/cerebro/manuales/retrato.md'))
+  assert.doesNotMatch(r, /Son 5 minutos/)
+  assert.match(r, /Sin decirle cuántos minutos toma\./)
+})
+
+// Intento 2: también «a lo mejor lo arreglamos en un minuto» (C4) y «2 and 3 are quick» (C6).
+test('«Cifras y tiempos» nombra los tiempos de la conversación, no solo los de guardar', () => {
+  const c = sinSaltos(raiz('CLAUDE.md'))
+  assert.match(c, /ni cuánto te va a llevar a ti o a la persona \(«dame cinco minutos», «lo arreglamos en un minuto», «son rápidas»\)/)
+})

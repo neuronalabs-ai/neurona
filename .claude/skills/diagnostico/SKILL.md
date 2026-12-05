@@ -72,8 +72,10 @@ Reglas:
 
 ## 4 · Que lo vea antes de mandarlo
 
-Ábrele el archivo (`open -R "<ARCHIVO>"` lo muestra en el Finder) y pídele que lo lea. Es texto simple. Si ve algo que
-no quiere compartir, que lo borre del archivo antes de publicarlo: es suyo. Las carpetas salen con nombres cortos
+Dile cómo se llama el archivo (el nombre, sin la ruta) y que está en su carpeta de Descargas; no lo abras tú en otra
+app. Pídele que lo lea. Si te pide que se lo leas tú, léelo con la herramienta de leer archivos (Read) y explícale en
+palabras llanas qué lleva cada parte. Es texto simple. Si ve algo que no quiere compartir, que lo borre del archivo
+antes de publicarlo: es suyo. Las carpetas salen con nombres cortos
 (`[tu Neurona]`, `[datos de la app]`, `[actualizador]`, `~` por su carpeta personal): es a propósito, para que no
 lleve sus rutas; si pregunta, díselo así.
 

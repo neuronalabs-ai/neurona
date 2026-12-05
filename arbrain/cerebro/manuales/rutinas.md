@@ -83,17 +83,18 @@ sirve cada una en una frase y que las active en la pestaña. Tú no puedes activ
    | cada hora | `0 * * * *` |
    | el día 1 de cada mes a las 8 | `0 8 1 * *` |
 
-3. **Dile en una frase qué hará y cuándo**, y créala (el cuerpo va en JSON; el heredoc evita líos de comillas):
+3. **Dile en una frase qué hará y cuándo**, y créala con el ayudante de fábrica (el encargo va en JSON; el heredoc
+   evita líos de comillas):
 
    ```bash
-   curl -s -X POST "http://127.0.0.1:$MC_SERVER_PORT/schedule" \
-     -H "Authorization: Bearer $ARBRAIN_PASE_AGENTE" -H "Content-Type: application/json" \
-     --data-binary @- <<'JSON'
+   node .claude/skills/artificial-brain/rutinas.mjs crear <<'JSON'
    {"prompt": "Lee mi calendario de hoy y mis pendientes y escríbeme en reportes/ un resumen de 5 líneas con lo más importante.", "schedule": "0 7 * * *"}
    JSON
    ```
 
-   Según su modo de permisos, la app puede pedirle un clic para ese comando. No imprimas el pase.
+   Contesta `ESTADO=CREADA` con su `ID` y su `PROXIMA` corrida, o `ESTADO=ERROR` con el `MOTIVO`. Según su modo de
+   permisos, la app puede pedirle un clic para ese comando. El ayudante usa el pase de la app por dentro: no lo
+   escribas en ningún comando ni lo imprimas.
 4. **Nace en pausa.** Lo que tú creas no corre hasta que el dueño lo revisa: dile «Ábrela en Taller › Rutinas y pulsa
    **Activar**». Tú no puedes activarla, pausarla, correrla ni borrarla: eso lo hace él desde la app.
 5. **No inventes otros programadores** (crontab, launchd, el Programador de tareas de Windows). Las rutinas viven aquí.
@@ -104,20 +105,20 @@ sirve cada una en una frase y que las active en la pestaña. Tú no puedes activ
 Lista las rutinas y confirma que la nueva está ahí, con su horario:
 
 ```bash
-curl -s "http://127.0.0.1:$MC_SERVER_PORT/schedule" -H "Authorization: Bearer $ARBRAIN_PASE_AGENTE"
+node .claude/skills/artificial-brain/rutinas.mjs
 ```
 
-Cada tarea trae `prompt`, `schedule`, `status` (`paused` hasta que la active), `next_run` y, después de correr,
-`last_run` y `last_result`. Las de id `arbrain-…` son las «De Neurona»: `precargadas` trae su nombre y para qué.
-Si `aviso` no viene vacío, díselo tal cual: es por qué no correría ahora. Cuéntale al dueño el resultado en
-palabras, no el JSON.
+Solo lee, así que no pide clic. Cada `RUTINA_<i>` trae id, horario, estado (`paused` hasta que la active), próxima
+corrida, última corrida y el encargo; `RESULTADO_<i>`, lo que dejó la última vez. Las de id `arbrain-…` son las «De
+Neurona»: `PRECARGADA_<i>` trae su nombre y para qué. Si sale `AVISO`, díselo tal cual: es por qué no correría ahora.
+Cuéntale al dueño el resultado en palabras, no las líneas.
 
 ## Si falla
 
 | Respuesta | Qué significa | Qué hacer |
 |---|---|---|
-| 400 con un error | El texto o el horario no valen (vacío, más de 2000 caracteres, cron inválido o más seguido que cada 15 min) | Corrige y vuelve a intentar; el error dice qué |
-| 409 | Ya hay 30 rutinas | Que el dueño borre alguna en la pestaña |
-| 401 o 403 | Falta el pase o esa acción es solo de la app | Usa `$ARBRAIN_PASE_AGENTE`; activar, pausar o borrar lo hace él en la pestaña |
-| No conecta | No estás dentro de la app Neurona (por ejemplo, Claude Code en esta carpeta) | Las rutinas viven en la app: que la abra y te lo pida desde su chat, o que la cree él en Taller › Rutinas |
+| `ESTADO=ERROR` con `CODIGO=400` | El texto o el horario no valen (vacío, más de 2000 caracteres, cron inválido o más seguido que cada 15 min) | Corrige y vuelve a intentar; el error dice qué |
+| `CODIGO=409` | Ya hay 30 rutinas | Que el dueño borre alguna en la pestaña |
+| `CODIGO=401` o `403`, o `ESTADO=SIN_PASE` | Falta el pase o esa acción es solo de la app | Usa siempre el ayudante (lleva el pase por dentro); activar, pausar o borrar lo hace él en la pestaña |
+| `ESTADO=FUERA_DE_LA_APP` o no conecta | No estás dentro de la app Neurona (por ejemplo, Claude Code en esta carpeta) | Las rutinas viven en la app: que la abra y te lo pida desde su chat, o que la cree él en Taller › Rutinas |
 | La rutina «falló» | La pestaña muestra «Qué pasó» | Léelo con él; si es la suscripción o falta el tope, ve a Ajustes › Llaves y a openrouter.ai › Keys |

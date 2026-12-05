@@ -155,7 +155,11 @@ test('4 · el retrato de la plantilla, sin tocar, no pasa; con tres líneas suya
   // La plantilla con una sección llenada a medias (dos líneas) tampoco.
   escribir(join(c.raiz, '.claude/memory/RETRATO.md'), plantilla.replace('## Quién es\n', '## Quién es\nAna, repostera en Mérida.\nVende por pedido.\n'))
   assert.equal(comprobarRetrato(c.raiz).estado, 'falta')
-  escribir(join(c.raiz, '.claude/memory/RETRATO.md'), plantilla.replace('## Quién es\n', '## Quién es\nAna, repostera en Mérida.\nVende por pedido.\nQuiere duplicar ventas en 2027.\n'))
+  const lleno = plantilla.replace('## Quién es\n', '## Quién es\nAna, repostera en Mérida.\nVende por pedido.\nQuiere duplicar ventas en 2027.\n')
+  // 26.12.16 (ronda de lecciones 1): con sus tres líneas pero la guía de la semilla todavía arriba, falta quitarla.
+  escribir(join(c.raiz, '.claude/memory/RETRATO.md'), lleno)
+  assert.match(comprobarRetrato(c.raiz).detalle, /falta quitar la guía de la semilla/)
+  escribir(join(c.raiz, '.claude/memory/RETRATO.md'), lleno.replace(/^<!--.*-->\n/, '').replace(/^_Pendiente.*\n/m, '').replace(/^>.*\n/gm, ''))
   const r = comprobarRetrato(c.raiz)
   assert.equal(r.estado, 'ok')
   assert.match(r.detalle, /^3 líneas suyas/)

@@ -82,10 +82,11 @@ El daemon tiene un programador que corre las rutinas que el dueño tiene activas
 teléfono si los activó. Para ver lo que hay:
 
 ```bash
-curl -s "http://127.0.0.1:$MC_SERVER_PORT/schedule" -H "Authorization: Bearer $ARBRAIN_PASE_AGENTE"
+node .claude/skills/artificial-brain/rutinas.mjs
 ```
 
-Con tu pase puedes **ver** las rutinas y **proponer** una nueva (`POST /schedule`, nace en pausa): cómo, en
+(Solo lee y no pide clic; lleva el pase por dentro, nunca lo escribas en un comando.) Puedes **ver** las rutinas y
+**proponer** una nueva (`rutinas.mjs crear`, nace en pausa): cómo, en
 `arbrain/cerebro/manuales/rutinas.md`. Activarlas, pausarlas, correrlas o borrarlas lo hace el dueño desde la app.
 Tampoco puedes leer sus conversaciones, su uso ni sus pendientes por el daemon: tu conversación ya
 está en tu contexto. Para algo que solo toca esta conversación, usa `despertador`.
@@ -126,5 +127,5 @@ está en tu contexto. Para algo que solo toca esta conversación, usa `despertad
 | Nuri no responde | Falta llave o la llave no sirve | Revisar Ajustes › Llaves (presente y últimos 4) |
 | Pantalla «Abre Neurona desde la app» | Se abrió la web en un navegador suelto | Abrir desde la app: la sesión es un secreto por instalación |
 | Una acción quedó «negada» | El freno no recibió confirmación | Pedirle al dueño que la apruebe en el diálogo, o no hacerla |
-| `/schedule` responde 401 | Falta el Bearer del daemon | Usar `$ARBRAIN_PASE_AGENTE` del entorno; no lo imprimas |
+| Las rutinas responden 401 (`ESTADO=SIN_PASE`) | Falta el pase del daemon | Usar `rutinas.mjs`, que lo toma del entorno; no lo imprimas |
 | Una ruta responde 404 «No disponible en esta edición» | Esa sección no existe aquí | No insistir; ofrecer la alternativa |

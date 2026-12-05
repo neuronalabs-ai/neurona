@@ -46,7 +46,7 @@ Reglas de escritura:
 
 ## Paso 3. Sembrarlo con él (de borrador a suyo)
 
-1. **Avísale una vez, corto:** «Llegó tu expediente y armé un borrador de tu retrato. ¿Lo revisamos? Son 5 minutos.»
+1. **Avísale una vez, corto:** «Llegó tu expediente y armé un borrador de tu retrato. ¿Lo revisamos? Va una sección a la vez.» Sin decirle cuántos minutos toma.
    Si dice que ahora no, no insistas en la misma conversación.
 2. **Una sección a la vez.** Enséñale lo que dice y pregúntale: «¿esto eres tú?». Corrige con sus palabras, no con las
    tuyas.
@@ -54,8 +54,11 @@ Reglas de escritura:
    suena. Si dice que no, se quita.
 4. **Lo firmado.** Pregúntale qué sostiene de lo que dijo, empezando por su meta y su fecha. Lo que confirme entra con
    la fecha de hoy.
-5. **Hazlo suyo.** Al terminar, quita la primera línea (`<!-- arbrain:retrato borrador … -->`) y la línea
-   «_Borrador del…_». Desde ese momento Neurona ya no lo reescribe.
+5. **Hazlo suyo.** Cuando lo apruebe (o ya no quede ninguna sección vacía), quita en el mismo cambio la primera línea
+   (`<!-- arbrain:retrato … -->`, pendiente o borrador), la línea «_Pendiente…_» o «_Borrador del…_» y el bloque de
+   guía entero que empieza con «> Para Nuri» (todas sus líneas «>», también la de «Cómo armarlo y revisarlo…»). Ese
+   bloque es para ti mientras lo armas; el retrato aprobado es suyo y se lee en Taller › Memoria. Tus reglas para
+   mantenerlo siguen en la skill de memoria y en este manual. Desde ese momento Neurona ya no lo reescribe.
 
 Cómo sabe Neurona de quién es el retrato (la propiedad):
 
