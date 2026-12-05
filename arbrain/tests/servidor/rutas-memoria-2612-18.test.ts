@@ -41,6 +41,7 @@ const APROBADO = `# Retrato del dueño
 > Para Nuri: este retrato existe para que respondas y decidas como el dueño lo haría aunque su mensaje no nombre el
 > tema. Describe, no ordena. Lo que va entre «» es textual suyo; lo que es lectura mía va marcado «(Nuri)».
 > Cómo armarlo y revisarlo con ella: \`arbrain/cerebro/manuales/retrato.md\`.
+> Revisado con Ana, parte por parte, el 5 dic 2026.
 
 ${SUYO}`
 const PERSONALIDAD_16 = `# Tu estratega: la personalidad de Nuri
@@ -68,13 +69,14 @@ test('la semilla de esta versión no escribe rutas en la memoria', () => {
   assert.ok(md(join(SEMILLA, '.claude/memory')).length > 3)
 })
 
-test('al actualizar: el retrato aprobado pierde solo el bloque de guía; personalidad y camino, solo la ruta', () => {
+test('al actualizar: retrato aprobado, personalidad y camino pierden solo la ruta (la nota «Revisado con…» se queda)', () => {
   const c = casa({ 'RETRATO.md': APROBADO, 'PERSONALIDAD.md': PERSONALIDAD_16, 'project/mi-camino.md': CAMINO_16, 'user/otro.md': 'ver `arbrain/cerebro/manuales/retrato.md`\n' })
   try {
     const r = c.sembrar()
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /Quité la ruta interna/)
-    assert.equal(c.leer('RETRATO.md'), `# Retrato del dueño\n\n${SUYO}`)
+    assert.equal(c.leer('RETRATO.md'), APROBADO.replace('`arbrain/cerebro/manuales/retrato.md`', 'el manual del retrato'))
+    assert.match(c.leer('RETRATO.md'), /Revisado con Ana, parte por parte/)
     assert.equal(c.leer('PERSONALIDAD.md'), PERSONALIDAD_16.replace('Paso a paso: `arbrain/cerebro/manuales/estratega.md`.', 'Paso a paso: el manual del estratega.'))
     assert.doesNotMatch(c.leer('project/mi-camino.md'), /\.claude\/skills/)
     assert.match(c.leer('project/mi-camino.md'), /usa el\nmapa del camino y pregúntale/)

@@ -12,8 +12,8 @@ Qué hace (distribución por GitHub, 21 oct 2026):
   - Lo que ya sembró queda anotado en .arbrain-sembrado.json (clave «semilla»): si después borras un archivo
     sembrado, no vuelve a aparecer.
   - 26.12.18: quita de tu memoria las rutas internas que dejó la semilla de antes (las veías en Taller › Memoria):
-    en tu retrato ya aprobado, solo el bloque de guía «> Para Nuri…» si trae una ruta; en el retrato por llenar y en
-    tu personalidad, solo el texto exacto de la ruta. Lo demás tuyo no se toca.
+    en tu retrato, tu personalidad y tu camino por llenar cambia solo el texto exacto de la ruta por el nombre del
+    manual. Lo demás tuyo no se toca.
 Solo usa la biblioteca estándar de Python 3 (macOS, Linux y Windows).
 """
 from __future__ import annotations
@@ -50,7 +50,6 @@ RUTA_ESTRATEGA = "Paso a paso: `arbrain/cerebro/manuales/estratega.md`."
 RUTA_CAMINO = "mapa de `.claude/skills/bajar-a-tierra/references/mi-camino.md` y"
 MARCA_RETRATO = re.compile(r"<!-- arbrain:retrato (pendiente|borrador sha256=([0-9a-f]{64})) -->\r?\n")
 MARCA_CAMINO = "<!-- arbrain:camino pendiente -->"
-GUIA = re.compile(r">\s*Para (Nuri|Levy)\b")
 
 
 def retrato_sin_ruta(texto: str) -> str:
@@ -65,20 +64,8 @@ def retrato_sin_ruta(texto: str) -> str:
             # Borrador intacto: sigue siendo del daemon con la huella nueva.
             return f"<!-- arbrain:retrato borrador sha256={hashlib.sha256(nuevo.encode('utf-8')).hexdigest()} -->\n" + nuevo
         return texto[:m.end()] + nuevo
-    # Aprobado: fuera el bloque «> Para Nuri…» de la semilla (solo si trae una ruta), con una línea en blanco de las suyas.
-    lineas = texto.splitlines(keepends=True)
-    for i, linea in enumerate(lineas):
-        if not GUIA.match(linea):
-            continue
-        j = i
-        while j < len(lineas) and lineas[j].lstrip().startswith(">"):
-            j += 1
-        if "arbrain/cerebro/manuales/" not in "".join(lineas[i:j]):
-            continue
-        if j < len(lineas) and not lineas[j].strip() and (i == 0 or not lineas[i - 1].strip()):
-            j += 1
-        return "".join(lineas[:i] + lineas[j:])
-    return texto
+    # Aprobado: solo la ruta, en la línea donde está; lo demás (también lo que Nuri anotó en esa guía) se queda.
+    return texto.replace(RUTA_RETRATO, "el manual del retrato", 1)
 
 
 def quitar_rutas(revisar: bool) -> list[str]:
