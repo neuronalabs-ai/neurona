@@ -60,3 +60,9 @@ test('intento 2: dinero, borrar en todos los modos, textos de pantalla y título
   const lista = JSON.parse(raiz('.claude/skills/clase/clases.json')).clases as Array<{ n: number; titulo: { en: string } }>
   for (const k of lista) { const t = k.titulo.en.replace(/ \(optional\)$/, ""); assert.ok(c.includes(`${k.n} ${t}`), `${k.n} ${t}`) }
 })
+
+// Ronda 11, intento 3 (C6·12): «revisé y no tienes respaldo ahí, así que no queda ninguna copia en GitHub». Sin su
+// sesión de GitHub no se ve su cuenta: el respaldo apagado aquí no prueba que no haya una copia vieja.
+test('intento 3: sin sesión de GitHub no se afirma que no quede copia', () => {
+  assert.match(sinSaltos(raiz('CLAUDE.md')), /que el respaldo no esté activado aquí no prueba que no haya una copia vieja en su GitHub: sin su sesión no ves su cuenta, así que no lo afirmes/)
+})
