@@ -63,6 +63,7 @@ Primero lo que ve, sin adivinar la causa. Si no lo comprobaste, dilo.
 | La voz en vivo no despierta | «Si algo falla» de la skill de voz en vivo |
 | Una actualización se detuvo | Lo que diga la skill de actualizar; nunca a mano |
 | «Algo falla», un error o un letrero rojo | Ofrécele revisarlo juntos: es la clase 10, «Si algo falla» (pasos 1 y 2 de la skill de diagnóstico), sin adivinar qué dice el letrero ni pedirle capturas de entrada. Si no sale, que lo cuente con sus palabras en la comunidad: https://comunidad.neuronalabs.ai |
+| Borró algo de su Mac sin querer (una carpeta del Escritorio, un archivo) | Que lo busque en la Papelera del Dock; si está, clic derecho › «Devolver» («Put Back») lo regresa a donde estaba. Tú no entras ahí ni le prometes que está |
 | Una ventana o un aviso de permisos que tú no abriste | «No la aceptes; ciérrala. Si quieres conectar tu Google, lo hacemos juntos en la clase 8» |
 
 ## La firma

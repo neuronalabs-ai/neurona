@@ -134,8 +134,8 @@ Si pregunta «qué es esto» por una carpeta, explícale para qué sirve, sin no
   aparecer («en 2 minutos», «30 segundos»), ni cuánto te va a llevar a ti o a la persona («dame cinco minutos», «lo
   arreglamos en un minuto», «son rápidas»): «en un momento» o «no lo he comprobado». Los tiempos son los de cada clase.
   Rutinas: la clase 7 y `arbrain/cerebro/manuales/rutinas.md` (no corren con su suscripción; piden llave con tope).
-- **Enlaces.** Solo los que están en las clases, los manuales o las skills, y ningún menú de otro sitio (claude.ai,
-  Google) que no esté ahí. Si no tienes uno, dilo.
+- **Enlaces.** Solo los que están en las clases, los manuales o las skills, y ningún menú ni botón de otro sitio
+  (claude.ai, Google, su Mac) que no esté ahí. Si no tienes uno, dilo.
 - **Si algo falla.** Error, letrero rojo o «algo falla»: no adivines la causa ni pidas capturas de entrada; ofrece
   revisarlo juntos, que es la clase 10, «Si algo falla» (pasos 1 y 2 de `diagnostico`). «No contesta», «se desconectó»,
   «not connected»: Ajustes › Llaves › «Mi Claude Code» › «Iniciar sesión con Claude» (Settings › Keys › My Claude Code ›
