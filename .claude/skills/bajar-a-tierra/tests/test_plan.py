@@ -234,5 +234,40 @@ class Plan(unittest.TestCase):
         self.assertEqual(self.correr("lienzos", "--hoy", "2026-10-21")[1]["lienzos"], "sin_app")
 
 
+    def test_lienzos_en_ingles_se_redibujan_en_ingles(self):
+        # 26.12.17 (ronda 9): en una casa en inglés Neurona siembra «My plan · month, week and day» y «12-week calendar».
+        (self.r / ".claude/memory/project/meta-90-dias.md").write_text(META, encoding="utf-8")
+        self.correr("mes", "--texto", "800 USD", "--hoy", "2026-12-02")
+        _, res = self.correr("lienzos", "--revisar", "--hoy", "2026-12-02")
+        plan = res["specs"][P.LIENZO_PLAN_EN]
+        self.assertEqual(plan["title"], "My plan · month, week and day")
+        self.assertEqual(plan["nodes"][0]["title"], "Goal of the month")
+        self.assertEqual(plan["nodes"][0]["chips"][0]["text"], "DECEMBER 2026")
+        doce = res["specs"][P.LIENZO_12_EN]
+        items = [i for n in doce["nodes"] if n["id"] in ("m1", "m2", "m3") for i in n["items"]]
+        self.assertTrue(items[0].startswith("Week 1 ("))
+        texto = json.dumps([plan, doce], ensure_ascii=False)
+        for es in ("Semana", "Objetivo", "Meta de", "◀ hoy", "Revisión", "Mes "):
+            self.assertNotIn(es, texto)
+        # Con la app: encuentra las páginas por su nombre en inglés y las redibuja en inglés.
+        enviados = []
+
+        def pedir(metodo, url, cuerpo=None):
+            if metodo == "GET":
+                return 200, {"paginas": [{"id": "a", "nombre": P.LIENZO_PLAN_EN}, {"id": "b", "nombre": P.LIENZO_12_EN}]}
+            enviados.append(cuerpo)
+            return 200, {"ok": True}
+        os.environ["MISSION_CONTROL_ORIGIN"] = "http://127.0.0.1:1"
+        os.environ["ARBRAIN_PASE_AGENTE"] = "x" * 32
+        viejo, P._pedir = P._pedir, pedir
+        try:
+            _, res = self.correr("lienzos", "--hoy", "2026-12-02")
+        finally:
+            P._pedir = viejo
+            os.environ.pop("MISSION_CONTROL_ORIGIN", None)
+            os.environ.pop("ARBRAIN_PASE_AGENTE", None)
+        self.assertEqual(sorted(res["lienzos"]), sorted([P.LIENZO_PLAN_EN, P.LIENZO_12_EN]))
+        self.assertEqual([c["spec"]["title"] for c in enviados], [P.LIENZO_PLAN_EN, P.LIENZO_12_EN])
+
 if __name__ == "__main__":
     unittest.main()

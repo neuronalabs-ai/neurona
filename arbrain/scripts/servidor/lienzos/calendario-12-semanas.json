@@ -17,5 +17,89 @@
       { "from": "meta", "to": "m1" }, { "from": "m1", "to": "m2" }, { "from": "m2", "to": "m3" }, { "from": "m3", "to": "cierre" },
       { "from": "revision", "to": "m2", "kind": "agente", "label": "ajusta" }
     ]
+  },
+  "en": {
+    "nombre": "12-week calendar",
+    "spec": {
+      "title": "12-week calendar",
+      "nodes": [
+        {
+          "id": "meta",
+          "role": "trigger",
+          "title": "12-week goal",
+          "caption": "A number or a deliverable. If you can't check it, it isn't a goal yet."
+        },
+        {
+          "id": "m1",
+          "role": "module",
+          "title": "Month 1 · Start",
+          "items": [
+            "Week 1 · …",
+            "Week 2 · …",
+            "Week 3 · …",
+            "Week 4 · …"
+          ]
+        },
+        {
+          "id": "m2",
+          "role": "module",
+          "title": "Month 2 · Traction",
+          "items": [
+            "Week 5 · …",
+            "Week 6 · …",
+            "Week 7 · …",
+            "Week 8 · …"
+          ]
+        },
+        {
+          "id": "m3",
+          "role": "module",
+          "title": "Month 3 · Close",
+          "items": [
+            "Week 9 · …",
+            "Week 10 · …",
+            "Week 11 · …",
+            "Week 12 · …"
+          ]
+        },
+        {
+          "id": "revision",
+          "role": "callout",
+          "index": 1,
+          "title": "Weekly review",
+          "caption": "Every Sunday: what got done, what moves, what gets dropped."
+        },
+        {
+          "id": "cierre",
+          "role": "deliverable",
+          "title": "Did you hit the goal?",
+          "caption": "Evidence, not feelings. What you learned shapes the next 12 weeks."
+        }
+      ],
+      "edges": [
+        {
+          "from": "meta",
+          "to": "m1"
+        },
+        {
+          "from": "m1",
+          "to": "m2"
+        },
+        {
+          "from": "m2",
+          "to": "m3"
+        },
+        {
+          "from": "m3",
+          "to": "cierre"
+        },
+        {
+          "from": "revision",
+          "to": "m2",
+          "kind": "agente",
+          "label": "adjusts"
+        }
+      ]
+    }
   }
 }

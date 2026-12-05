@@ -43,6 +43,12 @@ REGISTRO = re.compile(r"<!--\s*arbrain-objectives-v1\s*\n([\s\S]*?)\n-->")
 SEP = " · "
 LIENZO_PLAN = "Mi plan · mes, semana y día"
 LIENZO_12 = "Calendario de 12 semanas"
+# 26.12.17 (ronda 9): en una casa en inglés Neurona los siembra con estos nombres y en inglés; se redibujan en inglés.
+LIENZO_PLAN_EN = "My plan · month, week and day"
+LIENZO_12_EN = "12-week calendar"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+          "December"]
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
 class Alto(Exception):
@@ -539,32 +545,36 @@ def semanas_del_mes(hoy: dt.date) -> list[dt.date]:
     return out
 
 
-def spec_mi_plan(est: dict, focos: dict, hoy: dt.date) -> dict:
-    nodos = [{"id": "mes", "role": "deliverable", "title": "Objetivo del mes",
-              "caption": est["mes"] or "Sin objetivo del mes todavía: dile a Nuri «bájame a tierra el mes».",
-              "chips": [{"text": f"{MESES[hoy.month - 1].upper()} {hoy.year}"}]}]
+def spec_mi_plan(est: dict, focos: dict, hoy: dt.date, en: bool = False) -> dict:
+    nodos = [{"id": "mes", "role": "deliverable", "title": "Goal of the month" if en else "Objetivo del mes",
+              "caption": est["mes"] or ("No goal for the month yet: tell Nuri «let's plan the month»." if en else
+                                        "Sin objetivo del mes todavía: dile a Nuri «bájame a tierra el mes»."),
+              "chips": [{"text": f"{(MONTHS if en else MESES)[hoy.month - 1].upper()} {hoy.year}"}]}]
     aristas = []
     for n, lu in enumerate(semanas_del_mes(hoy), 1):
         foco = focos.get(lu.isoformat())
         do = lu + dt.timedelta(days=6)
-        items = foco.split(SEP)[:5] if foco else ["Foco: …"]
-        nodos.append({"id": f"s{n}", "role": "module", "title": f"Semana {n} · {lu.day}/{lu.month} al {do.day}/{do.month}",
+        items = foco.split(SEP)[:5] if foco else ["Focus: …" if en else "Foco: …"]
+        titulo = f"Week {n} · {lu.month}/{lu.day} to {do.month}/{do.day}" if en else f"Semana {n} · {lu.day}/{lu.month} al {do.day}/{do.month}"
+        nodos.append({"id": f"s{n}", "role": "module", "title": titulo,
                       "items": [limpio(i, 80) for i in items],
-                      **({"chips": [{"text": "ESTA SEMANA"}]} if lu == lunes(hoy) else {})})
+                      **({"chips": [{"text": "THIS WEEK" if en else "ESTA SEMANA"}]} if lu == lunes(hoy) else {})})
         aristas.append({"from": "mes", "to": f"s{n}"})
     dia = est["dia"]
-    nodos.append({"id": "hoy", "role": "card", "title": "Objetivo de hoy",
-                  "items": [limpio(x, 80) for x in (dia["objetivos"][:2] + [f"☐ {t}" for t in dia["tareas"][:3]])] or ["Lo único que mueve la semana"],
-                  "chips": [{"text": f"{DIAS[hoy.weekday()].upper()} {hoy.day}"}]})
+    nodos.append({"id": "hoy", "role": "card", "title": "Goal for today" if en else "Objetivo de hoy",
+                  "items": [limpio(x, 80) for x in (dia["objetivos"][:2] + [f"☐ {t}" for t in dia["tareas"][:3]])]
+                  or ["The one thing that moves the week" if en else "Lo único que mueve la semana"],
+                  "chips": [{"text": f"{(DAYS if en else DIAS)[hoy.weekday()].upper()} {hoy.day}"}]})
     actual = next((f"s{n}" for n, lu in enumerate(semanas_del_mes(hoy), 1) if lu == lunes(hoy)), "s1")
     aristas.append({"from": actual, "to": "hoy"})
-    nodos.append({"id": "asistente", "role": "agent", "title": "Nuri lo baja al calendario",
-                  "caption": "Cada mañana: «buenos días». Para replanear: «bájame a tierra el mes, la semana o el día»."})
-    aristas.append({"from": "asistente", "to": "hoy", "kind": "agente", "label": "agenda"})
-    return {"title": LIENZO_PLAN, "nodes": nodos, "edges": aristas}
+    nodos.append({"id": "asistente", "role": "agent", "title": "Nuri puts it on your calendar" if en else "Nuri lo baja al calendario",
+                  "caption": "Every morning: «good morning». To replan: «let's plan the month, the week or the day»." if en else
+                  "Cada mañana: «buenos días». Para replanear: «bájame a tierra el mes, la semana o el día»."})
+    aristas.append({"from": "asistente", "to": "hoy", "kind": "agente", "label": "schedules" if en else "agenda"})
+    return {"title": LIENZO_PLAN_EN if en else LIENZO_PLAN, "nodes": nodos, "edges": aristas}
 
 
-def spec_12(est: dict, focos: dict, hoy: dt.date) -> dict:
+def spec_12(est: dict, focos: dict, hoy: dt.date, en: bool = False) -> dict:
     meta = est["meta_90"]
     fin = dt.date.fromisoformat(meta["fecha"]) if meta.get("fecha") else None
     # 12 semanas que terminan en la semana de la fecha de su meta. Si hoy queda fuera de esa ventana (meta a más de 12
@@ -572,33 +582,41 @@ def spec_12(est: dict, focos: dict, hoy: dt.date) -> dict:
     inicio = lunes(fin) - dt.timedelta(weeks=11) if fin else lunes(hoy)
     if not inicio <= lunes(hoy) <= inicio + dt.timedelta(weeks=11):
         inicio = lunes(hoy)
-    nodos = [{"id": "meta", "role": "trigger", "title": "Meta de las 12 semanas",
-              "caption": meta["texto"] or "Una cifra y una fecha. Si no se puede comprobar, aún no es meta."}]
-    titulos = ["Mes 1 · Arranque", "Mes 2 · Tracción", "Mes 3 · Cierre"]
+    nodos = [{"id": "meta", "role": "trigger", "title": "12-week goal" if en else "Meta de las 12 semanas",
+              "caption": meta["texto"] or ("A number and a date. If you can't check it, it isn't a goal yet." if en else
+                                           "Una cifra y una fecha. Si no se puede comprobar, aún no es meta.")}]
+    titulos = (["Month 1 · Start", "Month 2 · Traction", "Month 3 · Close"] if en else
+               ["Mes 1 · Arranque", "Mes 2 · Tracción", "Mes 3 · Cierre"])
     for m in range(3):
         items = []
         for s in range(4):
             n = m * 4 + s
             lu = inicio + dt.timedelta(weeks=n)
             foco = focos.get(lu.isoformat())
-            marca = " ◀ hoy" if lu == lunes(hoy) else ""
-            items.append(limpio(f"Semana {n + 1} ({lu.day}/{lu.month}) · {foco.split(SEP)[0] if foco else '…'}{marca}", 90))
+            marca = (" ◀ today" if en else " ◀ hoy") if lu == lunes(hoy) else ""
+            semana = f"Week {n + 1} ({lu.month}/{lu.day})" if en else f"Semana {n + 1} ({lu.day}/{lu.month})"
+            items.append(limpio(f"{semana} · {foco.split(SEP)[0] if foco else '…'}{marca}", 90))
         nodos.append({"id": f"m{m + 1}", "role": "module", "title": titulos[m], "items": items})
-    nodos += [{"id": "revision", "role": "callout", "index": 1, "title": "Revisión semanal",
-               "caption": "Cada domingo: qué se cumplió, qué se mueve, qué se mata."},
-              {"id": "cierre", "role": "deliverable", "title": "¿Se cumplió la meta?",
-               "caption": f"El {fin.isoformat()}: evidencia, no sensación." if fin else "Evidencia, no sensación."}]
+    evidencia = "evidence, not feelings." if en else "evidencia, no sensación."
+    nodos += [{"id": "revision", "role": "callout", "index": 1, "title": "Weekly review" if en else "Revisión semanal",
+               "caption": "Every Sunday: what got done, what moves, what gets dropped." if en else
+               "Cada domingo: qué se cumplió, qué se mueve, qué se mata."},
+              {"id": "cierre", "role": "deliverable", "title": "Did you hit the goal?" if en else "¿Se cumplió la meta?",
+               "caption": (f"On {fin.isoformat()}: {evidencia}" if en else f"El {fin.isoformat()}: {evidencia}") if fin
+               else evidencia[0].upper() + evidencia[1:]}]
     aristas = [{"from": "meta", "to": "m1"}, {"from": "m1", "to": "m2"}, {"from": "m2", "to": "m3"},
-               {"from": "m3", "to": "cierre"}, {"from": "revision", "to": "m2", "kind": "agente", "label": "ajusta"}]
-    return {"title": LIENZO_12, "nodes": nodos, "edges": aristas}
+               {"from": "m3", "to": "cierre"}, {"from": "revision", "to": "m2", "kind": "agente", "label": "adjusts" if en else "ajusta"}]
+    return {"title": LIENZO_12_EN if en else LIENZO_12, "nodes": nodos, "edges": aristas}
 
 
 def lienzos(r: Path, hoy: dt.date, revisar: bool) -> dict:
     est = estado(r, hoy)
     focos = leer_plan(leer(r / ".claude" / "plan" / "objetivos.md") or "", hoy)["focos"]
-    specs = [(LIENZO_PLAN, "mi-plan", spec_mi_plan(est, focos, hoy)), (LIENZO_12, "doce-semanas", spec_12(est, focos, hoy))]
+    # Cada página, con el nombre (y el idioma) con que la sembró Neurona: español o inglés.
+    specs = [((LIENZO_PLAN, LIENZO_PLAN_EN), "mi-plan", lambda en: spec_mi_plan(est, focos, hoy, en)),
+             ((LIENZO_12, LIENZO_12_EN), "doce-semanas", lambda en: spec_12(est, focos, hoy, en))]
     if revisar:
-        return {"revisar": True, "specs": {n: s for n, _, s in specs}}
+        return {"revisar": True, "specs": {nombres[en]: hacer(bool(en)) for nombres, _, hacer in specs for en in (0, 1)}}
     base = os.environ.get("MISSION_CONTROL_ORIGIN", "").rstrip("/")
     if not base or not os.environ.get("ARBRAIN_PASE_AGENTE"):
         return {"lienzos": "sin_app", "detalle": "Solo dentro de la app Neurona (falta MISSION_CONTROL_ORIGIN o el pase)."}
@@ -607,13 +625,14 @@ def lienzos(r: Path, hoy: dt.date, revisar: bool) -> dict:
         return {"lienzos": "no_responde", "detalle": f"El lienzo respondió {st}."}
     paginas = lista.get("paginas") or lista.get("pages") or []
     out = {}
-    for nombre, region, spec in specs:
-        pag = next((p for p in paginas if (p.get("nombre") or p.get("name")) == nombre), None)
+    for nombres, region, hacer in specs:
+        pag = next((p for p in paginas if (p.get("nombre") or p.get("name")) in nombres), None)
         if not pag:
-            out[nombre] = "no_existe (el dueño lo borró o nunca se sembró: no lo recreo sin su pedido)"
+            out[nombres[0]] = "no_existe (el dueño lo borró o nunca se sembró: no lo recreo sin su pedido)"
             continue
+        nombre = pag.get("nombre") or pag.get("name")
         st, r2 = _pedir("POST", f"{base}/api/canvas/pages/{pag['id']}/region",
-                        {"regionId": region, "theme": "claro", "targetAspect": 1.6, "spec": spec})
+                        {"regionId": region, "theme": "claro", "targetAspect": 1.6, "spec": hacer(nombre in (LIENZO_PLAN_EN, LIENZO_12_EN))})
         juez = (r2.get("judge") or {})
         out[nombre] = {"status": st, "ok": r2.get("ok", st == 200), "paginaId": pag["id"],
                        "juez": juez.get("ok"), "bloqueados": r2.get("bloqueados") or []}

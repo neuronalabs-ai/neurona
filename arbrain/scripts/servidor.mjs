@@ -914,7 +914,7 @@ async function iniciar() {
 
 /**
  * Lienzos de inicio (21 oct 2026): la primera vez que la web responde, crea en el lienzo local «Mi plan · mes, semana y
- * día» y «Calendario de 12 semanas» (specs en scripts/servidor/lienzos/, las mismas de docs/builds/calendario-cliente-
+ * día» y «Calendario de 12 semanas» (en inglés, «My plan · month, week and day» y «12-week calendar») (specs en scripts/servidor/lienzos/, las mismas de docs/builds/calendario-cliente-
  * 2026-10-21). Una sola vez por carpeta de datos: la marca `<datos>/web/lienzos-sembrados.json` anota lo creado, y lo
  * que la persona borre no vuelve. Si ya existe un lienzo con ese nombre no lo duplica. Un fallo solo va al log.
  */
@@ -931,6 +931,8 @@ async function sembrarLienzos() {
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
     let p
     try { p = JSON.parse(readFileSync(join(dir, f), 'utf8')) } catch { continue }
+    // 26.12.17 (ronda 9): en una casa en inglés, nombre y contenido en inglés (`en` de cada spec).
+    if (idioma() === 'en' && p.en) p = { ...p, ...p.en }
     if (hechos.includes(p.regionId)) continue
     if (!paginas.some((x) => (x.nombre ?? x.name) === p.nombre)) {
       const nueva = await pedir(S.puertoWeb, '/api/canvas/pages', { metodo: 'POST', token, cuerpo: { nombre: p.nombre }, plazo: 15_000 })
