@@ -44,6 +44,11 @@ import { tr, trMarca } from '../i18n/tr.js'
 export type DecisionPolitica =
   | {
     tipo: 'permitir'; porModo?: ModoPermisos
+    /**
+     * Ronda 6 (N22, 26.12.15): un revisor de fábrica de solo lectura que necesita la red o el llavero (¿está Google
+     * conectado?, el estado del respaldo). Corre sin clic y fuera del sandbox; solo el script firmado, solo y sin más.
+     */
+    fueraDelSandbox?: true
     /** Una rutina escribió un archivo que el propio cerebro genera (`now.md`, reportes): sin clic, anotado (`generadoPorRutina`). */
     generado?: true
     /** Corrió sin tarjeta porque la persona guardó «Siempre este patrón» (`reglas-siempre.ts`): el patrón. */
@@ -819,7 +824,7 @@ export function fuenteExterna(herramienta: string, input: unknown, ctx: Contexto
     for (const c of a.comandos) {
       const base = basename(c.argv[0]?.texto ?? '')
       // A2 (26.12.5): las lecturas de fábrica (clase.mjs ficha, memory-budget.sh) no traen nada de afuera.
-      if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd])) continue
+      if (!c.redirecciones.length && esLecturaFirmada(c.argv[0]?.texto ?? '', c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd], 'todas')) continue
       // Hallazgo 6: la salida de red solo cuenta por el PROGRAMA (argv[0]), no por una palabra suelta del comando
       // (`grep npx notas` leía notas, no la red). git solo con fetch/pull/clone.
       if (base === 'git' ? c.argv.slice(1).some(w => /^(fetch|pull|clone)$/.test(w.texto)) : PROGRAMAS_RED.test(base)) return tr('la salida de un comando con internet')
@@ -1352,7 +1357,14 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
   const a = analizarShell(cmd, ctx.usuario)
   if (!a.ok) {
     if (TOCA_PROTEGIDA.test(cmd)) return negar(MOTIVO_PROTEGIDA('.claude/settings, .claude/hooks o .git'))
-    return pedir(tr('Arbrain no puede analizarlo: {motivo}', { motivo: a.motivo }))
+    // Ronda 6 (N23, 26.12.15): sin el nombre de fábrica; esta frase es el título de la tarjeta y del aviso.
+    return pedir(tr('no se puede analizar: {motivo}', { motivo: a.motivo }))
+  }
+  // Ronda 6 (N22, 26.12.15): «¿está Google?» y el estado del respaldo solo leen, pero dentro del sandbox no ven la red ni
+  // el llavero (dirían que no hay nada). El script firmado, solo (un comando, sin redirecciones), corre sin clic y fuera.
+  if (a.comandos.length === 1 && !a.comandos[0].redirecciones.length && a.comandos[0].argv.length) {
+    const c = a.comandos[0]
+    if (!c.argv[0].comodin && esLecturaFirmada(c.argv[0].texto, c.argv.slice(1).map(w => w.texto), ctx, [ctx.cwd], 'fuera')) return { tipo: 'permitir', fueraDelSandbox: true }
   }
 
   // Carpetas posibles del turno: la de partida y las de cada `cd` (sobreaproximación: con tuberías un cd no persiste).
@@ -1400,7 +1412,14 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
  * carpeta que el agente puede escribir; un script cambiado vuelve a pedir el clic). Lo demás sigue como cualquier comando.
  */
 export const SCRIPT_CLASE = join('.claude', 'skills', 'clase', 'clase.mjs')
-const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto: string[]) => boolean }> = [
+/** Ronda 6 (N22, 26.12.15): ¿está Google conectado? (`gog auth list --check`, sin imprimir llaves). */
+export const SCRIPT_GOOGLE_ESTADO = join('.claude', 'skills', 'google-workspace', 'estado.mjs')
+export const SCRIPT_RESPALDO = join('.claude', 'skills', 'respaldo-github', 'respaldo.mjs')
+/**
+ * `deps`: lo que el script carga (también idéntico a `main`; si no, un archivo cambiado correría sin clic). `fuera`: necesita
+ * la red o el llavero, así que corre fuera del sandbox y solo cuando es el único comando (ver decidirBash).
+ */
+const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto: string[]) => boolean; deps?: string[]; fuera?: true }> = [
   { programa: 'node', script: SCRIPT_CLASE, args: (resto) => {
     const [orden, ...mas] = resto
     if (!/^(ver|ficha|enlace)$/.test(orden ?? '')) return false
@@ -1410,6 +1429,15 @@ const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto:
     return sueltos.length <= (orden === 'ver' ? 0 : 1) && sueltos.every(x => /^\d{1,2}$/.test(x))
   } },
   { programa: 'bash', script: join('.claude', 'hooks', 'memory-budget.sh'), args: (resto) => resto.length === 0 },
+  // Ronda 6 (N22): `comprobar N` al cerrar una clase solo lee (retrato, recorrido, versión, la app de manos). Fuera del
+  // sandbox para ver los datos de la app; la tabla de clases también firmada. La 9 no: su comprobación sube y baja el respaldo.
+  { programa: 'node', script: SCRIPT_CLASE, args: (resto) => {
+    const [orden, n, ...mas] = resto
+    if (orden !== 'comprobar' || !/^(1[01]?|[2-8])$/.test(n ?? '')) return false
+    return mas.length === 0 || (mas.length === 2 && mas[0] === '--idioma' && /^(es|en)$/.test(mas[1]))
+  }, deps: [join('.claude', 'skills', 'clase', 'clases.json')], fuera: true },
+  { programa: 'node', script: SCRIPT_GOOGLE_ESTADO, args: (resto) => resto.length === 0, fuera: true },
+  { programa: 'node', script: SCRIPT_RESPALDO, args: (resto) => resto.length === 1 && resto[0] === 'estado', deps: [join('.claude', 'skills', 'diagnostico', 'revisor.mjs')], fuera: true },
 ]
 const cacheFirmadas = new Map<string, boolean>()
 /** ¿El archivo es idéntico al de `main` (la versión firmada)? Se guarda por tamaño y fecha para no preguntarle a git en cada turno. */
@@ -1427,15 +1455,25 @@ function igualAlFirmado(home: string, rel: string, real: string): boolean {
   cacheFirmadas.set(clave, ok)
   return ok
 }
-export function esLecturaFirmada(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[]): boolean {
-  const l = LECTURAS_FIRMADAS.find(x => x.programa === nombre)
-  if (!l || !args.length || !l.args(args.slice(1))) return false
-  let real: string
-  try { real = realpathSync(join(ctx.home, l.script)) } catch { return false }
-  for (const cwd of cwds) {
-    try { if (realpathSync(isAbsolute(args[0]) ? args[0] : resolve(cwd, args[0])) !== real) return false } catch { return false }
-  }
-  return igualAlFirmado(ctx.home, l.script, real)
+/**
+ * `cuales`: 'sandbox' (por omisión) = las que corren dentro del sandbox, en cualquier cadena; 'fuera' = las que necesitan
+ * red o llavero (solo cuando van solas); 'todas' = para saber si algo trae contenido de afuera.
+ */
+export function esLecturaFirmada(nombre: string, args: string[], ctx: ContextoPolitica, cwds: string[], cuales: 'sandbox' | 'fuera' | 'todas' = 'sandbox'): boolean {
+  if (!args.length) return false
+  return LECTURAS_FIRMADAS.some(l => {
+    if (l.programa !== nombre || !l.args(args.slice(1))) return false
+    if (cuales !== 'todas' && (cuales === 'fuera') !== !!l.fuera) return false
+    let real: string
+    try { real = realpathSync(join(ctx.home, l.script)) } catch { return false }
+    // Con dependencias, el script tiene que estar en su lugar (sin enlaces): sus `import` relativos son los que se revisan.
+    try { if (l.deps && real !== join(realpathSync(ctx.home), l.script)) return false } catch { return false }
+    for (const cwd of cwds) {
+      try { if (realpathSync(isAbsolute(args[0]) ? args[0] : resolve(cwd, args[0])) !== real) return false } catch { return false }
+    }
+    if (!igualAlFirmado(ctx.home, l.script, real)) return false
+    return (l.deps ?? []).every(d => { try { return igualAlFirmado(ctx.home, d, realpathSync(join(ctx.home, d))) } catch { return false } })
+  })
 }
 
 function revisarComando(c: ComandoSimple, ctx: ContextoPolitica, cwds: string[]): { tipo: 'negar'; motivo: string } | { tipo: 'ok'; clase: Clase } {

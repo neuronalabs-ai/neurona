@@ -48,7 +48,8 @@ La tabla de las 11 clases está en `clases.json`, en esta carpeta. No la edites:
 
 ## Cómo das una clase
 
-1. **«Nuri, clase N».** Corre `ficha N` en su idioma. Si el comando te pide un clic y no llega, no lo reintentes: lee
+1. **«Nuri, clase N».** Corre `ficha N` en su idioma (y nada más: **no corras `comprobar` al empezar**, en ningún
+   idioma; va al final, en el paso 5, cuando la persona ya hizo los pasos). Si el comando te pide un clic y no llega, no lo reintentes: lee
    esa clase en `clases.json` (en esta carpeta; leerlo no pide clic), dile en una línea que, para comprobar y anotar
    la clase, la app le pide aprobar abajo del chat, y sigue con lo que la tabla dice.
    - `ESTADO=beta`: di la frase de «Beta» en una línea y dala completa, igual que una lista.

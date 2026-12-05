@@ -3,6 +3,21 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.15 · 4 dic 2026 · Menos clics y tarjetas que dicen todo
+
+**Qué trae**
+- **Las tarjetas nunca dicen menos de lo que corre.** Si Nuri quiere correr algo que la tarjeta no sabe describir,
+  te lo dice y te enseña el texto exacto abierto, antes de que decidas.
+- **Menos clics para lo que solo mira.** Ver si tu Google ya está conectado, cómo va tu respaldo y la comprobación al
+  final de una clase ya no te piden clic: Nuri usa revisiones de fábrica que no cambian nada.
+- **Las clases empiezan por el principio:** Nuri ya no comprueba la clase al empezarla, solo al final.
+- **Los avisos llevan su nombre:** las notificaciones del navegador y del teléfono dicen «Nuri espera tu clic» (o el
+  nombre que le diste), nunca otro.
+- **Si el puerto de tu Neurona ya está en uso,** busca otro y solo te dice que está lista cuando de verdad contesta.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.14 · 3 dic 2026 · La instalación sin sobresaltos
 
 **Qué trae**

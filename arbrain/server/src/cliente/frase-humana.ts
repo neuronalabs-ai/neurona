@@ -127,11 +127,32 @@ function fraseCruda(cmd: string): string {
   if (!texto) return tr('Correr un comando vacío')
   const a = analizarShell(texto, '')
   if (!a.ok) return tr('Correr un comando que no se puede leer por completo: revisa el texto exacto antes de decidir')
+  // Ronda 6 (N21, 26.12.15): si UN comando de la cadena no se reconoce, la frase lo dice; antes se descartaba y la tarjeta
+  // decía solo lo conocido («Escribir un texto» para `command -v gog && gog auth list … || echo …`).
+  if (a.comandos.some(c => !reconocido(c.argv.map(w => w.texto)))) return tr('Correr un comando que no reconozco: revisa el texto exacto antes de decidir')
   const frases = a.comandos.map(c => fraseSimple(c.argv.map(w => w.texto))).filter(Boolean) as string[]
   if (!frases.length) return tr('Correr un comando que no reconozco: revisa el texto exacto antes de decidir')
   if (frases.length === 1) return frases[0]
   const [primera, ...resto] = frases
   return resto.length === 1 ? tr('{primera}, y luego {siguiente}', { primera, siguiente: resto[0].charAt(0).toLowerCase() + resto[0].slice(1) }) : tr('{primera}, y luego {n} pasos más', { primera, n: resto.length })
+}
+
+/**
+ * Comandos que no hacen nada por sí mismos: no llevan frase ni cuentan como desconocidos (`cd carpeta && …`). Los filtros
+ * de una tubería (`| head -5`) son programas conocidos sin frase propia.
+ */
+const SIN_ACCION = new Set(['cd', 'true', ':'])
+
+/** ¿Sabemos decir qué hace este comando? Un programa fuera de las tablas (`gog`, `command`, `awk`) no. */
+function reconocido(argv: string[]): boolean {
+  if (!argv.length) return true
+  const [crudo, ...args] = argv
+  const programa = crudo.replace(/^.*[\\/]/, '')
+  if (programa === 'sudo') return true
+  if (SIN_ACCION.has(programa)) return true
+  if (programa === 'command') return /^-[vV]$/.test(args[0] ?? '')
+  if (LOGIN.test(argv.join(' '))) return true
+  return programa === 'git' || programa === 'npx' || ['npm', 'pnpm', 'yarn', 'bun'].includes(programa) || Object.hasOwn(PROGRAMAS, programa)
 }
 
 function fraseSimple(argv: string[]): string | null {
@@ -153,6 +174,7 @@ function fraseSimple(argv: string[]): string | null {
     const t = PAQUETES[sub]
     return t ? t(args.slice(1)) : tr('Usar {programa}, el administrador de piezas de tu proyecto', { programa })
   }
+  if (programa === 'command' && /^-[vV]$/.test(args[0] ?? '')) return tr('Ver si un programa está instalado')
   if (programa === 'npx') return tr('Descargar (si hace falta) y correr la herramienta {herramienta} (usa internet)', { herramienta: args.find(x => !x.startsWith('-')) ?? '' }).replace(/\s+\(/, ' (')
   const t = PROGRAMAS[programa]
   return t ? t(args) : null

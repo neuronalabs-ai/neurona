@@ -29,7 +29,7 @@ import { trNodos } from '@/shared/i18n'
 import { tr, trMarca } from '@/shared/i18n'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleAlert, Clock, Hand, Loader2, LockKeyhole, Play, Repeat, Settings2, ShieldAlert, Terminal, X } from 'lucide-react'
-import { avisosDe, cuerpoDecision, desdeCuando, esClicHumano, fraseManos, literalParaVer, literalVisible, piezasLiteral, resumenCorrida, sugerenciaModo, vaEnElHilo, type Confirmacion } from '@/features/permisos/lib/confirmacion'
+import { avisosDe, cuerpoDecision, desdeCuando, esClicHumano, fraseManos, literalParaVer, literalVisible, pideLeerElComando, piezasLiteral, resumenCorrida, sugerenciaModo, vaEnElHilo, type Confirmacion } from '@/features/permisos/lib/confirmacion'
 import { useAjustes } from '@/shared/stores/ajustes-store'
 import { descartarTerminada, olvidar, registrarHilo, usePendientes } from '@/features/permisos/lib/pendientes'
 import { TarjetaPermisoApp } from '@/features/permisos/components/TarjetaPermisoApp'
@@ -88,8 +88,8 @@ function Literal({ texto: crudo, bash, etiqueta, foco = false }: { texto: string
  * El comando crudo, plegado (pulido final, 28 oct): la frase humana queda arriba y el literal (rutas de un `rm`, un
  * `sudo installer`) vive tras «Ver el comando». Sigue siendo lo único que corre; solo deja de ser lo primero que se lee.
  */
-function ComandoPlegado({ texto, bash, etiqueta, foco = false }: { texto: string; bash: boolean; etiqueta: string; foco?: boolean }) {
-  const [ver, setVer] = useState(false)
+function ComandoPlegado({ texto, bash, etiqueta, foco = false, abierto = false }: { texto: string; bash: boolean; etiqueta: string; foco?: boolean; abierto?: boolean }) {
+  const [ver, setVer] = useState(abierto)
   return <div className={s.plegado}>
     <button type="button" className={s.verComando} onClick={() => setVer(v => !v)} aria-expanded={ver} data-ver-comando>
       <ChevronDown size={13} aria-hidden data-abierta={ver ? 'si' : undefined} className={s.flechita} /> {ver ? tr('Ocultar el comando') : tr('Ver el comando')}
@@ -167,7 +167,7 @@ export function TarjetaComando({ c, incrustada = false }: { c: Confirmacion; inc
       {peligro && <p className={s.peligro} role="note"><AlertTriangle size={13} aria-hidden /> {tr(peligro)} {tr('Esto siempre pide tu clic.')}</p>}
 
       {literal ? (
-        <ComandoPlegado texto={literal} bash={c.herramienta === 'Bash'} etiqueta={tr('Comando exacto')} foco />
+        <ComandoPlegado texto={literal} bash={c.herramienta === 'Bash'} etiqueta={tr('Comando exacto')} foco abierto={pideLeerElComando(c)} />
       ) : <p className={s.nota}>{tr('El servidor no mandó el comando exacto. Si no sabes qué hace, di que no.')}</p>}
 
       {avisos.length > 0 && (

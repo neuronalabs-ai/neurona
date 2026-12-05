@@ -7,7 +7,7 @@
  * salió (`creadaPor` + `origen`). El `resumen` es solo el título. Nada de esto lo escribe el modelo.
  */
 
-import { localeIntl, tr, trMarca } from '@/shared/i18n'
+import { localeIntl, tr, trMarca, traduccionEn } from '@/shared/i18n'
 
 export type CategoriaConfirmacion = 'enviar' | 'pagar' | 'borrar' | 'publicar' | 'otra'
 
@@ -152,6 +152,21 @@ export const LIMITE_LITERAL = 4000
  */
 // eslint-disable-next-line no-control-regex
 const INVISIBLES = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/g
+
+/** Las frases del daemon que dicen «no sé qué hace esto»: la tarjeta enseña entonces el comando sin plegar. */
+const FRASES_LEE_EL_COMANDO = [
+  'Correr un comando que no reconozco: revisa el texto exacto antes de decidir',
+  'Correr un comando que no se puede leer por completo: revisa el texto exacto antes de decidir',
+]
+
+/**
+ * Ronda 6 (N21, 26.12.15): si la frase de la tarjeta no puede decir qué hace el comando, el texto exacto se ve de
+ * entrada (no tras «Ver el comando»). Pura.
+ */
+export function pideLeerElComando(c: Pick<Confirmacion, 'frase' | 'literal'>): boolean {
+  if (!c.literal || !c.frase) return false
+  return FRASES_LEE_EL_COMANDO.some(f => c.frase === f || c.frase === traduccionEn(f))
+}
 
 /**
  * El literal tal cual, con lo invisible hecho visible (`⟨U+202E⟩`). No recorta ni reinterpreta nada más: cada

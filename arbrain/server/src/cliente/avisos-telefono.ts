@@ -17,6 +17,7 @@
 import type { Confirmacion } from './confirmaciones.js'
 import { tr } from '../i18n/tr.js'
 import { sinRutasInternas } from './frase-humana.js'
+import { marcaCliente } from '../neurona-asistente.js'
 
 export interface AvisoTelefono { title: string; body: string; url: string; tag: string; kind: 'cola' | 'rutina' }
 export type ResultadoAviso = 'enviado' | 'repetido' | 'sin_configurar' | 'fallo'
@@ -103,7 +104,8 @@ export async function mandarAviso(a: AvisoTelefono, op: DestinoAvisos): Promise<
       method: 'POST',
       headers: { Authorization: `Bearer ${op.token}`, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify(a),
+      // Ronda 6 (N23, 26.12.15): el push al teléfono no pasa por la marca de la ventana («Levy espera tu decisión»).
+      body: JSON.stringify({ ...a, title: marcaCliente(a.title), body: marcaCliente(a.body) }),
     })
     await r.body?.cancel().catch(() => undefined)
     return r.ok ? 'enviado' : 'fallo'

@@ -9,6 +9,7 @@ import { useEffect } from 'react'
 import { tituloDeMarca } from '@/lib/mi-marca-texto'
 import { aplicarMarcaEnCabeza, hayMarca, vigilarMarcaEnPagina, type MarcaEnPagina } from '@/lib/mi-marca-pagina'
 import { conFabrica } from '@/lib/neurona-fabrica'
+import { fijarMarcaVigente } from '@/lib/marca-vigente'
 
 export function MiMarca() {
   useEffect(() => {
@@ -20,6 +21,8 @@ export function MiMarca() {
       .then((r: MarcaEnPagina | null) => {
         const m = conFabrica(r)
         if (!vivo || !hayMarca(m)) return
+        // Ronda 6 (N23): lo que sale fuera de la ventana (notificaciones del navegador) usa la misma marca.
+        fijarMarcaVigente(m)
         const aplicar = () => {
           const t = tituloDeMarca(document.title, m.nombre, m.asistente)
           if (t !== document.title) document.title = t

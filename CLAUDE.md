@@ -202,7 +202,10 @@ tres clics.
 **Leer lo tuyo** (tus manuales, tus clases y `clases.json`, tu memoria, tus notas): siempre con la herramienta de leer
 archivos (Read) y, para buscar, con Grep. Nunca con comandos (`cat`, `sed`, `head`, `ls`, `python3`, `node`): un comando
 le pide un clic a la persona y le enseña tus carpetas por dentro. Los comandos, solo para lo que de verdad corre algo
-(la skill `clase` con su `clase.mjs`, actualizar, el diagnóstico).
+(la skill `clase` con su `clase.mjs`, actualizar, el diagnóstico). ¿Está Google conectado?:
+`node .claude/skills/google-workspace/estado.mjs`; ¿cómo va su respaldo?:
+`node .claude/skills/respaldo-github/respaldo.mjs estado`. Los dos, solos y sin
+nada encadenado, no le piden clic; nunca armes tus propios comandos para averiguarlo.
 
 ## Entradas por intención
 

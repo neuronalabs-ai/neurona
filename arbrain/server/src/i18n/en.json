@@ -1255,7 +1255,7 @@
  "Arbrain no lo usa: manos y ojos lo piden a nombre de «ArbrainManos» la primera vez que lo enciendes.": "Arbrain doesn't use it: computer use asks for it on behalf of “ArbrainManos” the first time you turn it on.",
  "Arbrain no maneja dinero en esta versión: {donde} es banca, pagos, cobros, impuestos o criptomonedas. Ni con permiso: la persona lo hace ella misma, directo en el sitio o en la app de su banco": "Arbrain doesn't handle money in this version: {donde} is banking, payments, billing, taxes, or crypto. Not even with permission: you do it yourself, directly on the site or in your bank's app",
  "Arbrain no pudo autenticarse con el servidor del chat. Revisa la credencial del puente; no es el inicio de sesión de tu cuenta de IA.": "Arbrain couldn't authenticate with the chat server. Check the bridge credential; it's not your AI account sign-in.",
- "Arbrain no puede analizarlo: {motivo}": "Arbrain can't analyze it: {motivo}",
+ "no se puede analizar: {motivo}": "it can't be analyzed: {motivo}",
  "Arbrain no respondió a tiempo.": "Arbrain didn't respond in time.",
  "Arbrain no respondió. Revisa tu conexión y vuelve a intentarlo; lo que escribiste sigue aquí.": "Arbrain didn't respond. Check your connection and try again; what you typed is still here.",
  "Arbrain no tiene el micrófono. Revisa Configuración › Privacidad y seguridad › Micrófono (acceso y apps de escritorio activados) y, si Arbrain te preguntó por el micrófono, elige «Permitir».": "Arbrain doesn't have the microphone. Check Settings › Privacy & security › Microphone (access and desktop apps turned on) and, if Arbrain asked you about the microphone, choose “Allow”.",

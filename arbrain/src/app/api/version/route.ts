@@ -2,5 +2,6 @@
 export const dynamic = 'force-dynamic'
 
 export function GET() {
-  return Response.json({ build: process.env.NEXT_PUBLIC_ARBRAIN_BUILD ?? null }, { headers: { 'Cache-Control': 'no-store' } })
+  // `instancia` (26.12.15): el supervisor reconoce SU web (otra instalación en el mismo puerto no cuenta como «corriendo»).
+  return Response.json({ build: process.env.NEXT_PUBLIC_ARBRAIN_BUILD ?? null, instancia: process.env.ARBRAIN_INSTANCIA ?? null }, { headers: { 'Cache-Control': 'no-store' } })
 }

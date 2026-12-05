@@ -150,7 +150,7 @@ brew install openclaw/tap/gogcli
 Nuri corre estas tres y te dice qué salió:
 
 ```bash
-gog auth list --check
+node .claude/skills/google-workspace/estado.mjs
 gog calendar events primary --today --json
 gog gmail search 'newer_than:2d' --max 3 --json
 ```
@@ -172,6 +172,11 @@ bueno antes de mover cualquier cosa.
 
 ## Para Nuri
 
+- **¿Ya está conectado?** (antes de empezar la clase, o si pregunta si ya tiene Google): corre
+  `node .claude/skills/google-workspace/estado.mjs`, así, solo, desde la carpeta de la Neurona. No le pide clic y no
+  cambia nada. `CONECTADO` = ya está (no repitas la clase); `SIN_GOG` o `SIN_CUENTAS` = empieza en el paso 1;
+  `REVISAR` = su cuenta ya no sirve (tabla «Si falla»). Nunca armes tus propios comandos para ver si hay `gog`
+  (`command -v`, `ls`, `which`): cada uno le pide un clic sin cambiar nada.
 - **El trabajo de todos los días** (agenda, correo, huecos, borradores, etiquetas, ordenar la bandeja, el resumen
   del día) vive en la skill `google-workspace`: `.claude/skills/google-workspace/SKILL.md`. Este manual es solo la
   conexión.

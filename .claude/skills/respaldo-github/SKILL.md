@@ -26,7 +26,8 @@ Contesta siempre en el idioma en que te habla el dueño. Te llamas Nuri de fábr
 Todo lo hace `node .claude/skills/respaldo-github/respaldo.mjs <orden>` desde la carpeta de la Neurona. Imprime
 `CLAVE=valor`; decide con `ESTADO` y sigue `SIGUIENTE`. No le enseñes las líneas crudas.
 Necesita red y la herramienta de GitHub: en Claude Code, córrelo fuera del sandbox (`dangerouslyDisableSandbox: true`),
-con tiempo límite de 5 minutos.
+con tiempo límite de 5 minutos. En la app Neurona, `estado` (así, solo, sin nada encadenado) corre sin pedirle clic: solo
+lee; las demás órdenes piden su clic.
 
 ## Paso a paso
 

@@ -17,7 +17,10 @@ apagado; tú juzgas solo lo que sobrevive a los filtros.
 
 ## 0. Antes del primer comando
 
-1. **¿Está conectado?** `gog auth list --check`. Si su cuenta no aparece o sale inválida, guíalo con
+1. **¿Está conectado?** `node .claude/skills/google-workspace/estado.mjs`, así, solo, desde la carpeta de la Neurona:
+   corre sin pedirle clic y no cambia nada. No armes tus propios comandos para ver si hay `gog` (cada uno le pide un
+   clic). Según `ESTADO`: `CONECTADO` → sigue (`CUENTA_*` trae cada correo y si sirve); `SIN_GOG` o `SIN_CUENTAS` → no
+   está conectado: ofrécele la clase 8; `REVISAR` → su cuenta ya no sirve: guíalo con «Si falla» de
    `arbrain/cerebro/manuales/google-calendar-gmail.md`. No improvises la conexión.
 2. **Su correo y su zona horaria** viven en su memoria (`.claude/memory/reference/conexiones.md`). En los comandos,
    `$A` es ese correo. Si falta la zona: `gog calendar time --account "$A" --json`, y guárdala.

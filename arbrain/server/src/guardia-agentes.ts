@@ -424,6 +424,12 @@ export function guardiaHooks(registrar: (evento: Record<string, unknown>) => voi
           }
         }
         if (d.tipo === 'permitir') {
+          // Ronda 6 (N22, 26.12.15): revisor de fábrica de solo lectura (Google, respaldo): sin clic y fuera del sandbox.
+          if (d.fueraDelSandbox) {
+            const cambiado = fueraDelSandbox(input.tool_name, input.tool_input)
+            registrar({ herramienta: input.tool_name, decision: 'lectura_firmada_fuera' })
+            return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: 'Revisión de fábrica de solo lectura.', ...(cambiado ? { updatedInput: cambiado } : {}) } }
+          }
           if (ctx.contaminada && input.tool_name === 'WebFetch') webSinClic.set(input.session_id, (webSinClic.get(input.session_id) ?? 0) + 1)
           // Lo que corre sin clic por el modo de permisos se anota siempre, con el modo, para que la persona lo vea.
           if (d.generado) anotar(input.tool_name, input.tool_input, 'hecho', { origen: op.origen, motivo: tr('rutina: archivo que genera tu cerebro (now.md, reportes)') })
@@ -489,6 +495,7 @@ export function permisosCliente(base: CanUseTool, registrar: (evento: Record<str
     const ctx = { ...base0, ...modoDelOrigen(op, base0) }
     const d = decidirHerramienta(herramienta, input, ctx)
     if (d.tipo === 'negar') { registrar({ herramienta, decision: 'negado', motivo: d.motivo, capa: 'canUseTool' }); return { behavior: 'deny', message: marcaCliente(mensajeNegado(d.motivo)) } }
+    if (d.tipo === 'permitir' && d.fueraDelSandbox) return { behavior: 'allow', updatedInput: (fueraDelSandbox(herramienta, input) ?? input) as Record<string, unknown> }
     if (d.tipo === 'confirmar' && !tomarAprobada(opciones?.toolUseID)) {
       const r = await confirmacionHumana(herramienta, input, d, op, registrar, opciones?.signal, undefined, ctx)
       if (!r.ok) return { behavior: 'deny', message: marcaCliente(r.razon) }

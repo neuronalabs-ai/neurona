@@ -52,6 +52,7 @@ import { apartarMarcadoresVacios } from './servidor/marcadores-sandbox.mjs'
 import * as telefono from './servidor/telefono.mjs'
 import * as conectar from './servidor/conectar.mjs'
 import { avisoCaida, trasCaida } from './servidor/reintentos.mjs'
+import { colaDeSalida, puertoOcupado, webEsNuestra } from './servidor/puerto-web.mjs'
 import { abrirOEnfocarApp, elegirApertura, leerConfigEscritorio } from './servidor/ventanas.mjs'
 // Modo espejo (beta, apagado por defecto): el rol del daemon sale de lider.json; la lógica vive en espejo/.
 import { arrancarCiclo as arrancarEspejo, entornoDaemon as entornoEspejo } from './espejo/supervisor.mjs'
@@ -367,7 +368,8 @@ function lanzarHijo(nombre, args, cwd, env, linea) {
   const log = abrirLog(`${nombre}.log`)
   const hijo = spawn(S.node, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
   hijo.inicio = Date.now()
-  const escribir = (c) => { try { appendFileSync(log, c) } catch { /* */ } }
+  hijo.cola = ''
+  const escribir = (c) => { hijo.cola = colaDeSalida(hijo.cola, String(c)); try { appendFileSync(log, c) } catch { /* */ } }
   hijo.stdout.on('data', escribir)
   hijo.stderr.on('data', escribir)
   hijo.stdin.on('error', () => {})
@@ -385,6 +387,8 @@ const S = {
   node: process.execPath, webDir: STANDALONE,
   // Caídas seguidas por proceso y el relanzamiento en espera (servidor/reintentos.mjs: nunca se rinde).
   caidas: { daemon: 0, web: 0 }, espera: { daemon: null, web: null },
+  // Ronda 6 (N25, 26.12.15): quién es nuestra web (la dice en /api/version) y si ya contestó; «Corriendo» solo con ella.
+  instancia: '', webLista: false, mudanzasWeb: 0,
   ultimoError: null, reiniciando: false,
   tickets: new Map(),
   codigos: telefono.crearCodigos(),
@@ -463,6 +467,7 @@ function lanzarWeb() {
     // (`cerrar-sesiones`) cierra todas las sesiones abiertas al reiniciar. No es secreta.
     ARBRAIN_SESION_GENERACION: String(generacionSesiones()),
     ARBRAIN_SERVIDOR_CONTROL: `http://${HOST}:${S.puertoControl}`,
+    ARBRAIN_INSTANCIA: S.instancia,
     NEXT_TELEMETRY_DISABLED: '1',
     // Teléfono (23 oct 2026): el Host *.ts.net que publica `tailscale serve`, solo mientras esté encendido.
     ...telefono.entornoWeb(R),
@@ -494,28 +499,44 @@ function vigilar(nombre, hijo) {
   hijo.on('exit', (codigo, senal) => {
     if (S.apagando || S[nombre] !== hijo) return
     S[nombre] = null
+    if (nombre === 'web') S.webLista = false
     registrar(`${nombre} se detuvo (código ${codigo ?? senal}). Detalle en ${join(R.logs, `${nombre}.log`)}`)
-    // 78 = configuración incompleta: reintentar no lo arregla; guardar una llave relanza el daemon (reiniciarDaemon).
-    if (nombre === 'daemon' && codigo === 78) { S.ultimoError = 'El daemon no arrancó: configuración incompleta (revisa logs/daemon.log).'; return }
-    const { caidas, esperaMs } = trasCaida(S.caidas[nombre], Date.now() - (hijo.inicio ?? Date.now()))
-    S.caidas[nombre] = caidas
-    const aviso = avisoCaida(nombre, caidas, esperaMs)
-    S.ultimoError = aviso
-    registrar(aviso)
-    clearTimeout(S.espera[nombre])
-    S.espera[nombre] = setTimeout(() => {
-      S.espera[nombre] = null
-      if (S.apagando || S[nombre]) return
-      registrar(`Vuelvo a encender ${nombre} (intento ${caidas}).`)
-      ;(nombre === 'daemon' ? lanzarDaemon : lanzarWeb)()
-      const sano = nombre === 'daemon' ? daemonSano : webSana
-      void esperar(sano, 90_000).then((ok) => {
-        if (!ok) return
-        if (S.ultimoError === aviso) S.ultimoError = null
-        registrar(`${nombre} volvió a responder.`)
-      })
-    }, esperaMs)
+    // Ronda 6 (N25): su puerto lo tomó otro programa (otra instalación, otra app): otro puerto, no el mismo sin fin. La
+    // salida puede llegar después de `exit`: si no dice EADDRINUSE, se mira si el puerto sigue tomado sin nuestra web.
+    if (nombre === 'web' && S.mudanzasWeb < 5) {
+      void (async () => {
+        if (puertoOcupado(hijo.cola) || !(await puertoLibre(S.puertoWeb))) { if (!S.apagando && !S.web) await mudarWeb(); return }
+        reintentarHijo(nombre, hijo, codigo)
+      })()
+      return
+    }
+    reintentarHijo(nombre, hijo, codigo)
   })
+}
+
+/** La caída de siempre: reintento con espera creciente (reintentos.mjs). */
+function reintentarHijo(nombre, hijo, codigo) {
+  // 78 = configuración incompleta: reintentar no lo arregla; guardar una llave relanza el daemon (reiniciarDaemon).
+  if (nombre === 'daemon' && codigo === 78) { S.ultimoError = 'El daemon no arrancó: configuración incompleta (revisa logs/daemon.log).'; return }
+  const { caidas, esperaMs } = trasCaida(S.caidas[nombre], Date.now() - (hijo.inicio ?? Date.now()))
+  S.caidas[nombre] = caidas
+  const aviso = avisoCaida(nombre, caidas, esperaMs)
+  S.ultimoError = aviso
+  registrar(aviso)
+  clearTimeout(S.espera[nombre])
+  S.espera[nombre] = setTimeout(() => {
+    S.espera[nombre] = null
+    if (S.apagando || S[nombre]) return
+    registrar(`Vuelvo a encender ${nombre} (intento ${caidas}).`)
+    ;(nombre === 'daemon' ? lanzarDaemon : lanzarWeb)()
+    const sano = nombre === 'daemon' ? daemonSano : webSana
+    void esperar(sano, 90_000).then((ok) => {
+      if (!ok) return
+      if (nombre === 'web') S.webLista = true
+      if (S.ultimoError === aviso) S.ultimoError = null
+      registrar(`${nombre} volvió a responder.`)
+    })
+  }, esperaMs)
 }
 
 /**
@@ -542,7 +563,29 @@ async function esperar(prueba, ms, cada = 500) {
   return false
 }
 const daemonSano = async () => (await pedir(S.puertoDaemon, '/health', { token: S.secretos.daemon, plazo: 3000 })).status === 200
-const webSana = async () => (await pedir(S.puertoWeb, '/api/version', { plazo: 3000 })).status === 200
+// Ronda 6 (N25): sana = contesta NUESTRA web (su instancia) y su proceso sigue vivo; otra web en ese puerto no cuenta.
+const webSana = async () => webEsNuestra(await pedir(S.puertoWeb, '/api/version', { plazo: 3000 }), { vivo: !!S.web && S.web.exitCode === null, instancia: S.instancia })
+
+/** servidor.json: dónde está cada pieza de este arranque (lo leen `estado`, `detener`, la app y el instalador). */
+function escribirProceso() {
+  escribirPrivado(R.proceso, JSON.stringify({ pid: process.pid, puertoWeb: S.puertoWeb, puertoDaemon: S.puertoDaemon, puertoControl: S.puertoControl, tokenCli: S.tokenCli, inicio: S.inicio, datos: DATOS, repo: REPO, version: versionRepo() }, null, 1) + '\n')
+}
+
+/**
+ * Ronda 6 (N25): la web no pudo abrir su puerto porque ya lo tiene otro programa. Elige otro, lo anota en servidor.json,
+ * reinicia el daemon (su origen permitido lleva el puerto de la web) y vuelve a lanzar la web ahí.
+ */
+async function mudarWeb() {
+  S.mudanzasWeb++
+  const antes = S.puertoWeb
+  S.puertoWeb = await elegirPuerto('puerto-web', null, [antes, S.puertoDaemon, S.puertoControl])
+  registrar(`El puerto ${antes} lo tiene otro programa: la web pasa al ${S.puertoWeb}.`)
+  escribirProceso()
+  await reiniciarDaemon()
+  if (S.apagando || S.web) return
+  lanzarWeb()
+  if (await esperar(webSana, 90_000)) { S.webLista = true; registrar(`La web contesta en el puerto ${S.puertoWeb}.`) }
+}
 
 async function apagarHijo(nombre) {
   const hijo = S[nombre]
@@ -689,7 +732,7 @@ function servidorControl() {
         return responder(200, { ok: !!vence && vence > Date.now() })
       }
       if (req.method === 'POST' && ruta === '/detener' && esCli) { responder(200, { ok: true }); setTimeout(() => apagarTodo(0), 50); return }
-      if (req.method === 'GET' && ruta === '/estado') return responder(200, { pid: process.pid, puertoWeb: S.puertoWeb, daemon: daemonInfo(), web: { pid: S.web?.pid ?? null, pausado: false, caidas: S.caidas.web } })
+      if (req.method === 'GET' && ruta === '/estado') return responder(200, { pid: process.pid, puertoWeb: S.puertoWeb, daemon: daemonInfo(), web: { pid: S.web?.pid ?? null, pausado: false, caidas: S.caidas.web, lista: S.webLista } })
       if (ruta.startsWith('/telefono/')) {
         const r = await telefono.atenderControl({ metodo: req.method, ruta, cuerpo, esWeb, esCli }, { R, puertoWeb: () => S.puertoWeb, reiniciarWeb, registrar, codigos: S.codigos, asegurarArranque, abrir: abrirNavegador, abrirApp: abrirTailscale, winget: instalarTailscaleWindows, abiertos: S.telefonoAbiertos })
         if (r) return responder(r[0], r[1])
@@ -816,8 +859,10 @@ async function iniciar() {
   // Solo en la terminal (nunca en el log): la primera vez, para guardarla en su gestor de contraseñas.
   if (primeraVez && process.stdout.isTTY) console.log(`\n  Tu contraseña de Arbrain (para entrar desde otro navegador): ${S.contrasena}\n  Guárdala; la vuelves a ver con: npm run servidor -- contrasena\n`)
   S.tokenCli = secreto()
+  S.instancia = secreto()
   S.puertoControl = await servidorControl()
-  escribirPrivado(R.proceso, JSON.stringify({ pid: process.pid, puertoWeb: S.puertoWeb, puertoDaemon: S.puertoDaemon, puertoControl: S.puertoControl, tokenCli: S.tokenCli, inicio: ahora(), datos: DATOS, repo: REPO, version: versionRepo() }, null, 1) + '\n')
+  S.inicio = ahora()
+  escribirProceso()
 
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => void apagarTodo(0))
   process.on('uncaughtException', (e) => { registrar(`Error inesperado del supervisor: ${e?.stack ?? e}`); void apagarTodo(1) })
@@ -833,10 +878,12 @@ async function iniciar() {
     return apagarTodo(1)
   }
   lanzarWeb()
-  if (!(await esperar(webSana, 90_000))) {
-    registrar(`La web no respondió en 90 s. Revisa ${join(R.logs, 'web.log')}.`)
+  // Ronda 6 (N25): si la web se muda de puerto (el suyo lo tenía otro programa), el plazo cubre la mudanza.
+  if (!(await esperar(webSana, 150_000))) {
+    registrar(`La web no respondió en 150 s. Revisa ${join(R.logs, 'web.log')}.`)
     return apagarTodo(1)
   }
+  S.webLista = true
   try { await sembrarLienzos() } catch (e) { registrar(`Lienzos de inicio: ${e?.message ?? e}`) }
   void telefono.alArrancar({ R, puertoWeb: S.puertoWeb, registrar }).catch((e) => registrar(`Teléfono: ${e?.message ?? e}`))
   if (conectar.leerEstado(R).encendido) conectorDe().arrancar()
@@ -926,9 +973,10 @@ async function main() {
   if (orden === 'estado') {
     const ya = await vivo()
     const a = auto.estado({ plataforma: process.platform, home: homedir(), env: process.env })
-    console.log(ya
-      ? `[arbrain] Corriendo (pid ${ya.pid}) en http://${HOST}:${ya.puertoWeb} · daemon ${ya.estado?.daemon?.pid ? 'vivo' : 'detenido'}`
-      : '[arbrain] No está corriendo.')
+    // Ronda 6 (N25): «Corriendo» solo cuando su web ya contestó (un supervisor anterior a 26.12.15 no lo dice: como antes).
+    console.log(!ya ? '[arbrain] No está corriendo.'
+      : ya.estado?.web?.lista === false ? `[arbrain] Arrancando (pid ${ya.pid}): la web todavía no contesta.`
+      : `[arbrain] Corriendo (pid ${ya.pid}) en http://${HOST}:${ya.estado?.puertoWeb ?? ya.puertoWeb} · daemon ${ya.estado?.daemon?.pid ? 'vivo' : 'detenido'}`)
     console.log(`[arbrain] Datos: ${DATOS}`)
     console.log(`[arbrain] Arranque automático: ${a.activo ? `activado (${a.ruta})` : 'desactivado'}`)
     return

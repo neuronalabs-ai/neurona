@@ -36,7 +36,7 @@ describe('A1: las clases se leen sin clic', () => {
   })
 
   it('lo que escribe, otro script, argumentos raros o algo encadenado siguen pidiendo el clic', () => {
-    for (const c of ['node .claude/skills/clase/clase.mjs marcar 2', 'node .claude/skills/clase/clase.mjs comprobar 2', 'node .claude/skills/clase/clase.mjs ficha 2 --otra', 'node .claude/skills/clase/clase.mjs ficha 2 extra', 'node .claude/skills/clase/clase.mjs ver --idioma fr', 'node .claude/skills/otra/clase.mjs ficha 2', 'node -e "1" .claude/skills/clase/clase.mjs ficha 2', 'node .claude/skills/clase/clase.mjs ficha 2 && node otro.mjs'])
+    for (const c of ['node .claude/skills/clase/clase.mjs marcar 2', 'node .claude/skills/clase/clase.mjs comprobar 2 && true', 'node .claude/skills/clase/clase.mjs ficha 2 --otra', 'node .claude/skills/clase/clase.mjs ficha 2 extra', 'node .claude/skills/clase/clase.mjs ver --idioma fr', 'node .claude/skills/otra/clase.mjs ficha 2', 'node -e "1" .claude/skills/clase/clase.mjs ficha 2', 'node .claude/skills/clase/clase.mjs ficha 2 && node otro.mjs'])
       expect(tipo(c), c).not.toBe('permitir')
   })
 
