@@ -3,6 +3,7 @@
   "regionId": "mi-plan",
   "theme": "claro",
   "targetAspect": 1.6,
+  "textosAnteriores": ["Levy lo baja al calendario", "Dile «planeemos el mes»: escribe objetivos.md y agenda los bloques en calendario.json."],
   "spec": {
     "title": "Mi plan · mes, semana y día",
     "nodes": [

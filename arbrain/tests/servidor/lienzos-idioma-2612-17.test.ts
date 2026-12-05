@@ -38,16 +38,26 @@ test('porTraducir: solo las páginas con el nombre español, sin su gemela ingle
   assert.deepEqual(porTraducir({ paginas: [{ id: 'a', nombre: plan.nombre }, { id: 'z', nombre: plan.en.nombre }], lienzos }), [])
 })
 
-test('sigueSembrada: lo recién sembrado sí; con su plan o algo escrito a mano, no (no se toca lo suyo)', () => {
-  for (const l of [plan, doce]) {
-    const sembrada = pintar(l.spec)
-    assert.ok(textosDeElementos(sembrada).length > 3)
-    assert.equal(sigueSembrada(sembrada, l.spec), true, l.nombre)
-    assert.equal(sigueSembrada([...sembrada, { id: 'mano', type: 'text', text: 'Llamar a Ortiz el jueves' }], l.spec), false)
+// Las dos páginas tal como las sembró la 26.12.16 en una casa en inglés (con la leyenda en inglés y «Levy…»).
+const fixture = (n: string) => JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', `lienzo-2612-16-${n}.json`), 'utf8')).elements as Array<Record<string, any>>
+
+test('sigueSembrada: lo sembrado por la .16 (real) y por la .17 sí; con su plan o algo suyo, no (no se toca lo suyo)', () => {
+  for (const [l, n] of [[plan, 'mi-plan'], [doce, 'doce-semanas']] as const) {
+    const real = fixture(n)
+    assert.ok(textosDeElementos(real).length > 3)
+    assert.equal(sigueSembrada(real, l), true, `${l.nombre} (26.12.16 real)`)
+    const sembrada = pintar(l.spec).map((e) => ({ ...e, origin: { regionId: l.regionId, nodeId: e.id }, version: 1 }))
+    assert.equal(sigueSembrada(sembrada, l), true, `${l.nombre} (26.12.17)`)
+    // Algo dibujado o pegado a mano no es de la región.
+    assert.equal(sigueSembrada([...real, { id: 'mano', type: 'shape', version: 1 }], l), false)
+    // Un elemento de la siembra que la persona editó (sube su versión).
+    assert.equal(sigueSembrada(real.map((e, i) => (i === 0 ? { ...e, version: 2 } : e)), l), false)
+    // El plan dibujado encima por «bajar a tierra»: misma región, otros textos.
     const conPlan = pintar({ ...l.spec, nodes: l.spec.nodes.map((n: Record<string, unknown>, i: number) => (i === 0 ? { ...n, title: 'Meta de diciembre: 40 alumnos' } : n)) })
-    assert.equal(sigueSembrada(conPlan, l.spec), false)
+      .map((e) => ({ ...e, origin: { regionId: l.regionId, nodeId: e.id }, version: 1 }))
+    assert.equal(sigueSembrada(conPlan, l), false)
   }
-  assert.equal(sigueSembrada([], plan.spec), true)
+  assert.equal(sigueSembrada([], plan), true)
 })
 
 test('el servidor renombra con el mismo contenido y baseVersion, y anota la traducción para no repetirla', () => {
@@ -55,6 +65,6 @@ test('el servidor renombra con el mismo contenido y baseVersion, y anota la trad
   const f = s.slice(s.indexOf('async function sembrarLienzos'), s.indexOf('async function empaquetar'))
   assert.match(f, /porTraducir\(\{ paginas, lienzos, traducidos \}\)/)
   assert.match(f, /metodo: 'PUT'[\s\S]{0,200}elements: pag\.elements[\s\S]{0,120}nombre: x\.a, baseVersion: pag\.version/)
-  assert.match(f, /if \(sigueSembrada\(pag\.elements \?\? \[\], l\.spec\)\)/)
+  assert.match(f, /if \(sigueSembrada\(pag\.elements \?\? \[\], l\)\)/)
   assert.match(f, /traducidos\.length \? \{ traducidos \}/)
 })

@@ -39,10 +39,19 @@ export function textosDeElementos(elementos) {
   return out
 }
 
-/** ¿La página solo tiene lo que puso la siembra? Cada texto suyo sale del spec de la siembra (los números sueltos no cuentan). */
-export function sigueSembrada(elementos, specSiembra) {
-  const permitidos = [...textosDeSpec(specSiembra)]
-  return textosDeElementos(elementos).every((t) => /^[\d\s.·…-]*$/.test(t) || permitidos.some((p) => p.includes(t)))
+/**
+ * ¿La página solo tiene lo que puso la siembra? (`lienzo`: el archivo de la siembra, { regionId, spec, textosAnteriores }.)
+ *   - cada elemento es de su región (lo que la persona dibuja o pega a mano no tiene ese origen) y nadie lo editó;
+ *   - cada texto sale del spec de la siembra o de una siembra anterior (`textosAnteriores`: la 26.12.16 decía «Levy…»);
+ *     la leyenda la escribe el dibujante en el idioma de la app y no cuenta, ni los números sueltos.
+ * Si el plan ya se dibujó encima (misma región, otros textos), no sigue sembrada: su contenido no se toca.
+ */
+export function sigueSembrada(elementos, lienzo) {
+  const { regionId, spec, textosAnteriores = [] } = lienzo
+  const propios = elementos.filter((e) => !String(e?.origin?.nodeId ?? '').startsWith('leyenda'))
+  if (!elementos.every((e) => e?.origin?.regionId === regionId && (e.version ?? 1) === 1)) return false
+  const permitidos = [...textosDeSpec(spec), ...textosAnteriores.map(normal)]
+  return textosDeElementos(propios).every((t) => /^[\d\s.·…-]*$/.test(t) || permitidos.some((p) => p.includes(t)))
 }
 
 /**

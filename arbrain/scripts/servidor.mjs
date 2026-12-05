@@ -942,7 +942,7 @@ async function sembrarLienzos() {
         cuerpo: { elements: pag.elements ?? [], camera: pag.camera ?? null, nombre: x.a, baseVersion: pag.version } })
       if (r.status !== 200) { registrar(`Starter canvases: couldn't rename «${x.de}» (${r.status}); I'll try on the next start.`); continue }
       const p = paginas.find((y) => y.id === x.paginaId); if (p) p.nombre = x.a
-      if (sigueSembrada(pag.elements ?? [], l.spec)) {
+      if (sigueSembrada(pag.elements ?? [], l)) {
         const d = await pedir(S.puertoWeb, `/api/canvas/pages/${encodeURIComponent(x.paginaId)}/region`, { metodo: 'POST', token, plazo: 60_000,
           cuerpo: { regionId: l.regionId, theme: l.theme, targetAspect: l.targetAspect, spec: l.en.spec } })
         registrar(d.status === 200 && d.json?.ok !== false ? `Starter canvases: «${x.de}» is now «${x.a}», in English.` : `Starter canvases: renamed «${x.a}», but it wasn't redrawn (${d.status}).`)
