@@ -38,7 +38,7 @@ import { DONDE_CARPETAS, DONDE_PERMISOS, estadoPermisos, NOMBRE_MODO, type ModoP
 import { EXT_EJECUTABLE } from './hooks-proyecto.js'
 import { reglaQueAplica, reglasSiempre, type ReglaSiempre } from './reglas-siempre.js'
 import { HERRAMIENTAS_CICLO_SUBAGENTE, motivoSubagenteCliente } from './subagentes-sdk.js'
-import { decidirActualizar } from './actualizar-arbrain.js'
+import { comandoActualizar, decidirActualizar } from './actualizar-arbrain.js'
 import { tr, trMarca } from '../i18n/tr.js'
 import { comandosCrudos, curlSoloLocal } from './destino-local.js'
 
@@ -819,6 +819,10 @@ export function fuenteExterna(herramienta: string, input: unknown, ctx: Contexto
     return fuenteDeArchivo(rutaReal(expandirRuta(v, ctx)), ctx)
   }
   if (herramienta === 'Bash' && typeof i.command === 'string') {
+    // 26.12.18 (ronda 12): «revisar» y «estado» del actualizador firmado solo enseñan lo de una etiqueta verificada con la
+    // firma de Neurona Labs. No es contenido de afuera: guardar en su memoria después ya no pide tarjeta.
+    const act = comandoActualizar(i.command)
+    if (act && (act.orden === 'revisar' || act.orden === 'estado') && decidirActualizar(i.command, ctx)?.tipo === 'permitir') return null
     const a = analizarShell(i.command, ctx.usuario)
     if (!a.ok) return null
     const PROGRAMAS_RED = /^(curl|wget|gh|git|npx|npm|pnpm|yarn|pip|pip3|lynx|w3m|ssh|scp|rsync|nc|ncat|node|python3?|deno|bun|yt-dlp|http|httpie)$/

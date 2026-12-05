@@ -8,6 +8,7 @@
 import { analizarShell } from './shell.js'
 import { familiaDe, valeTrasAfuera, type FamiliaRegla } from './reglas-siempre.js'
 import { tr, trMarca } from '../i18n/tr.js'
+import { marcaCliente } from '../neurona-asistente.js'
 
 type Traductor = (args: string[]) => string | null
 
@@ -241,8 +242,9 @@ export function frasePatron(patron: string, herramienta?: string): string {
  */
 export function avisoPatron(patron: string, herramienta?: string): string | null {
   const familia = familiaFrase(herramienta)
+  // 26.12.18 (ronda 12): en la edición cliente el aviso nombra a su asistente; antes la tarjeta decía «Levy».
   return valeTrasAfuera({ herramienta: familia, patron })
-    ? tr('Esta regla vale también cuando Levy acaba de leer algo de afuera (una página, un correo, WhatsApp): lo que guarde en tu memoria vuelve en cada conversación. Elígela solo si confías en lo que está guardando; la quitas en Ajustes › Permisos y seguridad.')
+    ? marcaCliente(tr('Esta regla vale también cuando Levy acaba de leer algo de afuera (una página, un correo, WhatsApp): lo que guarde en tu memoria vuelve en cada conversación. Elígela solo si confías en lo que está guardando; la quitas en Ajustes › Permisos y seguridad.'))
     : null
 }
 

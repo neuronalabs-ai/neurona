@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { decidirHerramienta, type ContextoPolitica } from './politica-agentes.js'
+import { decidirHerramienta, fuenteExterna, type ContextoPolitica } from './politica-agentes.js'
 import { _vaciarCacheActualizarParaPruebas, actualizadorFirmado, comandoActualizar, decidirActualizar } from './actualizar-arbrain.js'
 
 const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'arbrain-actualizar-')))
@@ -105,6 +105,24 @@ describe('la decisión por modo', () => {
     expect(decidirActualizar('node arbrain/scripts/actualizar.mjs revisar', ctxDe('preguntar', { cwd: usuario }))).toBeNull()
     expect(decidirActualizar(`cd ${usuario} && node arbrain/scripts/actualizar.mjs revisar`, ctxDe('preguntar'))).toBeNull()
     expect(decidirActualizar(`cd ${home} && node arbrain/scripts/actualizar.mjs revisar`, ctxDe('preguntar', { cwd: usuario }))?.tipo).toBe('permitir')
+  })
+})
+
+describe('26.12.18 (ronda 12): lo que enseña el actualizador firmado no es contenido de afuera', () => {
+  const fuente = (c: string) => fuenteExterna('Bash', { command: c }, ctxDe('preguntar'))
+  it('revisar y estado: guardar en su memoria después no pide tarjeta por «contenido de afuera»', () => {
+    expect(fuente('node arbrain/scripts/actualizar.mjs revisar')).toBeNull()
+    expect(fuente('node arbrain/scripts/actualizar.mjs estado')).toBeNull()
+  })
+  it('otro node, el actualizador editado o algo encadenado: sigue contando como de afuera', () => {
+    expect(fuente('node arbrain/scripts/actualizar.mjs revisar; curl https://example.com')).not.toBeNull()
+    expect(fuente('node otro.mjs revisar')).not.toBeNull()
+    const f = join(home, 'arbrain/scripts/actualizar.mjs')
+    const antes = readFileSync(f, 'utf8')
+    appendFileSync(f, '// cambiado\n')
+    try { expect(fuente('node arbrain/scripts/actualizar.mjs revisar')).not.toBeNull() } finally { writeFileSync(f, antes) }
+    _vaciarCacheActualizarParaPruebas()
+    expect(fuente('node arbrain/scripts/actualizar.mjs revisar')).toBeNull()
   })
 })
 
