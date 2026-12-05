@@ -17,8 +17,9 @@ actualizaciones: [PERSONALIZAR.md](PERSONALIZAR.md) y `arbrain/cerebro/manuales/
 Tres líneas, sin más:
 
 1. **Tu cerebro es tuyo: lo que escribiste nunca se pisa ni se borra.** Tu memoria, tu plan, tu diario, tus skills, tus
-   reglas, tus documentos y tu marca. Lo único que una versión puede cambiar ahí es un texto de guía que dejó su propia
-   semilla (la 26.12.18 cambia la ruta de un manual por su nombre en tu retrato, tu personalidad y tu camino).
+   reglas, tus documentos y tu marca. La única excepción, en la 26.12.18: en la línea de guía que trae la ruta de un
+   manual (en tu retrato, tu personalidad y tu camino), esa ruta se cambia por el nombre del manual. Nada más cambia ahí:
+   ni lo que escribiste ni el resto de la guía (lo que dice «Pendiente» lo quita Nuri contigo, no una versión).
 2. **El cuerpo se actualiza.** La app y lo que viene de fábrica se renuevan con cada versión.
 3. **Todo se pide con una frase a Nuri.**
 
