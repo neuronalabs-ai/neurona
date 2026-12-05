@@ -78,7 +78,8 @@ comando (`node -e`, `cat`, `python3`): un comando le pide un clic a la persona s
    - Un `AUTO_*` en `falta`: vuelve al paso que lo arregla. No marques la clase.
    - Un `AUTO_*` en `no_se_pudo`: compruébalo con la persona por la pantalla (pregúntale qué ve).
    - Un `EN_VIVO_*` (en la 2, el recorrido de la app): no frena la clase. Dile en una línea que ese paso queda pendiente
-     para hacerlo en la app cuando quiera («Retomar el recorrido», en inglés «Resume the tour», en el chat) y sigue; no lo cuentes como hecho.
+     para hacerlo en la app cuando quiera, con el botón «Retomar el recorrido» (Resume the tour), abajo del chat (es un
+     botón: no le digas que lo escriba), y sigue; no lo cuentes como hecho.
    - Cada `CONTIGO_*`: hazlo con la persona, de uno en uno. `prueba` = lo haces tú y ella confirma; `pregunta` = te
      contesta ella; `skill` = corres esa parte de la otra skill (por ejemplo `revisar` de la de actualizar).
 6. **Solo si todo pasó** (los `EN_VIVO_*` no cuentan), corre `marcar N` en su idioma (`--idioma en` si te habla en inglés). Di «Listo, clase N
