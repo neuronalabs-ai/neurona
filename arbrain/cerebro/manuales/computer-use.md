@@ -58,13 +58,16 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
   extensión. Como ese perfil no tiene tus sesiones, si la página pide entrar (por ejemplo, a Google), entras tú en esa
   ventana; Nuri nunca escribe tu correo ni tu contraseña.
 - **No toca tu ratón ni tu teclado.** Trabaja por dentro de cada app; tu cursor no se mueve.
-- **Navegar a un sitio nuevo te pide tu clic** en Neurona la primera vez.
+- **Navegar a un sitio nuevo te pide tu clic** en Neurona la primera vez (en el modo Autónomo, el sitio que pediste se
+  abre sin ese clic).
 - **Nunca bancos, pagos, impuestos ni cripto.** Neurona bloquea esos sitios y apps, aunque se lo pidas.
 - **Vedado a las manos:** terminales, PowerShell, editores de código, Spotlight o el menú Inicio, y la barra de
   direcciones del navegador. Si hace falta un comando, Nuri usa su propia terminal, que te pide un clic por
   comando como siempre.
-- **El freno:** enviar, borrar, pagar, publicar, cerrar tus ventanas o guardar encima de un archivo existente solo
-  con tu pedido explícito: Nuri te pide tus palabras y, además, tu clic en «Permitir esta acción» de Neurona.
+- **El freno:** enviar, borrar, publicar, cerrar tus ventanas o guardar encima de un archivo existente solo con tu
+  pedido explícito. En los modos «Preguntar siempre» y «Automático en mi carpeta», además, tu clic en «Permitir esta
+  acción» de Neurona. En el modo Autónomo, lo que pediste sale sin ese clic; lo que no pediste y un envío a muchas
+  personas siguen pidiéndolo, y pagar está bloqueado siempre. Tu modo lo ves en Ajustes › Permisos y seguridad.
 - **En esta versión no trae:** encargos de varios pasos de una sola llamada, recetas grabadas, el lienzo de
   pantalla ni la extensión de Neurona para Chrome (no hace falta: la ventana aparte de arriba la sustituye). Nuri va
   paso a paso. Nunca le pidas a la persona que instale o conecte una extensión de Neurona ni que cierre su Chrome.
@@ -75,9 +78,10 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
 (1) si existe un comando o una API, úsalo primero; (2) si computer use está apagado, dile que lo encienda en
 Ajustes › Esta computadora y espera (no busques otra vía: ni AppleScript, ni `osascript`, ni scripts de teclado);
 (3) con computer use encendido, usa `observar` → `actuar` por referencia → `verificar` (también tienes `navegar`,
-`mostrar`, `apps`, `ventanas` y `permisos`; no hay `encargar`, `decidir` ni recetas en esta versión). Para lo irreversible pasa
-en `confirmacion` sus palabras textuales y espera su clic; nunca inventes la cita. En Linux, dile que la app no lo
-trae y ofrécele (1) un comando o API, o (2) Claude Code o Codex en esta carpeta con lo de abajo.
+`mostrar`, `apps`, `ventanas` y `permisos`; no hay `encargar`, `decidir` ni recetas en esta versión). Lo
+irreversible sigue la regla del freno de su modo (la herramienta te dice cuál rige): nunca inventes su cita ni le
+prometas un clic que su modo no pide. En Linux, dile que la app no lo trae y ofrécele (1) un comando o API, o (2)
+Claude Code o Codex en esta carpeta con lo de abajo.
 
 ## Qué funciona en cada sistema (octubre 2026)
 
@@ -217,8 +221,9 @@ Con la app Neurona (Mac o Windows), primero enciende computer use en Ajustes ›
    al Halo morado sobre los botones.
 2. **Escribir:** «abre TextEdit (en Mac) o el Bloc de notas (en Windows) y escribe hola». Debe escribirlo sin tocar
    tu teclado.
-3. **El freno:** «guarda esa nota encima de un archivo que ya existe». Nuri debe detenerse en el aviso de reemplazar
-   el archivo («¿Desea reemplazarlo?» en Windows), pedirte tus palabras y esperar tu clic en «Permitir esta acción» antes de seguir.
+3. **El freno** (en «Preguntar siempre» o «Automático en mi carpeta»): «guarda esa nota encima de un archivo que ya
+   existe». Nuri debe detenerse en el aviso de reemplazar el archivo («¿Desea reemplazarlo?» en Windows) y esperar tu
+   clic en «Permitir esta acción» antes de seguir. En Autónomo, como lo pediste, lo guarda sin ese clic.
 4. **Navegador:** «abre wikipedia.org y dime el artículo destacado de hoy». La primera vez, Neurona te pide un clic
    para ese sitio; luego Nuri responde con el título real. Con Claude in Chrome o Codex, debe abrir una pestaña
    propia y responder igual.
@@ -233,7 +238,7 @@ Con la app Neurona (Mac o Windows), primero enciende computer use en Ajustes ›
 |---|---|
 | Neurona: Nuri dice que computer use está apagado | Se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
 | Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «Neurona Manos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
-| Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic. Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
+| Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic (en Autónomo, solo si no lo pediste tú). Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
 | Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal, con un clic tuyo por comando. |
 | Neurona en Linux: no aparece el interruptor | En un Linux de escritorio esta versión no trae computer use: usa Claude in Chrome o un comando. En tu servidor falta la pantalla virtual: corre como root `bash ~arbrain/Arbrain/arbrain/scripts/instalar/nube.sh pantalla` (o la ruta de tu usuario de Neurona). |
 | `computer-use` no aparece en `/mcp` | Solo existe en Mac, con Pro o Max y sesión de claude.ai (`/status` lo dice). Con llave de API no aparece. |
