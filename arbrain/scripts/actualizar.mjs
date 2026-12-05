@@ -667,7 +667,12 @@ async function ordenReiniciar({ sembrar = true, version } = {}) {
     const r = spawnSync(cmd, [...pre, join(ARBRAIN, 'cerebro', 'sembrar.py')], { cwd: REPO, encoding: 'utf8', windowsHide: true, timeout: 120_000 })
     if (r.status !== 0) di(`Aviso: la semilla no se pudo sembrar (${(r.stderr || r.stdout).trim().split('\n').pop()}).`)
     const g = guardarLoMio(`Semilla de la versión ${version ?? versionDe('HEAD')}`)
-    if (g.guardados) di(`Sembré ${g.guardados} archivo(s) nuevos de la plantilla (nada tuyo se pisó).`)
+    // 26.12.18: la semilla también cambia la ruta interna de un manual por su nombre en textos de guía (sembrar.py);
+    // eso no son archivos nuevos y se dice tal cual.
+    const rutas = /^Quité la ruta interna de la guía en: (.+)$/m.exec(r.stdout ?? '')?.[1]
+    const nuevos = Number(/^Sembré (\d+) archivo/m.exec(r.stdout ?? '')?.[1] ?? 0)
+    if (g.guardados && nuevos) di(`Sembré ${nuevos} archivo(s) nuevos de la plantilla (nada tuyo se pisó).`)
+    if (g.guardados && rutas) di(`En ${rutas} cambié solo la ruta interna de un manual por su nombre; lo demás tuyo quedó igual.`)
   }
   const sucio = pendientes().filter(x => !esSecreto(x.ruta) && !esCache(x.ruta) && !esDiario(x.ruta))
   out.GIT_LIMPIO = sucio.length ? 'no' : 'si'

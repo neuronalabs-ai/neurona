@@ -75,6 +75,11 @@ test('al actualizar: retrato aprobado, personalidad y camino pierden solo la rut
     const r = c.sembrar()
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /Quité la ruta interna/)
+    // Lo que actualizar.mjs lee de esta salida para no contar las rutas cambiadas como «archivos nuevos».
+    assert.match(r.stdout, /^Quité la ruta interna de la guía en: .+$/m)
+    assert.match(r.stdout, /^Sembré \d+ archivo/m)
+    const act = readFileSync(join(ARBRAIN, 'scripts/actualizar.mjs'), 'utf8')
+    assert.ok(act.includes('/^Quité la ruta interna de la guía en: (.+)$/m') && act.includes('/^Sembré (\\d+) archivo/m'))
     assert.equal(c.leer('RETRATO.md'), APROBADO.replace('`arbrain/cerebro/manuales/retrato.md`', 'el manual del retrato'))
     assert.match(c.leer('RETRATO.md'), /Revisado con Ana, parte por parte/)
     assert.equal(c.leer('PERSONALIDAD.md'), PERSONALIDAD_16.replace('Paso a paso: `arbrain/cerebro/manuales/estratega.md`.', 'Paso a paso: el manual del estratega.'))
