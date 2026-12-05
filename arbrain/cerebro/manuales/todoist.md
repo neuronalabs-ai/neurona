@@ -80,7 +80,7 @@ $t = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices
 
 3. Cierra la terminal y ábrela otra vez. Vuelve a abrir Claude Code o Codex desde esa terminal nueva.
 
-**Para Nuri:** usa siempre `$TODOIST_API_TOKEN` (en PowerShell, `$env:TODOIST_API_TOKEN`) dentro del comando; nunca
+**Para Nuri:** para leer, el ayudante `node .claude/skills/habit-system/todoist.mjs` (sin clic). Para escribir, usa siempre `$TODOIST_API_TOKEN` (en PowerShell, `$env:TODOIST_API_TOKEN`) dentro del comando; nunca
 lo imprimas, nunca lo copies a un archivo y nunca uses `printenv`. Los comandos de la API están en la skill
 `habit-system`, referencia `automatizaciones-y-todoist.md`.
 
@@ -103,10 +103,11 @@ Windows:
 
 Debe salir `200`. Si sale `401`, el token no llegó o está mal.
 
-**En la app Neurona, Nuri lo comprueba sin comandos** (el `curl` de arriba le pediría un clic): con Neurona abierta
-de nuevo, lee `.claude/now.md` con Read; si tiene tareas con fecha, salen con «· Todoist» al final. Si no aparece
-ninguna, que el dueño mire en Todoist que tenga alguna tarea con fecha antes de dar por fallada la conexión
-([now-sincronizado.md](now-sincronizado.md), «Si falla»).
+**En la app Neurona, Nuri lo comprueba sin clic** (el `curl` de arriba le pediría uno): corre, solo y sin nada
+encadenado, `node .claude/skills/habit-system/todoist.mjs estado`. `ESTADO=LISTO` = conectado; `SIN_TOKEN` = el
+token no está donde lo deja esta opción B; `RECHAZADO` = Todoist no lo acepta (regenéralo y repite la opción B);
+`SIN_RED` = no hubo conexión. El token nunca sale en lo que imprime. Para ver sus tareas, el mismo ayudante
+(`proyectos`, `tareas`), también sin clic ([now-sincronizado.md](now-sincronizado.md), «Si falla»).
 
 ---
 

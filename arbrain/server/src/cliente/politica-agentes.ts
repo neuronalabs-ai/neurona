@@ -1474,6 +1474,83 @@ export const SCRIPT_PLAN = join('.claude', 'skills', 'bajar-a-tierra', 'scripts'
 const GANCHO = (n: string) => join('.claude', 'hooks', n)
 const G_BUSCAR = /^[^\s-][^\n\r\0]{0,199}$/
 /**
+ * 26.12.18: la auditoría de su sistema solo lee (sin `--write` ni `--cron`, que guardan el reporte). Fuera del sandbox:
+ * su revisión de órganos lee la base de rutinas de la app, que el sandbox no deja ver (dentro diría «sensor ciego»).
+ */
+export const SCRIPT_OS_AUDIT = join('.claude', 'skills', 'os-audit', 'scripts', 'os_audit.py')
+const CHECKS_OS_AUDIT = /^(routing|index_truth|freshness|presupuesto|organos|bloat|higiene)$/
+export function argsOsAudit(args: string[]): boolean {
+  let json = false, check = false
+  for (let k = 0; k < args.length; k++) {
+    if (args[k] === '--json' && !json) { json = true; continue }
+    if (args[k] === '--check' && !check && CHECKS_OS_AUDIT.test(args[k + 1] ?? '')) { check = true; k++; continue }
+    return false
+  }
+  return true
+}
+/**
+ * 26.12.18: los ayudantes de negocio, en sus órdenes que solo leen archivos de su carpeta de Neurona (los demás siguen
+ * pidiendo su clic). Sin `--carpeta` ni `--dir`, que los mandarían a leer fuera; el CSV, una ruta relativa sin `..`.
+ */
+export const SCRIPT_NUMEROS = join('.claude', 'skills', 'business-intelligence', 'scripts', 'numeros.py')
+export const SCRIPT_FINANZAS = join('.claude', 'skills', 'finance-os', 'scripts', 'finanzas.py')
+export const SCRIPT_RADIOGRAFIA = join('.claude', 'skills', 'radiografia', 'scripts', 'radiografia.py')
+export const SCRIPT_MAPA = join('.claude', 'skills', 'mapa-vivo', 'scripts', 'mapa.py')
+export const SCRIPT_FRIO = join('.claude', 'skills', 'contacto-en-frio', 'scripts', 'frio.py')
+const CSV_PROPIO = /^(?![/~\\-])(?!.*(^|[/\\])\.\.([/\\]|$))[^\0\n\r]{1,200}\.csv$/i
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const VALOR_OPCION = /^[^\0\n\r]{1,120}$/
+const OPCIONES_NUMEROS: Record<string, 'valor' | 'bandera'> = {
+  '--fecha': 'valor', '--monto': 'valor', '--moneda': 'valor', '--moneda-fija': 'valor', '--estado': 'valor', '--estado-ok': 'valor',
+  '--reembolso': 'valor', '--comision': 'valor', '--tipo': 'valor', '--centavos': 'bandera', '--fecha-zona': 'valor', '--zona': 'valor',
+  '--hasta': 'valor', '--desde': 'valor', '--por': 'valor', '--dias': 'valor', '--mes-a-la-fecha': 'bandera',
+}
+export function argsNumeros(args: string[]): boolean {
+  const [orden, csv, ...resto] = args
+  if (!/^(columnas|resumen|comparar)$/.test(orden ?? '') || !CSV_PROPIO.test(csv ?? '')) return false
+  if (orden === 'columnas') return resto.length === 0
+  for (let k = 0; k < resto.length; k++) {
+    const [nombre, pegado] = resto[k].split(/=(.*)/s, 2)
+    const tipo = OPCIONES_NUMEROS[nombre]
+    if (!tipo) return false
+    if (tipo === 'bandera') { if (pegado !== undefined) return false; continue }
+    const valor = pegado ?? resto[++k]
+    if (valor === undefined || !VALOR_OPCION.test(valor) || (pegado === undefined && valor.startsWith('-'))) return false
+  }
+  return true
+}
+export function argsFinanzas(args: string[]): boolean {
+  const [orden, ...resto] = args
+  if (orden === 'resumen' || orden === 'cuentas') return resto.length === 0
+  if (orden !== 'bascula') return false
+  for (let k = 0; k < resto.length; k += 2) if (!/^--(desde|hasta)$/.test(resto[k]) || !/^\d{4}-\d{2}-\d{2}$/.test(resto[k + 1] ?? '')) return false
+  return true
+}
+/** 26.12.18: leer su Todoist sin `curl` ni el token a la vista; la gramática es la de `pedido` en el ayudante. */
+export const SCRIPT_TODOIST = join('.claude', 'skills', 'habit-system', 'todoist.mjs')
+export function argsTodoist(args: string[]): boolean {
+  const [o, ...r] = args
+  const id = (t: string | undefined) => /^[A-Za-z0-9_-]{1,64}$/.test(t ?? '')
+  if (o === 'estado' || o === 'proyectos') return r.length === 0
+  if (o === 'tareas') return r.length === 0 || (r.length === 1 && id(r[0]))
+  return o === 'tarea' && r.length === 1 && id(r[0])
+}
+const TEXTO_PROPIO = /^(?![/~\\-])(?!.*(^|[/\\])\.\.([/\\]|$))[^\0\n\r]{1,200}\.(txt|md)$/i
+/** `numeros`, `existe` (busca en su registro, por llave) y `revisar` (huellas de envío masivo en su borrador). */
+export function argsFrio(args: string[]): boolean {
+  const [o, ...r] = args
+  if (o === 'numeros') return r.length === 0
+  if (o === 'revisar') return TEXTO_PROPIO.test(r[0] ?? '') && (r.length === 1 || (r.length === 2 && r[1] === '--primer-correo'))
+  if (o !== 'existe' || !r.length) return false
+  const vistas = new Set<string>()
+  for (let k = 0; k < r.length; k += 2) {
+    if (!/^--(correo|telefono|sitio|negocio)$/.test(r[k]) || vistas.has(r[k]) || !VALOR_OPCION.test(r[k + 1] ?? '') || r[k + 1].startsWith('-')) return false
+    vistas.add(r[k])
+  }
+  return true
+}
+const argsRevisarSlug = (conPropio: boolean) => (args: string[]) => args[0] === 'revisar' && args.length === 2 && (SLUG.test(args[1]) || (conPropio && args[1] === '--propio'))
+/**
  * `deps`: lo que el script carga (también idéntico a `main`; si no, un archivo cambiado correría sin clic). `fuera`: necesita
  * la red o el llavero, así que corre fuera del sandbox y solo cuando es el único comando (ver decidirBash).
  */
@@ -1513,6 +1590,15 @@ const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto:
   { programa: 'python3', script: GANCHO('memory-recall.py'), args: (resto) => resto.length === 1 && resto[0] === '--selftest', deps: [GANCHO('intent-context.py')] },
   { programa: 'python3', script: GANCHO('codex-context.py'), args: (resto) => resto.length === 1 && resto[0] === '--check' },
   { programa: 'python3', script: GANCHO('intent-context.py'), args: (resto) => resto.length === 2 && resto[0] === '--find' && G_BUSCAR.test(resto[1]) },
+  // 26.12.18: la auditoría (solo, fuera: ve la base de rutinas) y los ayudantes de negocio en sus órdenes de leer.
+  { programa: 'python3', script: SCRIPT_OS_AUDIT, args: argsOsAudit, deps: [GANCHO('codex-context.py'), GANCHO('memory-recall.py'), GANCHO('intent-context.py')], fuera: true },
+  { programa: 'python3', script: SCRIPT_NUMEROS, args: argsNumeros },
+  { programa: 'python3', script: SCRIPT_FINANZAS, args: argsFinanzas },
+  { programa: 'python3', script: SCRIPT_RADIOGRAFIA, args: argsRevisarSlug(false) },
+  { programa: 'python3', script: SCRIPT_MAPA, args: argsRevisarSlug(true), deps: [join('.claude', 'skills', 'canvas', 'scripts', 'lienzo_vivo.py'), SCRIPT_RADIOGRAFIA] },
+  { programa: 'python3', script: SCRIPT_FRIO, args: argsFrio },
+  // 26.12.18: su Todoist, solo leer (red: fuera). Lo que imprime son sus tareas, que pueden venir de proyectos compartidos.
+  { programa: 'node', script: SCRIPT_TODOIST, args: argsTodoist, fuera: true, trae: true },
   // 26.12.16 (ronda de lecciones 1, A4): `marcar`/`desmarcar` escriben el avance (siguen pidiendo su clic según el modo),
   // pero su salida es la tabla de clases firmada: no trae nada de afuera. Antes `node` contaba como «comando con
   // internet» y, tras anotar una clase, cada cambio de memoria del propio cliente pedía un clic. Solo para procedencia.
