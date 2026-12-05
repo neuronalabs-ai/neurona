@@ -75,7 +75,9 @@ por proveedor. Codex carga la esencia mediante SessionStart y usa el mismo
 
 ### Como consultar
 1. Las entradas cuyo trigger tocaste llegan INYECTADAS por el hook `memory-recall.py` en el turno.
-   Si no llego nada: `rg -i "<tema>" .claude/memory/MEMORY-{indice,user,archivo}.md`
+   Si no llego nada: Grep de `<tema>` (sin distinguir mayúsculas) en `.claude/memory/MEMORY-indice.md`,
+   `MEMORY-user.md` y `MEMORY-archivo.md` (o `rg -i "<tema>" .claude/memory/MEMORY-indice.md .claude/memory/MEMORY-user.md .claude/memory/MEMORY-archivo.md`,
+   rutas escritas enteras: con llaves `{…}` le pide un clic)
 2. Si hay un archivo de detalle relevante, leerlo COMPLETO antes de opinar
 3. Si no encuentras nada, decirlo honestamente: "No tengo eso en memoria"
 

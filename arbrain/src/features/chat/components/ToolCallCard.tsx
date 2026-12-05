@@ -10,6 +10,7 @@ import h from './herramientas.module.css'
 import { edicionDe } from '../lib/diff-edicion'
 import { CuerpoDiff } from './DiffEdicion'
 import { useTapar } from '@/shared/stores/modo-directo-store'
+import { literalParaVer } from '@/features/permisos/lib/confirmacion'
 
 const TOOL_LABELS: Record<string, string> = {
   Read: trMarca('Leyendo archivo'),
@@ -113,8 +114,9 @@ function ToolDetailCard({ tool, input: inputCrudo, output: outputCrudo, onClose 
 }) {
   // Modo directo (7 nov 2026): llaves, nombres y dinero se tapan antes de partir el JSON en campos.
   const tapar = useTapar()
-  const input = inputCrudo && tapar(inputCrudo)
-  const output = outputCrudo && outputCrudo.content ? { ...outputCrudo, content: tapar(outputCrudo.content) } : outputCrudo
+  // 26.12.17 (ronda 11): y la carpeta interna (`~/Arbrain/…`) sale como «…/», igual que en la tarjeta del permiso.
+  const input = inputCrudo && literalParaVer(tapar(inputCrudo))
+  const output = outputCrudo && outputCrudo.content ? { ...outputCrudo, content: literalParaVer(tapar(outputCrudo.content)) } : outputCrudo
   const fields = parseInputFields(input)
   const kindLabel = output?.kind ? (KIND_LABELS[output.kind] ? tr(KIND_LABELS[output.kind]) : output.kind) : null
   const failed = output?.isError || !!kindLabel

@@ -65,7 +65,7 @@ test('diagnóstico: Nuri no limpia el archivo a mano', () => {
 // Ronda 10, intento 2 (C6·10): «tu memoria, tus notas, tu plan y tus conversaciones se guardan en un repositorio
 // privado». El respaldo nunca sube el diario de conversaciones (respaldo.mjs lo saca del índice) ni las llaves.
 test('respaldo en GitHub: el contrato y la skill dicen que las conversaciones y las llaves no viajan', () => {
-  assert.match(sinSaltos(raiz('CLAUDE.md')), /Lleva su memoria, su retrato, su plan, sus notas y sus skills; \*\*nunca sus conversaciones ni sus llaves\*\*/)
+  assert.match(sinSaltos(raiz('CLAUDE.md')), /Lleva su memoria, su retrato, su plan, sus notas y su diario, los datos de su negocio y sus skills; \*\*nunca sus conversaciones ni sus llaves\*\*/)
   const s = sinSaltos(raiz('.claude/skills/respaldo-github/SKILL.md'))
   assert.match(s, /\*\*sus conversaciones y sus llaves no viajan nunca\*\*/)
   assert.match(s, /nunca sus conversaciones ni sus llaves\)/)

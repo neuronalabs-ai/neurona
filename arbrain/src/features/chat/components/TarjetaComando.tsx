@@ -195,7 +195,7 @@ export function TarjetaComando({ c, incrustada = false }: { c: Confirmacion; inc
               {ocupado === 'una' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Play size={15} aria-hidden />} {tr('Una vez')}
             </button>
             {c.patron && (
-              <button type="button" className={s.secundario} disabled={!armado || !!ocupado} onClick={alClic('siempre')} title={tr('Guarda la regla «{patron}»: esto ya no te pregunta', { patron: c.patron })}>
+              <button type="button" className={s.secundario} disabled={!armado || !!ocupado} onClick={alClic('siempre')} title={tr('Guarda la regla «{patron}»: esto ya no te pregunta', { patron: literalParaVer(c.patron) })}>
                 {ocupado === 'siempre' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Repeat size={15} aria-hidden />} {c.patronFrase ? tr(c.patronFrase) : tr('Permitir siempre este tipo de comando')}
               </button>
             )}
@@ -222,7 +222,7 @@ export function TarjetaComando({ c, incrustada = false }: { c: Confirmacion; inc
         </button>
       </div>
       {conTexto && !peligro && !manos && <p className={s.pie}>{tr('Enter manda tu «no» con esta razón. Si mejor apruebas, el texto viaja con tu sí.')}</p>}
-      {!manos && !peligro && c.patron && !conTexto && <p className={s.pie}>{trNodos('«Permitir siempre» guarda la regla {patron} en Ajustes › Permisos y seguridad, donde la ves y la quitas.', { patron: <code>{c.patron}</code> })}</p>}
+      {!manos && !peligro && c.patron && !conTexto && <p className={s.pie}>{trNodos('«Permitir siempre» guarda la regla {patron} en Ajustes › Permisos y seguridad, donde la ves y la quitas.', { patron: <code>{literalParaVer(c.patron)}</code> })}</p>}
       {!manos && !peligro && c.patron && c.patronAviso && <p className={s.pie} data-patron-aviso role="note">{tr(c.patronAviso)}</p>}
       {!manos && !rutina && modoSugerido && (
         <p className={s.pie} data-sugerencia-modo>

@@ -13,7 +13,9 @@ test('tapa llaves, tokens, correos, teléfonos y la carpeta personal; deja huell
     k('Bearer ', 'eyJhbGciOiJIUzI1NiIs', 'InR5cCI6IkpXVCJ9xxxxxxxxxxxx'),
   ].join('\n'), '/casa/pepe')
   for (const malo of ['AQ.Ab8', 'sk-ant-oat01-abc', 'gsk_abc', 'abcdefgh12345678', 'hunter2', 'ana.lopez', '555 010', '/casa/pepe', 'eyJhbGci']) assert.ok(!t.includes(malo), `quedó «${malo}» en:\n${t}`)
-  assert.ok(t.includes('~/Arbrain/arbrain'))
+  // 26.12.17 (ronda 11): la marca interna sale como Neurona (la persona pega este texto en la comunidad).
+  assert.ok(t.includes('~/Neurona/neurona'))
+  assert.doesNotMatch(t, /arbrain/i)
   assert.ok(t.includes('5bae749e6c843ad4aab1a207d2ed5309bb56da99dd60a930dfe6e8c2f0d25f33'))
   assert.ok(t.includes('1c38455e38ed'))
 })

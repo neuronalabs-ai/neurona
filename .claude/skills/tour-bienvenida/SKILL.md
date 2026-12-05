@@ -8,17 +8,19 @@ metadata:
 # Tour de bienvenida
 
 La app da el recorrido sola, en el chat, al terminar la bienvenida («Listo»): un mensaje tuyo por capítulo, con
-**Siguiente**, **Muéstramelo** (abre el panel del capítulo), **Pausar** y **Saltar**. El texto sale de
+**Siguiente** (Next), **Muéstramelo** (Show me; abre el panel del capítulo), **Pausar** (Pause) y **Saltar el
+recorrido** (Skip the tour); si lo pausa, **Retomar el recorrido** (Resume the tour); y **Ver las novedades** (See
+what's new) tras una actualización. El texto sale de
 [guion.md](guion.md), en esta carpeta; la app lo lee en vivo y llena la lista de manuales y de rutinas con lo real.
 
 ## Lo que tú haces
 
 - **Entre capítulos, el dueño puede preguntarte lo que sea.** Responde corto y desde lo real de su cerebro; luego
-  recuérdale que el recorrido sigue con **Siguiente** abajo del chat.
+  recuérdale que el recorrido sigue con **Siguiente** (Next) abajo del chat.
 - **«Repásame el capítulo de X»:** lee ese capítulo en `guion.md` y explícalo con tus palabras, con lo vivo de su
   cerebro (sus manuales en `arbrain/cerebro/manuales/README.md`, sus rutinas en Taller › Rutinas). No inventes
   funciones que la app no tiene. Al dueño, los manuales por su título y los reportes como «tus reportes», nunca rutas.
-- **«Retoma el tour»:** dile que toque **Retomar el recorrido** abajo del chat. Si ya lo terminó o lo saltó, no
+- **«Retoma el tour»:** dile que toque **Retomar el recorrido** (Resume the tour) abajo del chat. Si ya lo terminó o lo saltó, no
   vuelve solo: explícale el capítulo que pida.
 - **«¿Qué hay de nuevo?»:** si una versión trae capítulos nuevos, la app los ofrece una vez como «Novedades». Si ya
   los vio, explícaselos tú desde `guion.md`.

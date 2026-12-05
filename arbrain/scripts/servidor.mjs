@@ -46,6 +46,7 @@ import {
 import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
 import { armarPaquete, programaYaCompilado } from './servidor/programa.mjs'
 import { en2, idiomaPersona } from './servidor/idioma.mjs'
+import { porTraducir, sigueSembrada } from './servidor/lienzos-idioma.mjs'
 import { asegurarManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
 import { crearVozMotor, LLAVE_VOZ, sinLlavesDeVoz } from '../../neurona/voz/motor.mjs'
 import { asegurarVoz } from '../../neurona/voz/modulo.mjs'
@@ -920,14 +921,35 @@ async function iniciar() {
  */
 async function sembrarLienzos() {
   const marca = join(R.web, 'lienzos-sembrados.json')
-  let hechos = []
-  try { hechos = JSON.parse(readFileSync(marca, 'utf8')).lienzos ?? [] } catch { /* primera vez */ }
+  let hechos = [], traducidos = []
+  try { const m = JSON.parse(readFileSync(marca, 'utf8')); hechos = m.lienzos ?? []; traducidos = m.traducidos ?? [] } catch { /* primera vez */ }
   const dir = join(ARBRAIN, 'scripts', 'servidor', 'lienzos')
   if (!existsSync(dir)) return
   const token = S.secretos.daemon
   const lista = await pedir(S.puertoWeb, '/api/canvas/pages', { token, plazo: 15_000 })
   if (lista.status !== 200) { registrar(t(`Lienzos de inicio: el lienzo no respondió (${lista.status}); se intenta en el próximo arranque.`, `Starter canvases: the canvas didn't answer (${lista.status}); I'll try on the next start.`)); return }
   const paginas = lista.json?.paginas ?? lista.json?.pages ?? []
+  // 26.12.17 (ronda 11): una casa en inglés de antes de esta versión tiene las de inicio con su nombre en español.
+  if (idioma() === 'en') {
+    const lienzos = readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((f) => { try { return JSON.parse(readFileSync(join(dir, f), 'utf8')) } catch { return null } }).filter(Boolean)
+    for (const x of porTraducir({ paginas, lienzos, traducidos })) {
+      const l = lienzos.find((y) => y.regionId === x.regionId)
+      const g = await pedir(S.puertoWeb, `/api/canvas/pages/${encodeURIComponent(x.paginaId)}`, { token, plazo: 15_000 })
+      const pag = g.json?.pagina
+      if (g.status !== 200 || !pag?.esV4) { registrar(`Starter canvases: couldn't read «${x.de}» to rename it (${g.status}).`); continue }
+      // El mismo contenido, solo otro nombre; con baseVersion, si alguien la está guardando justo ahora, no se pisa.
+      const r = await pedir(S.puertoWeb, `/api/canvas/pages/${encodeURIComponent(x.paginaId)}`, { metodo: 'PUT', token, plazo: 15_000,
+        cuerpo: { elements: pag.elements ?? [], camera: pag.camera ?? null, nombre: x.a, baseVersion: pag.version } })
+      if (r.status !== 200) { registrar(`Starter canvases: couldn't rename «${x.de}» (${r.status}); I'll try on the next start.`); continue }
+      const p = paginas.find((y) => y.id === x.paginaId); if (p) p.nombre = x.a
+      if (sigueSembrada(pag.elements ?? [], l.spec)) {
+        const d = await pedir(S.puertoWeb, `/api/canvas/pages/${encodeURIComponent(x.paginaId)}/region`, { metodo: 'POST', token, plazo: 60_000,
+          cuerpo: { regionId: l.regionId, theme: l.theme, targetAspect: l.targetAspect, spec: l.en.spec } })
+        registrar(d.status === 200 && d.json?.ok !== false ? `Starter canvases: «${x.de}» is now «${x.a}», in English.` : `Starter canvases: renamed «${x.a}», but it wasn't redrawn (${d.status}).`)
+      } else registrar(`Starter canvases: «${x.de}» is now «${x.a}»; what you wrote in it stays as it is.`)
+      traducidos.push(x.regionId)
+    }
+  }
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
     let p
     try { p = JSON.parse(readFileSync(join(dir, f), 'utf8')) } catch { continue }
@@ -945,7 +967,7 @@ async function sembrarLienzos() {
     }
     hechos.push(p.regionId)
   }
-  escribirPrivado(marca, JSON.stringify({ lienzos: hechos, actualizado: ahora() }, null, 1) + '\n')
+  escribirPrivado(marca, JSON.stringify({ lienzos: hechos, ...(traducidos.length ? { traducidos } : {}), actualizado: ahora() }, null, 1) + '\n')
 }
 
 /** CI: compila aquí y arma el paquete del programa ya compilado de esta plataforma (programa.yml). */
@@ -987,8 +1009,9 @@ async function main() {
     console.log(!ya ? '[arbrain] No está corriendo.'
       : ya.estado?.web?.lista === false ? `[arbrain] Arrancando (pid ${ya.pid}): la web todavía no contesta.`
       : `[arbrain] Corriendo (pid ${ya.pid}) en http://${HOST}:${ya.estado?.puertoWeb ?? ya.puertoWeb} · daemon ${ya.estado?.daemon?.pid ? 'vivo' : 'detenido'}`)
-    console.log(`[arbrain] Datos: ${DATOS}`)
-    console.log(`[arbrain] Arranque automático: ${a.activo ? `activado (${a.ruta})` : 'desactivado'}`)
+    // 26.12.17 (ronda 11): sin rutas (Nuri las citaba y enseñaban la carpeta interna de la app).
+    console.log('[arbrain] Datos: en la carpeta de datos de la app, en esta computadora')
+    console.log(`[arbrain] Arranque automático: ${a.activo ? 'activado' : 'desactivado'}`)
     return
   }
   if (orden === 'contrasena') {

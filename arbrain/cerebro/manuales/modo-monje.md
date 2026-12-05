@@ -49,8 +49,7 @@ preguntar.
 - **Hábitos:** da de alta cada hábito con la pluma de la skill `habit-system`:
 
   ```bash
-  H=.claude/skills/habit-system/scripts/habit_record.py
-  echo '{"action":"habit-add","clave":"ejercicio","nombre":"Ejercicio","seccion":"cuerpo"}' | python3 $H
+  echo '{"action":"habit-add","clave":"ejercicio","nombre":"Ejercicio","seccion":"cuerpo"}' | python3 .claude/skills/habit-system/scripts/habit_record.py
   ```
 
   (En Windows, `python` en vez de `python3`.)
@@ -58,7 +57,8 @@ preguntar.
 ### Paso 4. Crea lo que se pueda según lo que tenga conectado
 
 **Con Google Calendar conectado por `gog`** ([google-calendar-gmail.md](google-calendar-gmail.md)): un evento
-recurrente por fila de «calendario». Primero lee su agenda de la semana para no encimar; si choca, pregúntale.
+recurrente por fila de «calendario». Primero lee su agenda de la semana para no encimar
+(`node .claude/skills/google-workspace/leer.mjs agenda semana`, sin clic); si choca, pregúntale.
 
 ```bash
 gog calendar create primary --account <su-correo> --summary "Dormir" \
@@ -86,10 +86,10 @@ conectes tu calendario, la paso a eventos que se repiten.» Anota en su memoria 
 
 ### Paso 5. Verificación
 
-- `gog calendar events primary --account <su-correo> --week --json`: los eventos aparecen en los días correctos y a
-  la hora correcta en su zona.
+- `node .claude/skills/google-workspace/leer.mjs agenda semana` (sin clic): los eventos aparecen en los días
+  correctos y a la hora correcta en su zona.
 - Todoist: la tarea de revisión existe con su recurrencia.
-- `echo '{"action":"catalog"}' | python3 .claude/skills/habit-system/scripts/habit_record.py`: los hábitos están.
+- Lee `.claude/plan/habitos.json` (con Read, sin comandos): los hábitos están.
 - Dile qué quedó dónde, en tres líneas, y cómo marcar un hábito («Nuri, marca ejercicio»).
 
 ### Si falla o quiere cambiarlo

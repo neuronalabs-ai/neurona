@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,6 +32,10 @@ function casa() {
   archivo(p('Library', 'LaunchAgents', 'com.otra.app.plist'))
   archivo(p('.arbrain', 'instalado-26.12.3'), 'abierta\n') // la marca de «app ya instalada» de esa versión
   archivo(p('.arbrain', 'entorno.sh'), '# entorno\n')
+  // 26.12.17 (ronda 11): lo que Claude guarda de las conversaciones de esa carpeta se va; lo de otro proyecto se queda.
+  const esc = (r) => r.replace(/[^A-Za-z0-9]/g, '-')
+  archivo(join(h, '.claude', 'projects', esc(realpathSync(h) + '/Arbrain'), 'sesion.jsonl'), '{"lo":"suyo"}\n')
+  archivo(join(h, '.claude', 'projects', esc(realpathSync(h) + '/otro-proyecto'), 'sesion.jsonl'), '{}\n')
   // Herramientas de mentira: dejan constancia y no hacen nada.
   const bin = p('.bin-falso')
   mkdirSync(bin)
@@ -62,12 +66,15 @@ test('mueve todo lo de Neurona (app, Manos, Voz, servicios, datos y carpeta) y n
   // Lo ajeno y el ancla se quedan; nada se borró: todo está en el respaldo.
   assert.ok(existsSync(p('Library', 'LaunchAgents', 'com.otra.app.plist')))
   assert.ok(existsSync(p('.config', 'neurona', 'firmas-permitidas')))
+  const proyectos = readdirSync(p('.claude', 'projects'))
+  assert.deepEqual(proyectos.map((x) => x.endsWith('-otro-proyecto')), [true], `quedó: ${proyectos.join(', ')}`)
   const R = final.replace(/^DESINSTALADO /, '')
   const dentro = readdirSync(R)
   for (const n of ['Arbrain', 'Neurona.app', 'Neurona Manos.app', 'Neurona Voz', 'manos.json', 'datos-ai.arbrain.servidor', 'LaunchAgents-ai.arbrain.servidor.plist', 'LaunchAgents-ai.neuronalabs.voz.plist', 'instalado-26.12.3', 'RESTAURAR.txt']) {
     assert.ok(dentro.includes(n), `falta en el respaldo: ${n} (hay: ${dentro.join(', ')})`)
   }
   assert.equal(readFileSync(join(R, 'Arbrain', '.claude', 'memory', 'MEMORY.md'), 'utf8'), '# lo suyo\n')
+  assert.ok(dentro.some((n) => n.startsWith('claude-') && n.endsWith('-Arbrain')), `sin las conversaciones de Claude: ${dentro.join(', ')}`)
 
   const llamadas = readFileSync(p('llamadas.log'), 'utf8')
   for (const id of ['ai.arbrain.escritorio', 'ai.neuronalabs.manos', 'ai.neuronalabs.voz']) assert.ok(llamadas.includes(id), `no cerró ${id}`)

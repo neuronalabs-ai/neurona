@@ -40,6 +40,6 @@ test('Ajustes › Permisos muestra cada regla con su frase y su patrón, y se qu
   const r = leer('../../src/features/permisos/components/ReglasSiempre.tsx')
   assert.match(r, /Lo que ya no te pregunta/)
   assert.match(r, /r\.frase/)
-  assert.match(r, /\{r\.patron\}/)
+  assert.match(r, /\{literalParaVer\(r\.patron\)\}/) // 26.12.17: sin la carpeta interna
   assert.match(r, /quitar: id/)
 })

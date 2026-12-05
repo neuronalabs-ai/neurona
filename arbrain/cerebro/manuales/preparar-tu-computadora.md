@@ -39,7 +39,8 @@ la app Neurona, cada comando que instala algo le pide un clic al dueño: explíc
 
 4. Cierra PowerShell y ábrelo otra vez (si no, no encuentra los programas nuevos).
 5. **Importante en Windows:** muchas piezas del cerebro (ganchos de memoria, el freno, los hábitos) usan Python.
-   Sin Python, esas piezas no corren. Comprueba con `python --version`.
+   Sin Python, esas piezas no corren. Comprueba con `python --version` en tu PowerShell (Nuri lo comprueba con
+   `which python`, que no te pide clic).
 6. Si un comando dice «la ejecución de scripts está deshabilitada en este sistema», corre una vez:
 
    ```powershell
@@ -73,7 +74,7 @@ sudo apt install -y libsecret-tools
 Mac o Linux:
 
 ```bash
-git --version && python3 --version && (brew --version 2>/dev/null | head -1 || true)
+which git python3 brew
 ```
 
 Windows (PowerShell):
@@ -82,7 +83,9 @@ Windows (PowerShell):
 git --version; python --version; winget --version
 ```
 
-Cada línea debe mostrar un número de versión. Nuri: dile al dueño qué salió, línea por línea.
+Mac o Linux: una ruta por programa instalado; el que falta no sale (en Linux, `brew` es opcional). Nuri: dile al dueño
+qué salió, programa por programa. Corre solo esa línea, tal cual: no le pide clic. Windows: cada línea debe mostrar un
+número de versión.
 
 ## Si falla
 

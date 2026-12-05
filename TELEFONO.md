@@ -1,11 +1,11 @@
 # Tu cerebro en el teléfono
 
-> **Para la persona.** En tu app Neurona, abre **Ajustes › Tu cerebro en el teléfono**, despliega «Otra forma: por
-> tu red privada de Tailscale» y pulsa **«Encender»**. La app hace el resto: si falta algo, te abre lo que toca (la App
+> **Para la persona.** En tu app Neurona, abre **Ajustes › Teléfono** (Settings › Phone), despliega «Otra forma: por
+> tu red privada de Tailscale» (Another way: over your private Tailscale network) y pulsa **«Encender»** (Turn on). La app hace el resto: si falta algo, te abre lo que toca (la App
 > Store, el inicio de sesión o un enlace de un clic), te dice en una línea qué te queda y sigue sola hasta que aparece
 > el QR. No hace falta abrir Claude Code.
 >
-> (¿Prefieres que lo haga Claude Code? Ábrelo en tu carpeta de Neurona, `~/Arbrain`, y escribe `Pon mi cerebro en mi
+> (¿Prefieres que lo haga Claude Code? Ábrelo en tu carpeta de Neurona y escribe `Pon mi cerebro en mi
 > teléfono`; en otra carpeta: `Pon mi cerebro en mi teléfono siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/TELEFONO.md`.)
 >
 > Al terminar tienes **Neurona** (Nuri, tu día, tu plan) como app en tu celular, servido por tu propia
@@ -16,6 +16,12 @@
 > quieres con la computadora apagada, Neurona puede vivir en tu servidor: `INSTALAR-NUBE.md` («Solo en tu servidor»).
 
 ---
+
+**Si eres Nuri dentro de la app Neurona** (la persona te escribe en su chat): no corras los bloques de esta página.
+Guíala en la app, que lo hace sola: Ajustes › Teléfono (Settings › Phone) › «Otra forma: por tu red privada de
+Tailscale» › «Encender» (Turn on), y luego el PASO 3 para su teléfono. Si te pregunta si ya está encendido, que lo mire
+ahí mismo: tú no lo compruebas con comandos. Para apagarlo, el mismo lugar › «Apagar» (Turn off). Lo de abajo es para
+Claude Code fuera de la app.
 
 Eres el guía de la persona para poner Neurona en su teléfono. Neurona ya corre en esta computadora (modo
 servidor, solo en `127.0.0.1`). Lo vas a publicar **solo dentro de su red privada de Tailscale** con la orden
@@ -92,8 +98,8 @@ esperas a la persona, hasta 15 minutos).
 ## PASO 3 · El teléfono
 
 Cuando diga `TELEFONO_ENCENDIDO <dirección>`, abre Ajustes en Neurona (si la app de escritorio está, que pulse
-Ajustes › **Tu cerebro en el teléfono**; si usa el navegador, `node scripts/servidor.mjs abrir` y luego Ajustes). Ahí
-ve el QR, la dirección y el botón **«Código para entrar»**. Dale estos pasos según su teléfono:
+Ajustes › **Teléfono** (Settings › Phone); si usa el navegador, `node scripts/servidor.mjs abrir` y luego Ajustes). Ahí
+ve el QR, la dirección y el botón **«Código para entrar»** (Sign-in code). Dale estos pasos según su teléfono:
 
 **iPhone**
 1. Instala **Tailscale** desde la App Store y entra con la **misma cuenta** que en la computadora (acepta la VPN).
@@ -111,7 +117,8 @@ ve el QR, la dirección y el botón **«Código para entrar»**. Dale estos paso
 Si el teléfono dice que no encuentra la página: Tailscale del teléfono está apagado o con otra cuenta.
 
 **Los avisos de Nuri en el teléfono** (desde la 0.2.18; si la persona los quiere): en «Neurona» del teléfono,
-Ajustes › **Notificaciones** › **Activar notificaciones**, acepta el permiso y toca **«Enviarme una prueba»**: le llega
+Ajustes › **Notificaciones** (Notifications) › **Activar notificaciones** (Turn on notifications), acepta el permiso y
+toca **«Enviarme una prueba»** (Send me a test): le llega
 una notificación de «Neurona». Desde ahí le avisa cuando Nuri espera su decisión, cuando una rutina termina y cuando
 una respuesta larga termina con la app cerrada. En iPhone solo funciona con iOS 16.4 o más, desde el ícono de la
 pantalla de inicio (no en Safari) y entrando por la dirección `https://….ts.net`; si agregó el ícono antes desde otra
@@ -124,7 +131,8 @@ dirección, que lo borre y lo vuelva a agregar desde la del QR. Si dice que el p
 Tu cerebro en el teléfono: encendido · <dirección>
 Solo entra quien esté en tu red de Tailscale y además tenga tu código o tu contraseña. Nada quedó abierto a internet.
 Funciona mientras tu computadora esté prendida. Neurona arranca sola al encenderla, y tu teléfono vuelve con él.
-Para apagarlo: «Apaga mi cerebro en el teléfono», o Ajustes › Tu cerebro en el teléfono › Apagar.
+Para apagarlo: «Apaga mi cerebro en el teléfono», o Ajustes › Teléfono › Otra forma: por tu red privada de Tailscale ›
+Apagar (Settings › Phone › … › Turn off).
 ```
 
 Si pide **apagarlo**: `node scripts/servidor.mjs telefono apagar | tail -1` debe decir `TELEFONO_APAGADO`.

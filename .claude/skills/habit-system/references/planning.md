@@ -13,9 +13,9 @@ aprobación del dueño.
 | Fuente | Cómo | Si falta |
 |---|---|---|
 | Objetivos vigentes | leer `.claude/plan/objetivos.md` | archivo vacío = sin objetivos, decirlo |
-| Agenda | `.claude/plan/calendario.json` del período; si hay calendario conectado, también `gog calendar events` | «no pude leer X», no «agenda vacía» |
+| Agenda | `.claude/plan/calendario.json` del período; si hay calendario conectado, también `leer.mjs agenda …` de `google-workspace` (sin clic) | «no pude leer X», no «agenda vacía» |
 | Tareas | casillas de `objetivos.md` y sección `## Pendientes`; Todoist si está conectado | decir cuál faltó |
-| Hábitos | `habit_record.py` con `action:"range"` del período | sin registros = sin medición, no cero |
+| Hábitos | leer `.claude/plan/habitos.json` (Read) y tomar los registros del período | sin registros = sin medición, no cero |
 | Diario | `ls .claude/diario/` y las entradas del período | huecos se nombran |
 | Memoria | `.claude/memory/MEMORY.md` y lo que el índice marque para metas y prioridades | sin memoria = preguntar |
 

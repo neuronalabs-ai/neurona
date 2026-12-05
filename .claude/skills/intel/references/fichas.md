@@ -20,13 +20,12 @@ ancla al verbatim es un `rg -n "\[12:3" <transcript>`.
 ## Fichar
 
 ```bash
-S=.claude/skills/intel/scripts/corpus.py
-python3 $S pendientes contenido/intel/<slug>/youtube        # sin ficha o con ficha vieja
-python3 $S ficha contenido/intel/<slug>/youtube <video_id>  # crea el esqueleto con la huella del verbatim
+python3 .claude/skills/intel/scripts/corpus.py pendientes contenido/intel/<slug>/youtube        # sin ficha o con ficha vieja
+python3 .claude/skills/intel/scripts/corpus.py ficha contenido/intel/<slug>/youtube <video_id>  # crea el esqueleto con la huella del verbatim
 #   … el fichador lee el transcript COMPLETO y llena la ficha …
-python3 $S buscar <transcript.md> "la frase exacta"         # comprueba cada cita antes de escribirla
-python3 $S validar contenido/intel/<slug>/youtube           # citas que existen y anclas a ≤150 s
-python3 $S indice contenido/intel/<slug>/youtube            # sube la tesis al INDICE
+python3 .claude/skills/intel/scripts/corpus.py buscar <transcript.md> "la frase exacta"         # comprueba cada cita antes de escribirla
+python3 .claude/skills/intel/scripts/corpus.py validar contenido/intel/<slug>/youtube           # citas que existen y anclas a ≤150 s
+python3 .claude/skills/intel/scripts/corpus.py indice contenido/intel/<slug>/youtube            # sube la tesis al INDICE
 ```
 
 Para muchos videos, reparte lotes sin repetir entre subagentes (uno por lote) con las instrucciones de abajo, y al

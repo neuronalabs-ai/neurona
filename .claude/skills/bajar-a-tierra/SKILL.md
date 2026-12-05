@@ -17,14 +17,15 @@ Todo se escribe con un solo script (nunca a mano en este ritual): sabe el format
 y los lienzos, y nunca pisa un objetivo distinto sin permiso.
 
 ```bash
-P=".claude/skills/bajar-a-tierra/scripts/plan.py"
-python3 $P estado                       # JSON: meta_90 (de su expediente), camino, mes, semana, dia y «falta»
-python3 $P mes --texto "<meta del mes en número>"
-python3 $P semana --resultado "<1>" --resultado "<2>" --resultado "<3>"     # de 3 a 5
-python3 $P dia --objetivo "<objetivo de hoy>" --tarea "<1>" --tarea "<2>" --tarea "<3>" [--hora 09:00 --minutos 90]
-python3 $P lienzos                      # redibuja «Mi plan» y «Calendario de 12 semanas»
+python3 .claude/skills/bajar-a-tierra/scripts/plan.py estado      # JSON: meta_90 (de su expediente), camino, mes, semana, dia y «falta»
+python3 .claude/skills/bajar-a-tierra/scripts/plan.py mes --texto "<meta del mes en número>"
+python3 .claude/skills/bajar-a-tierra/scripts/plan.py semana --resultado "<1>" --resultado "<2>" --resultado "<3>"     # de 3 a 5
+python3 .claude/skills/bajar-a-tierra/scripts/plan.py dia --objetivo "<objetivo de hoy>" --tarea "<1>" --tarea "<2>" --tarea "<3>" [--hora 09:00 --minutos 90]
+python3 .claude/skills/bajar-a-tierra/scripts/plan.py lienzos     # redibuja «Mi plan» y «Calendario de 12 semanas»
 ```
 
+- Cada comando escrito entero y solo (sin variables ni `&&`): `estado` solo lee y no le pide clic; `mes`, `semana`,
+  `dia` y `lienzos` escriben y piden su clic según su modo.
 - En Windows usa `python` si `python3` no existe. `--revisar` dice qué haría sin escribir.
 - Si responde `{"alto": …}` (código 3), ya había otro objetivo en ese período: díselo con sus palabras y pregúntale
   si lo cambia. Solo con su sí, repite con `--reemplazar`. Código 2: el pedido no cumple la forma (3 a 5 resultados,
@@ -44,7 +45,7 @@ ritmo y la revisión del domingo. Este ritual sigue después con el mes, la sema
 
 ## Las fuentes (lee antes de preguntar)
 
-1. `python3 $P estado`: lo que ya está escrito.
+1. `python3 .claude/skills/bajar-a-tierra/scripts/plan.py estado`: lo que ya está escrito (sin clic).
 2. `.claude/memory/project/meta-90-dias.md`: su meta a 90 días, su escalera, sus horas y **su nicho natural** (la
    industria que conoce por dentro). El expediente completo, literal, está en
    `.claude/memory/user/expediente.md`. Si dice «pendiente» o no existe, busca un `meta-90-dias-AAAA-MM-DD.md`.

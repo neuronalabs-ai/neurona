@@ -32,9 +32,9 @@ La app guarda todo dentro de su carpeta de datos (`<datos>`):
 
 | Sistema | `<datos>` |
 |---|---|
-| macOS | `~/Library/Application Support/ai.arbrain.app` |
-| Windows | `%APPDATA%\ai.arbrain.app` |
-| Linux | `~/.local/share/ai.arbrain.app` |
+| macOS | `~/Library/Application Support/ai.arbrain.servidor` |
+| Windows | `%APPDATA%\ai.arbrain.servidor` |
+| Linux | `~/.local/share/ai.arbrain.servidor` |
 
 Dentro:
 

@@ -1,7 +1,7 @@
 # Cirujano del cerebro: cambiar Neurona sin perder las actualizaciones
 
 Neurona es tuyo: le puedes poner tu marca, tus colores, tus propias skills y hasta cambiar su código. La forma más
-cómoda de hacerlo es el **cirujano del cerebro**: una sesión de Claude Code aparte, abierta en `~/Arbrain`, que solo
+cómoda de hacerlo es el **cirujano del cerebro**: una sesión de Claude Code aparte, abierta en tu carpeta de Neurona, que solo
 se dedica a modificar tu copia mientras Nuri sigue trabajando contigo en lo de siempre.
 
 Piensa en dos personas en la misma casa: Nuri atiende tu negocio; el cirujano remodela la casa. Los dos trabajan en
@@ -12,7 +12,7 @@ skills, `CLAUDE.md` o el código de la app (es una protección). Para una remode
 en la terminal es más cómodo, y Nuri de la app no se distrae.
 
 > **Privacidad:** tus archivos se quedan en tu computadora, en tu carpeta de Neurona. Para pensar, el cirujano (Claude
-> Code) manda a tu cuenta de Claude lo que lee; tus cambios viven en tu rama `mi-arbrain` y solo salen si tú decides
+> Code) manda a tu cuenta de Claude lo que lee; tus cambios viven en tu copia y solo salen si tú decides
 > respaldarlos en tu propio GitHub.
 
 ## Para Nuri: cuándo usar este manual
@@ -25,7 +25,8 @@ simples y, si quiere, dale el texto del paso 1 para abrir al cirujano.
 ## Paso 1. Abre al cirujano
 
 1. Abre una terminal nueva (deja abierta la de Nuri).
-2. Entra a tu copia y abre Claude Code: `cd ~/Arbrain` y luego `claude`.
+2. Abre Claude Code en tu carpeta de Neurona (en la app de Claude, pestaña Code, eligiendo esa carpeta; en la
+   terminal, entra a ella y escribe `claude`). En el Finder esa carpeta se llama Arbrain: es la misma.
 3. Dale este primer mensaje:
 
    > Eres el cirujano de Neurona. Vas a modificar esta copia (marca, colores, skills o código) sin romper las

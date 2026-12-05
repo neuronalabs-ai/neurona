@@ -57,14 +57,14 @@ contrato vivo: `gws schema gmail.users.threads.list` (servicio.recurso.método).
 
 | Para | `gog` (estándar) | `gws` |
 |---|---|---|
-| Agenda de hoy, todos sus calendarios | `gog calendar events --all --today` | `gws calendar +agenda --today` |
+| Agenda de hoy, todos sus calendarios | `leer.mjs agenda hoy` (sin clic) | `gws calendar +agenda --today` |
 | Mañana, semana | `--tomorrow`, `--week` | `+agenda --tomorrow`, `+agenda --week --format table` |
-| No leídos | `gog gmail search 'in:inbox is:unread' --max 20` | `gws gmail +triage --max 20` |
-| Leer un mensaje | `gog gmail get <id>` | `gws gmail +read --id <messageId>` (es `--id`, no `--params`) |
+| No leídos | `leer.mjs correo buscar 'in:inbox is:unread'` | `gws gmail +triage --max 20` |
+| Leer un mensaje | `leer.mjs hilo <threadId>` | `gws gmail +read --id <messageId>` (es `--id`, no `--params`) |
 | Archivar | `gog gmail archive <id>` | `gws gmail users messages modify --params '{"userId":"me","id":"<id>"}' --json '{"removeLabelIds":["INBOX"]}'` |
 | Muchos de golpe | `gog gmail batch modify <ids…> --remove INBOX` | `gws gmail users messages batchModify --params '{"userId":"me"}' --json '{"ids":[…],"removeLabelIds":["INBOX"]}'` (hasta 1,000) |
-| Etiquetas | `gog gmail labels list` | `gws gmail users labels list --params '{"userId":"me"}'` |
-| Huecos | `gog calendar freebusy --all --from … --to …` | `gws calendar freebusy query --json '{"timeMin":"…","timeMax":"…","items":[{"id":"primary"}]}'` |
+| Etiquetas | `leer.mjs etiquetas` | `gws gmail users labels list --params '{"userId":"me"}'` |
+| Huecos | `leer.mjs libre <desde> <hasta>` | `gws calendar freebusy query --json '{"timeMin":"…","timeMax":"…","items":[{"id":"primary"}]}'` |
 | Filtro | `gog gmail settings filters create --from … --add-label … --archive` | `gws gmail users settings filters create --params '{"userId":"me"}' --json '{"criteria":{…},"action":{…}}'` |
 | Contacto | `gog contacts create --given … --email …` | `gws people people createContact --json '{"names":[…],"emailAddresses":[…]}'` |
 | Borrador con adjunto | `gog --gmail-no-send gmail drafts create … --attach archivo.pdf` | Arma el `.eml` completo (Python, `email.message`) y súbelo: `gws gmail users drafts create --params '{"userId":"me"}' --upload borrador.eml --upload-content-type message/rfc822`. `--upload` solo acepta archivos del directorio actual: haz `cd` a su carpeta. No metas el adjunto en base64 por `--json` |

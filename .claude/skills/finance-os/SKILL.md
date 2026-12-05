@@ -27,13 +27,12 @@ enseñar, `references/profesor.md`.
 Todo se escribe con el script, que valida cuentas, categorías y partida doble, y no borra nunca:
 
 ```bash
-F=".claude/skills/finance-os/scripts/finanzas.py"
-python3 $F iniciar --moneda-base MXN                       # la primera vez
-python3 $F cuenta agregar "Banco principal" --tipo banco --moneda MXN
-python3 $F foto --fecha 2026-03-31 --saldo "Banco principal=152000" --saldo "Tarjeta=-8400" --tc USD=17.2
-python3 $F mov --tipo gasto --cuenta "Tarjeta" --monto 8500 --categoria equipo --nota "Monitor" --probar
-python3 $F bascula                                          # gasto real entre las dos últimas fotos
-python3 $F resumen                                          # lo que tiene, el último tramo y su runway
+python3 .claude/skills/finance-os/scripts/finanzas.py iniciar --moneda-base MXN                       # la primera vez
+python3 .claude/skills/finance-os/scripts/finanzas.py cuenta agregar "Banco principal" --tipo banco --moneda MXN
+python3 .claude/skills/finance-os/scripts/finanzas.py foto --fecha 2026-03-31 --saldo "Banco principal=152000" --saldo "Tarjeta=-8400" --tc USD=17.2
+python3 .claude/skills/finance-os/scripts/finanzas.py mov --tipo gasto --cuenta "Tarjeta" --monto 8500 --categoria equipo --nota "Monitor" --probar
+python3 .claude/skills/finance-os/scripts/finanzas.py bascula                                          # gasto real entre las dos últimas fotos
+python3 .claude/skills/finance-os/scripts/finanzas.py resumen                                          # lo que tiene, el último tramo y su runway
 ```
 
 Cada comando devuelve JSON; si algo no vale (una cuenta que no existe, una categoría mal escrita, una transferencia

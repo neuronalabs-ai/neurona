@@ -10,10 +10,10 @@ Un archivo local del repo, `.claude/plan/habitos.json`, con el catálogo y los r
 SOLO por `scripts/habit_record.py` (JSON por stdin, salida JSON). Nunca editar el archivo a mano:
 la revisión y los recibos protegen contra duplicados y contra pisar correcciones.
 
-```bash
-H=.claude/skills/habit-system/scripts/habit_record.py
-echo '{"action":"catalog"}' | python3 $H
-```
+**Leer** (el catálogo, un día, la racha): con Read de `.claude/plan/habitos.json`, nunca con un comando (cada
+comando le pide un clic sin cambiar nada). `catalogo` trae los hábitos (activos y archivados) y `registros`, las marcas
+por fecha, cada una con su `revision`. **Escribir** es siempre el script, cada comando escrito entero (sin variables):
+pide su clic según su modo.
 
 ## Catálogo: pocos hábitos, bien elegidos
 
@@ -22,9 +22,9 @@ hábitos = más durables. Cada uno tiene `clave` estable (no cambia nunca), `nom
 `seccion` (`ancla`, `cuerpo`, `mente`, `nutricion`, `trabajo` u `otro`).
 
 ```bash
-echo '{"action":"habit-add","clave":"objetivo_dia","nombre":"Objetivo del día","seccion":"ancla"}' | python3 $H
-echo '{"action":"habit-add","clave":"ejercicio","nombre":"Ejercicio","seccion":"cuerpo"}' | python3 $H
-echo '{"action":"habit-archive","clave":"ejercicio"}' | python3 $H     # archiva; la historia queda
+echo '{"action":"habit-add","clave":"objetivo_dia","nombre":"Objetivo del día","seccion":"ancla"}' | python3 .claude/skills/habit-system/scripts/habit_record.py
+echo '{"action":"habit-add","clave":"ejercicio","nombre":"Ejercicio","seccion":"cuerpo"}' | python3 .claude/skills/habit-system/scripts/habit_record.py
+echo '{"action":"habit-archive","clave":"ejercicio"}' | python3 .claude/skills/habit-system/scripts/habit_record.py     # archiva; la historia queda
 ```
 
 Sugerencia de ancla: `objetivo_dia` (¿cumplí el objetivo del día?). Conecta el hábito con el plan.
@@ -35,17 +35,16 @@ marca por defecto.
 
 ## Marcar (leer, luego escribir)
 
-```bash
-echo '{"action":"read","date":"2026-10-12","clave":"ejercicio"}' | python3 $H
-# -> {"record": ..., "expectedRevision": 0}
+Leer: el registro de ese día y esa clave en `registros` de `.claude/plan/habitos.json` (Read). Su `revision` es la
+`expectedRevision` de la escritura; sin registro, 0.
 
-echo '{"action":"write","date":"2026-10-12","clave":"ejercicio","hecho":true,
-       "requestId":"<UUID nuevo>","expectedRevision":0,"source":"conversation"}' | python3 $H
+```bash
+echo '{"action":"write","date":"2026-10-12","clave":"ejercicio","hecho":true,"requestId":"<UUID nuevo>","expectedRevision":0,"source":"conversation"}' | python3 .claude/skills/habit-system/scripts/habit_record.py
 ```
 
 - `hecho`: `true` cumplido · `false` no cumplido explícito · `null` retirar la marca (la revisión se
   conserva). Sin `date`, usa la fecha local de hoy.
-- **Revisión:** mandar la que devolvió `read`. Si responde 409, alguien escribió antes: revisar el
+- **Revisión:** mandar la que leíste en el archivo. Si responde 409, alguien escribió antes: revisar el
   conflicto con el dueño; no tomar a ciegas la revisión nueva.
 - **Reintento:** si la respuesta fue incierta, repetir el JSON exacto con el mismo `requestId`; no
   duplica.
@@ -56,12 +55,10 @@ echo '{"action":"write","date":"2026-10-12","clave":"ejercicio","hecho":true,
 
 ## Racha y lectura
 
-```bash
-echo '{"action":"range","from":"2026-09-15","to":"2026-10-12"}' | python3 $H
-```
-
-Devuelve por hábito: días registrados, cumplidos y racha (días seguidos cumplidos hasta `to`; hoy sin
-marcar no rompe la de ayer).
+Con Read de `.claude/plan/habitos.json`: por hábito, días registrados, cumplidos y racha (días seguidos cumplidos
+hasta hoy; hoy sin marcar no rompe la de ayer). Si el periodo es largo y quieres el cálculo del script, es
+`echo '{"action":"range","from":"2026-09-15","to":"2026-10-12"}' | python3 .claude/skills/habit-system/scripts/habit_record.py`,
+que pide un clic: díselo antes.
 
 Reglas de lectura:
 

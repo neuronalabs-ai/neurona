@@ -103,6 +103,11 @@ Windows:
 
 Debe salir `200`. Si sale `401`, el token no llegó o está mal.
 
+**En la app Neurona, Nuri lo comprueba sin comandos** (el `curl` de arriba le pediría un clic): con Neurona abierta
+de nuevo, lee `.claude/now.md` con Read; si tiene tareas con fecha, salen con «· Todoist» al final. Si no aparece
+ninguna, que el dueño mire en Todoist que tenga alguna tarea con fecha antes de dar por fallada la conexión
+([now-sincronizado.md](now-sincronizado.md), «Si falla»).
+
 ---
 
 ## Si falla

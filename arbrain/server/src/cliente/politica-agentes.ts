@@ -1437,6 +1437,43 @@ const ID_LIENZO = /^[\w-]{1,120}$/
 /** `compilar '<json>'`: un solo objeto JSON (compila sin guardar nada). */
 const jsonDeCompilar = (t: string | undefined) => { try { const v = JSON.parse(t ?? ''); return !!v && typeof v === 'object' && !Array.isArray(v) } catch { return false } }
 /**
+ * 26.12.17 (ronda 11): leer su Google (agenda, correo, contactos, etiquetas) sin clic. Cada `gog …` armado a mano pedía
+ * uno. El ayudante solo arma órdenes fijas de lectura y llama a `gog` con `--readonly`; esta gramática es la misma que la
+ * de `ordenGog` en el script (las pruebas comparan las dos).
+ */
+export const SCRIPT_GOOGLE_LEER = join('.claude', 'skills', 'google-workspace', 'leer.mjs')
+const G_FECHA = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z))?$/
+const G_ID = /^[A-Za-z0-9][\w-]{0,199}$/
+const G_TEXTO = /^[^\s-][^\n\r\0]{0,299}$/
+const G_CORREO = /^[^\s@|=-][^\s@|=]{0,63}@[^\s@|=]{1,190}$/
+const gNum = (t: string | undefined, max: number) => /^\d{1,3}$/.test(t ?? '') && +t! >= 1 && +t! <= max
+export function argsLeerGoogle(args: string[]): boolean {
+  const k = args.indexOf('--cuenta')
+  if (k >= 0 && (k !== args.length - 2 || !G_CORREO.test(args[k + 1]))) return false
+  const resto = k >= 0 ? args.slice(0, k) : args
+  const [o, a, b, c] = resto
+  const n = resto.length
+  const texto = (t: string | undefined) => G_TEXTO.test(t ?? '')
+  if (n > 4) return false
+  switch (o) {
+    case 'agenda': return (n === 2 && /^(hoy|manana|semana)$/.test(a)) || (n === 3 && a === 'dias' && gNum(b, 31)) || (n === 3 && G_FECHA.test(a) && G_FECHA.test(b))
+    case 'conflictos': return n === 2 && /^(hoy|semana)$/.test(a)
+    case 'libre': return n === 3 && G_FECHA.test(a) && G_FECHA.test(b)
+    case 'buscar-evento': return texto(a) && (n === 2 || (n === 4 && b === 'dias' && gNum(c, 365)))
+    case 'calendarios': case 'zona': case 'etiquetas': case 'filtros': case 'borradores': return n === 1
+    case 'correo': return (n === 2 && a === 'nuevos') || (a === 'buscar' && texto(b) && (n === 3 || (n === 4 && gNum(c, 100)))) || (n === 3 && a === 'contar' && texto(b))
+    case 'mensajes': return texto(a) && (n === 2 || (n === 3 && (b === 'todos' || gNum(b, 500))))
+    case 'hilo': case 'cabeceras': return n === 2 && G_ID.test(a)
+    case 'contactos': case 'etiqueta': return n === 2 && texto(a)
+    default: return false
+  }
+}
+/** 26.12.17 (ronda 11): «¿en qué voy?» (`plan.py estado` solo lee su plan y su calendario local). */
+export const SCRIPT_PLAN = join('.claude', 'skills', 'bajar-a-tierra', 'scripts', 'plan.py')
+/** 26.12.17 (ronda 11): las verificaciones de su memoria (los ganchos solo leen con estas opciones; sin ellas, siguen como siempre). */
+const GANCHO = (n: string) => join('.claude', 'hooks', n)
+const G_BUSCAR = /^[^\s-][^\n\r\0]{0,199}$/
+/**
  * `deps`: lo que el script carga (también idéntico a `main`; si no, un archivo cambiado correría sin clic). `fuera`: necesita
  * la red o el llavero, así que corre fuera del sandbox y solo cuando es el único comando (ver decidirBash).
  */
@@ -1467,6 +1504,15 @@ const LECTURAS_FIRMADAS: Array<{ programa: string; script: string; args: (resto:
   // Leer una página entera trae lo que tenga escrito, que puede venir de afuera: esa sí cuenta como contenido de afuera.
   { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => resto.length === 0 || (resto.length === 1 && /^(paginas|carpetas)$/.test(resto[0])) || (resto.length === 2 && resto[0] === 'version' && ID_LIENZO.test(resto[1])) || (resto.length === 2 && resto[0] === 'compilar' && jsonDeCompilar(resto[1])), fuera: true },
   { programa: 'node', script: SCRIPT_LIENZO, args: (resto) => resto.length === 2 && resto[0] === 'pagina' && ID_LIENZO.test(resto[1]), fuera: true, trae: true },
+  // 26.12.17 (ronda 11): su Google, solo leer (red y llavero: fuera). Lo que imprime es de afuera (un correo, un evento).
+  { programa: 'node', script: SCRIPT_GOOGLE_LEER, args: argsLeerGoogle, deps: [SCRIPT_GOOGLE_ESTADO], fuera: true, trae: true },
+  // 26.12.17 (ronda 11): «¿en qué voy?» y las verificaciones de su memoria, dentro del sandbox. `rotar-indice.py` sin
+  // argumentos solo enseña qué rotaría (`--aplicar` escribe y sigue pidiendo su clic).
+  { programa: 'python3', script: SCRIPT_PLAN, args: (resto) => resto.length === 1 && resto[0] === 'estado' },
+  { programa: 'python3', script: join('.claude', 'skills', 'memory-manager', 'scripts', 'rotar-indice.py'), args: (resto) => resto.length === 0 },
+  { programa: 'python3', script: GANCHO('memory-recall.py'), args: (resto) => resto.length === 1 && resto[0] === '--selftest', deps: [GANCHO('intent-context.py')] },
+  { programa: 'python3', script: GANCHO('codex-context.py'), args: (resto) => resto.length === 1 && resto[0] === '--check' },
+  { programa: 'python3', script: GANCHO('intent-context.py'), args: (resto) => resto.length === 2 && resto[0] === '--find' && G_BUSCAR.test(resto[1]) },
   // 26.12.16 (ronda de lecciones 1, A4): `marcar`/`desmarcar` escriben el avance (siguen pidiendo su clic según el modo),
   // pero su salida es la tabla de clases firmada: no trae nada de afuera. Antes `node` contaba como «comando con
   // internet» y, tras anotar una clase, cada cambio de memoria del propio cliente pedía un clic. Solo para procedencia.

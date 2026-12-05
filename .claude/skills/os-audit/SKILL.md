@@ -142,7 +142,7 @@ El check de **organos** distingue tres cosas que se ven iguales en un dashboard:
 
 El caso 3 es real, pero **casi nunca es la respuesta correcta.** El daemon de Neurona corre en
 tu maquina y su scheduler vive en `arbrain/server/store/claudeclaw.db`; el check lo lee en solo
-lectura. Alternativa manual: `cd arbrain/server && npx tsx src/schedule-cli.ts list`. Si algun dia
+lectura. Alternativa manual: `node .claude/skills/artificial-brain/rutinas.mjs` (solo, sin clic). Si algun dia
 el daemon vive en otra maquina, el check debe preguntarle a ESE daemon, no a un disco vacio.
 
 > **La leccion mas incomoda.** Un check que solo mira una DB local vacia reporta "SENSOR CIEGO"

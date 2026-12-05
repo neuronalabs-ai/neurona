@@ -50,8 +50,9 @@ página de Google, nunca en este chat)». Nunca «tu cuenta de Google y tu contr
 
 1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes ›
    Voz). Termina aquí.
-2. **¿Ya hay llave?** En Neurona, Ajustes › Voz en vivo: si la línea de estado ya no dice «Falta tu
-   llave de Gemini.», salta al paso 7. Si tus manos están apagadas, pídele en una frase que las encienda en Ajustes ›
+2. **¿Ya hay llave?** En Neurona, Ajustes › Voz en vivo, la tarjeta «Llave de Gemini» (Gemini key): si dice
+   «Guardada» (Saved), ya hay llave y saltas al paso 7; si enseña «Pegar la llave copiada» (Paste the copied key), no
+   la hay. No lo juzgues por la línea de estado: con la voz apagada dice «Está apagada.» («It's off.») haya llave o no. Si tus manos están apagadas, pídele en una frase que las encienda en Ajustes ›
    Esta computadora (solo ella puede; nacen apagadas en cada apertura) para el plan A, o sigue con el plan B. Con las
    manos encendidas, llama a `permisos` (solo lee; nunca abras Configuración del Sistema para esto): si dice FALTA,
    pídele que pulse «Dar permisos a Neurona Manos» en Ajustes › Esta computadora, o sigue con el plan B. Ofrece «yo
@@ -67,23 +68,24 @@ página de Google, nunca en este chat)». Nunca «tu cuenta de Google y tu contr
    Si el freno te para, dile «Voy a crear tu llave de Gemini en Google, ¿le doy?» y sigue con su respuesta.
 5. **Clic 2, «Copiar»** / «Copy», en el cuadro donde aparece la llave. Plan A: `observar` con `consulta: "Copy"` y
    `actuar click` en ese botón, sin leer nada más. Plan B: lo pulsa ella. Luego se cierra ese cuadro.
-6. **Clic 3, «Pegar la llave copiada»**, en Neurona › Ajustes › Voz en vivo. Plan A: con tus manos
-   (si no alcanzas esa ventana, pídele a ella ese único clic). Plan B: lo pulsa ella. **Compruébalo tú:** la línea de estado ya no dice «Falta tu llave de Gemini.» (dice «Guardada»; con manos, míralo
-   con `observar` de esa ventana; sin manos, pregúntale qué dice).
+6. **Clic 3, «Pegar la llave copiada»** (Paste the copied key), en Neurona › Ajustes › Voz en vivo. Plan A: con tus manos
+   (si no alcanzas esa ventana, pídele a ella ese único clic). Plan B: lo pulsa ella. **Compruébalo tú:** la tarjeta «Llave de Gemini» dice ahora «Guardada» (Saved) (con manos, míralo con `observar`
+   de esa ventana; sin manos, pregúntale qué dice).
    - Si dice «Lo copiado no parece una llave de Gemini»: repite el clic 2 y el 3.
-7. **Prende** el interruptor «Voz en vivo» de esa pantalla. La línea de estado debe decir «Encendida y escuchando…».
+7. **Prende** el interruptor «Voz en vivo» (Live voice) de esa pantalla. La línea de estado debe decir «Encendida y
+   escuchando…».
    Si dice otra cosa, ve a «Si algo falla».
-8. **Permisos.** Si en el paso «Permisos» de la bienvenida ya le dio el micrófono a «Neurona Voz», no salen avisos: sigue. Si no, pulsa «Probar (pide el micrófono)». La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
+8. **Permisos.** Si en el paso «Permisos» de la bienvenida ya le dio el micrófono a «Neurona Voz», no salen avisos: sigue. Si no, pulsa «Probar (pide el micrófono)» (Test (asks for the microphone)). La Mac pide dos permisos **a nombre de «Neurona Voz»**: micrófono y
    reconocimiento de voz. Dile: «Te van a salir dos avisos de la Mac; dale Permitir a los dos». (Si los negó, se cambian
    en Ajustes del Sistema › Privacidad y seguridad › Micrófono y › Reconocimiento de voz.)
 9. **Nombre y voz** (solo si lo pide). Por defecto despierta con «Oye Nuri» / «Hey Nuri». El nombre se cambia en «Cómo
-   te escucha»: una palabra, **de 4 a 20 letras**; los nombres muy comunes despiertan más fácil por error.
+   te escucha» (How it listens): una palabra, **de 4 a 20 letras**; los nombres muy comunes despiertan más fácil por error.
 10. **Prueba de tres frases**, con ella:
     - «Oye Nuri, ¿qué tengo hoy?» (o «Hey Nuri, what's on today?») → contestas con el resumen del día.
     - Mientras hablas, que te interrumpa con cualquier frase → te callas y escuchas.
     - «Gracias, es todo» → te despides y cuelgas. También cuelgas sola tras unos 40 segundos sin que nadie hable.
 11. **Cómo apagarla.** El mismo interruptor. Y la pastilla (la ventanita de «escuchando / hablando») aparece siempre que
-    hay llamada, con su botón «Colgar».
+    hay llamada, con su botón «Colgar» (Hang up).
 12. Cierra la ventana de Google que abriste.
 
 Con la voz en vivo prendida, la voz propia de la pantalla Live (el «en vivo» manos libres) se apaga sola, para que no
@@ -99,7 +101,7 @@ pregunta, díselo así.
 
 | Lo que dice la línea de estado | Qué hacer |
 |---|---|
-| «Falta tu llave de Gemini.» | Pasos 4 a 6 |
+| «Falta tu llave de Gemini.» (Your Gemini key is missing.), con la voz encendida | Pasos 4 a 6 |
 | «Falta el módulo de voz en esta Mac…» | El módulo no está instalado. Que diga «actualiza mi Neurona»; si sigue, `manda-diagnostico` |
 | «El módulo de voz rechazó su configuración.» / «se cayó varias veces» | Apagar y prender el interruptor. Si se repite, `manda-diagnostico` |
 | «Se cortó la llamada con Gemini» o «Gemini no tiene saldo o cupo» (lo dice la voz) | La llave no sirve o se acabó la cuota gratuita del día. Probar más tarde o con una llave nueva (pasos 4 a 6); lo demás de Neurona sigue igual |

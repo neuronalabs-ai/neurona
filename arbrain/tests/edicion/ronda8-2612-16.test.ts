@@ -20,7 +20,7 @@ test('el manual de computer use: el freno, el sitio nuevo y la prueba dicen qué
   const m = sinSaltos(raiz('arbrain/cerebro/manuales/computer-use.md'))
   assert.doesNotMatch(m, /Nuri te pide tus palabras y, además, tu clic en «Permitir esta acción»/)
   assert.doesNotMatch(m, /Para lo irreversible pasa en `confirmacion` sus palabras textuales y espera su clic/)
-  assert.match(m, /En los modos «Preguntar siempre» y «Automático en mi carpeta», además, tu clic en «Permitir esta acción» de Neurona\. En el modo Autónomo, lo que pediste sale sin ese clic/)
+  assert.match(m, /En los modos «Preguntar siempre» y «Automático en mi carpeta», además, tu clic en el botón de la tarjeta de Neurona: «Sí, enviarlo», «Sí, borrar» o «Sí, publicarlo» \(Yes, send it \/ Yes, delete \/ Yes, publish it\) y, para lo demás, «Permitir esta acción» \(Allow this action\)\. En el modo Autónomo, lo que pediste sale sin ese clic/)
   assert.match(m, /pagar está bloqueado siempre/)
   assert.match(m, /nunca inventes su cita ni le prometas un clic que su modo no pide/)
   assert.match(m, /en el modo Autónomo, el sitio que pediste se abre sin ese clic/)

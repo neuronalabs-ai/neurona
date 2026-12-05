@@ -198,7 +198,8 @@ export function crearVozMotor(op) {
     if (plataforma !== 'darwin') return 'La voz en vivo por ahora solo está en Mac.'
     if (!ajustes().encendida) return 'Está apagada.'
     if (!op.llave()) return 'Falta tu llave de Gemini.'
-    if (!hayModulo()) return `Falta el módulo de voz en esta Mac (${dir}).`
+    // 26.12.17 (ronda 11): sin la ruta (enseñaba la carpeta interna de la app); el arreglo es actualizar.
+    if (!hayModulo()) return 'Falta el módulo de voz en esta Mac: actualiza Neurona (clase 6).'
     return null
   }
 

@@ -27,6 +27,7 @@ import {
 } from '../lib/seguridad'
 import { EVENTO_PERMISOS, pedir, useModoGlobal, usePausa } from './estado-seguridad'
 import { tr } from '@/shared/i18n'
+import { literalParaVer } from '@/features/permisos/lib/confirmacion'
 import { trNodos } from '@/shared/i18n'
 
 /** La franja de pausa (con «Reanudar») y, una vez, la tarjeta de migración. Pausar y el modo viven en el menú del modelo. */
@@ -378,7 +379,7 @@ function LoQueHizoLevy() {
                   {a.origen === 'cron' && <span className="rounded-full bg-foreground/10 px-1.5 text-[10.5px] text-muted">{tr('rutina')}</span>}
                   <span className={`ml-auto ${tono[e.tono]}`}>{tr(e.texto)}</span>
                 </div>
-                <code className="mt-1 block whitespace-pre-wrap break-all text-[11.5px] leading-snug text-foreground/75">{a.que}</code>
+                <code className="mt-1 block whitespace-pre-wrap break-all text-[11.5px] leading-snug text-foreground/75">{literalParaVer(a.que)}</code>
                 {a.motivo && (a.decision !== 'hecho' || a.motivo.startsWith('sin preguntar') || a.motivo.startsWith(tr('sin preguntar'))) && <p className="mt-0.5 text-[11.5px] text-muted">{tr(a.motivo)}</p>}
               </li>
             )

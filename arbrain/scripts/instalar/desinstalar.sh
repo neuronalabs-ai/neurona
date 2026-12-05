@@ -128,6 +128,15 @@ mover "$CFG_APP" "escritorio.json" "el ajuste de la app"
 
 # 4. Sus datos (conversaciones, lienzos, contraseña, llaves) y la carpeta de Neurona (memoria, plan, skills).
 mover "$DATOS" "datos-ai.arbrain.servidor" "tus datos (conversaciones, lienzos, contraseña y llaves)"
+# 26.12.17 (ronda 11): lo que Claude guarda de cada conversación con tu Neurona (con tu suscripción, en
+# ~/.claude/projects/<la ruta de la carpeta, con «-» en vez de lo que no es letra o número>). Antes se quedaba ahí y el
+# «se mueve todo» no era cierto. Solo la de esta carpeta: las de tus otros proyectos de Claude no se tocan.
+if [ -d "$REPO" ]; then
+  for ruta in "$REPO" "$(cd "$REPO" 2>/dev/null && pwd -P)"; do
+    P="$HOME/.claude/projects/$(printf '%s' "$ruta" | sed 's/[^A-Za-z0-9]/-/g')"
+    [ -d "$P" ] && mover "$P" "claude-$(basename "$P")" "lo que Claude guardó de tus conversaciones"
+  done
+fi
 mover "$REPO" "$(basename "$REPO")" "tu carpeta de Neurona (memoria, plan y skills)"
 mover "$HOME/.arbrain/arranque.log" "arranque.log" "el registro de arranque"
 # 26.12.4: la marca «app ya instalada» de cada versión. Si se quedaba, reinstalar la misma versión no ponía la app.

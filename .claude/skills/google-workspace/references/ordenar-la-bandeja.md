@@ -4,7 +4,7 @@ Leer completo antes de mover un solo correo. Es lo único de esta skill que toca
 vértigo: por eso lleva dos seguros y un número dicho antes de ejecutar. Criterio del método
 («Mano derecha: correo y agenda»), traducido a `gog`.
 
-Banderas fijas en todos los comandos: `--account "$A" --json --no-input`.
+Leer es `node .claude/skills/google-workspace/leer.mjs <orden>` (sin clic; skill, sección 0). Cambiar es `gog`, con su clic y las banderas fijas: `--account <su-correo> --json --no-input` (la cuenta escrita entera).
 
 ## Qué esperar (díselo antes de empezar)
 
@@ -20,12 +20,13 @@ Banderas fijas en todos los comandos: `--account "$A" --json --no-input`.
 No clasifiques a ojo. Barre varios meses por ventanas de fecha y agrupa por **dirección** del remitente:
 
 ```bash
-gog gmail messages search 'in:inbox after:2026/08/01 before:2026/09/01' --all --account "$A" --json --no-input
-gog gmail search 'in:inbox after:2026/08/01 before:2026/09/01' --all --count --account "$A" --json --no-input
+node .claude/skills/google-workspace/leer.mjs mensajes 'in:inbox after:2026/08/01 before:2026/09/01' todos
+node .claude/skills/google-workspace/leer.mjs correo contar 'in:inbox after:2026/08/01 before:2026/09/01'
 ```
 
-- `--all` recorre todas las páginas; sin él solo ves la primera y pierdes correos en silencio.
-- `--count` da el total exacto. Úsalo para cuadrar lo que agrupaste.
+- Cada uno así, solo: leer no le pide clic (skill, sección 0). Con varias cuentas, `--cuenta <su correo>` al final.
+- `todos` recorre todas las páginas; sin él solo ves la primera y pierdes correos en silencio.
+- `correo contar` da el total exacto. Úsalo para cuadrar lo que agrupaste.
 - Agrupa y cuenta con un script corto (Python) sobre el JSON, no a mano. Unas pocas decenas de remitentes
   concentran casi todo el volumen: son unas setenta decisiones, no miles.
 
@@ -34,7 +35,7 @@ gog gmail search 'in:inbox after:2026/08/01 before:2026/09/01' --all --count --a
 Contar quién escribe no basta. Lo que separa señal de ruido es **si él ha respondido alguna vez**:
 
 ```bash
-gog gmail search 'in:sent to:alguien@empresa.com' --all --count --account "$A" --json --no-input
+node .claude/skills/google-workspace/leer.mjs correo contar 'in:sent to:alguien@ejemplo.com'
 ```
 
 Hazlo para cada remitente grande. Un remitente que escribe mucho y al que nunca respondió es ruido medido, no una
@@ -48,7 +49,7 @@ propuesta (`1-Responder`, `3-Leer`, `4-Ruido`). Él corrige. Reglas:
 - **Por dirección, no por dominio.** `info@cliente.com` puede ser ruido y `ana.perez@cliente.com` su cliente más
   importante. Un dominio entero va a una etiqueta solo si todas sus direcciones son máquina.
 - **Persona o máquina:** si el mensaje trae `List-Unsubscribe`, es comercial
-  (`gog gmail get <messageId> --format metadata --headers From,List-Unsubscribe`).
+  (`leer.mjs cabeceras <messageId>`).
 - Lo que no sepas clasificar, pregúntalo. No adivines.
 
 ## 4. Sus contactos
@@ -57,9 +58,9 @@ Lo más probable es que su libreta de Google tenga gente de hace años y a casi 
 eso Gmail no sabe quién importa. Con su sí sobre la lista, crea los contactos de sus interlocutores actuales:
 
 ```bash
-gog contacts search "<nombre>" --account "$A" --json --no-input
+node .claude/skills/google-workspace/leer.mjs contactos "<nombre>"
 gog contacts create --given "<Nombre>" --family "<Apellido>" --email <correo> --org "<Empresa · rol>" \
-  --account "$A" --json --no-input
+  --account <su-correo> --json --no-input
 ```
 
 Desde ese momento la regla es simple: en contactos → bandeja; no está y parece persona → pregúntale; máquina →
@@ -67,13 +68,13 @@ ruido.
 
 ## 5. Etiquetas y filtros (segundo momento suyo)
 
-Crea las cinco etiquetas si no existen (`gog gmail labels list`; `gog gmail labels create 4-Ruido`). Revisa los
-filtros que ya tiene para no duplicar (`gog gmail settings filters list`). Luego, con su sí explícito sobre la
+Crea las cinco etiquetas si no existen (`leer.mjs etiquetas`; `gog gmail labels create 4-Ruido`). Revisa los
+filtros que ya tiene para no duplicar (`leer.mjs filtros`). Luego, con su sí explícito sobre la
 lista de filtros:
 
 ```bash
 gog --dry-run gmail settings filters create --from info@tienda.com --add-label 4-Ruido --archive \
-  --account "$A" --json --no-input
+  --account <su-correo> --json --no-input
 ```
 
 Y sin `--dry-run` cuando cuadre. Un filtro actúa sobre lo que llega, 24 horas, aunque tú estés apagado.
@@ -83,7 +84,7 @@ conserva la tarjeta de embarque:
 
 ```bash
 gog gmail settings filters create --query 'category:promotions from:(tienda.com OR aerolinea.com)' \
-  --add-label 4-Ruido --archive --account "$A" --json --no-input
+  --add-label 4-Ruido --archive --account <su-correo> --json --no-input
 ```
 
 Nunca `--trash` ni `--forward` en un filtro.
@@ -107,23 +108,23 @@ reciente. El criterio que funcionó:
 
 Pasos:
 
-1. Saca los ids con `gog gmail messages search '<criterio>' --all --account "$A" --json --no-input` y guárdalos
-   en el respaldo.
-2. Anota el «antes»: `gog gmail labels get INBOX` y `gog gmail labels get TRASH` (cuántos hay en cada una).
+1. Saca los ids con `leer.mjs mensajes '<criterio>' todos` y guárdalos en el respaldo con la herramienta de
+   escribir archivos.
+2. Anota el «antes»: `leer.mjs etiqueta INBOX` y `leer.mjs etiqueta TRASH` (cuántos hay en cada una).
 3. **Dile el número exacto** («voy a archivar 18,240 correos; se quedan 612 en tu bandeja; nada se borra») y
    espera su sí.
 4. Mueve en lotes de hasta 1,000 ids: primero uno con `--dry-run`, luego todos.
 
    ```bash
    gog gmail batch modify <id1> <id2> … --add Archivado-2026-11-01 --remove INBOX \
-     --account "$A" --json --no-input
+     --account <su-correo> --json --no-input
    ```
 
 ## 7. Probar que no se borró nada
 
-- `gog gmail labels get Archivado-2026-11-01`: su total es igual al número de líneas del respaldo.
-- `gog gmail labels get TRASH`: igual que en el «antes». Archivar no es borrar, y hay que probarlo.
-- `gog gmail labels get INBOX`: lo que quedó, y se lo dices.
+- `leer.mjs etiqueta Archivado-2026-11-01`: su total es igual al número de líneas del respaldo.
+- `leer.mjs etiqueta TRASH`: igual que en el «antes». Archivar no es borrar, y hay que probarlo.
+- `leer.mjs etiqueta INBOX`: lo que quedó, y se lo dices.
 
 Anota en su memoria (`.claude/memory/reference/reglas-de-correo.md`) los filtros creados, la etiqueta de rastro y
 dónde quedó el respaldo. Los ids no van a la memoria.
@@ -131,6 +132,6 @@ dónde quedó el respaldo. Los ids no van a la memoria.
 ## Revertir
 
 ```bash
-gog gmail messages search 'label:Archivado-2026-11-01' --all --account "$A" --json --no-input
-gog gmail batch modify <id1> <id2> … --add INBOX --remove Archivado-2026-11-01 --account "$A" --json --no-input
+node .claude/skills/google-workspace/leer.mjs mensajes 'label:Archivado-2026-11-01' todos
+gog gmail batch modify <id1> <id2> … --add INBOX --remove Archivado-2026-11-01 --account <su-correo> --json --no-input
 ```

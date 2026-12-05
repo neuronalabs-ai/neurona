@@ -263,7 +263,8 @@ export function fraseManos(c: Pick<Confirmacion, 'literal' | 'frase' | 'resumen'
  * deja tal cual: ahí la ruta completa es justo lo que hay que ver. Solo cambia lo que se pinta. Pura.
  */
 const PIEZA_RUTA = /[^\s'"`;|&<>()]+/g
-const CARPETA_INTERNA = /(^|[\\/])(arbrain|\.claude)([\\/]|$)/i
+// 26.12.17 (ronda 11): también `~/.arbrain`, `~/Arbrain-respaldos` y la carpeta de datos `ai.arbrain.…`.
+const CARPETA_INTERNA = /(^|[\\/])(arbrain|\.arbrain|\.claude|arbrain-respaldos|ai\.arbrain\.[\w.]+)([\\/]|$)/i
 export function literalParaVer(texto: string): string {
   return texto.replace(PIEZA_RUTA, pieza => {
     const ruta = pieza.replace(/^--?[\w-]+=/, '')

@@ -66,8 +66,10 @@ npx tsx src/lib/planning/temporada-cli.ts fijar --desde AAAA-MM-DD --hasta AAAA-
   --premio "<el premio>" --meta "<la meta medible>" [--nombre "<nombre de la temporada>"] \
   [--cumplir "<criterio 1>" --cumplir "<criterio 2>" --cumplir "<criterio 3>"] \
   [--premio-desde AAAA-MM-DD --premio-hasta AAAA-MM-DD] [--por-firmar] [--arranque AAAA-MM-DD]
-npx tsx src/lib/planning/temporada-cli.ts ver      # comprobar: «Día N de X», premio, meta y criterios
 ```
+
+Para comprobarlo (o ver la temporada vigente), lee `.claude/plan/temporada.json` con Read: periodo, premio, meta y
+criterios. Sin comandos: `temporada-cli.ts ver` solo lee y aun así le pide un clic.
 
 - Queda en `.claude/plan/temporada.json` de su cerebro (junto a `calendario.json` y `objetivos.md`); la app lo lee por
   `/api/planning/temporada` y lo pinta al volver a la ventana. También se puede editar a mano.
@@ -149,7 +151,7 @@ misión. ¿Cuáles dos van primero en tu semana que viene?».
 **Dónde vive.** En el Calendario, el botón «Revisión del domingo» de la barra de accesos (Día, Semana o Mes) la abre;
 los domingos se abre sola una vez. Compara contra la **foto del plan**: lo que había en el calendario la primera vez que
 se leyó la semana entera (si no había foto, se toma al abrir y se dice). La foto vive en el almacén DRIP (`fotos`, una
-por lunes); Nuri ve qué semanas tienen foto con `npx tsx src/lib/planning/drip-cli.ts ver` (desde `arbrain/`) y lee el
+por lunes); Nuri ve qué semanas tienen foto leyendo `.claude/plan/drip.json` con Read (sin comandos) y lee el
 plan real del calendario con la pluma de siempre (`calendario.json` o el calendario conectado).
 
 ## Los tres números (y nada más a la vista)
@@ -174,8 +176,8 @@ Dos preguntas por bloque: ¿te deja dinero? ¿te da energía? (p. 50–58).
 - **Pregunta poco:** solo si duda y el bloque pesa (2 horas o más, o se repite), y como máximo tres dudas juntas en la
   revisión del domingo.
 - La app guarda la corrección por serie o por título en `.claude/plan/drip.json` de su cerebro (ruta
-  `/api/planning/drip`). Nuri lo lee y lo escribe desde `arbrain/`: `npx tsx src/lib/planning/drip-cli.ts ver`,
-  `… inferir "<título>"` (qué diría, sin escribir), `… corregir "<título>" producir|invertir|reemplazar|delegar`
+  `/api/planning/drip`). Nuri lo lee con Read (sin comandos) y lo escribe desde `arbrain/`:
+  `npx tsx src/lib/planning/drip-cli.ts inferir "<título>"` (qué diría, sin escribir), `… corregir "<título>" producir|invertir|reemplazar|delegar`
   (`levy` quita la corrección) y `… delegar "<título>" [--a <quién>] [--quitar]`. En la app se ve «corregido por Nuri».
 - Lo de Delegar (y lo de Reemplazar que se repite) aparece con la etiqueta **delegable**. Es una propuesta; decide el
   dueño.

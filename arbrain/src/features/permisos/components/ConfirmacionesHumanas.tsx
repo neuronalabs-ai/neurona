@@ -21,7 +21,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AlertTriangle, CreditCard, Loader2, Send, ShieldAlert, Terminal, Trash2, Upload } from 'lucide-react'
-import { avisoSinSandbox, avisosDe, esClicHumano, etiquetaOrigen, literalVisible, vaEnElHilo, type Confirmacion, type EstadoSandbox } from '../lib/confirmacion'
+import { avisoSinSandbox, avisosDe, esClicHumano, etiquetaOrigen, literalParaVer, literalVisible, vaEnElHilo, type Confirmacion, type EstadoSandbox } from '../lib/confirmacion'
 import { olvidar, usePendientes } from '../lib/pendientes'
 import { tr, trMarca } from '@/shared/i18n'
 import { trNodos } from '@/shared/i18n'
@@ -82,7 +82,8 @@ export function DialogoConfirmacion({ c, sandbox, restantes, alResolver, alCerra
   const Icono = c.herramienta === 'Bash' ? Terminal : (ICONO[c.categoria] ?? ShieldAlert)
   const origen = etiquetaOrigen(c)
   const avisos = avisosDe(c)
-  const literal = c.literal ? literalVisible(c.literal).texto : null
+  // 26.12.17 (ronda 11): esta ventana (fuera del chat, rutinas) tampoco enseña la carpeta interna, igual que la tarjeta.
+  const literal = c.literal ? literalParaVer(literalVisible(c.literal).texto) : null
   const sinSandbox = useAvisoSinSandbox(!!sandbox && !sandbox.disponible && c.herramienta === 'Bash')
 
   useEffect(() => { const t = window.setTimeout(() => setArmado(true), ARMADO_MS); rechazarRef.current?.focus(); return () => window.clearTimeout(t) }, [])
@@ -110,7 +111,7 @@ export function DialogoConfirmacion({ c, sandbox, restantes, alResolver, alCerra
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-warning/15 text-warning" aria-hidden><Icono className="size-5" /></span>
           <div className="min-w-0">
-            <h2 id="cf-titulo" className="text-[16px] font-semibold leading-snug tracking-tight text-foreground [overflow-wrap:anywhere]">{c.resumen ? tr(c.resumen) : tr('¿Permitir esta acción?')}</h2>
+            <h2 id="cf-titulo" className="text-[16px] font-semibold leading-snug tracking-tight text-foreground [overflow-wrap:anywhere]">{c.resumen ? literalParaVer(tr(c.resumen)) : tr('¿Permitir esta acción?')}</h2>
             <p id="cf-quien" className="mt-0.5 text-[13px] text-muted">{tr('{quien} quiere {verbo}. No pasa sin tu clic.', { quien: origen.quien, verbo: tr(VERBO[c.categoria] ?? VERBO.otra) })}</p>
           </div>
         </div>
@@ -139,7 +140,7 @@ export function DialogoConfirmacion({ c, sandbox, restantes, alResolver, alCerra
         {c.detalle && (
           <details className="mt-2 text-[12.5px] text-muted">
             <summary className="cursor-pointer select-none py-1">{tr('Detalle')}</summary>
-            <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-foreground/[0.05] p-3 font-mono text-[11.5px] leading-relaxed text-foreground/85">{tr(c.detalle)}</pre>
+            <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-foreground/[0.05] p-3 font-mono text-[11.5px] leading-relaxed text-foreground/85">{literalParaVer(tr(c.detalle))}</pre>
           </details>
         )}
 

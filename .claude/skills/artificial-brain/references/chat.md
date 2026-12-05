@@ -12,15 +12,15 @@
   journal SQLite (`<datos>/daemon/store/`), lo ejecuta con supervisión y guarda los eventos con
   cursor. Al terminar, entrega el resultado a la base local de la web.
 - **Un stream caído no mata el trabajo.** La app se reengancha al turno vivo (foto actual + lo
-  que falta) y muestra «Sin conexión» o «Reconectando» como estado de la CONEXIÓN, separado de lo
+  que falta) y muestra «Sin conexión · lo enviado sigue trabajando en el servidor» o «Reconectando con el servidor…»
+  como estado de la CONEXIÓN, separado de lo
   que está haciendo el agente. Si cerraste la app a media respuesta, recarga la conversación.
 - Entregas a una conversación borrada se abandonan; el resultado queda en el journal.
 
 ## Sin llave no hay turno
 
 Si no hay llave de Claude, el daemon no lanza el agente: el chat responde «Falta tu llave de
-Claude. Abre Neurona › Ajustes › Llaves e inicia sesión con Claude o pega tu API key de
-Anthropic.» Los despertadores que venzan sin llave terminan con el mismo mensaje.
+Claude: agrégala en Ajustes › Llaves.» (en inglés, en Settings › Keys). Los despertadores que venzan sin llave terminan con el mismo mensaje.
 
 ## Modelo, esfuerzo y comandos
 
@@ -41,14 +41,14 @@ Anthropic.» Los despertadores que venzan sin llave terminan con el mismo mensaj
 - Editar un mensaje crea una rama: el historial anterior se conserva con una nota de
   continuación.
 - **Confirmaciones del freno:** si Nuri intenta enviar, borrar, pagar o publicar, aparece
-  «Permitir esta acción». Solo tu clic la aprueba; vence si nadie responde.
+  una tarjeta con «Sí, enviarlo», «Sí, borrar», «Sí, publicarlo» o, para lo demás, «Permitir esta acción». Solo tu clic la aprueba; vence si nadie responde.
 
 ## Diagnóstico rápido
 
 | Síntoma | Causa probable | Verificar |
 |---|---|---|
 | «Falta tu llave» | Sin llave o recién cambiada | Ajustes › Llaves; tras guardar, esperar el reinicio del daemon |
-| Se queda en «Reconectando» | El daemon se reinició o cayó | `<datos>/logs/daemon.log`; la app lo relanza sola hasta 5 veces en 5 min |
+| Se queda en «Reconectando con el servidor…» | El daemon se reinició o cayó | `<datos>/logs/daemon.log`; la app lo relanza sola hasta 5 veces en 5 min |
 | La respuesta no aparece en otra ventana | La base local no tiene tiempo real | Recargar |
 | El modelo no es el que elegiste | Cambió la selección entre el toque y el envío | `/status` en esa conversación |
 | Una acción quedó «negada» | Confirmación vencida o rechazada | Volver a pedirla y aprobarla a tiempo |

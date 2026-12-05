@@ -126,23 +126,21 @@ estándar es `gog`; si conectó el conector oficial de Claude o de ChatGPT, usa 
 `[nuri]` en la descripción, para distinguir lo que agenda Nuri de lo que el dueño crea a mano.
 
 ```bash
-A=<su-correo>   # siempre --account; la zona horaria del dueño está en su memoria
+# Leer (sin clic; con varias cuentas, --cuenta <su-correo> al final; la zona del dueño está en su memoria)
+node .claude/skills/google-workspace/leer.mjs agenda 2026-10-12T00:00:00-05:00 2026-10-19T00:00:00-05:00
+node .claude/skills/google-workspace/leer.mjs agenda hoy
 
-# Leer
-gog calendar events primary --account $A --from 2026-10-12T00:00:00-05:00 --to 2026-10-19T00:00:00-05:00 --json
-gog calendar events primary --account $A --today --json
-
-# Crear un bloque
-gog calendar create primary --account $A --summary "..." --from <ISO> --to <ISO> --timezone <su-zona> \
+# Crear un bloque (pide su clic; la cuenta escrita entera, nunca en una variable)
+gog calendar create primary --account <su-correo> --summary "..." --from <ISO> --to <ISO> --timezone <su-zona> \
   --description "[nuri]" --json
 
 # Evento que se repite: la línea iCal completa, con el prefijo RRULE:
-gog calendar create primary --account $A --summary "..." --from <ISO> --to <ISO> --timezone <su-zona> \
+gog calendar create primary --account <su-correo> --summary "..." --from <ISO> --to <ISO> --timezone <su-zona> \
   --rrule 'RRULE:FREQ=WEEKLY;BYDAY=MO' --description "[nuri]" --json
 ```
 
-Para mover, editar o borrar, consulta `gog calendar --help` (subcomandos `update` y `delete`) y confirma con el
-dueño antes. Opciones útiles de `create`: `--all-day`, `--location`, `--reminder popup:10m`,
+Para mover o editar, la receta de `google-workspace` (sección «Agenda», `gog calendar update`); borrar, solo con su
+pedido. Confirma con el dueño antes (un `gog … --help` también le pide un clic: no lo corras para leer la ayuda). Opciones útiles de `create`: `--all-day`, `--location`, `--reminder popup:10m`,
 `--transparency free`.
 
 - **Confirmar antes de crear, mover o borrar**, salvo que el dueño lo haya pedido explícito.

@@ -13,6 +13,7 @@ import { esHerramientaCabina } from '@/features/cabina/model'
 import { esViva } from './tareas-turno'
 import { pedidoDeInput } from '@/features/manos/lib/encargos'
 import { tr, trn, trMarca, trMarcas } from '@/shared/i18n'
+import { literalParaVer } from '@/features/permisos/lib/confirmacion'
 
 export type EstadoPaso = 'corriendo' | 'error' | 'listo'
 
@@ -207,7 +208,8 @@ function intencionBash(input: Record<string, unknown> | null, crudo: string | un
   const desc = typeof input?.description === 'string' ? input.description : (/"description"\s*:\s*"([^"]*)/.exec(crudo ?? '')?.[1] ?? '')
   const nucleo = nucleoComando(cmd)
   const propia = fraseDeDescripcion(desc)
-  const detalle = nucleo ? corto(nucleo.replace(/\s+/g, ' '), 90) : null
+  // 26.12.17 (ronda 11): «Cómo lo hice» tampoco enseña la carpeta interna (como la tarjeta del permiso).
+  const detalle = nucleo ? corto(literalParaVer(nucleo.replace(/\s+/g, ' ')), 90) : null
   const base = { unidad: COMANDO, propia, detalle }
   const zona = zonaDe(cmd)
   const familia = (f: typeof FAMILIAS_BASH[number]): Intencion => ({ ...base, clave: `bash:${f.clave}`, pasado: tr(f.pasado), presente: tr(f.presente) })

@@ -55,5 +55,5 @@ mensualidad no se compara contra un pago único: por eso `forma`.
 
 ## Al terminar
 
-Valida que el JSON abra (`python3 -c "import json;json.load(open('.claude/memory/project/mi-negocio/mercado.json'))"`)
-y dile al dueño en una línea que su pestaña Estrategia ya muestra al referente.
+Valida que el JSON abra: `jq empty .claude/memory/project/mi-negocio/mercado.json` (no le pide clic; sin salida = está
+bien; si su computadora no tiene `jq`, reléelo entero con Read) y dile al dueño en una línea que su pestaña Estrategia ya muestra al referente.

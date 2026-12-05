@@ -169,6 +169,14 @@ como en «¿le puedo preguntar algo?» o «¿me explica…?», va el de usted, a
   the audio goes to Groq with your key; if you use live voice, it goes to Google with your Gemini key. If you connect
   your email and your calendar, Nuri reads them and writes in your Google account. You decide what you connect.»
 
+Única frase que se añade, y solo si es cierto en su caso (lo sabes porque lo hizo contigo o porque `respaldo-github`
+`estado` dice `ESTADO=LISTO`): con respaldo en su GitHub, «Además, como activaste tu respaldo, hay una copia privada de
+tu memoria, tus notas y tu plan en tu GitHub (sin tus conversaciones ni tus llaves).» Con Neurona en su servidor
+(espejo o «solo en tu servidor»), «Además, tu Neurona también vive en tu servidor, con tu memoria, tus notas y tus
+conversaciones.» En inglés: «Also, since you turned on your backup, there's a private copy of your memory, notes and
+plan in your GitHub (without your conversations or your keys).» / «Also, your Neurona also lives on your server, with
+your memory, your notes and your conversations.»
+
 Frases fijas para lo demás, tal cual (de usted si le habla de usted: «su cuenta», «su llave»):
 
 - El modelo: «Para pensar, Nuri le manda a tu cuenta de Claude lo que le escribes y lo que lee para ayudarte; con manos
@@ -229,7 +237,7 @@ tabla son para ti: a la persona, nunca.
 | «Cambia mis colores, mi logo o el nombre» | Solo en `mi-marca/` (`tema.css`, `logo.png`, `marca.json`), nunca en archivos del autor: ni compila ni choca. `docs/PERSONALIZAR.md` |
 | Cambiar su Neurona (skills propias, código) sin romper las actualizaciones; «cirujano del cerebro» | `arbrain/cerebro/manuales/cirujano-del-cerebro.md` |
 | Instalar o abrir la app de escritorio («instala la app de Neurona», «abre Neurona») | `cd arbrain && node scripts/escritorio.mjs instalar` (verifica firma y huella y la abre; si ya hay otra app «Neurona», pregunta antes de usar `--reemplazar-app-vieja`) |
-| Desinstalar Neurona, reinstalarla desde cero o «borra todo lo que sabes de mí» | No lo haces tú ni con comandos, y no se borra nada (todo se mueve a `Neurona-respaldos`): que pegue en Claude `Desinstala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md` (en inglés y para reinstalar: `arbrain/cerebro/manuales/tu-neurona.md`) |
+| Desinstalar Neurona, reinstalarla desde cero o «borra todo lo que sabes de mí» | No lo haces tú ni con comandos, y no se borra nada (lo de Neurona se mueve a `Neurona-respaldos`; si tiene respaldo en su GitHub o Neurona en su servidor, esas copias siguen ahí hasta que él las borre): que pegue en Claude `Desinstala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md` (en inglés y para reinstalar: `arbrain/cerebro/manuales/tu-neurona.md`) |
 | Cambiar tu mentor o tu tono («háblame como X») | `arbrain/cerebro/manuales/estratega.md` |
 | Recordar, guardar o consultar memoria («recuerda esto», «qué sabes de») | `memory-manager` (cómo funciona: `arbrain/cerebro/manuales/memoria.md`) |
 | Buscar en lo aprendido de conversaciones pasadas («qué decidimos», «qué hablamos») | `knowledge-search` |
@@ -254,7 +262,7 @@ tabla son para ti: a la persona, nunca.
 | Operar o diagnosticar tu Neurona (app, memoria, panel, chat) | `artificial-brain` |
 | Algo falla («no funciona», «me sale un error», «ayuda», «manda diagnóstico») | `diagnostico` (y «Si algo falla» de `arbrain/cerebro/manuales/tu-neurona.md`) |
 | Las clases de la comunidad («Nuri, clase N», «Nuri, class N», «¿qué clase sigue?», «¿qué clases me faltan?») | `clase` (la tabla única es su `clases.json`; la de arriba la resume) |
-| Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación. Lleva su memoria, su retrato, su plan, sus notas y sus skills; **nunca sus conversaciones ni sus llaves** | `respaldo-github` |
+| Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación. Lleva su memoria, su retrato, su plan, sus notas y su diario, los datos de su negocio y sus skills; **nunca sus conversaciones ni sus llaves** (sus lienzos y rutinas tampoco: no prometas «se recupera todo») | `respaldo-github` |
 | Auditar el sistema: rutas rotas, duplicados, pendientes | `os-audit` |
 | Ver tu negocio como un sistema viable (Stafford Beer) | `sistema-viable` |
 

@@ -29,8 +29,7 @@ adivinar la ruta.
 ### El CSV, sin adivinar
 
 ```bash
-N=".claude/skills/business-intelligence/scripts/numeros.py"
-python3 $N columnas store/numeros/pagos.csv          # encabezados y número de filas, sin mostrar datos de clientes
+python3 .claude/skills/business-intelligence/scripts/numeros.py columnas store/numeros/pagos.csv          # encabezados y número de filas, sin mostrar datos de clientes
 ```
 
 Con los encabezados delante, confirma con el dueño qué columna es cada cosa (una pregunta, no cinco):

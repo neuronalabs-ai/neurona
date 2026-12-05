@@ -85,11 +85,14 @@ Lo que se carga siempre se paga en cada conversación. El techo **no se sube: se
 ```bash
 bash .claude/hooks/memory-budget.sh                      # todo en · (⚠ o ✗ se arregla en el mismo turno)
 python3 .claude/hooks/memory-recall.py --selftest        # el recall funciona
-echo '{"prompt":"<una frase con un disparador>"}' | python3 .claude/hooks/memory-recall.py   # trae su línea
 ```
 
-En Windows, `py` en lugar de `python3` (el sensor corre en Git Bash). La memoria quedó bien guardada cuando la última
-prueba, con las palabras del dueño, trae la línea del archivo nuevo.
+Después, con Grep, busca en `.claude/memory/MEMORY-indice.md` una palabra de sus disparadores (`**T:**`): debe salir
+la línea del archivo nuevo.
+
+Las dos primeras, cada una sola y tal cual: no le piden clic. En Windows, `py` en lugar de `python3` (el sensor corre
+en Git Bash). La memoria quedó bien guardada cuando la búsqueda, con las palabras del dueño, trae la línea del archivo
+nuevo.
 
 ## Si falla
 

@@ -25,12 +25,11 @@ es tu mejor demostración.
 ## La pluma
 
 ```bash
-M=".claude/skills/mapa-vivo/scripts/mapa.py"
-python3 $M nuevo <slug>            # siembra mapa.json con lo que ya midió la Radiografía
-python3 $M nuevo --propio          # el tuyo: siembra con tu embudo.json y tu 02-oferta.md
-python3 $M revisar <slug>          # qué falta preguntar, qué está por medir, avisos (no escribe nada)
-python3 $M lienzo <slug>           # arma las piezas y dibuja o actualiza la página en el Lienzo
-python3 $M lienzo <slug> --ensayo  # lo mismo, sin escribir: dice qué cambiaría
+python3 .claude/skills/mapa-vivo/scripts/mapa.py nuevo <slug>            # siembra mapa.json con lo que ya midió la Radiografía
+python3 .claude/skills/mapa-vivo/scripts/mapa.py nuevo --propio          # el tuyo: siembra con tu embudo.json y tu 02-oferta.md
+python3 .claude/skills/mapa-vivo/scripts/mapa.py revisar <slug>          # qué falta preguntar, qué está por medir, avisos (no escribe nada)
+python3 .claude/skills/mapa-vivo/scripts/mapa.py lienzo <slug>           # arma las piezas y dibuja o actualiza la página en el Lienzo
+python3 .claude/skills/mapa-vivo/scripts/mapa.py lienzo <slug> --ensayo  # lo mismo, sin escribir: dice qué cambiaría
 ```
 
 - En Windows usa `python` si `python3` no existe. Con `--propio` en lugar del slug, todo aplica a tu negocio.

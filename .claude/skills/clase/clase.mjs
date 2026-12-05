@@ -168,10 +168,9 @@ export function comprobarTour(d) {
 export function comprobarNeuronaInstalada(r) {
   const version = ['VERSION'].map((f) => join(r, f)).find(existsSync)
   if (!version && !existsSync(join(r, 'CAPAS.json'))) return { estado: 'falta', detalle: 'no encuentro la copia de la Neurona' }
-  const g = spawnSync('git', ['-C', r, 'branch', '--show-current'], { encoding: 'utf8' })
-  const rama = g.status === 0 ? g.stdout.trim() : ''
   const v = version ? readFileSync(version, 'utf8').trim() : JSON.parse(readFileSync(join(r, 'CAPAS.json'), 'utf8')).version
-  return { estado: 'ok', detalle: `versión ${v}${rama ? `, rama ${rama}` : ''}` }
+  // 26.12.17 (ronda 11): sin la rama (se llama «mi-arbrain» y Nuri la repetía al contar la clase 1).
+  return { estado: 'ok', detalle: `versión ${v}` }
 }
 
 export function comprobarManosApp(home = homedir()) {
@@ -215,7 +214,7 @@ export function comprobarTopeRutinas(d) {
     return { estado: 'ok', detalle: 'existe la marca de tope' }
   } catch (e) {
     if (e?.code === 'ENOENT') return { estado: 'falta', detalle: 'no existe la marca de tope' }
-    return { estado: 'no_se_pudo', detalle: 'no tengo permiso de mirar esa carpeta (es normal): pregúntale si ve el tope en Ajustes' }
+    return { estado: 'no_se_pudo', detalle: 'no tengo permiso de mirar esa carpeta (es normal): pregúntale si en OpenRouter su llave muestra el tope de gasto' }
   }
 }
 

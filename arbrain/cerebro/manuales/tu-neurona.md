@@ -13,17 +13,30 @@ El grupo es solo el título de la columna izquierda: al nombrar un camino di «A
 
 | Grupo | Sección | Qué hay ahí |
 |---|---|---|
-| Tú | **Llaves** (Keys) | La tarjeta «Mi Claude Code» (Pro o Max) con «En uso», «Probar conexión» e «Iniciar sesión con Claude» (Sign in with Claude); «Conectar con OpenRouter» (abre su navegador para entrar: ahí no se pega nada) y, más abajo, «Otras formas de conectar (pegar una llave)», donde se pega una llave que ya tiene |
+| Tú | **Llaves** (Keys) | La tarjeta «Mi Claude Code» (My Claude Code; Pro o Max) con «En uso» (In use), «Probar conexión» (Test connection) e «Iniciar sesión con Claude» (Sign in with Claude); «Conectar con OpenRouter» (Connect with OpenRouter: abre su navegador para entrar, ahí no se pega nada) y, más abajo, «Otras formas de conectar (pegar una llave)» (Other ways to connect (paste a key)), donde se pega una llave que ya tiene |
 | Tú | **Idioma** (Language) | Español o English: la app, las fechas, Nuri y su voz |
 | Tú | **Voz** (Voice) | **Dictar** con su llave de Groq (gratis, de console.groq.com/keys). No es la voz en vivo |
-| Tú | **Permisos y seguridad** (Permissions and security) | Los tres modos (CLAUDE.md, regla 6), las carpetas a las que entras, «Pausar todo», «Lo que hizo Nuri» y el tope de gasto |
+| Tú | **Permisos y seguridad** (Permissions and security) | Los tres modos: «Preguntar siempre» (Always ask), «Automático en mi carpeta» (Automatic in my folder) y «Autónomo» (Autonomous) (CLAUDE.md, regla 6); «Carpetas a las que tu cerebro puede entrar» (Folders your brain can access); «Pausar todo» (Pause everything); «Lo que hizo Nuri» (What Nuri did) y el «Tope de gasto» (Spending cap) |
 | Tú | **Privacidad** (Privacy) | El aviso de privacidad, los términos y la licencia |
-| Tú | Teléfono, Máquinas, Notificaciones, Apariencia, Sin filtro | Su Neurona en el celular, dónde corre, los avisos, el tema claro u oscuro y el modelo sin filtro |
-| Neurona | Modelos, Panel, Atajos, Mejoras | Qué modelos salen en el chat, el panel, el teclado y las mejoras opcionales |
-| Esta computadora | **Esta computadora** (This computer) | Encender **manos y ojos** (en inglés, «Computer use»): al encenderlo macOS le pide a «Neurona Manos» Accesibilidad y Grabación de pantalla, y ahí mismo se ve si ya los tiene («Permitido» / «Falta»), con «Dar permisos a Neurona Manos» y «Ya los di: comprobar» |
-| Esta computadora | **Voz en vivo** (Live voice) | La llave de Gemini (de **Google AI Studio**, no de Google Cloud), el interruptor, «Oye Nuri» / «Hey Nuri» y el nombre para despertar |
+| Tú | Teléfono (Phone), Máquinas (Machines), Notificaciones (Notifications), Apariencia (Appearance), Sin filtro (Unfiltered) | Su Neurona en el celular, dónde corre, los avisos, el tema claro u oscuro y el modelo sin filtro |
+| Neurona | Modelos (Models), Panel (Panel), Atajos (Shortcuts), Mejoras (Improvements) | Qué modelos salen en el chat, el panel, el teclado y las mejoras opcionales |
+| Esta computadora | **Esta computadora** (This computer) | «Encender manos y ojos» (Turn on computer use): al encenderlo macOS le pide a «Neurona Manos» Accesibilidad y Grabación de pantalla, y ahí mismo se ve si ya los tiene («Permitido» / «Falta»; Allowed / Missing), con «Dar permisos a Neurona Manos» (Give permissions to Neurona Manos) y «Ya los di: comprobar» (I gave them: check) |
+| Esta computadora | **Voz en vivo** (Live voice) | La tarjeta «Llave de Gemini» (Gemini key; de **Google AI Studio**, no de Google Cloud) con «Pegar la llave copiada» (Paste the copied key) o, si ya hay una, «Guardada» (Saved); el interruptor, «Probar (pide el micrófono)» (Test (asks for the microphone)), «Cómo te escucha» (How it listens), «Colgar» (Hang up), «Oye Nuri» / «Hey Nuri» y el nombre para despertar |
 
 Cuánto pregunta Nuri y «Pausar todo» también se ven en el botón del modelo, abajo, junto a donde escribe.
+
+## Otros botones, tal como se ven (en inglés entre paréntesis)
+
+Si la persona tiene la app en inglés, dile el botón en inglés, tal cual está aquí. Un botón que no esté en este manual,
+en el de rutinas o en el de manos y ojos, no lo nombres: dile lo que hace y pídele que te diga qué ve.
+
+| Dónde | Botones |
+|---|---|
+| Las tarjetas que piden su clic | Para enviar, borrar, publicar o pagar: «Sí, enviarlo» (Yes, send it), «Sí, borrar» (Yes, delete), «Sí, publicarlo» (Yes, publish it), «Sí, pagar» (Yes, pay); para lo demás, «Permitir esta acción» (Allow this action) |
+| El recorrido de la app | «Saltar el recorrido» (Skip the tour), «Retomar el recorrido» (Resume the tour), «Siguiente» (Next), «Muéstramelo» (Show me), «Pausar» (Pause), «Ver las novedades» (See what's new) |
+| Taller › Rutinas (Workshop › Routines) | Ver `rutinas.md`: ahí están todos, en los dos idiomas |
+| Ajustes › Teléfono (Settings › Phone) | «Encender» / «Apagar» (Turn on / Turn off), «Código para entrar» (Sign-in code) |
+| Ajustes › Notificaciones (Settings › Notifications) | «Activar notificaciones» (Turn on notifications), «Enviarme una prueba» (Send me a test) |
 
 ## Dónde viven sus llaves
 
@@ -41,7 +54,9 @@ Cuánto pregunta Nuri y «Pausar todo» también se ven en el botón del modelo,
 No la quitas tú ni con comandos. No se borra nada: todo (su Neurona, sus conversaciones, la app, las manos y la voz)
 se mueve a una carpeta Neurona-respaldos dentro de su carpeta personal. A la persona: «tu carpeta de Neurona» y «una
 carpeta Neurona-respaldos en tu carpeta personal», nunca una ruta ni el nombre de este manual. Si después quiere
-borrar ese respaldo, lo manda ella a la papelera; tú no. Lo que ya se mandó a su cuenta de Claude o de Google se maneja
+borrar ese respaldo, lo manda ella a la papelera; tú no. Si activó el respaldo en su GitHub o tiene Neurona en su servidor, esas
+copias no se mueven: siguen en su cuenta de GitHub o en su servidor hasta que ella las borre (díselo si pregunta por
+«borrar todo»). Lo que ya se mandó a su cuenta de Claude o de Google se maneja
 en esa cuenta: no le des menús ni enlaces de esos sitios. Se hace en Claude (la app de Claude o Claude Code), pegando
 esta frase:
 

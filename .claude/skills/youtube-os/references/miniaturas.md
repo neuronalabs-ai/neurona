@@ -100,7 +100,7 @@ cita puede ser el objeto. Si la prueba es del dueño, prestar autoridad es tirar
    (guárdalas en `project/youtube/miniaturas.md` como su plantilla); por video solo cambian el objeto, el logo, las
    palabras y la carpeta de salida.
 4. Genera con `image-generation` (calidad alta para miniaturas; si dice que falta la llave de OpenRouter, pídele al
-   dueño que la agregue él en Ajustes › Llaves de la app: nunca la busques en archivos ni se la pidas en el chat), 2 a 4 variantes de verdad distintas (no tres cambios
+   dueño que la agregue él en Ajustes › Llaves (Settings › Keys): nunca la busques en archivos ni se la pidas en el chat), 2 a 4 variantes de verdad distintas (no tres cambios
    de color), en `miniaturas/vN/` del proyecto, con el prompt y las referencias de cada una.
 5. Revisa cada variante antes de mostrarla: texto legible y bien escrito, logos correctos, anatomía, parecido,
    esquina libre y lectura a tamaño de feed.

@@ -42,11 +42,10 @@ hoja) sin adivinar columnas: primero `columnas` para ver qué trae, después tú
 moneda. Solo biblioteca estándar de Python 3.
 
 ```bash
-N=".claude/skills/business-intelligence/scripts/numeros.py"
-python3 $N columnas store/numeros/pagos.csv
-python3 $N resumen store/numeros/pagos.csv --fecha "Created date (UTC)" --monto Amount --moneda Currency \
+python3 .claude/skills/business-intelligence/scripts/numeros.py columnas store/numeros/pagos.csv
+python3 .claude/skills/business-intelligence/scripts/numeros.py resumen store/numeros/pagos.csv --fecha "Created date (UTC)" --monto Amount --moneda Currency \
         --estado Status --estado-ok paid,succeeded --zona America/Mexico_City --por mes
-python3 $N comparar store/numeros/pagos.csv --fecha ... --monto ... --dias 30
+python3 .claude/skills/business-intelligence/scripts/numeros.py comparar store/numeros/pagos.csv --fecha ... --monto ... --dias 30
 ```
 
 Te devuelve JSON con la **cobertura** (primera y última fecha, filas leídas y descartadas con su motivo), totales por

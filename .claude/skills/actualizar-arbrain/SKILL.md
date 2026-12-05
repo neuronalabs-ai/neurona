@@ -18,8 +18,7 @@ comandos ni clics de más. Háblale en su idioma, simple, una línea por paso, s
 que algo falle. A la persona, nunca rutas (`~/…`), ramas, comandos ni el nombre de esta skill: «tu carpeta de
 Neurona», «tu respaldo de antes de actualizar», «una carpeta Neurona-respaldos en tu carpeta personal».
 
-Todo lo mecánico lo hace UN script: `node arbrain/scripts/actualizar.mjs <orden>`, desde la carpeta de Neurona
-(~/Arbrain salvo que diga otra). Tú solo pones el criterio donde el script se detiene. Por qué es seguro y qué hace cada
+Todo lo mecánico lo hace UN script: `node arbrain/scripts/actualizar.mjs <orden>`, desde la carpeta de Neurona. Tú solo pones el criterio donde el script se detiene. Por qué es seguro y qué hace cada
 paso por dentro: `docs/ACTUALIZAR-EXPLICADO.md`.
 
 En corto (lo que el dueño vive):
@@ -36,8 +35,8 @@ Cómo correrlo:
   `revisar` y `estado` nunca piden clic.
 - Fuera del sandbox (en Claude Code, `dangerouslyDisableSandbox: true`): usa git, la red y la carpeta de Neurona.
   Tiempo límite: 10 minutos.
-- Si dice que no encuentra `node`, repítelo con `. ~/.arbrain/entorno.sh 2>/dev/null; ` delante (Node recién
-  instalado). Python lo encuentra el script solo (en Windows evita el alias falso de la Microsoft Store).
+- Si dice que no encuentra `node` y eres Claude Code en la terminal (no Nuri dentro de la app, que ya tiene Node),
+  repítelo con `. ~/.arbrain/entorno.sh 2>/dev/null; ` delante (Node recién instalado). Python lo encuentra el script solo (en Windows evita el alias falso de la Microsoft Store).
 - Al final imprime líneas `CLAVE=valor`. Decide con `ESTADO` y sigue `SIGUIENTE` cuando venga.
 
 REGLAS QUE NO SE ROMPEN
@@ -83,7 +82,7 @@ PASO 2 · Lo que se ejecuta solo (criterio tuyo, sin otro comando)
 
 PASO 3 · Aplica (un paso)
 - `node arbrain/scripts/actualizar.mjs aplicar <ETIQUETA>`
-  Vuelve a verificar la firma; guarda lo suyo en un commit (nunca .env, llaves ni bases de datos: esos los deja en su
+  Vuelve a verificar la firma; guarda lo suyo en un commit (nunca .env, archivos de llaves ni bases de datos: esos los deja en su
   lugar y te los lista); crea la rama `respaldo/antes-de-actualizar-<AAAA-MM-DD-HHMM>`; renombra a `<nombre>-mia` sus
   skills que choquen; avanza main SOLO hasta la etiqueta verificada; la mezcla en mi-arbrain; siembra lo nuevo de la
   plantilla (nunca encima de lo suyo); y reinicia Neurona y su app (PASO 6, por dentro).
@@ -158,4 +157,5 @@ PASO 7 · Confirma la versión y reporta
   la rama ni comandos.
 - Si `GIT_LIMPIO=no`, dile en una línea qué quedó sin guardar (sin mostrar contenido de llaves ni bases de datos).
 - Si lo pidió en Claude Code de terminal: que abra una sesión nueva en su carpeta de Neurona para que cargue lo nuevo.
-- Si tiene remoto «origin», pregúntale si respalda en su GitHub; con su sí, lo corres tú: `git push origin mi-arbrain`.
+- Si tiene remoto «origin», pregúntale si respalda en su GitHub; con su sí, sigue la skill `respaldo-github`
+  (`respaldar` y `verificar`: revisa llaves antes de subir). Nunca `git push` a mano.

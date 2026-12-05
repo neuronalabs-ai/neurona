@@ -48,12 +48,12 @@ borres no resucita.
 | Superficie | Estado |
 |---|---|
 | Chat (`/chat`) | Funciona local: daemon + base local. Ver `chat.md` |
-| Panel derecho, botón «+» | Lienzo, Explorador y Taller |
-| Vistas que Nuri abre con `mostrar` | Lienzo, Explorador, Documento, Memoria y las de archivos (imagen, HTML, markdown, texto, video, web) |
+| Panel derecho, botón «+» | Lienzo, Archivos y Taller |
+| Vistas que Nuri abre con `mostrar` | Lienzo, Archivos, Documento, Memoria y las de archivos (imagen, HTML, markdown, texto, video, web) |
 | Lienzo (`/lienzo`) | Funciona local; tablas `draw` y `draw_folders` en la base local. Ver `canvas/SKILL.md` |
-| Ajustes | Apariencia, Modelos, Atajos, Panel, Esta computadora, Llaves, Privacidad y monitoreo, Cuenta |
+| Ajustes | Las secciones de `references/app/SKILL.md` (fila «Ajustes») |
 | Taller › terminal | Donde haya motor de terminales (macOS y Linux) |
-| Primer arranque (`/bienvenida`) | Aviso de privacidad, términos, llaves y (macOS y Windows) computer use |
+| Primer arranque (`/bienvenida`) | Aviso de privacidad, términos, llaves y (macOS y Windows) manos y ojos |
 | Calendario y tareas | Ocultos en esta versión («conectar» más adelante) |
 | Grafo del cerebro, Rutinas, voz, avisos push, biblioteca | Ocultos en esta versión |
 
@@ -79,15 +79,15 @@ La vía para pedir trabajo futuro es la herramienta **`despertador`** de Nuri:
 
 Todo lo que envía, paga, borra o publica (por ejemplo `git push`, `npm publish`, `rm`, un `curl`
 que hace POST, herramientas cuyo nombre dice send, publish, delete o pay) no corre con la palabra
-del modelo: crea una confirmación pendiente y la app te muestra «Permitir esta acción» o
-«Rechazar». El turno espera hasta 90 s; si nadie la aprueba, se niega y Nuri recibe el motivo.
+del modelo: crea una confirmación pendiente y la app te muestra el botón para aprobar («Sí, enviarlo», «Sí, borrar»,
+«Sí, publicarlo» o «Permitir esta acción») o «Rechazar». El turno espera hasta 90 s; si nadie la aprueba, se niega y Nuri recibe el motivo.
 El modelo puede pedir confirmaciones, nunca aprobarlas.
 
 ## Lo que está apagado por diseño
 
 - **Monitoreo de cohorte:** apagado. Solo envía algo con tu consentimiento explícito y un
   receptor configurado, y aun así solo cifras diarias (sesiones, acciones de venta, cierres,
-  facturación), nunca texto. Ajustes › Privacidad y monitoreo muestra exactamente qué se enviaría.
+  facturación), nunca texto. Ajustes › Privacidad muestra exactamente qué se enviaría.
 - **Computer use (`manos`):** solo macOS y Windows; apagado en cada apertura de la app y se enciende en Ajustes ›
   Esta computadora. Sin `encargar`, recetas ni extensión de Chrome en esta versión. En Linux no existe.
 - **Sin `git pull` automático ni auto-commit.** Lo que se publique, lo publicas tú.

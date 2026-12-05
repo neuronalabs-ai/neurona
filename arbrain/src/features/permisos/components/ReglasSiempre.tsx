@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2, Repeat, X } from 'lucide-react'
 import { localeIntl, tr, trMarca } from '@/shared/i18n'
+import { literalParaVer } from '../lib/confirmacion'
 
 interface Regla { id: string; patron: string; creada: number; ejemplo: string; herramienta?: string; frase?: string }
 
@@ -48,9 +49,9 @@ export function ReglasSiempre() {
         <ul className="mt-3 divide-y divide-border-subtle rounded-xl border border-border-subtle">
           {reglas.map(r => (
             <li key={r.id} className="flex items-center gap-3 px-3 py-2">
-              <span className="min-w-0 flex-1" title={r.ejemplo ? tr('Nació de: {ejemplo}', { ejemplo: r.ejemplo }) : undefined}>
+              <span className="min-w-0 flex-1" title={r.ejemplo ? tr('Nació de: {ejemplo}', { ejemplo: literalParaVer(r.ejemplo) }) : undefined}>
                 {r.frase && <span className="block truncate text-[12.5px] text-foreground">{tr(r.frase)}</span>}
-                <code className={`block truncate font-mono ${r.frase ? 'text-[11.5px] text-muted' : 'text-[12.5px] text-foreground'}`}>{r.patron}</code>
+                <code className={`block truncate font-mono ${r.frase ? 'text-[11.5px] text-muted' : 'text-[12.5px] text-foreground'}`}>{literalParaVer(r.patron)}</code>
               </span>
               <span className="shrink-0 text-[11px] text-muted">{fecha(r.creada)}</span>
               <button type="button" onClick={() => void quitar(r.id)} disabled={!!ocupado} className="btn-secondary shrink-0 !px-2.5 !py-1 text-[12px]" aria-label={tr('Quitar {regla}', { regla: r.frase ? tr(r.frase) : r.patron })}>

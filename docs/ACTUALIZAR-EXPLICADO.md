@@ -47,7 +47,7 @@ solo lo que no existe: nunca sobrescribe ni borra, y lo que el dueño borró des
 
 ## 3. Las dos copias
 
-Dentro de `~/Arbrain` viven dos ramas:
+Dentro de su carpeta de Neurona viven dos ramas:
 
 - **`main`**: la copia limpia del autor. Solo avanza en avance rápido hasta una etiqueta firmada. Nadie trabaja ahí.
 - **`mi-arbrain`**: la copia del dueño. Es `main` más todo lo suyo. Es la rama de trabajo y la que corre.
@@ -77,8 +77,7 @@ que se ejecuta solo lo enseña `revisar` con su detalle, para que el agente lo l
 **El reinicio no corta la conversación.** Si el dueño lo pidió en el chat de la app, el agente corre dentro del mismo
 servidor que hay que reiniciar: apagarlo en ese momento mataría el turno a la mitad. El script lanza un proceso aparte
 (fuera del árbol de procesos del turno) que espera a que no haya turnos en curso, reinicia el servidor con la versión
-nueva, pone al día la app de escritorio y deja el resultado en `~/.arbrain/actualizacion.json`
-(`node arbrain/scripts/actualizar.mjs estado`). La ventana abierta espera y vuelve sola. En Claude Code de terminal no
+nueva, pone al día la app de escritorio y deja el resultado para `node arbrain/scripts/actualizar.mjs estado`. La ventana abierta espera y vuelve sola. En Claude Code de terminal no
 hay turno que cuidar: espera ahí mismo hasta que Neurona corre.
 
 Quien todavía tiene la 0.2.15 o anterior actualiza a la 0.2.16 con la skill vieja (sus pasos de git) y termina con el
@@ -86,7 +85,7 @@ PASO 6 de la skill nueva (`… reiniciar`), que trae el reinicio que no corta la
 
 | Paso | Qué hace | Por qué |
 |---|---|---|
-| Respaldo | Commit de lo que no esté guardado (sin `.env`, llaves ni bases de datos) y rama `respaldo/antes-de-actualizar-<AAAA-MM-DD-HHMM>` | Siempre hay un punto exacto al cual volver |
+| Respaldo | Commit de lo que no esté guardado (sin `.env`, archivos de llaves ni bases de datos) y rama `respaldo/antes-de-actualizar-<AAAA-MM-DD-HHMM>` | Siempre hay un punto exacto al cual volver |
 | Firma | `verificar.py` trae etiquetas sin `--force` y comprueba que `vX.Y.Z` está firmada por una llave del ancla (`~/.config/arbrain/firmas-permitidas`, fuera del repo), que nadie movió etiquetas y que no es un regreso a una versión vieja | Que nadie pueda colar código ajeno, aunque un archivo del repo lo pida. Si dice `FALLA` o `ENTORNO`, se detiene y no cambia nada |
 | Revisión | `node arbrain/scripts/revisar-actualizacion.mjs main <ETIQUETA>` lista lo que se ejecuta solo (ganchos, scripts de instalación, filtros de git) | Lo que corre solo se lee antes de traerlo; el CHANGELOG no basta |
 | Mezcla | `main` avanza solo en rápido hasta la etiqueta (sin cambiar de rama: los archivos del dueño nunca desaparecen del disco) y se mezcla en `mi-arbrain` con `--no-ff` | El autor llega intacto a `main` y se junta con lo del dueño sin reescribir historia |
@@ -148,7 +147,7 @@ misma forma y le pone la interfaz encima. No se migra con «actualiza»: se usa 
 Instala Neurona siguiendo https://github.com/neuronalabs-ai/neurona/blob/main/INSTALAR.md
 ```
 
-que encuentra su carpeta (o el cerebro de la app 0.1.x, o `semilla-cerebro/`), respalda en `~/Arbrain-respaldos/` y
+que encuentra su carpeta (o el cerebro de la app 0.1.x, o `semilla-cerebro/`), respalda en una carpeta `Neurona-respaldos` de su carpeta personal y
 hace **una sola pregunta**:
 
 - **Copiar** (recomendado): memoria, plan y skills propias a su capa; su carpeta queda igual y Nuri la consulta.
@@ -157,4 +156,4 @@ hace **una sola pregunta**:
 - **Nada:** Neurona empieza en limpio.
 
 Nunca se copian `.env`, llaves, `settings.local.json` ni bases de datos. Si ya tenía la app 0.1.x, el instalador
-pregunta antes de reemplazarla y guarda la vieja en `~/Arbrain-respaldos/`.
+pregunta antes de reemplazarla y guarda la vieja en una carpeta `Neurona-respaldos` de su carpeta personal.

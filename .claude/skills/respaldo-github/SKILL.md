@@ -1,6 +1,6 @@
 ---
 name: respaldo-github
-description: "Respaldo OPCIONAL de la Neurona en un repositorio privado del GitHub del propio dueño (clase 9): instalar la herramienta oficial de GitHub si falta, iniciar sesión en su navegador, crear el repo privado, revisar llaves, subir su rama (memoria, retrato, plan, notas y skills; nunca sus conversaciones ni sus llaves) y comprobar que se puede recuperar un archivo. También «recupera X de mi respaldo». Usar ante «respalda mi Neurona», «respaldo en GitHub», «haz un respaldo», «¿cuándo fue mi último respaldo?», «recupera … del respaldo», «back up my Neurona», «backup to GitHub», «restore … from my backup». No es parte de la instalación: solo si el dueño lo pide."
+description: "Respaldo OPCIONAL de la Neurona en un repositorio privado del GitHub del propio dueño (clase 9): instalar la herramienta oficial de GitHub si falta, iniciar sesión en su navegador, crear el repo privado, revisar llaves, subir su rama (memoria, retrato, plan, notas y diario, los datos de su negocio y skills; nunca sus conversaciones ni sus llaves) y comprobar que se puede recuperar un archivo. También «recupera X de mi respaldo». Usar ante «respalda mi Neurona», «respaldo en GitHub», «haz un respaldo», «¿cuándo fue mi último respaldo?», «recupera … del respaldo», «back up my Neurona», «backup to GitHub», «restore … from my backup». No es parte de la instalación: solo si el dueño lo pide."
 metadata:
   resumen: "Una copia privada de tu Neurona en tu propio GitHub, por si tu Mac falla. Opcional. Dime «respalda mi Neurona»."
 ---
@@ -8,8 +8,10 @@ metadata:
 # Respaldo en tu GitHub (opcional)
 
 Tu Neurona vive en su Mac. Este respaldo deja una copia **privada** en **su propia** cuenta de GitHub: su memoria, su
-retrato, su plan, sus skills y sus cambios. Si su Mac se pierde o se daña, de ahí se recupera. Es opcional: no hace
-falta para que la Neurona funcione.
+retrato, su plan, sus notas y su diario, los datos de su negocio (`mi-negocio/`), sus skills y sus cambios. Si su Mac
+se pierde o se daña, eso se recupera de ahí. **No** viajan (y no se recuperan de ahí): sus conversaciones del chat, sus
+lienzos, sus rutinas y sus llaves, que viven en los datos de la app en su Mac. Si te pregunta, díselo así, sin
+prometer que «se recupera todo». Es opcional: no hace falta para que la Neurona funcione.
 
 Contesta siempre en el idioma en que te habla el dueño. Te llamas Nuri de fábrica; si te puso otro nombre, usa el suyo.
 
@@ -17,8 +19,8 @@ Contesta siempre en el idioma en que te habla el dueño. Te llamas Nuri de fábr
 
 1. Necesita una cuenta de GitHub (gratis). Si no tiene, la crea en https://github.com/signup.
 2. El repositorio queda **privado** y en **su** cuenta: solo esa persona lo ve. Neurona no tiene acceso.
-3. Ahí van su memoria, su retrato, su plan, sus notas y sus skills; **sus conversaciones y sus llaves no viajan nunca**
-   (el script las deja fuera). GitHub guarda lo demás en sus servidores. Si trabaja con datos muy delicados (pacientes,
+3. Ahí van su memoria, su retrato, su plan, sus notas y su diario, los datos de su negocio y sus skills; **sus
+   conversaciones y sus llaves no viajan nunca** (el script las deja fuera), y tampoco sus lienzos ni sus rutinas. GitHub guarda lo demás en sus servidores. Si trabaja con datos muy delicados (pacientes,
    clientes), que lo piense antes.
 4. Unos 10 minutos la primera vez. Después, un respaldo es una frase: «respalda mi Neurona».
 

@@ -84,19 +84,10 @@ head -1 .claude/memory/RETRATO.md          # qué marca tiene (pendiente, borrad
 wc -c .claude/memory/RETRATO.md            # menos de 6,000
 ```
 
-Que cada cita exista en una fuente (las recortadas con «…» se comparan sin el final):
-
-```bash
-python3 - <<'PY'
-import pathlib, re
-mem = pathlib.Path('.claude/memory')
-fuentes = ' '.join(re.sub(r'\s+', ' ', p.read_text(encoding='utf-8')) for p in mem.rglob('*.md') if p.name != 'RETRATO.md')
-retrato = pathlib.Path('.claude/memory/RETRATO.md').read_text(encoding='utf-8')
-for c in re.findall(r'«([^»]{8,})»', retrato):
-    c = c.rstrip('…').strip()
-    print('✓' if c[:60] in fuentes else '✗ sin fuente:', c[:60])
-PY
-```
+Que cada cita exista en una fuente (las recortadas con «…» se comparan sin el final): lee `RETRATO.md` con Read y,
+por cada cita entre «», busca con Grep (en `.claude/memory/`, modo literal) sus primeras palabras, unas seis. Debe
+salir en algún archivo que no sea `RETRATO.md`; la que no sale, se corrige o se quita. Sin comandos: cada uno le
+pediría un clic.
 
 En Windows, `py` en lugar de `python3`. Un `✗` en una cita que el dueño te dijo hoy es normal si aún no la guardaste:
 guárdala en su archivo de detalle. En la app, **Ajustes › Privacidad** dice cuándo llegó su expediente.

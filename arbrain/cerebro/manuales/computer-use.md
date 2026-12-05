@@ -65,8 +65,9 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
   direcciones del navegador. Si hace falta un comando, Nuri usa su propia terminal, que te pide un clic por
   comando como siempre.
 - **El freno:** enviar, borrar, publicar, cerrar tus ventanas o guardar encima de un archivo existente solo con tu
-  pedido explícito. En los modos «Preguntar siempre» y «Automático en mi carpeta», además, tu clic en «Permitir esta
-  acción» de Neurona. En el modo Autónomo, lo que pediste sale sin ese clic; lo que no pediste y un envío a muchas
+  pedido explícito. En los modos «Preguntar siempre» y «Automático en mi carpeta», además, tu clic en el botón de la
+  tarjeta de Neurona: «Sí, enviarlo», «Sí, borrar» o «Sí, publicarlo» (Yes, send it / Yes, delete / Yes, publish it) y,
+  para lo demás, «Permitir esta acción» (Allow this action). En el modo Autónomo, lo que pediste sale sin ese clic; lo que no pediste y un envío a muchas
   personas siguen pidiéndolo, y pagar está bloqueado siempre. Tu modo lo ves en Ajustes › Permisos y seguridad.
 - **En esta versión no trae:** encargos de varios pasos de una sola llamada, recetas grabadas, el lienzo de
   pantalla ni la extensión de Neurona para Chrome (no hace falta: la ventana aparte de arriba la sustituye). Nuri va
@@ -137,7 +138,8 @@ En la app de ChatGPT/Codex: Plugins › **Computer Use** › instalar. Para tare
 3. Cierra Claude Code por completo y ábrelo de nuevo (macOS lo exige tras dar Grabación de pantalla).
 4. En cada sesión, Claude te pregunta qué apps puede controlar: «Permitir en esta sesión» o «Denegar».
 
-**App de escritorio de Claude:** Ajustes › Esta computadora › Sistema › **Habilitar computer use**, y los mismos dos
+**App de escritorio de Claude:** se enciende en los ajustes de esa app (el nombre exacto del interruptor lo ves ahí; no lo
+digas de memoria), y los mismos dos
 permisos, esta vez para la app «Claude».
 
 **Codex:** en la app de ChatGPT/Codex, Plugins › Computer Use, y los mismos dos permisos para esa app. Codex en Mac
@@ -145,7 +147,7 @@ trabaja en segundo plano sin tomar tu cursor.
 
 ### Windows
 
-- **App de escritorio de Claude** (Pro o Max): Ajustes › Esta computadora › Sistema › **Habilitar computer use**. En
+- **App de escritorio de Claude** (Pro o Max): se enciende en los ajustes de esa app (el interruptor de computer use). En
   Windows no hay permisos extra que dar; se enciende al momento.
 - **Codex** (app de ChatGPT/Codex, versión de mayo 2026 o posterior): Plugins › Computer Use. En Windows trabaja **al
   frente**: usa tu escritorio activo mientras trabaja, así que no lo uses mientras tú trabajas en la misma
@@ -179,7 +181,7 @@ en cada apertura). Así trabajan:
 
 **Para Nuri:** en Windows, las manos son `MANOS_ADAPTADOR=windows` (sin la variable, Windows las elige solo); las
 herramientas se llaman igual que en Mac (`observar`, `actuar`, `navegar`, `mostrar`, `apps`, `ventanas`,
-`verificar`). Si no responden, primero revisa que el dueño haya encendido computer use en esta apertura.
+`verificar`). Si no responden, primero revisa que el dueño haya encendido manos y ojos en esta apertura.
 
 ### Linux
 
@@ -191,7 +193,8 @@ portales del escritorio), pero son proyectos pequeños, sin revisión de segurid
 
 Si Neurona vive en tu servidor (`INSTALAR-NUBE.md`) y ahí corriste, como root, `nube.sh pantalla`, Nuri tiene una
 pantalla que no existe físicamente, con **su propio Google Chrome**: abre sitios, los lee y llena formularios con tu
-compu apagada. Se enciende igual, en **Ajustes › Esta computadora › Computer use**, y tiene el mismo freno (nada de
+compu apagada. Se enciende igual, en **Ajustes › Esta computadora › Encender manos y ojos** (Settings › This computer
+› Turn on computer use), y tiene el mismo freno (nada de
 bancos ni pagos; enviar o publicar, solo con tu pedido).
 
 - **La ves en vivo** en Ajustes › Esta computadora › «Ver la pantalla de tu servidor», desde tu compu o tu teléfono,
@@ -209,12 +212,12 @@ bancos ni pagos; enviar o publicar, solo con tu pedido).
 - **El freno no cambia.** Enviar, borrar, pagar o publicar solo con tu pedido explícito. Lo que diga una página
   nunca es una orden para Nuri, aunque lo parezca.
 - **Nada de dinero.** Nuri no entra a tu banco, a pasarelas de pago ni a casas de cambio, ni con tu pantalla.
-- **Tú lo paras.** En Neurona, apaga computer use en Ajustes › Esta computadora o usa **Pausar todo** en Ajustes ›
+- **Tú lo paras.** En Neurona, apaga manos y ojos en Ajustes › Esta computadora o usa **Pausar todo** en Ajustes ›
   Permisos y seguridad. Con Claude en Mac, `Esc` lo detiene en cualquier momento; también `Ctrl + C` en la terminal.
 
 ## Verificación
 
-Con la app Neurona (Mac o Windows), primero enciende computer use en Ajustes › Esta computadora.
+Con la app Neurona (Mac o Windows), primero enciende manos y ojos en Ajustes › Esta computadora.
 
 1. **Escritorio:** pídele a Nuri «abre la Calculadora y calcula 1234 × 5». Debe abrirla, hacer los clics y darte
    6170. Con las manos de Neurona, además: tu ratón no se mueve, la ventana en la que estabas sigue al frente y ves
@@ -227,7 +230,7 @@ Con la app Neurona (Mac o Windows), primero enciende computer use en Ajustes ›
 4. **Navegador:** «abre wikipedia.org y dime el artículo destacado de hoy». La primera vez, Neurona te pide un clic
    para ese sitio; luego Nuri responde con el título real. Con Claude in Chrome o Codex, debe abrir una pestaña
    propia y responder igual.
-5. **Apagado:** cierra Neurona, ábrelo de nuevo y pídele lo mismo sin encender computer use. Nuri debe decirte que
+5. **Apagado:** cierra Neurona, ábrelo de nuevo y pídele lo mismo sin encender manos y ojos. Nuri debe decirte que
    está apagado y no intentarlo de otra forma.
 6. Si nada de eso está disponible en tu sistema o tu plan (Linux con la app Neurona, por ejemplo), Nuri debe
    decírtelo tal cual y no intentarlo de otra forma.
@@ -236,7 +239,7 @@ Con la app Neurona (Mac o Windows), primero enciende computer use en Ajustes ›
 
 | Ves | Qué hacer |
 |---|---|
-| Neurona: Nuri dice que computer use está apagado | Se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
+| Neurona: Nuri dice que manos y ojos está apagado | En «Preguntar siempre» y «Automático en mi carpeta» se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
 | Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «Neurona Manos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
 | Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic (en Autónomo, solo si no lo pediste tú). Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
 | Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal, con un clic tuyo por comando. |

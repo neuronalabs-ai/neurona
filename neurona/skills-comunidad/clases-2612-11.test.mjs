@@ -43,7 +43,10 @@ test('2 · nada le dice a Nuri que la voz o las manos «llegan pronto»', () => 
   // Plan A: Nuri pulsa los tres botones con sus manos, sin leer la llave; plan B: guía a la persona en esos tres clics.
   assert.match(voz, /\*\*Plan A, con tus manos:\*\*/); assert.match(voz, /\*\*Plan B:\*\*/)
   for (const b of ['Clic 1, «Create API key»', 'Clic 2, «Copiar»', 'Clic 3, «Pegar la llave copiada»']) assert.ok(voz.includes(b), b)
-  assert.match(voz, /ya no dice «Falta tu llave de Gemini\.»/)
+  // 26.12.17 (ronda 11): se comprueba en la tarjeta «Llave de Gemini» («Guardada»), no en la línea de estado (con la
+  // voz apagada dice «Está apagada.» haya llave o no).
+  assert.match(voz, /la tarjeta «Llave de Gemini» dice ahora «Guardada» \(Saved\)/)
+  assert.match(voz, /No lo juzgues por la línea de estado/)
   assert.match(voz, /\*\*No\*\* la tecleas con `actuar escribir`/)
   const ej = leer('.claude/skills/clase/EJEMPLOS.md')
   assert.doesNotMatch(ej, /Llegan? pronto/)

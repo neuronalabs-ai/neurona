@@ -26,11 +26,10 @@ de diagnosticar: primero las preguntas, después el mapa y al final la receta.
 ## La pluma
 
 ```bash
-R=".claude/skills/radiografia/scripts/radiografia.py"
-python3 $R nueva <slug> --negocio "<nombre del negocio>"   # crea radiografia.json vacío
-python3 $R revisar <slug>       # qué falta, qué está por medir, el orden propuesto y cuánto cuesta cada arreglo
-python3 $R armar <slug>         # escribe embudo.json, radiografia.md y lienzo.json
-python3 $R lienzo <slug>        # dibuja el mapa en el Lienzo («Mapa del sistema · <negocio>»)
+python3 .claude/skills/radiografia/scripts/radiografia.py nueva <slug> --negocio "<nombre del negocio>"   # crea radiografia.json vacío
+python3 .claude/skills/radiografia/scripts/radiografia.py revisar <slug>       # qué falta, qué está por medir, el orden propuesto y cuánto cuesta cada arreglo
+python3 .claude/skills/radiografia/scripts/radiografia.py armar <slug>         # escribe embudo.json, radiografia.md y lienzo.json
+python3 .claude/skills/radiografia/scripts/radiografia.py lienzo <slug>        # dibuja el mapa en el Lienzo («Mapa del sistema · <negocio>»)
 ```
 
 - En Windows usa `python` si `python3` no existe. `revisar` no escribe nada.

@@ -120,7 +120,8 @@ brew install openclaw/tap/gogcli
 
 4. Cierra PowerShell y ábrelo de nuevo.
 
-**Listo cuando** `gog --version` muestra un número de versión.
+**Listo cuando** `gog --version` muestra un número de versión. (Nuri no lo corre: para ella,
+`node .claude/skills/google-workspace/estado.mjs` dice `SIN_GOG` mientras no lo encuentra.)
 
 ## Paso 6. Darle a `gog` tu llave y tu cuenta (5 min)
 
@@ -151,9 +152,12 @@ Nuri corre estas tres y te dice qué salió:
 
 ```bash
 node .claude/skills/google-workspace/estado.mjs
-gog calendar events primary --today --json
-gog gmail search 'newer_than:2d' --max 3 --json
+node .claude/skills/google-workspace/leer.mjs agenda hoy
+node .claude/skills/google-workspace/leer.mjs correo buscar 'newer_than:2d' 3
 ```
+
+(Una por una, cada una sola: así no te piden ningún clic. Con varias cuentas, `--cuenta tu-correo@gmail.com` al final
+de las dos últimas.)
 
 Debe aparecer tu cuenta como válida, tus eventos de hoy (o una lista vacía si no tienes) y tus últimos correos.
 
@@ -184,7 +188,7 @@ bueno antes de mover cualquier cosa.
   botón exacto, pídele que te describa lo que ve o que te mande una captura. Nunca le pidas que pegue el contenido
   del JSON en el chat.
 - Al terminar, anota en su memoria (`.claude/memory/reference/conexiones.md`) qué cuenta quedó conectada, con qué
-  servicios y su zona horaria (`gog calendar time --account <su-correo> --json`). Nunca el token ni el contenido del
+  servicios y su zona horaria (`node .claude/skills/google-workspace/leer.mjs zona`, sin clic). Nunca el token ni el contenido del
   archivo.
 - Si ya está conectado sin contactos (`--services gmail,calendar` de una versión anterior), funciona igual para
   agenda y correo; para contactos, repite el punto 2 del paso 6 agregando `contacts` y `--force-consent`.

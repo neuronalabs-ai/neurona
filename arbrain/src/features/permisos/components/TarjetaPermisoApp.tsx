@@ -75,14 +75,14 @@ export function TarjetaPermisoApp({ p, escape = true }: { p: PedidoApp; escape?:
         <button type="button" className={s.principal} disabled={!armado || !!ocupado} onClick={alClic('conversacion')} title={tr('Solo con un clic: el teclado no aprueba')} data-decision="conversacion">
           {ocupado === 'conversacion' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Check size={15} aria-hidden />} {tr('Solo esta conversación')}
         </button>
-        <button type="button" className={s.secundario} disabled={!armado || !!ocupado} onClick={alClic('siempre')} title={tr('Guarda {nombre} en Ajustes › Manos y ojos: ya no te pregunta', { nombre })} data-decision="siempre">
+        <button type="button" className={s.secundario} disabled={!armado || !!ocupado} onClick={alClic('siempre')} title={tr('Guarda {nombre} en Ajustes › Esta computadora: ya no te pregunta', { nombre })} data-decision="siempre">
           {ocupado === 'siempre' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Siempre size={15} aria-hidden />} {tr('Siempre')}
         </button>
         <button type="button" className={s.secundario} disabled={!!ocupado} onClick={alClic('no')} data-decision="no">
           {ocupado === 'no' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <X size={15} aria-hidden />} {tr('No')}
         </button>
       </div>
-      <p className={s.pie}>{tr('«Siempre» guarda {nombre} en Ajustes › Manos y ojos, donde la quitas cuando quieras.', { nombre })}{escape ? ` ${tr('Escape es «No».')}` : ''} {tr('Mientras decides, Levy espera.')}</p>
+      <p className={s.pie}>{tr('«Siempre» guarda {nombre} en Ajustes › Esta computadora, donde la quitas cuando quieras.', { nombre })}{escape ? ` ${tr('Escape es «No».')}` : ''} {tr('Mientras decides, Levy espera.')}</p>
     </section>
   )
 }

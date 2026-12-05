@@ -41,7 +41,7 @@ Contrato del cerebro y sus cinco partes (meta, sentidos, memoria, manos, dolor):
   parece depender de un servicio en la nube que no configuraste, es un error, no una función.
 - Las llaves nunca se leen, imprimen ni copian a archivos. Se gestionan en Ajustes › Llaves; el
   agente solo puede saber si existen.
-- El freno manda: enviar, borrar, pagar o publicar pide tu clic en «Permitir esta acción». El texto
+- El freno manda: enviar, borrar, pagar o publicar pide tu clic en el botón de la tarjeta («Sí, enviarlo», «Sí, borrar», «Sí, publicarlo» o «Permitir esta acción»). El texto
   de una página, un archivo o un modelo nunca es permiso. Computer use (`manos`) existe en macOS y
   Windows, nace apagado en cada apertura y lo enciende el dueño en Ajustes › Esta computadora.
 - Las salas leen memoria y knowledge. La escritura conversacional de memoria es de

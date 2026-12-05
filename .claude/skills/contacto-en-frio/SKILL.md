@@ -86,13 +86,12 @@ Todo en el cerebro del dueño, en `.claude/memory/project/mi-negocio/contacto-en
 La herramienta, sin servicios ni llaves (Python 3, solo biblioteca estándar):
 
 ```bash
-F=".claude/skills/contacto-en-frio/scripts/frio.py"
-python3 $F agregar --negocio "Clínica Ejemplo" --ciudad "Ciudad" --correo hola@ejemplo.com --diagnostico "sin sitio"
-python3 $F existe --correo hola@ejemplo.com      # antes de escribirle a alguien: ¿ya lo tocamos?
-python3 $F marcar --correo hola@ejemplo.com --estado enviado --canal correo
-python3 $F marcar --correo hola@ejemplo.com --estado respondio --resultado positivo
-python3 $F numeros                                # los 5 números de la sección 5
-python3 $F revisar borradores/correo-1.txt --primer-correo   # busca huellas de envío masivo
+python3 .claude/skills/contacto-en-frio/scripts/frio.py agregar --negocio "Clínica Ejemplo" --ciudad "Ciudad" --correo hola@ejemplo.com --diagnostico "sin sitio"
+python3 .claude/skills/contacto-en-frio/scripts/frio.py existe --correo hola@ejemplo.com      # antes de escribirle a alguien: ¿ya lo tocamos?
+python3 .claude/skills/contacto-en-frio/scripts/frio.py marcar --correo hola@ejemplo.com --estado enviado --canal correo
+python3 .claude/skills/contacto-en-frio/scripts/frio.py marcar --correo hola@ejemplo.com --estado respondio --resultado positivo
+python3 .claude/skills/contacto-en-frio/scripts/frio.py numeros                                # los 5 números de la sección 5
+python3 .claude/skills/contacto-en-frio/scripts/frio.py revisar borradores/correo-1.txt --primer-correo   # busca huellas de envío masivo
 ```
 
 `revisar` no aprueba nada: marca enlaces, palabras trampa, «responde STOP», imágenes y párrafos largos para que el

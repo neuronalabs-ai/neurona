@@ -28,6 +28,8 @@ export function tapar(texto, home = homedir()) {
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g, '[correo]')
     .replace(/\+?\d[\d\s-]{9,}\d/g, '[número]')
     .replace(/\b[A-Za-z0-9+/_-]{32,}={0,2}\b/g, (m) => (/^[0-9a-f]{40}$|^[0-9a-f]{64}$/.test(m) ? m : '[cadena larga tapada]'))
+    // 26.12.17 (ronda 11): el diagnóstico lo pega la persona: la marca interna sale como Neurona (igual que armar.mjs).
+    .replace(/ARBRAIN/g, 'NEURONA').replace(/Arbrain/g, 'Neurona').replace(/arbrain/gi, 'neurona')
 }
 
 const leer = (f) => { try { return readFileSync(f, 'utf8') } catch { return null } }
