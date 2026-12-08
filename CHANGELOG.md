@@ -3,6 +3,24 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.20 · 10 dic 2026 · Nuri te acompaña en todos los cursos
+
+**Qué trae**
+- **Nuri sabe de todos los cursos de la comunidad.** Pregúntale «¿cuál es mi paso de hoy?» y te dice uno solo, con su
+  enlace. Dile «Nuri, ayúdame con la lección…» y el título de la lección, y te lleva por su práctica paso a paso.
+- **Tu presentación, lista para pegar.** Al terminar la clase 2, Nuri te ofrece cuatro líneas para presentarte en la
+  comunidad, sin datos privados. Tú la lees y la pegas; ella no publica nada.
+- **Pedir ayuda tiene un solo lugar.** Dile «Nuri, ayúdame a reportar este error» y arma tu reporte de cuatro líneas
+  para la publicación «Soporte Neurona», sin llaves, teléfonos ni correos.
+- **Un manual nuevo, «Tu cuenta de Claude»:** qué plan usa tu Neurona, qué pasa al llegar al límite y cómo volver a
+  entrar. La clase 3 lo abre.
+- **Antes de poner la llave gratuita de la voz,** Nuri te avisa qué puede revisar Google de tus llamadas, para que
+  decidas con qué llave seguir.
+- **Si tu Neurona está en inglés,** Nuri es «she» en toda la app.
+
+**Qué tienes que hacer tú**
+- Nada.
+
 ## v26.12.19 · 10 dic 2026 · La voz le pasa todo a tu Neurona
 
 **Qué trae**
