@@ -21,6 +21,15 @@ import { buscarLlaves, limpiar } from './revisor.mjs'
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const TABLA = join(AQUI, '..', 'clase', 'clases.json')
 
+// Lo que la persona escribe trae teléfonos sin «+» (999 123 4567, 5512345678, (512) 555-0199): el revisor común solo tapa
+// los que llevan «+», porque en los registros un número de 10 cifras casi nunca es un teléfono. Aquí sí se tapan.
+const TELEFONO_SIN_MAS = /(?<![\w.+])\(?\d{2,3}\)?[ -]?\d{3,4}[ -]?\d{4}(?![\w.])/g
+const MARCAS_EN = { '[correo]': '[email]', '[teléfono]': '[phone]' }
+const tapar = (texto, idioma) => {
+  const t = texto.replace(TELEFONO_SIN_MAS, '[teléfono]')
+  return idioma === 'en' ? t.replace(/\[correo\]|\[teléfono\]/g, (m) => MARCAS_EN[m]) : t
+}
+
 const TAPADA = { es: '(quité algo que parecía una llave)', en: '(I removed something that looked like a key)' }
 
 export function version(r) {
@@ -38,7 +47,7 @@ export function armarReporte({ plantilla, respuestas, idioma = 'es' }) {
     if (!dicho) return linea
     const { texto, quitadas } = limpiar(dicho)
     if (quitadas.length) tapadas += 1
-    return linea.replace('…', () => (quitadas.length ? TAPADA[idioma] : texto))
+    return linea.replace('…', () => (quitadas.length ? TAPADA[idioma] : tapar(texto, idioma)))
   })
   const texto = lineas.join('\n')
   return { texto, tapadas, estado: buscarLlaves(texto).length === 0 ? 'LISTO' : 'BLOQUEADO' }

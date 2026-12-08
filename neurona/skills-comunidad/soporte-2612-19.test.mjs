@@ -59,6 +59,20 @@ test('el reporte sale con el formato de la publicación, la versión de la Neuro
   assert.equal(bloque(vacio.out), [...tabla.reporte.plantilla.es.slice(0, 3), 'Mi versión de Neurona: 26.12.19'].join('\n'))
 })
 
+test('el reporte tapa los teléfonos escritos sin «+», y en inglés las marcas salen en inglés (ronda C2)', () => {
+  const p = tabla.reporte.plantilla
+  for (const tel of ['999 123 4567', '9991234567', '55 1234 5678', '(512) 555-0199', '512-555-0199']) {
+    const r = armarReporte({ plantilla: p.es, respuestas: ['x', `llámenme al ${tel} por favor`, 'hoy', '26.12.19'], idioma: 'es' })
+    assert.match(r.texto, /^Pasó: llámenme al \[teléfono\] por favor$/m, tel)
+  }
+  const en = armarReporte({ plantilla: p.en, respuestas: ['x', 'call 512-555-0199 or ana' + '@' + 'uno.example', 'today', '26.12.19'], idioma: 'en' })
+  assert.match(en.texto, /^What happened: call \[phone\] or \[email\]$/m)
+  // Lo que no es teléfono se queda: la versión, una fecha, una hora, un error con número.
+  const queda = armarReporte({ plantilla: p.es, respuestas: ['x', 'error 401 el 2026-12-08 a las 10:30, 40 kilos', 'hoy', '26.12.19'], idioma: 'es' })
+  assert.match(queda.texto, /error 401 el 2026-12-08 a las 10:30, 40 kilos/)
+  assert.match(queda.texto, /26\.12\.19$/)
+})
+
 test('el reporte de prueba no trae nada con forma de llave, ni correos, teléfonos o la carpeta personal', () => {
   const c = casa()
   escribir(join(c.raiz, 'VERSION'), '26.12.19\n')
