@@ -9,6 +9,7 @@
  *   node .claude/skills/clase/clase.mjs marcar N   [--idioma es|en]   la anota como terminada (solo si ya pasó todo)
  *   node .claude/skills/clase/clase.mjs desmarcar N
  *   node .claude/skills/clase/clase.mjs enlace N   [--idioma es|en]   el enlace de la lección N (o del curso)
+ *   node .claude/skills/clase/clase.mjs marcar B1  [--idioma es|en]   anota una práctica de los módulos B a E (desmarcar B1 la quita)
  *
  * Imprime líneas CLAVE=valor. El avance vive en <neurona>/.claude/memory/clases.json (capa del dueño: viaja con sus
  * respaldos, ninguna actualización lo pisa).
@@ -82,15 +83,19 @@ export const rutaAvance = (r) => join(r, '.claude', 'memory', 'clases.json')
 export function leerAvance(r) {
   try {
     const a = JSON.parse(readFileSync(rutaAvance(r), 'utf8'))
-    return { version: 1, hechas: a && typeof a.hechas === 'object' && a.hechas ? a.hechas : {} }
-  } catch { return { version: 1, hechas: {} } }
+    const mapa = (x) => (x && typeof x === 'object' ? x : {})
+    return { version: 1, hechas: mapa(a?.hechas), practicas: mapa(a?.practicas) }
+  } catch { return { version: 1, hechas: {}, practicas: {} } }
 }
 
 export function guardarAvance(r, avance) {
   const destino = rutaAvance(r)
   mkdirSync(dirname(destino), { recursive: true })
   const tmp = `${destino}.${process.pid}.tmp`
-  writeFileSync(tmp, `${JSON.stringify(avance, null, 1)}\n`)
+  // Sin prácticas anotadas el archivo queda como siempre (solo las clases).
+  const { practicas, ...resto } = avance
+  const limpio = practicas && Object.keys(practicas).length ? { ...resto, practicas } : resto
+  writeFileSync(tmp, `${JSON.stringify(limpio, null, 1)}\n`)
   renameSync(tmp, destino)
 }
 
@@ -118,6 +123,77 @@ export function siguiente(tabla, avance) {
   return tabla.clases.find((c) => falta(c) && !c.opcional && tomable(c))
     ?? tabla.clases.find((c) => falta(c) && c.opcional && tomable(c))
     ?? null
+}
+
+// ── Prácticas de los módulos B a E (26.12.19) ──
+// No son clases con número: la persona copia la práctica de su lección y la pega en un chat nuevo. Aquí solo se sabe
+// cuál sigue y si ya quedó, mirando si existe la nota que cada práctica deja en la memoria. Nada sale de la Mac.
+
+const ID_PRACTICA = /^[B-E]\d{1,2}$/
+
+/** Ya la hizo: se anotó con «marcar», o existe la nota que la práctica crea, o el archivo trae la señal que deja. */
+export function practicaHecha(p, r, avance) {
+  if (avance.practicas?.[p.id]) return true
+  const f = join(r, p.nota.archivo)
+  if (p.nota.crea) return existsSync(f)
+  if (!p.nota.senal) return false
+  try { return readFileSync(f, 'utf8').includes(p.nota.senal) } catch { return false }
+}
+
+/** El enlace de su lección: la de su idioma si ya tiene página; si no, la de español. */
+export function enlaceDePractica(p, idioma) {
+  return p.publicada[idioma] ? { enlace: p.enlace[idioma], tipo: 'leccion' } : { enlace: p.enlace.es, tipo: 'leccion-es' }
+}
+
+/**
+ * «Tu paso de hoy», uno solo: la primera clase base sin terminar; si no hay, la primera práctica base; luego las
+ * clases opcionales y, al final, las prácticas opcionales. `hecha`: (práctica) => boolean.
+ */
+export function pasoDeHoy(tabla, avance, hecha) {
+  const clase = siguiente(tabla, avance)
+  const pendientes = (tabla.practicas ?? []).filter((p) => tomable(p) && !hecha(p))
+  const base = pendientes.find((p) => !p.opcional)
+  if (clase && !clase.opcional) return { tipo: 'clase', clase }
+  if (base) return { tipo: 'practica', practica: base }
+  if (clase) return { tipo: 'clase', clase }
+  return pendientes[0] ? { tipo: 'practica', practica: pendientes[0] } : null
+}
+
+const numeros = (ns, idioma) => (ns.length < 2 ? ns.join('') : `${ns.slice(0, -1).join(', ')} ${idioma === 'en' ? 'and' : 'y'} ${ns.at(-1)}`)
+
+/** La frase de la práctica que sigue, con el enlace entero y al final (así se copia sin cortarlo). `opcionales`: las clases opcionales que quedan sin hacer. */
+export function frasePractica(tabla, p, idioma, opcionales = []) {
+  const { enlace, tipo } = enlaceDePractica(p, idioma)
+  const ns = opcionales.map((c) => c.n)
+  if (idioma === 'en') {
+    const cola = !ns.length ? '' : ns.length === 1 ? ` (class ${ns[0]} is optional: it's there whenever you want)` : ` (classes ${numeros(ns, 'en')} are optional: they're there whenever you want)`
+    const donde = tipo === 'leccion' ? 'Here it is:' : "Its English page is coming soon; for now it's in Spanish:"
+    return `You have no base classes left in «${tabla.modulos.A.en}»${cola}. Next is lesson ${p.id} of the module «${tabla.modulos[p.modulo].en}»: ${p.titulo.en}. ${donde} ${enlace}`
+  }
+  const cola = !ns.length ? '' : ns.length === 1 ? ` (la ${ns[0]} es opcional: queda para cuando quieras)` : ` (la ${numeros(ns, 'es').replace(/(, | y )/g, '$1la ')} son opcionales: quedan para cuando quieras)`
+  return `Ya no te falta ninguna clase base de «${tabla.modulos.A.es}»${cola}. Lo que sigue es la lección ${p.id} del módulo «${tabla.modulos[p.modulo].es}»: ${p.titulo.es}. Aquí está: ${enlace}`
+}
+
+/** La frase de «Siguiente» cuando ya se sabe el paso de hoy: una clase, o la práctica que toca al acabar las clases base. */
+export function fraseDelPaso(tabla, paso, avance, idioma) {
+  if (paso?.tipo !== 'practica') return fraseSiguiente(tabla, paso?.clase ?? null, idioma)
+  const opcionales = tabla.clases.filter((c) => c.opcional && tomable(c) && c.sugerir !== false && !avance.hechas[String(c.n)])
+  return frasePractica(tabla, paso.practica, idioma, opcionales)
+}
+
+/** «Tu paso de hoy» en una frase, con el enlace entero. */
+export function frasePasoDeHoy(tabla, paso, idioma) {
+  const en = idioma === 'en'
+  if (!paso) return en ? 'Nothing is left for today: you finished the classes and the practices.' : 'Hoy no te falta ningún paso: terminaste las clases y las prácticas.'
+  if (paso.tipo === 'clase') {
+    const c = paso.clase
+    const { enlace } = enlaceDe(tabla, c.n, idioma)
+    return en ? `Your step for today: class ${c.n}, ${c.titulo.en}. Here's its lesson: ${enlace}` : `Tu paso de hoy: la clase ${c.n}, ${c.titulo.es}. Aquí está su lección: ${enlace}`
+  }
+  const p = paso.practica
+  const { enlace, tipo } = enlaceDePractica(p, idioma)
+  if (en) return `Your step for today: lesson ${p.id}, ${p.titulo.en} (module «${tabla.modulos[p.modulo].en}»). ${tipo === 'leccion' ? 'Here it is:' : "Its English page is coming soon; for now it's in Spanish:"} ${enlace}`
+  return `Tu paso de hoy: la lección ${p.id}, ${p.titulo.es} (módulo «${tabla.modulos[p.modulo].es}»). Aquí está: ${enlace}`
 }
 
 // ── Comprobaciones automáticas ──
@@ -260,7 +336,8 @@ function args(argv) {
     if (argv[i] === '--idioma') idioma = idiomaDe(argv[++i])
     else pos.push(argv[i])
   }
-  return { orden: pos[0], n: pos[1] ? Number(pos[1]) : null, idioma }
+  const practica = ID_PRACTICA.test((pos[1] ?? '').toUpperCase()) ? pos[1].toUpperCase() : null
+  return { orden: pos[0], n: pos[1] && !practica ? Number(pos[1]) : null, practica, idioma }
 }
 
 function claseO(tabla, n) {
@@ -272,12 +349,30 @@ function claseO(tabla, n) {
 }
 
 export function main(argv = process.argv.slice(2), env = process.env) {
-  const { orden, n, idioma } = args(argv)
+  const { orden, n, practica, idioma } = args(argv)
   const tabla = leerTabla()
   const r = raiz(env)
   const real = (av) => avanceReal(tabla, av, (id) => comprobarAuto(id, { r, d: datos(env), env }))
   const out = []
   const p = (k, v) => out.push(`${k}=${v}`)
+  const practicas = tabla.practicas ?? []
+  // El paso de hoy y la frase de «Siguiente» con un avance dado (el real: lo marcado y lo que se comprueba solo).
+  const pasoCon = (av) => pasoDeHoy(tabla, av, (x) => practicaHecha(x, r, av))
+
+  if (practica && (orden === 'marcar' || orden === 'desmarcar')) {
+    const x = practicas.find((y) => y.id === practica)
+    if (!x) { console.log(`ESTADO=NO_EXISTE\nMOTIVO=No hay práctica ${practica}: van de la ${practicas[0]?.id} a la ${practicas.at(-1)?.id}`); return 2 }
+    const av = leerAvance(r)
+    if (orden === 'marcar') av.practicas[x.id] = new Date().toISOString()
+    else delete av.practicas[x.id]
+    guardarAvance(r, av)
+    p('ESTADO', 'OK'); p('PRACTICA', x.id); p('TITULO', x.titulo[idioma]); p('HECHA', orden === 'marcar' ? 'si' : 'no')
+    const av2 = real(av)
+    if (orden === 'marcar') p('FRASE_PASO_DE_HOY', frasePasoDeHoy(tabla, pasoCon(av2), idioma))
+    console.log(out.join('\n'))
+    return 0
+  }
+  if (practica) { console.log(`ESTADO=NO_EXISTE\nMOTIVO=Con una práctica (${practica}) solo van «marcar» y «desmarcar»; lo demás está en clases.json › practicas`); return 2 }
 
   if (orden === 'ver') {
     const av = real(leerAvance(r))
@@ -288,13 +383,23 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     p('OPCIONALES_PENDIENTES', faltan.filter((c) => c.opcional).map((c) => c.n).join(',') || '-')
     const s = siguiente(tabla, av)
     p('SIGUIENTE', s ? s.n : '-')
-    p('FRASE_SIGUIENTE', fraseSiguiente(tabla, s, idioma))
+    const paso = pasoCon(av)
+    p('FRASE_SIGUIENTE', fraseDelPaso(tabla, paso, av, idioma))
+    const hechaP = (x) => practicaHecha(x, r, av)
+    const lista = (xs) => xs.map((x) => x.id).join(',') || '-'
+    p('PRACTICAS_HECHAS', lista(practicas.filter(hechaP)))
+    p('PRACTICAS_FALTAN', lista(practicas.filter((x) => !hechaP(x) && !x.opcional)))
+    p('PRACTICAS_OPCIONALES_PENDIENTES', lista(practicas.filter((x) => !hechaP(x) && x.opcional)))
+    p('PASO_DE_HOY', !paso ? '-' : paso.tipo === 'clase' ? `clase ${paso.clase.n}` : `practica ${paso.practica.id}`)
+    p('FRASE_PASO_DE_HOY', frasePasoDeHoy(tabla, paso, idioma))
     for (const c of tabla.clases) p(`CLASE_${c.n}`, `${av.hechas[String(c.n)] ? 'hecha' : 'falta'}|${c.estado}|${c.opcional ? 'opcional' : 'base'}|${c.titulo[idioma]}`)
+    for (const x of practicas) p(`PRACTICA_${x.id}`, `${hechaP(x) ? 'hecha' : 'falta'}|${x.estado}|${x.opcional ? 'opcional' : 'base'}|${tabla.modulos[x.modulo][idioma]}|${x.titulo[idioma]}`)
   } else if (orden === 'ficha') {
     const c = claseO(tabla, n)
     const av = leerAvance(r)
     // La siguiente de verdad, como si esta ya estuviera terminada: nunca una «pronto», desinstalar ni una ya hecha.
-    const sig = siguiente(tabla, real({ ...av, hechas: { ...av.hechas, [String(n)]: 'esta' } }))
+    const conEsta = real({ ...av, hechas: { ...av.hechas, [String(n)]: 'esta' } })
+    const sig = siguiente(tabla, conEsta)
     p('CLASE', c.n); p('TITULO', c.titulo[idioma]); p('ESTADO', c.estado); p('OPCIONAL', c.opcional ? 'si' : 'no')
     p('HECHA', av.hechas[String(n)] ?? 'no')
     p('ABRE', c.abre.join(' · '))
@@ -303,7 +408,7 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     c.comprobaciones.forEach((k, i) => p(`COMPROBAR_${i + 1}`, `${k.tipo}|${k[idioma] ?? k.id}`))
     const e = enlaceDe(tabla, n, idioma); p('ENLACE', e.enlace); p('ENLACE_TIPO', e.tipo)
     if (sig) { const es = enlaceDe(tabla, sig.n, idioma); p('SIGUIENTE', `${sig.n}|${sig.titulo[idioma]}|${sig.estado}`); p('SIGUIENTE_ENLACE', es.enlace) } else p('SIGUIENTE', '-')
-    p('FRASE_SIGUIENTE', fraseSiguiente(tabla, sig, idioma))
+    p('FRASE_SIGUIENTE', fraseDelPaso(tabla, pasoCon(conEsta), conEsta, idioma))
   } else if (orden === 'comprobar') {
     const c = claseO(tabla, n)
     const d = datos(env)
@@ -327,14 +432,21 @@ export function main(argv = process.argv.slice(2), env = process.env) {
     else delete av.hechas[String(c.n)]
     guardarAvance(r, av)
     p('ESTADO', 'OK'); p('CLASE', c.n); p('HECHA', orden === 'marcar' ? 'si' : 'no')
-    const s = siguiente(tabla, real(av))
+    const av2 = real(av)
+    const s = siguiente(tabla, av2)
     if (s) { p('SIGUIENTE', `${s.n}|${s.titulo[idioma]}`); p('SIGUIENTE_ENLACE', enlaceDe(tabla, s.n, idioma).enlace) } else p('SIGUIENTE', '-')
-    if (orden === 'marcar') p('FRASE_SIGUIENTE', fraseSiguiente(tabla, s, idioma))
+    if (orden === 'marcar') p('FRASE_SIGUIENTE', fraseDelPaso(tabla, pasoCon(av2), av2, idioma))
+    // 26.12.19: al cerrar la 2 ya hay retrato; Nuri ofrece dejar lista la presentación para la comunidad.
+    if (orden === 'marcar' && c.ofrece_al_cerrar === 'presentacion' && tabla.presentacion) {
+      p('OFRECE', 'presentacion')
+      p('PRESENTACION_ENLACE', tabla.comunidad[`presentacion_${idioma}`])
+      tabla.presentacion.plantilla[idioma].forEach((l, i) => p(`PRESENTACION_${i + 1}`, l))
+    }
   } else if (orden === 'enlace') {
     const c = claseO(tabla, n)
     const e = enlaceDe(tabla, n, idioma); p('CLASE', c.n); p('TITULO', c.titulo[idioma]); p('ENLACE', e.enlace); p('ENLACE_TIPO', e.tipo)
   } else {
-    out.push('Uso: clase.mjs ver | ficha N | comprobar N | marcar N | desmarcar N | enlace N  [--idioma es|en]')
+    out.push('Uso: clase.mjs ver | ficha N | comprobar N | marcar N | desmarcar N | enlace N | marcar B1 | desmarcar B1  [--idioma es|en]')
     console.log(out.join('\n'))
     return 2
   }

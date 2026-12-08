@@ -6,8 +6,10 @@
     "curso_en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001",
     "leccion_es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b00{10+n}",
     "leccion_en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e00{10+n}",
+    "presentacion_es": "https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000b0902",
+    "presentacion_en": "https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000e0902",
     "soporte": "https://comunidad.neuronalabs.ai",
-    "_nota": "leccion_*: el número de lección del cargador (bin/beta-neurona.mjs › NUMEROS.leccion: b00{10+n} en español, e00{10+n} en inglés). Verificado contra la carga del 2-dic (evidencia/2dic-lecciones-beta/cargar.json). soporte: el canal «Soporte Beta» todavía no existe; mientras tanto, la comunidad."
+    "_nota": "leccion_*: el número de lección del cargador (bin/beta-neurona.mjs › NUMEROS.leccion: b00{10+n} en español, e00{10+n} en inglés). Verificado contra la carga del 2-dic (evidencia/2dic-lecciones-beta/cargar.json). soporte: el canal «Soporte Beta» todavía no existe; mientras tanto, la comunidad. presentacion_*: la publicación fija «Bienvenida: preséntate aquí» (conserje/src/muro.mjs › PUBLICACIONES)."
   },
   "_hecha_si": "hecha_si: la comprobación automática que, si pasa, da la clase por hecha aunque nadie la marcó (la 1: si Nuri ya corre en una copia instalada, instalar ya pasó). Solo cuenta para elegir la siguiente y para «qué me falta».",
   "estados": {
@@ -112,7 +114,8 @@
           "es": "Pregúntame «¿qué sabes de mí?»: tengo que decirte 3 datos tuyos correctos.",
           "en": "Ask me «what do you know about me?»: I must tell you 3 correct facts about you."
         }
-      ]
+      ],
+      "ofrece_al_cerrar": "presentacion"
     },
     {
       "n": 3,
@@ -529,5 +532,554 @@
       },
       "sugerir": false
     }
-  ]
+  ],
+  "modulos": {
+    "A": {
+      "es": "Tu Neurona en tu Mac",
+      "en": "Your Neurona on your Mac"
+    },
+    "B": {
+      "es": "Cómo trabaja Nuri",
+      "en": "How Nuri works"
+    },
+    "C": {
+      "es": "Tu negocio en claro",
+      "en": "Your business, made clear"
+    },
+    "D": {
+      "es": "Tus clientes",
+      "en": "Your clients"
+    },
+    "E": {
+      "es": "Tu taller",
+      "en": "Your workshop"
+    }
+  },
+  "_practicas": "practicas: las lecciones de los módulos B a E (26.12.19). No son clases con número: la persona copia la práctica de su lección y la pega en un chat nuevo. Aquí solo va lo que Nuri necesita para saber cuál sigue y si ya quedó: identificador, título, enlace (copia de conserje/beta/temario.json y del cargador; conserje/pruebas/temario.test.mjs truena si se separan) y la nota que la práctica deja en la memoria (videos/lecciones/RUTAS-MEMORIA.md). nota.crea: la práctica crea ese archivo (si existe, ya la hizo). nota.senal: la práctica deja ese texto en un archivo que ya existía. Sin crea ni senal (C1): solo cuenta si se anotó con «marcar». publicada.en false: su página en inglés aún no existe y se da la de español. D6 no se publica todavía: no está en la lista.",
+  "practicas": [
+    {
+      "id": "B1",
+      "modulo": "B",
+      "titulo": {
+        "es": "Las cuatro piezas: memoria, recetas, rutinas y manos",
+        "en": "The four pieces: memory, recipes, routines and computer use"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0011",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012e0001?lesson=6e657572-6f6e-4a00-8000-0000012e0011"
+      },
+      "nota": {
+        "archivo": ".claude/memory/reference/mis-cuatro-piezas.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "B2",
+      "modulo": "B",
+      "titulo": {
+        "es": "Encárgale bien: cuatro cosas que decirle a Nuri",
+        "en": "Ask it right: four things to tell Nuri"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0012",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012e0001?lesson=6e657572-6f6e-4a00-8000-0000012e0012"
+      },
+      "nota": {
+        "archivo": ".claude/memory/user/como-le-encargo.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "B3",
+      "modulo": "B",
+      "titulo": {
+        "es": "Lo que Nuri sabe de ti: revisa y corrige tu retrato",
+        "en": "What Nuri knows about you: review and correct your portrait"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0013",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012e0001?lesson=6e657572-6f6e-4a00-8000-0000012e0013"
+      },
+      "nota": {
+        "archivo": ".claude/memory/reference/mi-neurona.md",
+        "crea": false,
+        "senal": "Retrato revisado"
+      }
+    },
+    {
+      "id": "B4",
+      "modulo": "B",
+      "titulo": {
+        "es": "Suelta tu tarea más pesada: tu primera receta",
+        "en": "Hand off your heaviest task: your first recipe"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0014",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012e0001?lesson=6e657572-6f6e-4a00-8000-0000012e0014"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mis-tareas.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "B5",
+      "modulo": "B",
+      "titulo": {
+        "es": "Tu mañana en una página",
+        "en": "Your morning on one page"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0015",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012e0001?lesson=6e657572-6f6e-4a00-8000-0000012e0015"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-manana.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "B6",
+      "modulo": "B",
+      "titulo": {
+        "es": "Un juez que no lo hizo",
+        "en": "A judge who did not do the work"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0016",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012e0001?lesson=6e657572-6f6e-4a00-8000-0000012e0016"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-juez.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "C1",
+      "modulo": "C",
+      "titulo": {
+        "es": "La meta de tu negocio, por escrito",
+        "en": "Your business goal, in writing"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0011",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0011"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/meta-90-dias.md",
+        "crea": false
+      }
+    },
+    {
+      "id": "C2",
+      "modulo": "C",
+      "titulo": {
+        "es": "La radiografía: cinco partes y un cuello de botella",
+        "en": "The X-ray: five parts and one bottleneck"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0012",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0012"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/radiografia.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "C3",
+      "modulo": "C",
+      "titulo": {
+        "es": "Escucha a cinco clientes",
+        "en": "Listen to five clients"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0013",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0013"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/voz-de-clientes.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "C4",
+      "modulo": "C",
+      "titulo": {
+        "es": "Di lo que vendes en tres renglones",
+        "en": "Say what you sell in three lines"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0014",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0014"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/lo-que-vendo.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "C5",
+      "modulo": "C",
+      "titulo": {
+        "es": "Cierra tu mes",
+        "en": "Close your month"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0015",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0015"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/cierre-de-mes.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "C6",
+      "modulo": "C",
+      "titulo": {
+        "es": "Tu primera hora",
+        "en": "Your first hour"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0016",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0016"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-primera-hora.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "C7",
+      "modulo": "C",
+      "titulo": {
+        "es": "Cuando no te decides (opcional)",
+        "en": "When you can't decide (optional)"
+      },
+      "estado": "lista",
+      "opcional": true,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013b0001?lesson=6e657572-6f6e-4a00-8000-0000013b0017",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000013e0001?lesson=6e657572-6f6e-4a00-8000-0000013e0017"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/decisiones.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "D1",
+      "modulo": "D",
+      "titulo": {
+        "es": "Que nadie se quede sin respuesta",
+        "en": "Nobody is left without an answer"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014b0001?lesson=6e657572-6f6e-4a00-8000-0000014b0011",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014e0001?lesson=6e657572-6f6e-4a00-8000-0000014e0011"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mis-respuestas-pendientes.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "D2",
+      "modulo": "D",
+      "titulo": {
+        "es": "Quién te debe",
+        "en": "Who owes you"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014b0001?lesson=6e657572-6f6e-4a00-8000-0000014b0012",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014e0001?lesson=6e657572-6f6e-4a00-8000-0000014e0012"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mis-cobros.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "D3",
+      "modulo": "D",
+      "titulo": {
+        "es": "Recibe bien a un cliente nuevo",
+        "en": "Welcome a new client well"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014b0001?lesson=6e657572-6f6e-4a00-8000-0000014b0013",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014e0001?lesson=6e657572-6f6e-4a00-8000-0000014e0013"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-bienvenida.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "D4",
+      "modulo": "D",
+      "titulo": {
+        "es": "Tu antes y tu después",
+        "en": "Your before and your after"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014b0001?lesson=6e657572-6f6e-4a00-8000-0000014b0014",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014e0001?lesson=6e657572-6f6e-4a00-8000-0000014e0014"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-antes-y-despues.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "D5",
+      "modulo": "D",
+      "titulo": {
+        "es": "Testimonios y recomendaciones",
+        "en": "Testimonials and referrals"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014b0001?lesson=6e657572-6f6e-4a00-8000-0000014b0015",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000014e0001?lesson=6e657572-6f6e-4a00-8000-0000014e0015"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mis-testimonios.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "E1",
+      "modulo": "E",
+      "titulo": {
+        "es": "Tu presentación",
+        "en": "Your presentation"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015b0001?lesson=6e657572-6f6e-4a00-8000-0000015b0011",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015e0001?lesson=6e657572-6f6e-4a00-8000-0000015e0011"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-presentacion.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "E2",
+      "modulo": "E",
+      "titulo": {
+        "es": "Dibuja tu negocio",
+        "en": "Draw your business"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015b0001?lesson=6e657572-6f6e-4a00-8000-0000015b0012",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015e0001?lesson=6e657572-6f6e-4a00-8000-0000015e0012"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-dibujo-del-negocio.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "E3",
+      "modulo": "E",
+      "titulo": {
+        "es": "Tu página para agendar",
+        "en": "Your booking page"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015b0001?lesson=6e657572-6f6e-4a00-8000-0000015b0013",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015e0001?lesson=6e657572-6f6e-4a00-8000-0000015e0013"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-pagina-para-agendar.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "E4",
+      "modulo": "E",
+      "titulo": {
+        "es": "Tu video corto",
+        "en": "Your short video"
+      },
+      "estado": "beta",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": true
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015b0001?lesson=6e657572-6f6e-4a00-8000-0000015b0014",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015e0001?lesson=6e657572-6f6e-4a00-8000-0000015e0014"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-video-corto.md",
+        "crea": true
+      }
+    },
+    {
+      "id": "E5",
+      "modulo": "E",
+      "titulo": {
+        "es": "Una herramienta para tu negocio",
+        "en": "A tool for your business"
+      },
+      "estado": "lista",
+      "opcional": false,
+      "publicada": {
+        "es": true,
+        "en": false
+      },
+      "enlace": {
+        "es": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015b0001?lesson=6e657572-6f6e-4a00-8000-0000015b0015",
+        "en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000015e0001?lesson=6e657572-6f6e-4a00-8000-0000015e0015"
+      },
+      "nota": {
+        "archivo": ".claude/memory/project/mi-herramienta.md",
+        "crea": true
+      }
+    }
+  ],
+  "presentacion": {
+    "_porque": "Al terminar la clase 2, Nuri ofrece dejar lista la presentación para la comunidad. Las cuatro líneas son las de la publicación fija «Bienvenida: preséntate aquí» (conserje/beta/muro/bienvenida.md).",
+    "plantilla": {
+      "es": [
+        "Soy … y estoy en … (ciudad o país).",
+        "Mi negocio: …",
+        "Quiero que Neurona me ayude con: …",
+        "Puedo ayudar a otros con: …"
+      ],
+      "en": [
+        "I'm … and I'm in … (city or country).",
+        "My business: …",
+        "I want Neurona to help me with: …",
+        "I can help others with: …"
+      ]
+    }
+  }
 }

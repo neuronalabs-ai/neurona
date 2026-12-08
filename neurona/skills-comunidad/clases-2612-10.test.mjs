@@ -104,7 +104,7 @@ test('2 · la skill y sus ejemplos piden copiar la frase y el enlace enteros (si
   assert.match(skill, /FRASE_SIGUIENTE/)
   assert.match(skill, /Nunca lo acortes/)
   assert.doesNotMatch(skill, /N\+1: TÍTULO|class N\+1/)
-  for (const l of ejemplos.split('\n').filter((x) => x.includes('comunidad.neuronalabs.ai'))) assert.match(l, /\?lesson=6e657572-6f6e-4a00-8000-0000000[be]00\d\d$/, l)
+  for (const l of ejemplos.split('\n').filter((x) => x.includes('comunidad.neuronalabs.ai'))) assert.match(l, /(\?lesson=6e657572-6f6e-4a00-8000-00000[01]\d[be]00\d\d|\/community\?post=6e657572-6f6e-4a00-8000-0000000[be]09\d\d)$/, l) // 26.12.19: también las lecciones de los módulos B a E y la publicación de bienvenida
 })
 
 test('3 · el diagnóstico no muestra «Arbrain» ni rutas personales; lo útil sigue', () => {

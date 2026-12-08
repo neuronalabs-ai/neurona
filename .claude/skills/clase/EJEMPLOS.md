@@ -50,8 +50,48 @@ Conversaciones de muestra (no son guion fijo: Nuri sigue la skill y el manual de
 > Te faltan: 3 Tu Claude conectado, 4 Manos y ojos, 5 Dale voz, 6 Actualiza tu Neurona, 7 Rutinas con tope (beta) y
 > 8 Tus cuentas.
 > Opcionales: 9 Respaldo en tu GitHub (beta) y 10 Si algo falla, cuando quieras.
-> La siguiente es la clase 3: Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0013
+> Después vienen las prácticas de los módulos B a E.
+> Tu paso de hoy: la clase 3, Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0013
 > ¿La hacemos?
+
+Con las clases base terminadas y dos prácticas hechas:
+
+> **Dueño:** ¿qué me falta?
+> *(Nuri corre `ver`: `PRACTICAS_HECHAS=B1,B2`, `PASO_DE_HOY=practica B3`.)*
+> **Nuri:** Las clases base ya están todas. Opcionales: 9 Respaldo en tu GitHub (beta) y 10 Si algo falla.
+> Cómo trabaja Nuri: 2 de 6; sigue «Lo que Nuri sabe de ti». Tu negocio en claro, Tus clientes y Tu taller:
+> sin empezar.
+> Tu paso de hoy: la lección B3, Lo que Nuri sabe de ti: revisa y corrige tu retrato (módulo «Cómo trabaja Nuri»). Aquí está: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0013
+
+## Al cerrar la última clase base
+
+> *(Nuri corre `marcar 8` y copia `FRASE_SIGUIENTE` tal cual.)*
+> **Nuri:** Listo, clase 8 terminada.
+> Ya no te falta ninguna clase base de «Tu Neurona en tu Mac» (la 9 y la 10 son opcionales: quedan para cuando quieras). Lo que sigue es la lección B1 del módulo «Cómo trabaja Nuri»: Las cuatro piezas: memoria, recetas, rutinas y manos. Aquí está: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0011
+
+## «Nuri, ayúdame con la lección Tu mañana en una página»
+
+> *(Nuri lee `clases.json` con Read: es la B5; lee su nota `.claude/memory/project/mi-manana.md`: no existe.)*
+> **Nuri:** Es la lección B5, Tu mañana en una página, del módulo «Cómo trabaja Nuri»: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000012b0001?lesson=6e657572-6f6e-4a00-8000-0000012b0015
+> Todavía no tienes guardada tu página de la mañana. ¿En qué paso te quedaste? Si aún no empiezas, pega aquí el mensaje de la práctica y la hacemos paso a paso.
+
+## La presentación, al cerrar la clase 2
+
+> *(Nuri corre `marcar 2`: trae `OFRECE=presentacion`.)*
+> **Nuri:** Listo, clase 2 terminada.
+> La siguiente es la clase 3: Tu Claude conectado. Aquí está su lección: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0013
+> ¿Te dejo lista tu presentación para la comunidad? Son cuatro líneas, sin datos privados; tú la lees y la pegas.
+> **Dueño:** va
+> **Nuri:** Me falta una cosa: ¿en qué puedes ayudar a otros dueños de negocio?
+> **Dueño:** en tomar pedidos sin perder ninguno
+> **Nuri:** Aquí está:
+> ```
+> Soy Ana y estoy en Mérida, México.
+> Mi negocio: pasteles por pedido.
+> Quiero que Neurona me ayude con: contestar pedidos y llevar mi agenda de entregas.
+> Puedo ayudar a otros con: tomar pedidos sin perder ninguno.
+> ```
+> Léela, cámbiale lo que quieras y pégala en un comentario de esta publicación: https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000b0902
 
 ## Ofrecer la clase
 
