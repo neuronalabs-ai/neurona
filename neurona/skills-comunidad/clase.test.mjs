@@ -81,7 +81,9 @@ test('ficha de una clase «beta» y de la 11 (la nota dice que no la da Nuri)', 
   let r = correr(CLASE, ['ficha', '7'], c)
   assert.equal(r.k.ESTADO, 'beta')
   r = correr(CLASE, ['ficha', '3', '--idioma', 'en'], c)
-  assert.match(r.k.PASO_1, /Settings › Keys/)
+  // 26.12.19: la 3 ya tiene manual propio; la ficha lo nombra y ya no trae pasos.
+  assert.match(r.k.ABRE, /tu-cuenta-de-claude\.md/)
+  assert.equal(r.k.PASO_1, undefined)
   // 26.12.10: la siguiente de la ficha es la que de verdad toca (sin copia instalada en esta casa, la 1), no la 4 «pronto».
   assert.match(r.k.SIGUIENTE_ENLACE, /e0011$/)
   r = correr(CLASE, ['ficha', '11', '--idioma', 'en'], c)

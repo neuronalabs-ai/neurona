@@ -127,7 +127,7 @@
         "en": true
       },
       "abre": [
-        "los pasos de esta ficha (el manual «Tu cuenta de Claude» está por escribir)"
+        "manual tu-cuenta-de-claude.md"
       ],
       "temas": {
         "es": [
@@ -159,21 +159,7 @@
           "es": "Dime con tus palabras dónde vuelves a entrar si un día se desconecta.",
           "en": "Tell me in your own words where you sign in again if it ever disconnects."
         }
-      ],
-      "pasos": {
-        "es": [
-          "En Ajustes › Llaves, la tarjeta «Mi Claude Code» debe decir «En uso».",
-          "En esa tarjeta, que toque «Probar conexión»: en unos segundos dice que su Claude respondió.",
-          "Si se desconecta: en la misma tarjeta aparece «Iniciar sesión con Claude»; lo toca, entra a su cuenta en el navegador y autoriza. No copia ni pega nada.",
-          "El límite de su plan: si lo alcanza, el chat se lo dice y vuelve a funcionar cuando se renueva (normalmente en pocas horas). No cobra de más. Si le pasa seguido, puede subir su plan en claude.ai."
-        ],
-        "en": [
-          "In Settings › Keys, the «My Claude Code» card must say «In use».",
-          "On that card, they tap «Test connection»: in a few seconds it says their Claude answered.",
-          "If it disconnects: on the same card, «Sign in with Claude» appears; they tap it, sign in in the browser and authorize. Nothing to copy or paste.",
-          "Their plan's limit: if they reach it, the chat says so and it works again when it renews (usually within a few hours). No extra charge. If it happens often, they can upgrade at claude.ai."
-        ]
-      }
+      ]
     },
     {
       "n": 4,
