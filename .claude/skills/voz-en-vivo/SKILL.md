@@ -50,6 +50,13 @@ la Mac, si no los dio en la bienvenida; (4) la prueba de tres frases. Di «Son 4
 **Qué necesita a la mano:** su cuenta de Google. Dilo así: «tu cuenta de Google (la contraseña la escribes tú en la
 página de Google, nunca en este chat)». Nunca «tu cuenta de Google y tu contraseña» a secas.
 
+**El aviso de la llave gratuita (dilo siempre, una vez, antes de abrir Google en el paso 3):** «Con la llave gratuita,
+Google puede revisar lo que se dice en tus llamadas de voz. Si vas a hablar de datos de pacientes o de clientes, pásala
+antes a de pago en tu cuenta de Google.» En inglés: «With the free key, Google may review what is said on your voice
+calls. If you are going to talk about patient or client data, switch it to a paid key in your Google account first.»
+Dilo tal cual, sin asustar y sin prometer nada más. Pasarla a de pago lo decide y lo hace ella en su cuenta de Google;
+tú no pones tarjetas ni aceptas cobros. Si elige seguir con la gratuita, sigue con los pasos.
+
 1. **¿Es Mac?** Si no, dile que la voz en vivo por ahora solo está en Mac; el dictado con Groq sí funciona (Ajustes ›
    Voz). Termina aquí.
 2. **¿Ya hay llave?** En Neurona, Ajustes › Voz en vivo, la tarjeta «Llave de Gemini» (Gemini key): si dice
