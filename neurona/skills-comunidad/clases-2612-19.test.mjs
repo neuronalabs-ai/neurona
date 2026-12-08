@@ -47,9 +47,11 @@ test('0 · las 23 prácticas de B a E, con título y enlace en los dos idiomas y
   assert.equal(nota.B5, '.claude/memory/project/mi-manana.md')
   assert.equal(nota.C2, '.claude/memory/project/radiografia.md')
   assert.equal(nota.E5, '.claude/memory/project/mi-herramienta.md')
-  // Sin página en inglés todavía: se da la de español.
+  // Las 23 ya tienen página en inglés (P203). Una sin página en inglés daría la de español.
+  assert.ok(t.practicas.every((p) => p.publicada.en === true))
   const b3 = t.practicas.find((p) => p.id === 'B3')
-  assert.deepEqual(enlaceDePractica(b3, 'en'), { enlace: b3.enlace.es, tipo: 'leccion-es' })
+  assert.deepEqual(enlaceDePractica(b3, 'en'), { enlace: b3.enlace.en, tipo: 'leccion' })
+  assert.deepEqual(enlaceDePractica({ ...b3, publicada: { es: true, en: false } }, 'en'), { enlace: b3.enlace.es, tipo: 'leccion-es' })
   assert.deepEqual(enlaceDePractica(t.practicas[0], 'en'), { enlace: t.practicas[0].enlace.en, tipo: 'leccion' })
 })
 
@@ -101,8 +103,11 @@ test('1 · con las clases base hechas, el paso de hoy es la primera práctica qu
   assert.deepEqual(JSON.parse(readFileSync(join(c.raiz, '.claude/memory/clases.json'), 'utf8')).hechas, BASE_A, 'anotar una práctica no toca las clases')
   r = correr(CLASE, ['ver', '--idioma', 'en'], c)
   assert.equal(r.k.PRACTICAS_HECHAS, 'B1,B2'); assert.equal(r.k.PASO_DE_HOY, 'practica B3')
-  // B3 todavía no tiene página en inglés: se dice y se da la de español.
-  assert.match(r.k.FRASE_PASO_DE_HOY, /^Your step for today: lesson B3, .* \(module «How Nuri works»\)\. Its English page is coming soon; for now it's in Spanish: https:\/\/\S+0000012b0013$/)
+  // B3 ya tiene página en inglés (P203): se da esa. Una práctica sin página en inglés lo dice y da la de español.
+  assert.match(r.k.FRASE_PASO_DE_HOY, /^Your step for today: lesson B3, .* \(module «How Nuri works»\)\. Here it is: https:\/\/\S+0000012e0013$/)
+  const tabla = leerTabla()
+  const sinIngles = { ...tabla.practicas.find((p) => p.id === 'B3'), publicada: { es: true, en: false } }
+  assert.match(frasePasoDeHoy(tabla, { tipo: 'practica', practica: sinIngles }, 'en'), /^Your step for today: lesson B3, .* \(module «How Nuri works»\)\. Its English page is coming soon; for now it's in Spanish: https:\/\/\S+0000012b0013$/)
   r = correr(CLASE, ['desmarcar', 'B2'], c)
   assert.equal(r.k.HECHA, 'no')
   assert.equal(correr(CLASE, ['ver'], c).k.PASO_DE_HOY, 'practica B2')
