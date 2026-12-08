@@ -1,8 +1,8 @@
 ---
 name: diagnostico
-description: "Soporte cuando algo falla en la Neurona: revisar con el dueño lo que se arregla solo, y si no sale, armar su diagnóstico (versión, estado de la actualización, últimas líneas de los registros técnicos), pasarlo por el revisor de llaves, enseñárselo y decirle cómo pedir ayuda en la comunidad. Es la clase 10 (opcional). Usar ante «algo falla», «no funciona», «me sale un error», «se trabó», «ayuda», «soporte», «manda diagnóstico», «diagnóstico», «something's broken», «it's not working», «I get an error», «help», «support», «send diagnostic», y cuando otra skill dice «pide ayuda en la comunidad con el diagnóstico». NO manda nada por su cuenta: el dueño publica el archivo si quiere."
+description: "Soporte cuando algo falla en la Neurona: revisar con el dueño lo que se arregla solo, y si no sale, armar su diagnóstico (versión, estado de la actualización, últimas líneas de los registros técnicos), pasarlo por el revisor de llaves, enseñárselo y decirle cómo pedir ayuda en la comunidad. Es la clase 10 (opcional). Usar ante «algo falla», «no funciona», «me sale un error», «se trabó», «ayuda», «soporte», «ayúdame a reportar este error», «manda diagnóstico», «diagnóstico», «help me report this error», «something's broken», «it's not working», «I get an error», «help», «support», «send diagnostic», y cuando otra skill dice «pide ayuda en la comunidad con el diagnóstico». NO manda nada por su cuenta: el dueño publica el archivo si quiere."
 metadata:
-  resumen: "Si algo falla, revisamos juntos y, si hace falta, armo tu diagnóstico sin llaves para pedir ayuda en la comunidad. Dime «algo falla»."
+  resumen: "Si algo falla, revisamos juntos y, si hace falta, armo tu reporte y tu diagnóstico sin llaves para pedir ayuda en «Soporte Neurona», en la comunidad. Dime «algo falla»."
 ---
 
 # Diagnóstico
@@ -43,8 +43,7 @@ Si se arregla, termina ahí. Si no, o si es algo que no sabes resolver, sigue al
 ## 3 · Armar el diagnóstico
 
 **Solo si la clase 10 está `lista`** en `.claude/skills/clase/clases.json`. Si dice `pronto`, no armes el archivo: dile
-que lo cuente con sus palabras en la comunidad (qué quería hacer, qué pasó y desde cuándo), en
-https://comunidad.neuronalabs.ai, sin adjuntar nada.
+que arme solo el reporte de cuatro líneas (paso 5) y lo pegue en «Soporte Neurona», sin adjuntar nada.
 
 Dile en una línea qué vas a hacer: «Voy a armar tu diagnóstico. Lleva solo lo técnico: versión, estado de la
 actualización y los últimos registros de la app. No lleva tus conversaciones, tu memoria, tus archivos ni llaves.»
@@ -62,8 +61,8 @@ node .claude/skills/diagnostico/armar.mjs --idioma es
   servicio). Díselo y recomiéndale **cambiar esa llave** en el sitio del servicio, porque quedó escrita en un registro
   de su Mac. No le digas cuál era ni la busques.
 - `ESTADO=BLOQUEADO`: el último candado encontró algo con forma de llave y **no guardó nada**. No lo intentes por otro
-  camino ni copies registros a mano. Dile que pida ayuda en la comunidad describiendo el problema con sus palabras, sin
-  adjuntar nada.
+  camino ni copies registros a mano. Arma solo el reporte de cuatro líneas (paso 5), para que lo pegue en «Soporte
+  Neurona» sin adjuntar nada.
 
 Reglas:
 - No leas tú los registros para «ayudar» al script, ni abras la carpeta de configuración de la app (ahí viven llaves y
@@ -80,17 +79,38 @@ antes de publicarlo: es suyo. Las carpetas salen con nombres cortos
 (`[tu Neurona]`, `[datos de la app]`, `[actualizador]`, `~` por su carpeta personal): es a propósito, para que no
 lleve sus rutas; si pregunta, díselo así.
 
-## 5 · Cómo pedir ayuda en la comunidad
+## 5 · El reporte para «Soporte Neurona»
 
-Dile, en este orden:
+La ayuda se pide en un solo lugar: un comentario en la publicación fija **«Soporte Neurona»** de la comunidad
+(«Neurona Support» en inglés). Su dirección está en `.claude/skills/clase/clases.json` › `comunidad.soporte_es` y
+`soporte_en`:
 
-1. Entra a la comunidad, a la lección «Si algo falla» de tu curso:
-   - Español: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000b0001?lesson=6e657572-6f6e-4a00-8000-0000000b0020
-   - English: https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e0020
-2. Publica ahí (o en el canal de soporte, cuando exista): en dos o tres líneas, qué querías hacer, qué pasó y desde
-   cuándo. Adjunta el archivo del diagnóstico.
-3. **Nunca** pegues llaves, contraseñas ni capturas con datos de tus clientes.
-4. Te contestan ahí mismo. Si te piden algo, vuelve conmigo y lo vemos juntos.
+- Español: https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000b0901
+- English: https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000e0901
+
+Esa publicación pide cuatro líneas (qué quería, qué pasó, desde cuándo y su versión). Las armas tú, también cuando la
+persona dice «Nuri, ayúdame a reportar este error» («Nuri, help me report this error»):
+
+1. Si te falta alguna de las tres primeras, pregúntala (paso 1), una a la vez. La versión no se pregunta.
+2. Corre, con lo que te dijo en sus palabras (corto, una frase por dato):
+
+   ```
+   node .claude/skills/diagnostico/reporte.mjs --idioma es --queria "…" --paso "…" --desde "…"
+   ```
+
+   (`--idioma en` si te habla en inglés.) No pongas ahí llaves, contraseñas, códigos ni nombres, teléfonos o correos
+   de sus clientes, aunque ella te los haya dicho: el guion además pasa todo por el revisor de llaves.
+3. `ESTADO=LISTO`: dale, en un bloque para copiar, lo que sale entre `--- REPORTE ---` y `--- FIN ---`, tal cual, y
+   debajo el enlace de `ENLACE`, entero. Si `LINEAS_TAPADAS` es mayor que 0, dile que quitaste algo que parecía una
+   llave y que cambie esa llave en el sitio del servicio. `ESTADO=BLOQUEADO`: no armes el reporte a mano; dile que lo
+   escriba con sus palabras, sin llaves.
+4. Dile: «Pégalo en un comentario de Soporte Neurona y agrega tu diagnóstico, el archivo de tu carpeta Descargas.
+   Léelo antes.» Si no hubo diagnóstico (paso 3), que pegue solo las cuatro líneas.
+5. **Nunca** se pegan llaves, contraseñas, códigos ni capturas con datos de sus clientes. Nadie del equipo se los va
+   a pedir.
+6. Le contestan ahí mismo. Si le piden algo, que vuelva contigo y lo ven juntos.
+
+Tú no publicas nada: el comentario lo pega la persona.
 
 ## 6 · Cerrar
 

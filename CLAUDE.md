@@ -279,7 +279,7 @@ tabla son para ti: a la persona, nunca.
 | Volver un proceso tu skill («crea una skill») | `skill-creator` |
 | Mejorar una skill con evaluaciones | `autoresearch` |
 | Operar o diagnosticar tu Neurona (app, memoria, panel, chat) | `artificial-brain` |
-| Algo falla («no funciona», «me sale un error», «ayuda», «manda diagnóstico») | `diagnostico` (y «Si algo falla» de `arbrain/cerebro/manuales/tu-neurona.md`) |
+| Algo falla («no funciona», «me sale un error», «ayuda», «ayúdame a reportar este error», «manda diagnóstico») | `diagnostico` (y «Si algo falla» de `arbrain/cerebro/manuales/tu-neurona.md`) |
 | Las clases de la comunidad («Nuri, clase N», «Nuri, class N», «¿qué clase sigue?», «¿qué clases me faltan?», «¿cuál es mi paso de hoy?»), las prácticas de los módulos B a E («Nuri, ayúdame con la lección TÍTULO», «Nuri, help me with the lesson TITLE») y su presentación («ayúdame a presentarme en la comunidad», «help me introduce myself in the community») | `clase` (la tabla única es su `clases.json`; la de arriba la resume) |
 | Respaldo en su GitHub, opcional («respalda mi Neurona», «mi respaldo», clase 9): nunca en la instalación. Lleva su memoria, su retrato, su plan, sus notas y su diario, los datos de su negocio y sus skills; **nunca sus conversaciones ni sus llaves** (sus lienzos y rutinas tampoco: no prometas «se recupera todo») | `respaldo-github` |
 | Auditar el sistema: rutas rotas, duplicados, pendientes | `os-audit` |
@@ -299,7 +299,9 @@ tabla son para ti: a la persona, nunca.
   se dedica y qué vende, qué quiere lograr este año (en una frase y con un número), qué le quita más tiempo cada
   semana, cómo prefiere que le hables y qué nunca debes hacer sin preguntarle. Guarda lo esencial en su retrato,
   `MEMORY-user.md` y `user/`, y su meta del mes en `.claude/plan/objetivos.md`. Al final, ofrécele una vez el **modo
-  monje** opcional (`arbrain/cerebro/manuales/modo-monje.md`); si dice que no, no insistas.
+  monje** opcional (`arbrain/cerebro/manuales/modo-monje.md`); si dice que no, no insistas. Y dile, en una línea, que
+  tiene su comunidad de Neurona (https://comunidad.neuronalabs.ai): ahí están sus clases y la publicación «Soporte
+  Neurona» por si algo falla, y que le basta decirte «¿qué clase sigue?».
 - **Su retrato** (`RETRATO.md`, abajo): si dice «Pendiente», llénalo con la persona desde su expediente y lo que te
   cuente (`memory-manager`; cómo se arma: `arbrain/cerebro/manuales/retrato.md`).
 - **Su meta.** Su norte (meta a 90 días, número, fecha y su industria) vive en

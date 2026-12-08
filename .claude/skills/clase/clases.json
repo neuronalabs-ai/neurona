@@ -8,8 +8,9 @@
     "leccion_en": "https://comunidad.neuronalabs.ai/classroom/6e657572-6f6e-4a00-8000-0000000e0001?lesson=6e657572-6f6e-4a00-8000-0000000e00{10+n}",
     "presentacion_es": "https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000b0902",
     "presentacion_en": "https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000e0902",
-    "soporte": "https://comunidad.neuronalabs.ai",
-    "_nota": "leccion_*: el número de lección del cargador (bin/beta-neurona.mjs › NUMEROS.leccion: b00{10+n} en español, e00{10+n} en inglés). Verificado contra la carga del 2-dic (evidencia/2dic-lecciones-beta/cargar.json). soporte: el canal «Soporte Beta» todavía no existe; mientras tanto, la comunidad. presentacion_*: la publicación fija «Bienvenida: preséntate aquí» (conserje/src/muro.mjs › PUBLICACIONES)."
+    "soporte_es": "https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000b0901",
+  "soporte_en": "https://comunidad.neuronalabs.ai/community?post=6e657572-6f6e-4a00-8000-0000000e0901",
+    "_nota": "leccion_*: el número de lección del cargador (bin/beta-neurona.mjs › NUMEROS.leccion: b00{10+n} en español, e00{10+n} en inglés). Verificado contra la carga del 2-dic (evidencia/2dic-lecciones-beta/cargar.json). soporte_*: la publicación fija «Soporte Neurona» (conserje/src/muro.mjs › PUBLICACIONES; es la que enlazan todas las lecciones). presentacion_*: la publicación fija «Bienvenida: preséntate aquí» (conserje/src/muro.mjs › PUBLICACIONES)."
   },
   "_hecha_si": "hecha_si: la comprobación automática que, si pasa, da la clase por hecha aunque nadie la marcó (la 1: si Nuri ya corre en una copia instalada, instalar ya pasó). Solo cuenta para elegir la siguiente y para «qué me falta».",
   "estados": {
@@ -1065,6 +1066,23 @@
       }
     }
   ],
+  "reporte": {
+    "_porque": "«Nuri, ayúdame a reportar este error»: las cuatro líneas son las de la publicación fija «Soporte Neurona» (conserje/beta/muro/soporte.md). Las llena .claude/skills/diagnostico/reporte.mjs y la persona las pega en un comentario de esa publicación (comunidad.soporte_*).",
+    "plantilla": {
+      "es": [
+        "Quería: …",
+        "Pasó: …",
+        "Desde cuándo: …",
+        "Mi versión de Neurona: …"
+      ],
+      "en": [
+        "I wanted to: …",
+        "What happened: …",
+        "Since when: …",
+        "My Neurona version: …"
+      ]
+    }
+  },
   "presentacion": {
     "_porque": "Al terminar la clase 2, Nuri ofrece dejar lista la presentación para la comunidad. Las cuatro líneas son las de la publicación fija «Bienvenida: preséntate aquí» (conserje/beta/muro/bienvenida.md).",
     "plantilla": {
