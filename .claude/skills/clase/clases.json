@@ -698,7 +698,7 @@
         "es": "La meta de tu negocio, por escrito",
         "en": "Your business goal, in writing"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -720,7 +720,7 @@
         "es": "La radiografía: cinco partes y un cuello de botella",
         "en": "The X-ray: five parts and one bottleneck"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -742,7 +742,7 @@
         "es": "Escucha a cinco clientes",
         "en": "Listen to five clients"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -764,7 +764,7 @@
         "es": "Di lo que vendes en tres renglones",
         "en": "Say what you sell in three lines"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -786,7 +786,7 @@
         "es": "Cierra tu mes",
         "en": "Close your month"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -808,7 +808,7 @@
         "es": "Tu primera hora",
         "en": "Your first hour"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -830,7 +830,7 @@
         "es": "Cuando no te decides (opcional)",
         "en": "When you can't decide (optional)"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": true,
       "publicada": {
         "es": true,
@@ -852,7 +852,7 @@
         "es": "Que nadie se quede sin respuesta",
         "en": "Nobody is left without an answer"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -874,7 +874,7 @@
         "es": "Quién te debe",
         "en": "Who owes you"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -896,7 +896,7 @@
         "es": "Recibe bien a un cliente nuevo",
         "en": "Welcome a new client well"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -918,7 +918,7 @@
         "es": "Tu antes y tu después",
         "en": "Your before and your after"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -940,7 +940,7 @@
         "es": "Testimonios y recomendaciones",
         "en": "Testimonials and referrals"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -962,7 +962,7 @@
         "es": "Tu presentación",
         "en": "Your presentation"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -984,7 +984,7 @@
         "es": "Dibuja tu negocio",
         "en": "Draw your business"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -1006,7 +1006,7 @@
         "es": "Tu página para agendar",
         "en": "Your booking page"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
@@ -1050,7 +1050,7 @@
         "es": "Una herramienta para tu negocio",
         "en": "A tool for your business"
       },
-      "estado": "lista",
+      "estado": "beta",
       "opcional": false,
       "publicada": {
         "es": true,
