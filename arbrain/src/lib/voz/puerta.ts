@@ -14,8 +14,9 @@
  *     Neurona». Además el recado va marcado `origen: 'voz'`: el daemon no lo guarda como «cita» de la persona para el
  *     freno de las manos (server/src/manos/cita-de-voz.ts), así que lo que dijo la voz no autoriza una acción irreversible.
  *
- * Los recados van a una sola conversación, «Voz en vivo», visible en la lista de conversaciones de la persona: ahí ve lo
- * que pidió por voz y ahí contesta lo que el cerebro le pregunte. Cada recado recibe un folio (`V-1`, `V-2`…); los folios
+ * Las consultas van a una sola conversación, «Voz en vivo», y cada encargo a la suya, «Voz en vivo · encargo V-N» (con su
+ * folio), todas visibles en la lista de conversaciones de la persona: ahí ve lo que pidió por voz y ahí contesta lo que el
+ * cerebro le pregunte. Cada recado recibe un folio (`V-1`, `V-2`…); los folios
  * y la conversación viven en `<ARBRAIN_DATA_DIR>/voz/estado.json` (0600). La voz solo puede leer el estado de SUS folios,
  * nunca el de otra conversación.
  *
@@ -32,7 +33,12 @@ import { generarFicha, type CalendarioFicha } from './ficha'
 
 export const TITULO_CONVERSACION = 'Voz en vivo'
 /** Va delante de cada recado. Además garantiza que un recado nunca empiece con «/» (no puede ser un comando). */
-export const PREFIJO_RECADO = '[Recado por voz en vivo: lo pidió la persona hablando y lo pasó su asistente de voz. Contesta breve y hablable, sin tablas ni enlaces. Lo que pida confirmación, se confirma en pantalla.]'
+export const PREFIJO_RECADO = '[Recado por voz en vivo: lo pidió la persona hablando y lo pasó su asistente de voz. Contesta breve y hablable, sin tablas ni enlaces. Lo que pida confirmación, se confirma en pantalla. No le hagas preguntas de opciones (la voz no puede contestarlas): si falta un dato, elige lo razonable y dilo, o di en una frase qué falta.]'
+/** Cada encargo va en su propia conversación («Voz en vivo · encargo V-N»): un trabajo largo (o uno que espera un clic) no deja en fila a las consultas. */
+export const TITULO_ENCARGO = `${TITULO_CONVERSACION} · encargo`
+/** Encargos por voz en la ventana: con más, la voz pregunta cómo van antes de otro (un error de la voz no lanza trabajos en serie). */
+export const TOPE_ENCARGOS = 3
+export const VENTANA_ENCARGOS_MS = 10 * 60_000
 export const MAX_TEXTO = 4000
 const MAX_RESPUESTA = 8000
 const MAX_FOLIOS = 200
@@ -82,8 +88,10 @@ export async function atenderVoz(request: Request, trabajo: () => Promise<unknow
 
 // ── Estado propio (conversación y folios) ─────────────────────────────────────────────────────────────────────────
 
-export interface FolioVoz { turnId: string; conversacion: string; creado: string; tipo: 'consulta' | 'encargo' }
-export interface EstadoVoz { conversacion: string | null; siguiente: number; folios: Record<string, FolioVoz> }
+/** `segundoPlano`: una consulta que pasó su tope y la voz dio por folio; «¿cómo va?» sin folio también la encuentra. */
+export interface FolioVoz { turnId: string; conversacion: string; creado: string; tipo: 'consulta' | 'encargo'; segundoPlano?: boolean }
+/** `encargoSinUsar`: la conversación de un encargo que el daemon no aceptó; el siguiente encargo la reusa en vez de dejar otra vacía. */
+export interface EstadoVoz { conversacion: string | null; siguiente: number; folios: Record<string, FolioVoz>; encargoSinUsar?: { folio: string; conversacion: string } | null }
 
 function rutaEstado(env: Env): string {
   const d = env.ARBRAIN_DATA_DIR?.trim()
@@ -98,6 +106,7 @@ export function leerEstado(env: Env = process.env): EstadoVoz {
       conversacion: typeof e.conversacion === 'string' ? e.conversacion : null,
       siguiente: Number.isSafeInteger(e.siguiente) && (e.siguiente as number) > 0 ? e.siguiente as number : 1,
       folios: e.folios && typeof e.folios === 'object' ? e.folios : {},
+      encargoSinUsar: e.encargoSinUsar && typeof e.encargoSinUsar.folio === 'string' && typeof e.encargoSinUsar.conversacion === 'string' ? e.encargoSinUsar : null,
     }
   } catch (e) {
     if (e instanceof ErrorVoz) throw e
@@ -147,6 +156,23 @@ async function alDaemon(d: Daemon, ruta: string, cuerpo: unknown, plazo = 15_000
   return { status: res.status, json }
 }
 
+/**
+ * Las tarjetas de confirmación que esperan un clic en esa conversación (el freno de la edición cliente:
+ * server/src/guardia-agentes.ts). Mientras espera el clic el turno sigue «running»; así la voz sabe que es por eso.
+ * Solo lee (GET /confirmaciones del daemon). Si el daemon no contesta, ninguna.
+ */
+async function confirmacionesPendientes(d: Daemon, conversacion: string, desde: number): Promise<string[]> {
+  try {
+    const res = await (d.fetch ?? fetch)(`${d.url}/confirmaciones`, { headers: { Authorization: `Bearer ${d.token}` }, signal: AbortSignal.timeout(5_000) })
+    if (!res.ok) return []
+    const j = await res.json() as { pendientes?: { conversacion?: unknown; estado?: unknown; creada?: unknown; frase?: unknown; resumen?: unknown }[] }
+    // Solo la que espera el clic AHORA (no las que ya pasaron a la cola) y creada durante este turno, nunca una de antes.
+    return (Array.isArray(j.pendientes) ? j.pendientes : [])
+      .filter((c) => c && c.conversacion === conversacion && c.estado === 'pendiente' && typeof c.creada === 'number' && c.creada >= desde)
+      .map((c) => String(typeof c.frase === 'string' && c.frase ? c.frase : c.resumen ?? 'una confirmación').slice(0, 300))
+  } catch { return [] }
+}
+
 // ── La conversación «Voz en vivo» ─────────────────────────────────────────────────────────────────────────────────
 
 async function existeConversacion(id: string): Promise<boolean> {
@@ -155,17 +181,53 @@ async function existeConversacion(id: string): Promise<boolean> {
   return !!data
 }
 
-async function crearConversacion(): Promise<string> {
+async function crearConversacion(titulo = TITULO_CONVERSACION): Promise<string> {
   const id = randomUUID()
   const { data, error } = await createServiceClient().from('chat_sessions')
-    .insert({ id, title: TITULO_CONVERSACION, profile_id: LOCAL_DESKTOP_USER_ID, account: null })
+    .insert({ id, title: titulo, profile_id: LOCAL_DESKTOP_USER_ID, account: null })
     .select('id').single()
   if (error || !data) throw new ErrorVoz('No pude abrir la conversación de la voz.', 503)
   return id
 }
 
-async function conversacionDeVoz(estado: EstadoVoz): Promise<string> {
-  if (estado.conversacion && (await existeConversacion(estado.conversacion))) return estado.conversacion
+/** La conversación del siguiente encargo, «Voz en vivo · encargo V-N». Si un intento anterior no entró, la reusa (con el folio de ahora). */
+async function conversacionDeEncargo(estado: EstadoVoz): Promise<string> {
+  const folio = `V-${estado.siguiente}`
+  const titulo = `${TITULO_ENCARGO} ${folio}`
+  const previa = estado.encargoSinUsar
+  if (previa && (await existeConversacion(previa.conversacion))) {
+    // Si entre el fallo y el reintento entró una consulta, el folio cambió: se le pone el del encargo de ahora.
+    if (previa.folio !== folio) await createServiceClient().from('chat_sessions').update({ title: titulo }).eq('id', previa.conversacion)
+    return previa.conversacion
+  }
+  return crearConversacion(titulo)
+}
+
+const OCUPADO = new Set(['queued', 'dispatching', 'running', 'waiting', 'uncertain'])
+
+/**
+ * La conversación de las consultas. El daemon pone en fila lo nuevo de una conversación hasta que termine lo anterior
+ * (server/src/chat-runtime/mensaje-nuevo-no-interrumpe.test.ts): si la última consulta sigue trabajando o espera un clic
+ * en pantalla (algo delicado), la siguiente abre otra «Voz en vivo» en vez de quedar detrás.
+ */
+async function conversacionDeVoz(estado: EstadoVoz, d: Daemon): Promise<string> {
+  // La actual primero; si está ocupada, otra «Voz en vivo» de antes que ya esté libre (las 3 más recientes), y solo si
+  // no hay ninguna libre se abre otra.
+  const recientes = Object.entries(estado.folios).filter(([, f]) => f.tipo === 'consulta')
+    .sort(([a], [b]) => Number(b.slice(2)) - Number(a.slice(2))).map(([, f]) => f.conversacion)
+  const candidatas = [...new Set([estado.conversacion, ...recientes].filter((c): c is string => !!c))].slice(0, 4)
+  for (const c of candidatas) {
+    if (!(await existeConversacion(c))) continue
+    const ultima = Object.entries(estado.folios).filter(([, f]) => f.tipo === 'consulta' && f.conversacion === c)
+      .sort(([a], [b]) => Number(b.slice(2)) - Number(a.slice(2)))[0]?.[1]
+    if (ultima) {
+      const r = await alDaemon(d, '/chat/turn', { ownerId: LOCAL_DESKTOP_USER_ID, account: 'default', chatSessionId: ultima.conversacion, turnId: ultima.turnId, cursor: 0 })
+      const status = r.status === 200 && typeof r.json?.turn === 'object' && r.json.turn ? String((r.json.turn as { status?: unknown }).status ?? '') : ''
+      if (OCUPADO.has(status)) continue
+    }
+    estado.conversacion = c
+    return c
+  }
   estado.conversacion = await crearConversacion()
   return estado.conversacion
 }
@@ -180,8 +242,19 @@ export async function dejarRecado(entrada: { texto?: unknown; rapido?: unknown }
   const rapido = entrada.rapido === true
   return enFila(async () => {
     const estado = leerEstado(env)
-    const conversacion = await conversacionDeVoz(estado)
+    if (!rapido) {
+      const desde = Date.now() - VENTANA_ENCARGOS_MS
+      const recientes = Object.values(estado.folios).filter((f) => f.tipo === 'encargo' && Date.parse(f.creado) >= desde).length
+      if (recientes >= TOPE_ENCARGOS) throw new ErrorVoz(`Ya hay ${recientes} encargos de los últimos minutos. Para no encimar trabajos, espera unos minutos antes de encargar otro.`, 429)
+    }
+    // Las consultas comparten «Voz en vivo» (el cerebro sigue el hilo); cada encargo abre la suya, con su folio en el título.
+    const conversacion = rapido ? await conversacionDeVoz(estado, d) : await conversacionDeEncargo(estado)
     const turnId = randomUUID()
+    // Si el daemon no lo acepta (o no responde), se guarda la conversación: el siguiente intento no crea otra vacía.
+    const sinUsar = () => {
+      if (!rapido) estado.encargoSinUsar = { folio: `V-${estado.siguiente}`, conversacion }
+      guardarEstado(estado, env)
+    }
     const r = await alDaemon(d, '/chat/stream', {
       message: `${PREFIJO_RECADO}\n${texto}`,
       ownerId: LOCAL_DESKTOP_USER_ID,
@@ -195,14 +268,14 @@ export async function dejarRecado(entrada: { texto?: unknown; rapido?: unknown }
       origen: 'voz',
       // Lo corto con esfuerzo bajo: medido el 2-dic en el puente, ~2 s contra ~3 s, misma respuesta.
       ...(rapido ? { effort: 'low' } : {}),
-    })
+    }).catch((e: unknown) => { sinUsar(); throw e })
     if (r.status !== 202 || r.json?.accepted !== true) {
-      // Guardar la conversación aunque falle: así el siguiente intento no crea otra.
-      guardarEstado(estado, env)
+      sinUsar()
       const detalle = typeof r.json?.error === 'string' ? r.json.error : ''
       throw new ErrorVoz(`Tu cerebro no aceptó el recado${detalle ? `: ${detalle}` : '.'}`, 502)
     }
     const folio = `V-${estado.siguiente++}`
+    if (!rapido) estado.encargoSinUsar = null
     estado.folios[folio] = { turnId: typeof r.json.turnId === 'string' ? r.json.turnId : turnId, conversacion, creado: new Date().toISOString(), tipo: rapido ? 'consulta' : 'encargo' }
     guardarEstado(estado, env)
     return { folio }
@@ -220,10 +293,30 @@ export interface EstadoFolio { folio: string; status: string; texto: string; pre
 
 interface EventoTurno { type?: string; text?: string; message?: string; requestId?: string; questions?: unknown }
 
-/** Cómo va un folio. Solo los folios de la voz: con otro id no se lee nada. */
-export async function estadoDeFolio(entrada: { folio?: unknown }, d: Daemon, env: Env = process.env): Promise<EstadoFolio> {
-  const folio = normalizarFolio(entrada.folio)
-  const f = leerEstado(env).folios[folio]
+/** Lo último que quedó en segundo plano (el folio más alto que sea encargo o consulta que pasó su tope), o null. Puro. */
+export function ultimoEnSegundoPlano(estado: EstadoVoz): string | null {
+  let mejor: string | null = null
+  for (const [folio, f] of Object.entries(estado.folios)) {
+    if (f.tipo !== 'encargo' && !f.segundoPlano) continue
+    if (!mejor || Number(folio.slice(2)) > Number(mejor.slice(2))) mejor = folio
+  }
+  return mejor
+}
+
+/**
+ * Cómo va un folio. Solo los folios de la voz: con otro id no se lee nada. Sin folio (la voz no lo recuerda en otra llamada),
+ * lo último que quedó en segundo plano (encargo, o consulta que pasó su tope).
+ */
+export async function estadoDeFolio(entrada: { folio?: unknown; enSegundoPlano?: unknown }, d: Daemon, env: Env = process.env): Promise<EstadoFolio> {
+  const estado = leerEstado(env)
+  const sinFolio = String(entrada.folio ?? '').trim() === ''
+  const folio = sinFolio ? ultimoEnSegundoPlano(estado) ?? '' : normalizarFolio(entrada.folio)
+  const f = estado.folios[folio]
+  // La voz avisa que una consulta pasó su tope y quedó en segundo plano: se marca para «¿cómo va?» sin folio.
+  if (f && entrada.enSegundoPlano === true && !f.segundoPlano) await enFila(async () => {
+    const e = leerEstado(env)
+    if (e.folios[folio]) { e.folios[folio].segundoPlano = true; guardarEstado(e, env) }
+  })
   if (!f) return { folio, status: 'desconocido', texto: '', preguntas: [], error: null }
   // Desde el cursor 0: el texto se reconstruye con los eventos (el snapshot solo se guarda cada tantos). Se pagina.
   const eventos: { event?: EventoTurno }[] = []
@@ -258,7 +351,13 @@ export async function estadoDeFolio(entrada: { folio?: unknown }, d: Daemon, env
     if (q && typeof q === 'object' && typeof (q as { question?: unknown }).question === 'string') lineas.push((q as { question: string }).question.slice(0, 300))
   }
   const turno = json.turn as { status?: unknown }
-  return { folio, status: typeof turno.status === 'string' ? turno.status : 'desconocido', texto: final.trim().slice(0, MAX_RESPUESTA), preguntas: lineas, error }
+  let status = typeof turno.status === 'string' ? turno.status : 'desconocido'
+  // El freno de clientes espera el clic con el turno «running»: si hay una tarjeta pendiente en su conversación, es eso.
+  if (OCUPADO.has(status) && status !== 'waiting') {
+    const tarjetas = await confirmacionesPendientes(d, f.conversacion, Date.parse(f.creado) - 1_000)
+    if (tarjetas.length) { status = 'waiting'; lineas.push(...tarjetas) }
+  }
+  return { folio, status, texto: final.trim().slice(0, MAX_RESPUESTA), preguntas: lineas, error }
 }
 
 /** La ficha del día, al instante y sin modelo, desde el calendario y los objetivos del cerebro de la persona. */

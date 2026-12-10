@@ -4,7 +4,7 @@ import { atenderVoz, estadoDeFolio } from '@/lib/voz/puerta'
 
 export async function POST(request: Request) {
   return atenderVoz(request, async () => {
-    const cuerpo = await request.json().catch(() => ({})) as { folio?: unknown }
+    const cuerpo = await request.json().catch(() => ({})) as { folio?: unknown; enSegundoPlano?: unknown }
     return estadoDeFolio(cuerpo, { url: urlDaemonCliente(), token: CLAUDECLAW_TOKEN })
   })
 }

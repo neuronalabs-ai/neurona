@@ -2,7 +2,7 @@
 // La prueba contra la puerta real (núcleo de /api/voz con un daemon falso) está en arbrain/tests/voz/puerta.test.ts.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { crearCerebro, relato, HERRAMIENTAS } from './cerebro.mjs'
+import { crearCerebro, relato, HERRAMIENTAS, LARGO_HABLABLE } from './cerebro.mjs'
 
 const TOKEN = 't'.repeat(40)
 function puertaFalsa(respuestas) {
@@ -47,4 +47,30 @@ test('errores siempre hablables: credencial mala, cerebro apagado, botón descon
 test('solo habla con esta computadora y con credencial', () => {
   assert.throws(() => crearCerebro({ url: 'http://otra-maquina.ejemplo:4399', token: TOKEN }), /solo vive en esta computadora/)
   assert.throws(() => crearCerebro({ url: 'http://127.0.0.1:4399', token: 'corta' }), /Falta la credencial/)
+})
+
+test('respuesta larga: la voz la resume; corta: tal cual', () => {
+  assert.equal(relato({ folio: 'V-4', status: 'completed', texto: 'Listo.' }), 'Listo.')
+  const larga = 'x'.repeat(LARGO_HABLABLE + 1)
+  const r = relato({ folio: 'V-5', status: 'completed', texto: larga })
+  assert.match(r, /^\(Respuesta larga de tu cerebro: dila resumida/)
+  assert.ok(r.endsWith(larga))
+})
+
+test('los botones mandan todo al cerebro y no limitan a la agenda', () => {
+  const d = Object.fromEntries(HERRAMIENTAS.map((h) => [h.name, h.description]))
+  assert.match(d.consultar, /TODO lo que no sea saludar/)
+  assert.match(d.encargar, /segundo plano/)
+  assert.match(d.ficha, /^Solo la agenda/)
+})
+
+test('consultar en fila detrás de otro recado: lo dice así', async () => {
+  const p = puertaFalsa({ recado: { folio: 'V-6' }, estado: { folio: 'V-6', status: 'queued' } })
+  const c = crearCerebro({ url: 'http://127.0.0.1:4399', token: TOKEN, fetch: p.fetch, intervaloMs: 1, topeConsultaMs: 20 })
+  assert.match(await c.consultar('¿y mis pendientes?'), /quedó en fila.*Folio V-6/)
+})
+
+test('encargar regresa el folio y dice que queda en segundo plano', async () => {
+  const c = crearCerebro({ url: 'http://127.0.0.1:4399', token: TOKEN, fetch: puertaFalsa({ recado: { folio: 'V-9' } }).fetch })
+  assert.match(await c.encargar('prepara una presentación'), /segundo plano.*V-9/)
 })

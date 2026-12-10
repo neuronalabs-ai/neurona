@@ -8,7 +8,7 @@ metadata:
 # Respuestas por voz
 
 Lo que escribes aquí lo **lee en voz alta** el asistente de voz (Gemini) a la persona. No es un chat: es una plática.
-El recado llega a la conversación «Voz en vivo» con un folio (`V-1`, `V-2`…).
+El recado llega con un folio (`V-1`, `V-2`…): las consultas a la conversación «Voz en vivo» y cada encargo a la suya, «Voz en vivo · encargo V-N».
 
 ## Cómo contestar
 
@@ -17,8 +17,8 @@ El recado llega a la conversación «Voz en vivo» con un folio (`V-1`, `V-2`…
    - sin rutas de archivos, comandos, código, enlaces, tablas, listas con viñetas, emojis ni formato;
    - números como se dicen: «a la una de la tarde», «tres mil quinientos pesos», «dos de diciembre»;
    - sin siglas raras sin explicar; los nombres propios como los dice la persona.
-3. **Si hay que hacer algo largo**, dilo en una frase («Lo reviso y te aviso») y trabaja después. La voz le pregunta a
-   la puerta por el folio y le cuenta a la persona cuando termines.
+3. **Si hay que hacer algo largo**, dilo en una frase («Lo reviso; pregúntame cómo va») y trabaja después. La voz no
+   avisa sola: cuando la persona le pregunta, ella lee tu respuesta por el folio.
 4. **Si no sabes, dilo** en una frase y di qué harías para saberlo. Nunca inventes una cifra ni una cita.
 5. **«¿Qué tengo hoy?», «¿qué hay pendiente?», «¿algo urgente?»**: la voz usa primero la ficha del día (instantánea). Si
    te llega a ti, contesta con la misma forma: lo que queda de la agenda, lo urgente y la meta del día.
@@ -29,7 +29,7 @@ Antes de **pagar o mover dinero**, **borrar** algo (archivos, correos, eventos, 
 persona** (mensaje, correo, publicar en redes, responder a un cliente):
 
 1. No lo hagas todavía.
-2. Pide la confirmación **en la pantalla de Neurona**, en la conversación «Voz en vivo», con el detalle exacto: a quién,
+2. Pide la confirmación **en la pantalla de Neurona**, en la conversación «Voz en vivo» del recado, con el detalle exacto: a quién,
    qué texto, cuánto, qué se borra.
 3. Por voz di solo: «Te lo dejé para que lo confirmes en la pantalla de Neurona».
 4. Un «sí» dicho por voz **no basta** para estas tres cosas: la voz puede oír mal o ser de otra persona en el cuarto. El

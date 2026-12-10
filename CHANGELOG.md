@@ -3,6 +3,28 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.19 · 10 dic 2026 · La voz le pasa todo a tu Neurona
+
+**Qué trae**
+- **«Oye Nuri» ya no contesta por su cuenta.** Lo que le pides o le preguntas por voz se lo pasa a tu Neurona, que es
+  la que conoce tus archivos, tu memoria y tu negocio, y te dice lo que ella contestó. Tu agenda del día te la lee al
+  momento, de lo que ya tienes escrito. Antes, a veces respondía sola o te decía que no podía hacer algo que tu Neurona
+  sí hace.
+- **«¿Puedes…?» es una pregunta, no una orden.** Si preguntas si se puede hacer algo, Nuri lo consulta y te contesta;
+  no lo pone a hacer.
+- **Los trabajos largos siguen en segundo plano.** Cuando le encargas algo que tarda, Nuri te dice que ya quedó
+  encargado y te da un folio. Para saber cómo va, pregúntale «¿cómo va lo que te encargué?», aunque sea en otra
+  llamada. Cada encargo va en su propia conversación, con su folio, y por voz caben hasta tres encargos cada diez
+  minutos, para no encimar trabajos.
+- **Lo delicado se confirma contigo.** Si por voz pides mandar, pagar, borrar o publicar algo, Nuri se lo pregunta a
+  tu Neurona en ese momento y, si hace falta que lo confirmes en la pantalla, te lo dice. Nuri nunca lo aprueba por ti.
+- **Respuestas cortas para el oído.** Si tu Neurona contesta mucho, Nuri te dice lo principal y te ofrece el resto;
+  el detalle completo queda en las conversaciones de «Voz en vivo».
+- **Avisos más claros** cuando la llamada se corta.
+
+**Qué tienes que hacer tú**
+- Nada. Después de actualizar, di «Oye Nuri» como siempre.
+
 ## v26.12.18 · 5 dic 2026 · Lo que solo mira no te pide clic
 
 **Qué trae**

@@ -43,6 +43,8 @@ let SC: typeof import('../../src/lib/supabase/service')
 type Turno = { status: string; events: { event: Record<string, unknown> }[] }
 const turnos = new Map<string, Turno>()
 const recibidos: Record<string, unknown>[] = []
+/** Tarjetas del freno que el daemon falso enseña en GET /confirmaciones (como `store.pendientes()`). */
+let tarjetas: { conversacion: string; frase: string; estado: string; creada: number }[] = []
 let siguienteEstado: Turno = { status: 'completed', events: [{ event: { type: 'text_delta', text: 'Hoy ' } }, { event: { type: 'text_delta', text: 'tienes dos juntas.' } }] }
 const daemon = http.createServer(async (req, res) => {
   let cuerpo = ''
@@ -50,6 +52,7 @@ const daemon = http.createServer(async (req, res) => {
   const b = JSON.parse(cuerpo || '{}') as Record<string, unknown>
   const responder = (s: number, j: unknown) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(j)) }
   if (req.headers.authorization !== `Bearer ${TOKEN_DAEMON}`) return responder(401, { error: 'no' })
+  if (req.method === 'GET' && req.url === '/confirmaciones') return responder(200, { pendientes: tarjetas, terminadas: [] })
   if (req.url === '/chat/stream') {
     recibidos.push(b)
     turnos.set(String(b.turnId), structuredClone(siguienteEstado))
@@ -175,9 +178,14 @@ test('recado: llega al daemon marcado como voz, con prefijo, en una conversació
   // La conversación existe en la base local con su nombre, y el segundo recado va a la misma.
   const { data } = await SC.createServiceClient().from('chat_sessions').select('id, title').eq('id', String(b.chatSessionId)).maybeSingle()
   assert.equal((data as { title: string } | null)?.title, P.TITULO_CONVERSACION)
-  await P.dejarRecado({ texto: 'otro encargo' }, D)
+  // Otra consulta va a la misma; un encargo abre su propia conversación (no deja en fila a las consultas).
+  await P.dejarRecado({ texto: 'otra pregunta', rapido: true }, D)
   assert.equal(recibidos[1].chatSessionId, b.chatSessionId)
-  assert.equal(recibidos[1].effort, undefined)
+  await P.dejarRecado({ texto: 'otro encargo' }, D)
+  assert.notEqual(recibidos[2].chatSessionId, b.chatSessionId)
+  assert.equal(recibidos[2].effort, undefined)
+  const enc = await SC.createServiceClient().from('chat_sessions').select('title').eq('id', String(recibidos[2].chatSessionId)).maybeSingle()
+  assert.equal((enc.data as { title: string } | null)?.title, `${P.TITULO_ENCARGO} V-3`, 'el encargo lleva su folio en el título')
   // Estado propio privado, sin secretos.
   const ruta = join(DATOS, 'voz', 'estado.json')
   assert.equal(statSync(ruta).mode & 0o777, 0o600)
@@ -263,13 +271,44 @@ test('preludio: la credencial llega a la web por su entrada y no pasa a sus hijo
 })
 
 // ── El cliente del módulo de voz contra la puerta ─────────────────────────────────────────────────────────────────
+test('encargo que el daemon no acepta: el reintento reusa su conversación (no deja otra vacía)', async () => {
+  const antes = P.leerEstado()
+  const mala = { url: D.url, token: 'x'.repeat(48) } // el daemon responde 401
+  const r = await P.atenderVoz(pedido('/api/voz/recado', { body: {} }), async () => P.dejarRecado({ texto: 'arma el informe' }, mala))
+  assert.equal(r.status, 502)
+  const sinUsar = P.leerEstado().encargoSinUsar
+  assert.equal(sinUsar?.folio, `V-${antes.siguiente}`)
+  assert.equal(P.leerEstado().siguiente, antes.siguiente, 'sin folio fantasma')
+  const n = recibidos.length
+  const { folio } = await P.dejarRecado({ texto: 'arma el informe' }, D)
+  assert.equal(folio, sinUsar!.folio)
+  assert.equal(recibidos[n].chatSessionId, sinUsar!.conversacion, 'misma conversación, con el mismo folio en el título')
+  assert.equal(P.leerEstado().encargoSinUsar, null)
+  // Se «envejece» este encargo para que no cuente en el tope de las pruebas que siguen.
+  const ruta = join(DATOS, 'voz', 'estado.json')
+  const e = JSON.parse(readFileSync(ruta, 'utf8'))
+  e.folios[folio].creado = new Date(Date.now() - 60 * 60_000).toISOString()
+  writeFileSync(ruta, JSON.stringify(e))
+})
+
+test('estado sin folio: el último encargo (la voz no recuerda el folio en otra llamada)', async () => {
+  const ultimo = P.ultimoEnSegundoPlano(P.leerEstado())
+  assert.ok(ultimo)
+  siguienteEstado = { status: 'completed', events: [{ event: { type: 'result', text: 'Ya quedó.' } }] }
+  const r = await P.estadoDeFolio({}, D)
+  assert.equal(r.folio, ultimo)
+  assert.equal(P.ultimoEnSegundoPlano({ conversacion: null, siguiente: 1, folios: {} }), null)
+  const c = CM.crearCerebro({ url: WEB, token: TOKEN_VOZ, intervaloMs: 20 })
+  assert.equal(typeof await c.estado(''), 'string')
+})
+
 test('cerebro.mjs: los cuatro botones contra la puerta, siempre texto hablable', async () => {
   siguienteEstado = { status: 'completed', events: [{ event: { type: 'result', text: 'Tienes dos juntas.' } }] }
   const c = CM.crearCerebro({ url: WEB, token: TOKEN_VOZ, intervaloMs: 20 })
   assert.equal(await c.salud(), true)
   assert.equal(await c.consultar('¿qué tengo hoy?'), 'Tienes dos juntas.')
   const enc = await c.encargar('prepara la propuesta')
-  const folio = /Folio (V-\d+)/.exec(enc)?.[1]
+  const folio = /folio:? (V-\d+)/i.exec(enc)?.[1]
   assert.ok(folio, enc)
   assert.equal(await c.estado(folio!), 'Tienes dos juntas.')
   assert.match(await c.ficha(), /^Actualizada el /)
@@ -282,4 +321,70 @@ test('cerebro.mjs: los cuatro botones contra la puerta, siempre texto hablable',
   assert.equal(await mala.salud(), false)
   assert.match(await mala.consultar('hola'), /no reconoce mi credencial/)
   assert.throws(() => CM.crearCerebro({ url: 'https://ejemplo.com', token: TOKEN_VOZ }), /solo vive en esta computadora/)
+})
+
+test('consulta en segundo plano: queda marcada y «¿cómo va?» sin folio la encuentra', async () => {
+  siguienteEstado = { status: 'running', events: [] }
+  const { folio } = await P.dejarRecado({ texto: 'manda el correo a mi contador', rapido: true }, D)
+  assert.notEqual(P.ultimoEnSegundoPlano(P.leerEstado()), folio, 'una consulta normal no cuenta')
+  await P.estadoDeFolio({ folio, enSegundoPlano: true }, D)
+  assert.equal(P.leerEstado().folios[folio].segundoPlano, true)
+  assert.equal(P.ultimoEnSegundoPlano(P.leerEstado()), folio)
+  assert.equal((await P.estadoDeFolio({}, D)).folio, folio)
+})
+
+test('consultas: si la última sigue trabajando o espera un clic, la siguiente abre otra «Voz en vivo» (no queda en fila)', async () => {
+  const antes = P.leerEstado().conversacion
+  // La consulta anterior (de la prueba de arriba) sigue «running»: la siguiente no va detrás.
+  siguienteEstado = { status: 'waiting', events: [] }
+  await P.dejarRecado({ texto: '¿qué sabes de mi negocio?', rapido: true }, D)
+  const nueva = P.leerEstado().conversacion
+  assert.notEqual(nueva, antes)
+  // Esta espera un clic (algo delicado): la siguiente tampoco queda detrás.
+  siguienteEstado = { status: 'completed', events: [{ event: { type: 'result', text: 'ok' } }] }
+  await P.dejarRecado({ texto: 'otra pregunta', rapido: true }, D)
+  const tercera = P.leerEstado().conversacion
+  assert.notEqual(tercera, nueva)
+  // Y si la última ya terminó, la siguiente sigue en la misma.
+  await P.dejarRecado({ texto: 'una más', rapido: true }, D)
+  assert.equal(P.leerEstado().conversacion, tercera)
+  // Si la actual se ocupa pero una de antes ya quedó libre, se reusa esa (no se abre otra más).
+  const e = P.leerEstado()
+  for (const f of Object.values(e.folios)) if (f.conversacion === antes) turnos.get(f.turnId)!.status = 'completed'
+  siguienteEstado = { status: 'running', events: [] }
+  await P.dejarRecado({ texto: 'algo que tarda', rapido: true }, D)
+  assert.equal(P.leerEstado().conversacion, tercera)
+  await P.dejarRecado({ texto: 'y otra', rapido: true }, D)
+  assert.equal(P.leerEstado().conversacion, antes, 'reusa la «Voz en vivo» libre')
+  const { data } = await SC.createServiceClient().from('chat_sessions').select('title').eq('id', String(tercera)).maybeSingle()
+  assert.equal((data as { title: string } | null)?.title, P.TITULO_CONVERSACION)
+})
+
+test('freno de clientes: con una tarjeta pendiente en su conversación, el folio se ve «esperando» con la frase', async () => {
+  siguienteEstado = { status: 'running', events: [] }
+  const { folio } = await P.dejarRecado({ texto: 'manda el correo a mi contador', rapido: true }, D)
+  const conv = P.leerEstado().folios[folio].conversacion
+  assert.equal((await P.estadoDeFolio({ folio }, D)).status, 'running', 'sin tarjeta, sigue trabajando')
+  tarjetas = [{ conversacion: 'otra-conversacion', frase: 'Borrar un archivo', estado: 'pendiente', creada: Date.now() }]
+  assert.equal((await P.estadoDeFolio({ folio }, D)).status, 'running', 'la tarjeta de otra conversación no cuenta')
+  // Una tarjeta de un turno anterior de la misma conversación (ya en la cola, sin clic) no es de este turno.
+  tarjetas = [{ conversacion: conv, frase: 'Mandar un correo (de antes)', estado: 'en_cola', creada: Date.now() - 10 * 60_000 }]
+  assert.equal((await P.estadoDeFolio({ folio }, D)).status, 'running', 'una tarjeta en la cola de antes no cuenta')
+  tarjetas = [{ conversacion: conv, frase: 'Mandar un correo (de antes)', estado: 'pendiente', creada: Date.now() - 10 * 60_000 }]
+  assert.equal((await P.estadoDeFolio({ folio }, D)).status, 'running', 'una tarjeta creada antes del turno no cuenta')
+  tarjetas = [{ conversacion: conv, frase: 'Mandar un correo a tu contador', estado: 'pendiente', creada: Date.now() }]
+  const r = await P.estadoDeFolio({ folio }, D)
+  assert.equal(r.status, 'waiting')
+  assert.deepEqual(r.preguntas, ['Mandar un correo a tu contador'])
+  tarjetas = []
+})
+
+test('encargos: con el tope de la ventana, el siguiente se rechaza (429) sin llegar al daemon; las consultas siguen', async () => {
+  const antes = recibidos.length
+  const r = await P.atenderVoz(pedido('/api/voz/recado', { body: {} }), async () => P.dejarRecado({ texto: 'otro encargo más' }, D))
+  assert.equal(r.status, 429)
+  assert.match(String(((await r.json()) as { error?: string }).error), /encargos de los últimos minutos/)
+  assert.equal(recibidos.length, antes, 'el encargo de más no llega al daemon')
+  await P.dejarRecado({ texto: 'una pregunta', rapido: true }, D)
+  assert.equal(recibidos.length, antes + 1)
 })

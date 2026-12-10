@@ -14,28 +14,32 @@ export const HERRAMIENTAS = [
   {
     name: 'consultar',
     lenta: true,
-    description: 'Hazle a tu cerebro una pregunta o pedido corto y espera su respuesta (hasta unos 50 segundos). Si tarda más, regresa un folio para preguntar después con estado. Para trabajos largos usa encargar.',
+    description: 'Pásale a tu cerebro (la Neurona completa de la persona: su memoria, su agenda, sus archivos, sus habilidades y lo que ella le haya conectado; qué puede lo sabe él) cualquier pregunta o pedido y espera su respuesta (hasta unos 50 segundos). Úsala para TODO lo que no sea saludar, despedirte, «¿me oyes?» o «¿quién eres?», también para preguntas sobre lo que puedes hacer o sobre su vida, su trabajo o su negocio. Si tarda más, regresa un folio: di que quedó trabajando en segundo plano. Para trabajos que tardan usa encargar (salvo mandar, pagar, borrar o publicar: eso siempre por aquí).',
     parameters: { type: 'object', properties: { pregunta: { type: 'string', description: 'Lo que la persona pidió, en sus palabras.' } }, required: ['pregunta'] },
   },
   {
     name: 'encargar',
     lenta: false,
-    description: 'Deja un encargo largo a tu cerebro y regresa al instante un folio, sin esperar a que termine. Luego pregunta con estado y ese folio.',
-    parameters: { type: 'object', properties: { encargo: { type: 'string', description: 'El encargo, en palabras de la persona.' } }, required: ['encargo'] },
+    description: 'Encárgale a tu cerebro un trabajo que la persona pidió hacer ya y que tarda (preparar una presentación o un documento, revisar a fondo, organizar algo) y regresa al instante un folio, sin esperar. Tu cerebro lo hace en segundo plano con todas sus herramientas; dile a la persona que ya quedó encargado y el folio. Luego pregunta con estado y ese folio. Si no sabes si tu cerebro puede hacerlo, primero consultar.',
+    parameters: { type: 'object', properties: { encargo: { type: 'string', description: 'El encargo, en palabras de la persona, completo para que se entienda solo (tu cerebro lo recibe en una conversación nueva).' } }, required: ['encargo'] },
   },
   {
     name: 'estado',
     lenta: false,
-    description: 'Con el folio de un recado (como «V-3»), dice si ya terminó y, si sí, la respuesta del cerebro. Solo lee.',
-    parameters: { type: 'object', properties: { folio: { type: 'string', description: 'El folio, como «V-3».' } }, required: ['folio'] },
+    description: 'Con el folio de un recado (como «V-3»), dice si ya terminó y, si sí, la respuesta del cerebro. Sin folio (por ejemplo «¿cómo va lo que te encargué?» en otra llamada), lo último que quedó en segundo plano. Solo lee.',
+    parameters: { type: 'object', properties: { folio: { type: 'string', description: 'El folio, como «V-3». Vacío: lo último que quedó en segundo plano.' } }, required: [] },
   },
   {
     name: 'ficha',
     lenta: false,
-    description: 'Resumen del día que ya está escrito: agenda de hoy, lo urgente, pendientes, foco de la semana y meta del mes. Contesta al instante. Úsala primero para «¿qué tengo hoy?» o «¿algo urgente?». Si no alcanza, usa consultar.',
+    description: 'Solo la agenda: resumen del día ya escrito (agenda de hoy, lo urgente, pendientes, foco de la semana y meta del mes). Contesta al instante. Úsala para «¿qué tengo hoy?» o «¿algo urgente?». Para cualquier otra cosa (su trabajo, sus archivos, su negocio, hacer algo), usa consultar.',
     parameters: { type: 'object', properties: {} },
   },
 ]
+
+/** Una respuesta más larga que esto no se lee entera: la voz la resume (el detalle queda en Neurona, en las conversaciones de «Voz en vivo»). */
+export const LARGO_HABLABLE = 600
+const RESUMIR = '(Respuesta larga de tu cerebro: dila resumida en una a tres frases, sin listas, rutas ni enlaces, y ofrece el resto. Completa:)'
 
 const TERMINALES = new Set(['completed', 'failed', 'interrupted'])
 const ESTADOS = {
@@ -52,15 +56,15 @@ export class ErrorPuerta extends Error {}
 /** Lo que se le dice a la voz sobre un folio. La voz nunca aprueba: lo que espera un clic, se confirma en pantalla. */
 export function relato(e) {
   const { folio, status, texto, preguntas = [], error } = e
-  if (status === 'completed') return texto || 'Tu cerebro terminó, pero no dejó texto.'
+  if (status === 'completed') return texto ? (texto.length > LARGO_HABLABLE ? `${RESUMIR}\n${texto}` : texto) : 'Tu cerebro terminó, pero no dejó texto.'
   if (status === 'failed') return `El recado ${folio} falló${error ? `: ${error}` : '.'}${texto ? ` Lo último que dijo: ${texto}` : ''}`
   if (status === 'interrupted') return `El recado ${folio} se interrumpió antes de terminar.${texto ? ` Lo último que dijo: ${texto}` : ''}`
   if (status === 'waiting') {
     const q = preguntas.length ? ` Pregunta: ${preguntas.join(' / ')}` : ''
-    return `Tu cerebro te espera en Neurona (folio ${folio}): necesita tu confirmación en pantalla, en la conversación «Voz en vivo».${q} Yo no puedo aprobarlo por ti.`
+    return `Tu cerebro te espera en Neurona (folio ${folio}): necesita tu confirmación en pantalla, en las conversaciones de «Voz en vivo».${q} Yo no puedo aprobarlo por ti.`
   }
-  if (status === 'desconocido') return `No tengo el folio ${folio}.`
-  return `Tu cerebro sigue ${ESTADOS[status] ?? status} (folio ${folio}). Pregúntame por él más tarde.`
+  if (status === 'desconocido') return folio ? `No tengo el folio ${folio}.` : 'No tengo ningún encargo tuyo por voz.'
+  return `Tu cerebro sigue ${ESTADOS[status] ?? status} en segundo plano (folio ${folio}). Pregúntame por él más tarde.`
 }
 
 /**
@@ -104,17 +108,23 @@ export function crearCerebro(op) {
     consultar: (pregunta) => hablar(async () => {
       const { folio } = await puerta('recado', { texto: String(pregunta ?? ''), rapido: true })
       const hasta = Date.now() + tope
+      let e
       do {
         await espera(intervalo)
-        const e = await puerta('estado', { folio })
-        if (TERMINALES.has(e.status) || e.status === 'waiting') return relato(e)
+        e = await puerta('estado', { folio })
+        if (TERMINALES.has(e.status)) return relato(e)
+        // Espera un clic en pantalla: queda en segundo plano hasta que la persona decida («¿cómo va?» sin folio lo encuentra).
+        if (e.status === 'waiting') { await puerta('estado', { folio, enSegundoPlano: true }).catch(() => {}); return relato(e) }
       } while (Date.now() < hasta)
-      return `Tu cerebro sigue trabajando en eso. Folio ${folio}: pregúntame por él más tarde.`
+      // Pasó el tope: queda en segundo plano (la puerta lo marca para «¿cómo va?» sin folio).
+      await puerta('estado', { folio, enSegundoPlano: true }).catch(() => {})
+      if (e?.status === 'queued') return `Tu cerebro todavía está con un recado anterior; este quedó en fila, en segundo plano. Folio ${folio}: pregúntame por él más tarde.`
+      return `Tu cerebro sigue trabajando en eso en segundo plano. Folio ${folio}: pregúntame por él más tarde.`
     }),
     /** Encargo largo: regresa el folio al instante. */
     encargar: (encargo) => hablar(async () => {
       const { folio } = await puerta('recado', { texto: String(encargo ?? ''), rapido: false })
-      return `Listo, se lo encargué a tu cerebro. Folio ${folio}.`
+      return `Listo, se lo encargué a tu cerebro y queda trabajando en segundo plano. Dile eso a la persona con el folio: ${folio}.`
     }),
     estado: (folio) => hablar(async () => relato(await puerta('estado', { folio: String(folio ?? '') }))),
     ficha: () => hablar(async () => (await puerta('ficha')).texto ?? 'No hay ficha del día.'),
