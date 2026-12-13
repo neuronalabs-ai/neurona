@@ -19,6 +19,12 @@
  * (`programa.mjs › fuenteIgualALaEtiqueta`). Armarlo desde lo guardado garantiza que lo que se firma es lo que se compiló.
  * La VERSION se escribe solo en esa copia (la etiqueta la pone después `neurona/sello/etiquetar.mjs`).
  *
+ * Windows (13-dic-2026, instalador de Windows): `--windows <carpeta>` suma lo que arma la CI privada de Neurona Labs
+ * (neuronalabs-ai/neurona-ci, runner Windows, flujos programa.yml y escritorio.yml del mismo commit): los
+ * `arbrain-programa-v<V>-win32-x64.tar.gz` y `arbrain-escritorio-v<V>-win32-x64.tar.gz` con sus `.huella`. Se
+ * comprueban (versión dentro del programa, huella, tamaño, sin rutas de quien arma) y sus renglones entran en
+ * huellas.txt. También arma `Instalar-Neurona.exe` (neurona/windows/construir-instalador.sh, makensis) para el release.
+ *
  * Después (no lo hace este guion; necesita el sello y subir):
  *   node neurona/sello/etiquetar.mjs <V> --llave <sello> --extra <salida>/huellas.txt
  *   candado + revisión de secretos → git push origin main v<V>
@@ -81,6 +87,38 @@ export async function revisarSalida(salida, version, texto, { prohibidos = prohi
   return malos
 }
 
+/**
+ * Lo de Windows que armó la CI (`--windows <carpeta>`): copia a `salida` el programa y la app win32-x64, comprueba que
+ * cada archivo es el de su `.huella`, que el programa dice esta versión y que nada trae rutas o datos de quien arma, y
+ * arma Instalar-Neurona.exe. Devuelve los dos renglones para la etiqueta.
+ */
+async function sumarWindows(dir, salida, version, plat = 'win32-x64') {
+  const lineas = []
+  for (const [que, archivo, huella] of [
+    ['programa', nombrePrograma(version, plat), `${nombrePrograma(version, plat)}.huella`],
+    ['escritorio', nombreEscritorio(version, plat), `escritorio-${plat}.huella`],
+  ]) {
+    const linea = readFileSync(join(dir, huella), 'utf8').trim()
+    const m = new RegExp(`^${que} ${plat} ([0-9a-f]{64}) (\\d+)$`).exec(linea)
+    if (!m) throw new Error(`${huella} no es un renglón «${que} ${plat} <sha256> <bytes>»: ${linea}`)
+    copyFileSync(join(dir, archivo), join(salida, archivo))
+    const ruta = join(salida, archivo)
+    if (await sha256Archivo(ruta) !== m[1] || statSync(ruta).size !== Number(m[2])) throw new Error(`${archivo} no coincide con ${huella}`)
+    const malos = describir(archivo, revisarAdjunto(ruta, prohibidosDeEstaMaquina()))
+    if (malos.length) throw new Error(`${archivo} trae rutas o datos de quien arma: ${malos.join(' · ')}`)
+    if (que === 'programa') {
+      const info = JSON.parse(execFileSync('tar', ['-xzOf', ruta, 'programa.json'], { encoding: 'utf8' }))
+      if (info.version !== version || info.plataforma !== plat) throw new Error(`${archivo} dice ${info.version} ${info.plataforma}`)
+    }
+    lineas.push(linea)
+  }
+  correr('bash', ['neurona/windows/construir-instalador.sh', version], REPO)
+  copyFileSync(join(REPO, 'neurona', 'windows', 'Instalar-Neurona.exe'), join(salida, 'Instalar-Neurona.exe'))
+  // El mismo archivo con su nombre en inglés: el instalador elige el idioma por el nombre con que se descargó.
+  copyFileSync(join(REPO, 'neurona', 'windows', 'Instalar-Neurona.exe'), join(salida, 'Install-Neurona.exe'))
+  return lineas
+}
+
 function correr(cmd, args, cwd) {
   console.log(`[compilados] $ ${cmd} ${args.join(' ')}`)
   const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' } })
@@ -92,6 +130,7 @@ async function main() {
   const valor = (b) => { const i = argv.indexOf(b); return i < 0 ? undefined : argv.splice(i, 2)[1] }
   const salida = resolve(valor('--salida') ?? join(homedir(), 'Development', 'neurona-compilados', `v${argv[0] ?? 'x'}`))
   const ref = valor('--ref') ?? 'HEAD'
+  const windows = valor('--windows')
   const [version] = argv
   if (!esVersionNeurona(version)) throw new Error(`«${version ?? ''}» no es AA.M.N (ej. 26.12.1)`)
   if (`${process.platform}-${process.arch}` !== PLAT) throw new Error(`se arma en una Mac con Apple Silicon (esta es ${process.platform}-${process.arch})`)
@@ -136,6 +175,7 @@ async function main() {
       lineaManos,
       lineaVoz,
     ]
+    if (windows) lineas.push(...await sumarWindows(resolve(windows), salida, version))
     const texto = lineas.join('\n') + '\n'
     const malos = await revisarSalida(salida, version, texto)
     if (malos.length) throw new Error(`la salida no cuadra:\n  · ${malos.join('\n  · ')}`)
@@ -146,6 +186,7 @@ async function main() {
     console.log(texto.trimEnd())
     console.log(`SALIDA=${salida}`)
     console.log(`SIGUIENTE=node neurona/sello/etiquetar.mjs ${version} --llave <sello> --extra ${join(salida, 'huellas.txt')}`)
+    if (windows) console.log('SIGUIENTE_WINDOWS=gh release create … también con los .tar.gz de win32-x64, Instalar-Neurona.exe e Install-Neurona.exe (está en la salida)')
   } finally {
     rmSync(obra, { recursive: true, force: true })
   }

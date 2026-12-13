@@ -17,6 +17,13 @@
 > Claude Pro o Max (los planes de pago de Claude). Para saber qué Mac tienes: menú Apple › Acerca de esta Mac; junto a
 > «Chip» debe decir «Apple M…», y junto a «macOS», un número de versión 15 o mayor.
 >
+> **¿Tienes Windows?** (Windows 10 u 11 de 64 bits). Descarga **Instalar-Neurona.exe** de
+> https://neuronalabs.ai/descargar y ábrelo con doble clic (si el navegador dice que «no se descarga habitualmente»,
+> elige «Conservar»). Si Windows dice «Windows protegió tu PC», pulsa «Más
+> información» y luego «Ejecutar de todas formas». Una ventana te enseña cada paso; solo te necesita para entrar a tu
+> cuenta de Claude en el navegador y pulsar **Autorizar**. Al terminar, abre **Neurona** desde el menú Inicio o tu
+> Escritorio. Los pasos de abajo son para Mac.
+>
 > 1. Abre Claude Code (la app de Claude, pestaña Code) con tu cuenta Pro o Max. Si todavía no lo tienes, descarga la
 >    app de Claude de https://claude.ai/download, ábrela, entra con tu cuenta y pulsa la pestaña **Code**. Si te pide
 >    una carpeta, elige tu carpeta personal (la que lleva tu nombre).
@@ -58,6 +65,13 @@
 > **What you need:** a Mac with Apple silicon (M1 or newer) and macOS 15 or newer, internet, and your Claude Pro or
 > Max account (Claude's paid plans). To check your Mac: Apple menu › About This Mac; next to "Chip" it should say
 > "Apple M…", and next to "macOS", a version number of 15 or higher.
+>
+> **On Windows?** (Windows 10 or 11, 64-bit). Download **Instalar-Neurona.exe** from
+> https://neuronalabs.ai/descargar and double-click it (if the browser says it "isn't commonly downloaded", choose
+> "Keep"). If Windows says "Windows protected your PC", click "More info"
+> and then "Run anyway". A window shows each step; it only needs you to sign in to your Claude account in the browser
+> and press **Authorize**. When it finishes, open **Neurona** from the Start menu or your Desktop. The steps below are
+> for Mac.
 >
 > 1. Open Claude Code (the Claude app, Code tab) with your Pro or Max account. If you don't have it yet, download the
 >    Claude app from https://claude.ai/download, open it, sign in and click the **Code** tab. If it asks for a folder,

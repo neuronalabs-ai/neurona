@@ -72,8 +72,15 @@ git -C ~/Arbrain remote get-url dani 2>/dev/null || { [ -e ~/Arbrain ] && echo O
 
 Decide en este orden:
 
-1. **No es una Mac** (la primera línea no es `Darwin`): dile que por ahora Neurona se instala solo en Mac, que la
-   comunidad avisa cuando llegue a su computadora, y detente.
+1. **Windows** (la primera línea empieza por `MINGW`, `MSYS` o `CYGWIN`: estás en el bash de Git de Windows): sirve
+   con Windows 10 u 11 de 64 bits (la segunda línea `x86_64`). Lo más fácil para la persona es el instalador de doble
+   clic: dile que descargue **Instalar-Neurona.exe** de https://neuronalabs.ai/descargar y lo abra (si Windows dice
+   «Windows protegió tu PC», «Más información» › «Ejecutar de todas formas»). Si prefiere que lo hagas tú desde aquí,
+   sigue con los puntos 3 a 6 igual que en la Mac (lo de `sw_vers` y `xcode-select` no aplica: si falta Git, que
+   instale Git for Windows de https://git-scm.com/download/win) y el PASO 2 tal cual: el instalador ya sabe Windows.
+   Al terminar, la app se llama **Neurona** en el menú Inicio y el Escritorio.
+   **Linux u otro sistema**: dile que por ahora Neurona se instala en Mac y Windows, que la comunidad avisa cuando
+   llegue a su computadora, y detente.
 2. **Mac que no sirve todavía** (la segunda línea no es `arm64`, o la tercera es menor que 15): dile que esta Neurona
    es para Mac con chip Apple (M1 o más nueva) y macOS 15 o más nuevo, y qué tiene su Mac. Si solo le falta macOS 15,
    que actualice en Ajustes del Sistema › General › Actualización de software y vuelva a pegar el mensaje. Detente.

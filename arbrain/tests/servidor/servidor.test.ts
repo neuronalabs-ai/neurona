@@ -85,7 +85,7 @@ test('arranque automático: unidades por sistema con rutas con espacios', () => 
   assert.match(unit, /Restart=on-failure/)
   const vbs = unidadWindows({ comando: ['C:\\Program Files\\nodejs\\node.exe', 'C:\\Users\\a b\\Arbrain\\arbrain\\scripts\\servidor.mjs', 'iniciar'] })
   assert.ok(vbs.includes('sh.Run """C:\\Program Files\\nodejs\\node.exe"" ""C:\\Users\\a b\\Arbrain\\arbrain\\scripts\\servidor.mjs"" ""iniciar""", 0, False'), vbs)
-  assert.match(rutaUnidad('win32', 'C:\\Users\\a', { APPDATA: 'C:\\R' }), /Startup.Arbrain Servidor\.vbs$/)
+  assert.match(rutaUnidad('win32', 'C:\\Users\\a', { APPDATA: 'C:\\R' }), /Startup.Neurona\.vbs$/)
   assert.match(rutaUnidad('linux', '/home/a', {}), /\.config\/systemd\/user\/arbrain-servidor\.service$/)
 })
 

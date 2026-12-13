@@ -128,8 +128,28 @@ if ! command -v claude >/dev/null 2>&1; then
   command -v claude >/dev/null 2>&1 || falta "no pude instalar Claude Code de terminal. Sigue https://code.claude.com/docs/en/setup y vuelve a correr este script"
 fi
 CLAUDE_V="$(claude --version 2>/dev/null | head -1 | cut -d' ' -f1)"
+# 26.12.20 (prueba de Windows, 13-dic): un Claude Code viejo (2.1.71, primero en el PATH) dejó la sesión vacía al
+# «Probar conexión». Opus 5.5 pide 2.1.280 o más: si es menor, se actualiza con su propio `claude update` y, si no
+# alcanza, con el instalador oficial.
+CLAUDE_MIN=2.1.280
+claude_viejo() { [ "$(printf '%s\n%s\n' "$CLAUDE_MIN" "${CLAUDE_V:-0}" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" != "$CLAUDE_MIN" ]; }
+if claude_viejo; then
+  di "$(tx "Actualizando Claude Code ($CLAUDE_V → $CLAUDE_MIN o más)…" "Updating Claude Code ($CLAUDE_V → $CLAUDE_MIN or newer)…")"
+  claude update >/dev/null 2>&1
+  CLAUDE_V="$(claude --version 2>/dev/null | head -1 | cut -d' ' -f1)"
+  if claude_viejo; then
+    if [ "$SO" = win ]; then
+      powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex" >/dev/null 2>&1
+    else
+      curl -fsSL https://claude.ai/install.sh | bash >/dev/null 2>&1
+    fi
+    . "$ARB/entorno.sh"; hash -r
+    CLAUDE_V="$(claude --version 2>/dev/null | head -1 | cut -d' ' -f1)"
+  fi
+  claude_viejo && falta "$(tx "tu Claude Code es la $CLAUDE_V y Neurona necesita la $CLAUDE_MIN o más. Actualízalo (en una terminal: claude update) y vuelve a correr este script" "your Claude Code is $CLAUDE_V and Neurona needs $CLAUDE_MIN or newer. Update it (in a terminal: claude update) and run this script again")"
+fi
 SESION=no
 claude auth status --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.exit(JSON.parse(s).loggedIn?0:1)}catch{process.exit(1)}})' && SESION=si
-di "Claude Code $CLAUDE_V · $(tx sesión session): $SESION"
+di "Claude Code $CLAUDE_V · $(tx sesión session): $(tx "$SESION" "$([ "$SESION" = si ] && echo yes || echo no)")"
 
 printf 'REQUISITOS_OK node=%s python=%s claude=%s sesion=%s\n' "$(node -v)" "$("$PY" -c 'import platform; print(platform.python_version())')" "$CLAUDE_V" "$SESION"

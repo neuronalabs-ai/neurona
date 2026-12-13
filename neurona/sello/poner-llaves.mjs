@@ -5,6 +5,7 @@
  *   .claude/skills/actualizar-arbrain/verificar.py     (HUELLAS_DE_FABRICA: crea el ancla de quien no la tiene)
  *   neurona/GUION-INSTALAR.md                          (los bloques <<'LLAVES' que crean el ancla al instalar; INSTALAR.md es solo de la persona)
  *   .github/SECURITY.md                                (la tabla de huellas que se publica, entre <!-- huellas --> y su cierre)
+ *   neurona/windows/instalar-neurona.ps1               (26.12.20: el bloque $LLAVES con que Instalar-Neurona.exe crea el ancla)
  *
  *   node neurona/sello/poner-llaves.mjs <firmas-permitidas>   escribe las tres a partir de ese archivo
  *   node neurona/sello/poner-llaves.mjs --revisar             comprueba que coinciden (sale con 1 si no)
@@ -14,7 +15,7 @@
  * Nunca acepta las llaves del autor original (arbrain-ai): nuestras versiones no se firman con su sello ni al revés.
  */
 import { spawnSync } from 'node:child_process'
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -23,6 +24,8 @@ const FIRMAS = '.github/firmas-permitidas'
 const VERIFICAR = '.claude/skills/actualizar-arbrain/verificar.py'
 const INSTALAR = 'neurona/GUION-INSTALAR.md'
 const SEGURIDAD = '.github/SECURITY.md'
+const WINDOWS = 'neurona/windows/instalar-neurona.ps1'
+const BLOQUE_WINDOWS = /(\$LLAVES = @'\r?\n)([\s\S]*?)(\r?\n'@)/
 /** Las del autor original (publicación y reserva, públicas en su repo): nunca valen aquí. */
 export const HUELLAS_AJENAS = new Set([
   'SHA256:4P8nBVDwu6QSpWvwbNtSqauB2uznLzx7ubE0tR6lNbg',
@@ -64,7 +67,9 @@ export function estado(raiz = REPO) {
   const enInstalar = [...leer(INSTALAR, raiz).matchAll(BLOQUE_LLAVES)].map((m) => llavesDe(m[2]).map((k) => k.huella))
   const tabla = BLOQUE_TABLA.exec(leer(SEGURIDAD, raiz))
   const enSeguridad = tabla ? [...tabla[2].matchAll(/`(SHA256:[A-Za-z0-9+/]+)`/g)].map((m) => m[1]) : null
-  return { enFirmas, enVerificar, enInstalar, enSeguridad }
+  const win = existsSync(join(raiz, WINDOWS)) ? BLOQUE_WINDOWS.exec(leer(WINDOWS, raiz)) : null
+  const enWindows = win ? llavesDe(win[2].replace(/\r/g, '')).map((k) => k.huella) : null
+  return { enFirmas, enVerificar, enInstalar, enSeguridad, enWindows }
 }
 
 /** Motivos por los que las llaves NO están listas para una versión (vacío = listas). */
@@ -80,7 +85,9 @@ export function revisar(raiz = REPO) {
   e.enInstalar.forEach((h, i) => { if (conjunto(h) !== base) motivos.push(`${INSTALAR}: el bloque de llaves ${i + 1} no coincide con ${FIRMAS}`) })
   if (!e.enSeguridad) motivos.push(`${SEGURIDAD}: no encuentro la tabla de huellas (<!-- huellas: … --> … <!-- /huellas -->)`)
   else if (conjunto(e.enSeguridad) !== base) motivos.push(`${SEGURIDAD}: la tabla de huellas no coincide con ${FIRMAS}`)
-  const todas = [...e.enFirmas, ...(e.enVerificar ?? []), ...e.enInstalar.flat(), ...(e.enSeguridad ?? [])]
+  if (!e.enWindows) motivos.push(`${WINDOWS}: no encuentro el bloque $LLAVES del instalador de Windows`)
+  else if (conjunto(e.enWindows) !== base) motivos.push(`${WINDOWS}: las llaves del instalador de Windows no coinciden con ${FIRMAS}`)
+  const todas = [...e.enFirmas, ...(e.enWindows ?? []), ...(e.enVerificar ?? []), ...e.enInstalar.flat(), ...(e.enSeguridad ?? [])]
   for (const h of todas) if (HUELLAS_AJENAS.has(h)) { motivos.push(`aparece una llave del autor original (${h}): nuestras versiones no se firman con su sello`); break }
   if (e.enFirmas.length === 1) motivos.push(`${FIRMAS}: solo hay una llave; falta la de reserva (sin ella, perder la principal deja a todos sin actualizaciones)`)
   return motivos
@@ -102,6 +109,11 @@ export function poner(archivo, raiz = REPO) {
   if (!BLOQUE_TABLA.test(seg)) throw new Error(`${SEGURIDAD}: no encuentro la tabla de huellas`)
   const filas = ['| Llave | Huella |', '|---|---|', ...llaves.map((k) => `| \`${k.nombre}\` | \`${k.huella}\` |`)]
   writeFileSync(join(raiz, SEGURIDAD), seg.replace(BLOQUE_TABLA, (_, a, __, c) => `${a}${filas.join('\n')}${c}`))
+  if (existsSync(join(raiz, WINDOWS))) {
+    const w = leer(WINDOWS, raiz)
+    if (!BLOQUE_WINDOWS.test(w)) throw new Error(`${WINDOWS}: no encuentro el bloque $LLAVES`)
+    writeFileSync(join(raiz, WINDOWS), w.replace(BLOQUE_WINDOWS, (_, a, __, c) => `${a}${llaves.map((k) => k.renglon).join('\n')}${c}`))
+  }
   return llaves
 }
 

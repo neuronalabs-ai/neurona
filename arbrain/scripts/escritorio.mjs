@@ -16,7 +16,7 @@
  * Dónde queda:
  *   macOS    /Applications/Neurona.app (o ~/Applications si no se puede escribir ahí). Sin Developer ID de Apple: se
  *            le quita la marca de cuarentena SOLO a esta app, ya verificada por la firma del autor.
- *   Windows  %LOCALAPPDATA%\Programs\Arbrain\Arbrain.exe + accesos directos en Inicio y Escritorio (sin administrador).
+ *   Windows  %LOCALAPPDATA%\Programs\Neurona\Neurona.exe + accesos directos «Neurona» en Inicio y Escritorio (sin administrador).
  *   Linux    ~/.local/share/arbrain-escritorio/ + entrada en el menú de aplicaciones.
  * Y `~/.config/arbrain/escritorio.json` con la carpeta de Arbrain, el Node y el PATH de esta terminal (una app abierta
  * desde el Dock o el menú Inicio no hereda el PATH: sin él no encontraría `node` ni el `claude` de la persona).
@@ -166,37 +166,52 @@ function powershell(script) {
 const psTexto = (s) => `'${String(s).replaceAll("'", "''")}'`
 
 function instalarWindows(armado) {
-  const base = opcion('--destino') ? resolve(opcion('--destino')) : join(process.env.LOCALAPPDATA || join(HOME, 'AppData', 'Local'), 'Programs', 'Arbrain')
-  const exe = join(base, 'Arbrain.exe')
-  const inicio = join(process.env.APPDATA || join(HOME, 'AppData', 'Roaming'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Arbrain.lnk')
+  // 26.12.20 (instalador de Windows, 13-dic): la app y sus accesos se llaman «Neurona», como Neurona.app en la Mac.
+  const base = opcion('--destino') ? resolve(opcion('--destino')) : join(process.env.LOCALAPPDATA || join(HOME, 'AppData', 'Local'), 'Programs', 'Neurona')
+  const exe = join(base, 'Neurona.exe')
+  const programas = join(process.env.APPDATA || join(HOME, 'AppData', 'Roaming'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+  const inicio = join(programas, 'Neurona.lnk')
   // ¿Un acceso «Arbrain» de otra app (la 0.1.x)? No se pisa sin permiso.
-  if (existsSync(inicio)) {
-    const r = powershell(`(New-Object -ComObject WScript.Shell).CreateShortcut(${psTexto(inicio)}).TargetPath`)
+  const viejo = join(programas, 'Arbrain.lnk')
+  if (existsSync(viejo)) {
+    const r = powershell(`(New-Object -ComObject WScript.Shell).CreateShortcut(${psTexto(viejo)}).TargetPath`)
     const destino = (r.stdout || '').trim()
-    if (destino && resolve(destino).toLowerCase() !== exe.toLowerCase()) {
-      if (!bandera('--reemplazar-app-vieja')) throw new Alto(`ya hay otra app «Arbrain» en el menú Inicio (${destino}). Pregúntale a la persona si guardo ese acceso en ~/Neurona-respaldos y pongo el nuevo; si dice que sí, repite con --reemplazar-app-vieja`, 3)
+    if (destino && !bandera('--reemplazar-app-vieja')) throw new Alto(`ya hay otra app «Arbrain» en el menú Inicio (${destino}). Pregúntale a la persona si guardo ese acceso en ~/Neurona-respaldos y pongo el nuevo; si dice que sí, repite con --reemplazar-app-vieja`, 3)
+    if (destino) {
       const r2 = respaldo()
       mkdirSync(r2, { recursive: true })
-      copyFileSync(inicio, join(r2, 'Arbrain-anterior.lnk'))
+      copyFileSync(viejo, join(r2, 'Arbrain-anterior.lnk'))
       di(`El acceso anterior quedó en ${r2} (la app anterior y sus datos no se tocan).`)
     }
   }
   mkdirSync(base, { recursive: true })
   if (existsSync(exe)) {
     // Un .exe abierto no se puede sobrescribir, pero sí renombrar.
-    const viejo = join(base, 'Arbrain.anterior.exe')
-    try { rmSync(viejo, { force: true }) } catch { /* sigue abierto: se queda */ }
-    try { renameSync(exe, viejo) } catch { renameSync(exe, join(base, `Arbrain.anterior-${Date.now()}.exe`)) }
+    const anterior = join(base, 'Neurona.anterior.exe')
+    try { rmSync(anterior, { force: true }) } catch { /* sigue abierto: se queda */ }
+    try { renameSync(exe, anterior) } catch { renameSync(exe, join(base, `Neurona.anterior-${Date.now()}.exe`)) }
   }
   copyFileSync(join(armado, 'Arbrain.exe'), exe)
+  // Un «Neurona.lnk» que apunta a otra cosa (p. ej. un acceso de Edge a otra Neurona) se guarda en ~/Neurona-respaldos
+  // antes de poner el nuevo: nada de la persona se pisa.
   const r = powershell(`
 $ErrorActionPreference = 'Stop'
 Unblock-File -LiteralPath ${psTexto(exe)} -ErrorAction SilentlyContinue
 $s = New-Object -ComObject WScript.Shell
-foreach ($l in @(${psTexto(inicio)}, (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Arbrain.lnk'))) {
+$resp = ${psTexto(respaldo())}
+foreach ($l in @(${psTexto(inicio)}, (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Neurona.lnk'))) {
+  if (Test-Path -LiteralPath $l) {
+    $t = $s.CreateShortcut($l).TargetPath
+    if ($t -and ($t -ne ${psTexto(exe)})) {
+      New-Item -ItemType Directory -Force -Path $resp | Out-Null
+      Copy-Item -LiteralPath $l -Destination (Join-Path $resp ((Split-Path (Split-Path $l) -Leaf) + '-Neurona-anterior.lnk')) -Force
+      "RESPALDO_ACCESO $l"
+    }
+  }
   $a = $s.CreateShortcut($l); $a.TargetPath = ${psTexto(exe)}; $a.WorkingDirectory = ${psTexto(base)}
-  $a.IconLocation = ${psTexto(exe + ',0')}; $a.Description = 'Arbrain'; $a.Save()
+  $a.IconLocation = ${psTexto(exe + ',0')}; $a.Description = 'Neurona'; $a.Save()
 }`)
+  for (const l of (r.stdout || '').split(/\r?\n/)) if (l.startsWith('RESPALDO_ACCESO ')) di(`Había otro acceso «Neurona» (${l.slice(16)}): quedó guardado en tus respaldos y puse el nuevo.`)
   if (r.status !== 0) di(`Aviso: no pude crear los accesos directos (${(r.stderr || '').trim().split('\n').pop()}). La app está en ${exe}.`)
   return exe
 }

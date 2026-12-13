@@ -4,7 +4,8 @@
  *
  *   macOS    ~/Library/LaunchAgents/ai.arbrain.servidor.plist  (launchd; se levanta al iniciar sesión y si se cae)
  *   Linux    ~/.config/systemd/user/arbrain-servidor.service    (systemd --user; Restart=on-failure)
- *   Windows  <Inicio>\Arbrain Servidor.vbs                      (carpeta Inicio del usuario; ventana oculta)
+ *   Windows  <Inicio>\Neurona.vbs                               (carpeta Inicio del usuario; ventana oculta; antes de
+ *            26.12.20 se llamaba «Arbrain Servidor.vbs»: activar y desactivar quitan también ese nombre)
  *
  * Las funciones `unidad*` son puras (texto del archivo): las prueban tests/servidor. `activar`/`desactivar` tocan el
  * disco y el gestor del sistema.
@@ -15,7 +16,9 @@ import { dirname, join } from 'node:path'
 
 export const ETIQUETA_LAUNCHD = 'ai.arbrain.servidor'
 export const SERVICIO_SYSTEMD = 'arbrain-servidor.service'
-export const ARCHIVO_INICIO_WINDOWS = 'Arbrain Servidor.vbs'
+export const ARCHIVO_INICIO_WINDOWS = 'Neurona.vbs'
+/** El nombre de antes de 26.12.20 (marca vieja, visible en «Aplicaciones de arranque»): se retira al activar o desactivar. */
+export const ARCHIVO_INICIO_WINDOWS_VIEJO = 'Arbrain Servidor.vbs'
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -26,6 +29,16 @@ export function rutaUnidad(plataforma, home, env = {}) {
     const appdata = env.APPDATA || join(home, 'AppData', 'Roaming')
     return join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', ARCHIVO_INICIO_WINDOWS)
   }
+  return rutaUnidadLinux(home, env)
+}
+
+/** Windows: dónde estaba la unidad con el nombre viejo («Arbrain Servidor.vbs»). */
+export function rutaUnidadViejaWindows(home, env = {}) {
+  const appdata = env.APPDATA || join(home, 'AppData', 'Roaming')
+  return join(appdata, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', ARCHIVO_INICIO_WINDOWS_VIEJO)
+}
+
+function rutaUnidadLinux(home, env) {
   return join(env.XDG_CONFIG_HOME || join(home, '.config'), 'systemd', 'user', SERVICIO_SYSTEMD)
 }
 
@@ -129,7 +142,7 @@ WantedBy=multi-user.target
 /** Windows: VBScript que lanza el servidor con la ventana oculta (`Run …, 0`). Comillas VBS = `""`. */
 export function unidadWindows({ comando }) {
   const linea = comando.map((a) => `"${String(a).replace(/"/g, '""')}"`).join(' ')
-  return `' Arbrain (modo servidor): arranque al iniciar sesión. Quitar: npm run servidor -- arranque-automatico desactivar\r
+  return `' Neurona: arranque al iniciar sesión. Quitar: npm run servidor -- arranque-automatico desactivar\r
 Set sh = CreateObject("WScript.Shell")\r
 sh.Run "${linea.replace(/"/g, '""')}", 0, False\r
 `
@@ -155,6 +168,8 @@ export function activar({ plataforma, home, env, comando, path, log, simular = f
     if (a.status !== 0 || b.status !== 0) notas.push(`systemctl --user: ${((a.stderr || '') + (b.stderr || '')).trim() || 'no disponible'}`)
     notas.push('Para que siga encendido aunque cierres sesión: `loginctl enable-linger $USER` (opcional).')
   } else {
+    // 26.12.20: el arranque se llamaba «Arbrain Servidor.vbs»; con los dos, Neurona arrancaría dos veces.
+    rmSync(rutaUnidadViejaWindows(home, env), { force: true })
     notas.push('Arrancará la próxima vez que inicies sesión en Windows.')
   }
   return { ruta, texto, notas }
@@ -168,13 +183,17 @@ export function desactivar({ plataforma, home, env, uid = process.getuid?.() }) 
     const r = correr('systemctl', ['--user', 'disable', '--now', SERVICIO_SYSTEMD])
     if (r.status !== 0 && existsSync(ruta)) notas.push(`systemctl --user: ${(r.stderr || '').trim()}`)
   }
-  const habia = existsSync(ruta)
+  let habia = existsSync(ruta)
   if (habia) rmSync(ruta, { force: true })
+  if (plataforma === 'win32' && existsSync(rutaUnidadViejaWindows(home, env))) {
+    rmSync(rutaUnidadViejaWindows(home, env), { force: true })
+    habia = true
+  }
   if (plataforma === 'linux' && habia) correr('systemctl', ['--user', 'daemon-reload'])
   return { ruta, habia, notas }
 }
 
 export function estado({ plataforma, home, env }) {
   const ruta = rutaUnidad(plataforma, home, env)
-  return { ruta, activo: existsSync(ruta) }
+  return { ruta, activo: existsSync(ruta) || (plataforma === 'win32' && existsSync(rutaUnidadViejaWindows(home, env))) }
 }

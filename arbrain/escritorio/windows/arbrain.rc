@@ -8,12 +8,12 @@ BEGIN
   BEGIN
     BLOCK "040A04B0"
     BEGIN
-      VALUE "CompanyName", "Arbrain"
-      VALUE "FileDescription", "Arbrain"
+      VALUE "CompanyName", "Neurona Labs"
+      VALUE "FileDescription", "Neurona"
       VALUE "FileVersion", "1.0.0"
       VALUE "InternalName", "arbrain"
-      VALUE "OriginalFilename", "Arbrain.exe"
-      VALUE "ProductName", "Arbrain"
+      VALUE "OriginalFilename", "Neurona.exe"
+      VALUE "ProductName", "Neurona"
       VALUE "ProductVersion", "1.0.0"
     END
   END

@@ -109,13 +109,14 @@ case "$SO" in
     if [ -n "$APP" ]; then
       D="$(dirname "$(cygpath -u "$APP")")"
       [ -d "$D" ] && mover "$D" "Arbrain-app" "la app Neurona"
-      INICIO="$(cygpath -u "$APPDATA")/Microsoft/Windows/Start Menu/Programs/Arbrain.lnk"
-      ESCRITORIO="$(cygpath -u "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '\r')")/Arbrain.lnk"
-      for l in "$INICIO" "$ESCRITORIO"; do
+      INICIO="$(cygpath -u "$APPDATA")/Microsoft/Windows/Start Menu/Programs"
+      ESCRITORIO="$(cygpath -u "$(powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" | tr -d '\r')")"
+      # 26.12.20: la app de Windows se llama Neurona.exe (antes Arbrain.exe); se quitan los accesos de las dos.
+      for l in "$INICIO/Neurona.lnk" "$ESCRITORIO/Neurona.lnk" "$INICIO/Arbrain.lnk" "$ESCRITORIO/Arbrain.lnk"; do
         [ -f "$l" ] || continue
         # Solo el acceso que apunta a la app del alumno (el de la app 0.1.x u otra se queda).
         destino="$(powershell.exe -NoProfile -Command "(New-Object -ComObject WScript.Shell).CreateShortcut('$(cygpath -w "$l")').TargetPath" | tr -d '\r')"
-        [ "$destino" = "$APP" ] && mover "$l" "$(basename "$(dirname "$l")")-Arbrain.lnk" "un acceso directo de Neurona"
+        [ "$destino" = "$APP" ] && mover "$l" "$(basename "$(dirname "$l")")-$(basename "$l")" "un acceso directo de Neurona"
       done
     fi
     ;;

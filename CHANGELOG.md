@@ -17,6 +17,8 @@ versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 - **Antes de poner la llave gratuita de la voz,** Nuri te avisa qué puede revisar Google de tus llamadas, para que
   decidas con qué llave seguir.
 - **Si tu Neurona está en inglés,** Nuri es «she» en toda la app.
+- **Neurona ya se instala en Windows.** Descarga el instalador en neuronalabs.ai/descargar, ábrelo y en unos minutos
+  tienes la app Neurona con su ícono, como en la Mac. El instalador sale en español o en inglés.
 
 **Qué tienes que hacer tú**
 - Nada.

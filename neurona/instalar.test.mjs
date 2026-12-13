@@ -25,6 +25,9 @@ const PERMITIDAS = [
   /^https:\/\/raw\.githubusercontent\.com\/neuronalabs-ai\/neurona\/main\/neurona\/GUION-INSTALAR\.md$/,
   /^https:\/\/claude\.ai\/download$/,
   /^https:\/\/comunidad\.neuronalabs\.ai$/,
+  // 26.12.20: Windows se instala con Instalar-Neurona.exe desde la página de descarga (y Git for Windows si falta).
+  /^https:\/\/neuronalabs\.ai\/descargar$/,
+  /^https:\/\/git-scm\.com\/download\/win$/,
 ]
 const urls = (t) => (t.match(/https?:\/\/[^\s`)>»"']+/g) ?? []).map((u) => u.replace(/[.,;:]+$/, ''))
 const persona = INSTALAR
@@ -42,18 +45,21 @@ test('el texto para pegar está en INSTALAR.md y en la guía, y cada dirección 
   }
 })
 
-test('no nombra al autor original, su asistente ni otros sistemas; la voz es solo de Mac', () => {
+test('no nombra al autor original, su asistente ni herramientas internas; Windows va por Instalar-Neurona.exe', () => {
   for (const [nombre, t] of [['INSTALAR.md', INSTALAR], ['GUIA-INSTALACION.md', GUIA], ['GUION-INSTALAR.md', GUION]]) {
     assert.doesNotMatch(t, /\bLevy\b|\bDaniel\b|\bDani\b/, nombre) // el remoto interno se llama «dani», en minúsculas
     // 26.12.8 (N19): Groq sale solo en la frase del dictado del párrafo de privacidad (a dónde va el audio).
     const sinDictado = t.replace(/Si usas el dictado, el audio va a Groq con tu llave;|If you use dictation, the audio goes to Groq with your key;/g, '')
-    assert.doesNotMatch(sinDictado, /windows|linux|\bwsl\b|winget|powershell|groq/i, nombre)
+    // 26.12.20: Windows ya se instala (Instalar-Neurona.exe); WSL, winget y PowerShell no se le dicen a la persona.
+    assert.doesNotMatch(sinDictado, /\bwsl\b|winget|powershell|groq/i, nombre)
     // «Arbrain» solo como nombre interno de carpeta, rama, app ajena o servicio (no se le dice a la persona).
     const sinInternos = t.replace(/~\/Arbrain[\w/.-]*|\$HOME\/Arbrain[\w/.-]*|Arbrain-respaldos|\/Applications\/Arbrain\.app|ai\.arbrain\.\*|`Arbrain`|~\/\.arbrain|~\/\.config\/arbrain[\w/.-]*|arbrain-instalar\.sh/g, '')
     assert.doesNotMatch(sinInternos, /Arbrain/, `${nombre}: «Arbrain» fuera de un nombre interno`)
   }
   assert.doesNotMatch(persona, /Arbrain|arbrain/, 'la parte de la persona no dice «Arbrain» ni una ruta interna')
   assert.doesNotMatch(GUIA, /Arbrain|arbrain/, 'la guía de la persona no dice «Arbrain»')
+  assert.match(persona, /Instalar-Neurona\.exe[\s\S]*neuronalabs\.ai\/descargar/, 'INSTALAR.md lleva a Windows al instalador')
+  assert.match(GUION, /MINGW[\s\S]*Instalar-Neurona\.exe/, 'el guion ya no detiene a Windows')
 })
 
 test('pide Mac con chip Apple y macOS 15, y la bienvenida lleva a la comunidad', () => {

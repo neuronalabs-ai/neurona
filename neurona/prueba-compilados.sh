@@ -189,7 +189,11 @@ fi
 cat "$T/http.log" > "$T/http-antes-5.log" 2>/dev/null
 for f in "$SALIDA"/*.tar.gz "$SALIDA"/*.zip; do
   n="$(basename "$f")"
-  grep -q "^GET $PREFIJO/$n sin_credencial$" "$T/http.log" && ok "4 · bajó $n sin credencial" || mal "4 · no bajó $n (o con credencial)"
+  # 26.12.20: la versión trae también las piezas de Windows; la Mac baja solo las suyas (darwin-*) y nunca las de otro sistema.
+  case "$n" in
+    *darwin-*) grep -q "^GET $PREFIJO/$n sin_credencial$" "$T/http.log" && ok "4 · bajó $n sin credencial" || mal "4 · no bajó $n (o con credencial)" ;;
+    *) grep -q "$n" "$T/http.log" && mal "4 · la Mac pidió $n, que es de otro sistema" || ok "4 · no pidió $n (es de otro sistema)" ;;
+  esac
 done
 grep -q CON_CREDENCIAL "$T/http.log" && mal "4 · algún pedido llevó credencial" || ok "4 · ningún pedido llevó credencial"
 for f in arbrain/scripts/servidor/programa.mjs arbrain/scripts/escritorio.mjs neurona/manos.mjs neurona/voz/modulo.mjs; do
