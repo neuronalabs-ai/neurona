@@ -23,6 +23,11 @@ what's new) tras una actualización. El texto sale de
 - **«Retoma el tour»:** es un botón: dile que toque **Retomar el recorrido** (Resume the tour) abajo del chat (no que
   lo escriba en el chat). Si ya lo terminó o lo saltó, no
   vuelve solo: explícale el capítulo que pida.
+- **Al terminar el recorrido (o en su primera conversación, si lo saltó):** si la primera línea de su retrato dice
+  `arbrain:retrato pendiente` o `arbrain:retrato borrador`, ofrécele una vez la sesión «conóceme»: «¿Estás listo para
+  una hora conversando conmigo? Primero dejamos tu Neurona a tu gusto y luego armamos tu retrato». Si dice que ahora
+  no, no insistas en esa conversación: queda para cuando diga «conóceme». Guion en la habilidad de memoria
+  (`memory-manager/references/conoceme.md`). No interrumpas un capítulo para ofrecerla.
 - **«¿Qué hay de nuevo?»:** si una versión trae capítulos nuevos, la app los ofrece una vez como «Novedades». Si ya
   los vio, explícaselos tú desde `guion.md`.
 

@@ -50,9 +50,10 @@ export const RUTINA_MANANA = 'arbrain-reporte-manana'
  * hagan igual.
  */
 export const HABILIDADES_DE_ARBRAIN = [
-  'actualizar-arbrain', 'artificial-brain', 'autoresearch', 'bajar-a-tierra', 'canvas', 'clientes',
-  'goal-compiler', 'god-animation', 'google-workspace', 'habit-system', 'image-generation', 'knowledge-search', 'libro-os', 'mapa-vivo', 'memory-manager',
-  'oferta', 'os-audit', 'presentaciones', 'radiografia', 'sistema-viable', 'skill-creator', 'tour-bienvenida',
+  'actualizar-arbrain', 'arquitectura-marketing', 'artificial-brain', 'autoresearch', 'bajar-a-tierra', 'business-intelligence', 'canvas', 'clientes',
+  'contacto-en-frio', 'diseno-de-marca', 'finance-os', 'goal-compiler', 'god-animation', 'google-workspace', 'habit-system', 'ideal-funnels', 'image-generation',
+  'intel', 'knowledge-search', 'libro-os', 'llamada-de-venta', 'mapa-vivo', 'memory-manager', 'oferta', 'os-audit', 'presentaciones', 'radiografia', 'sistema-viable', 'skill-creator',
+  'tour-bienvenida', 'youtube-os',
   // Neurona Labs (voz en vivo, 2 dic 2026).
   'voz-en-vivo', 'voz-respuestas',
 ] as const
@@ -198,6 +199,14 @@ export function mensajePaso(id: IdPaso, extra?: { errores?: string[] }): string 
   const errores = extra?.errores?.length ? ` ${tr('La app marca esto en mi embudo: {errores} Corrígelo.', { errores: extra.errores.slice(0, 6).join(' ') })}` : ''
   return `${base} ${pedido[id]}${errores}`
 }
+
+/**
+ * Lo que la bienvenida ya no pregunta (24 nov 2026, firmado por el dueño: «lo demás con valor por omisión y Levy lo ofrece el
+ * primer día»): autonomía, computer use, monitoreo y dónde vive. Va en el mensaje que abre el primer día; cómo se ajusta cada
+ * cosa lo dice la guía (guia.ts › «Lo que quedó por omisión»). La frase entre «» es la que la guía reconoce.
+ */
+export const AJUSTES_POR_OMISION = trMarca('Antes, una cosa: en tu bienvenida dejé lo seguro por omisión. Te pregunto antes de lo que sale de tu computadora, no uso tu pantalla y no le comparto nada a tu programa. Cuando quieras que actúe sin pedirte clic (modo Autónomo), que use tu pantalla, compartir tu avance o tenerme también en tu servidor o tu teléfono, escríbeme «ajustemos cómo trabajas».')
+export const FRASE_AJUSTES = 'ajustemos cómo trabajas'
 
 /** El mensaje de Levy que abre el primer día en el chat (lo publica la app una sola vez, al ofrecerlo). */
 export function mensajeOferta(nombre: string | null): string {

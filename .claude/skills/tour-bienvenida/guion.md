@@ -63,7 +63,8 @@ y 3 tareas). Te dejé el calendario en el mes. Dime «bájame a tierra el mes» 
 Tu retrato es la página donde escribo quién eres: a qué te dedicas, a dónde vas, cómo decides y cómo quieres que te
 hable. La leo en cada conversación para responderte como tú lo harías.
 
-Al principio está vacío: dime «entrevístame» y lo llenamos juntos. Lo que va entre «» es textual tuyo: nunca invento una frase tuya ni una cifra.
+Al principio está vacío: dime «conóceme» (una hora conversando, una pregunta a la vez) y lo llenamos juntos. Lo que
+va entre «» es textual tuyo: nunca invento una frase tuya ni una cifra.
 
 ## contexto · Lo que pasa hoy
 
