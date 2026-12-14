@@ -29,7 +29,7 @@ que salió y el espacio):
     abrir en una hoja de cálculo.
 - Antes (hasta el 26 nov 2026) vivía en `.claude/memory/project/finanzas/` (cierres en `reportes/`) y los estados en
   `store/finanzas/estados/`. El script lo trae solo la primera vez que corre (copia sin pisar ni borrar y deja
-  `SE-MUDO.md` en la de antes); `python3 $F migrar` lo hace a mano. No escribas en la ruta de antes.
+  `SE-MUDO.md` en la de antes); `python3 .claude/skills/finance-os/scripts/finanzas.py migrar` lo hace a mano. No escribas en la ruta de antes.
 - Son datos privados de su cerebro. Si su repositorio es público, puede llevar todo a `store/finanzas/` (git la
   ignora) con `--carpeta store/finanzas`; los cierres `AAAA-MM.md` siguen en la carpeta de arriba para que la app
   los vea.
@@ -40,14 +40,13 @@ que salió y el espacio):
 Todo se escribe con el script, que valida cuentas, categorías y partida doble, y no borra nunca:
 
 ```bash
-F=".claude/skills/finance-os/scripts/finanzas.py"
-python3 $F iniciar --moneda-base MXN                       # la primera vez
-python3 $F cuenta agregar "Banco principal" --tipo banco --moneda MXN
-python3 $F foto --fecha 2026-03-31 --saldo "Banco principal=152000" --saldo "Tarjeta=-8400" --tc USD=17.2
-python3 $F mov --tipo gasto --cuenta "Tarjeta" --monto 8500 --categoria equipo --nota "Monitor" --probar
-python3 $F bascula                                          # gasto real entre las dos últimas fotos
-python3 $F resumen                                          # lo que tiene, el último tramo y su runway
-python3 $F estados                                          # crea estados/ con su .gitignore
+python3 .claude/skills/finance-os/scripts/finanzas.py iniciar --moneda-base MXN                       # la primera vez
+python3 .claude/skills/finance-os/scripts/finanzas.py cuenta agregar "Banco principal" --tipo banco --moneda MXN
+python3 .claude/skills/finance-os/scripts/finanzas.py foto --fecha 2026-03-31 --saldo "Banco principal=152000" --saldo "Tarjeta=-8400" --tc USD=17.2
+python3 .claude/skills/finance-os/scripts/finanzas.py mov --tipo gasto --cuenta "Tarjeta" --monto 8500 --categoria equipo --nota "Monitor" --probar
+python3 .claude/skills/finance-os/scripts/finanzas.py bascula                                          # gasto real entre las dos últimas fotos
+python3 .claude/skills/finance-os/scripts/finanzas.py resumen                                          # lo que tiene, el último tramo y su runway
+python3 .claude/skills/finance-os/scripts/finanzas.py estados                                          # crea estados/ con su .gitignore
 ```
 
 Cada comando devuelve JSON; si algo no vale (una cuenta que no existe, una categoría mal escrita, una transferencia
