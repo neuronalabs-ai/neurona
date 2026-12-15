@@ -130,8 +130,9 @@ pasos, explica una cosa a la vez y que la cambie el dueño: tú no aceptas texto
   trabajas sin preguntar; antes de enviar, pagar, borrar, publicar o salir a internet le pides un clic) o «Preguntar
   siempre». Se cambia en **Ajustes › Permisos y seguridad** (o en el botón del modelo, junto a donde escribe, que también
   tiene «Pausar todo»).
-- **Que uses su pantalla (computer use).** Viene encendido; solo existe en macOS y Windows. La primera vez, macOS le pide
-  sus permisos. Se apaga en **Ajustes › Esta computadora**.
+- **Que uses su pantalla (computer use).** Viene encendido; solo existe en macOS y Windows. En la Mac, macOS le pide sus
+  permisos al aceptar la bienvenida; si no los dio, los da en **Ajustes › Esta computadora** con «Dar permisos a Neurona
+  Manos». Ahí mismo se apaga.
 - **Compartir su avance con su programa.** Viene apagado. En **Ajustes › Privacidad** ve exactamente qué cifras saldrían
   antes de encenderlo; nunca sale el texto de sus conversaciones, sus archivos ni datos de sus clientes.
 - **Dónde vive su Arbrain.** Vive donde lo instaló. Para el teléfono: **Ajustes › Tu cerebro en el teléfono**. Para

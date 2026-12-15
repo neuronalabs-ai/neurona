@@ -27,7 +27,7 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
    enciende en **Ajustes › Esta computadora**.
 2. **Se apaga cada vez que cierras Neurona**, salvo en el modo **Autónomo** (Autonomous), donde queda como lo dejaste. Nadie más lo
    puede encender: ni Nuri, ni un archivo, ni una página. Si Nuri lo ve apagado, te lo dice y espera.
-3. **Mac: los permisos se piden solos.** La primera vez que Nuri usa las manos (y otra vez al encenderlas si faltan), macOS le pide a **«Neurona
+3. **Mac: los permisos se piden solos.** Al aceptar los textos en la bienvenida (y otra vez al encenderlas si faltan), macOS le pide a **«Neurona
    Manos»** (la pieza de Neurona que mueve las manos; así sale en la lista de macOS, no la app Neurona ni tu terminal)
    sus dos permisos con su propio aviso, y se abre el panel exacto:
    - **Accesibilidad** (leer tus ventanas por dentro, hacer clic, escribir): Ajustes del Sistema › Privacidad y

@@ -205,7 +205,7 @@ export function mensajePaso(id: IdPaso, extra?: { errores?: string[] }): string 
  * primer día»): autonomía, computer use, monitoreo y dónde vive. Va en el mensaje que abre el primer día; cómo se ajusta cada
  * cosa lo dice la guía (guia.ts › «Lo que quedó por omisión»). La frase entre «» es la que la guía reconoce.
  */
-export const AJUSTES_POR_OMISION = trMarca('Antes, una cosa: en tu bienvenida quedé en modo Autónomo y con permiso de usar tu pantalla (manos y ojos), y no comparto tu avance con nadie. Cuando quieras que te pregunte más, apagar manos y ojos, compartir tu avance o tenerme también en tu servidor o tu teléfono, escríbeme «ajustemos cómo trabajas».')
+export const AJUSTES_POR_OMISION = trMarca('Antes, una cosa: cuánto te pregunto, si uso tu pantalla (manos y ojos) y dónde vivo quedaron como lo dijo tu bienvenida, y no comparto tu avance con nadie. Cuando quieras cambiar algo de eso o tenerme también en tu servidor o tu teléfono, escríbeme «ajustemos cómo trabajas».')
 export const FRASE_AJUSTES = 'ajustemos cómo trabajas'
 
 /** El mensaje de Levy que abre el primer día en el chat (lo publica la app una sola vez, al ofrecerlo). */

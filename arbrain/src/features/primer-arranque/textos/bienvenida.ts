@@ -59,7 +59,7 @@ export function mensajeBienvenida(nombre?: string | null, opciones: { computerUs
     ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos, pero falta el permiso de {permiso} de macOS: dalo en Ajustes › Esta computadora con «Dar permisos a Neurona Manos» (macOS te pedirá la contraseña de tu Mac en su ventana).', { permiso: tr(opciones.manosFalta) })
     : opciones.computerUse && opciones.manosEncendidas
     ? (autonomo
-      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen encendidos: la primera vez que los uso, tu sistema te pide sus permisos. Los apagas cuando quieras en Ajustes › Esta computadora.')
+      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen encendidos. Los apagas cuando quieras en Ajustes › Esta computadora.')
       : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos por esta apertura: se apagan cuando cierras la app y los vuelves a encender en Ajustes › Esta computadora.'))
     : opciones.computerUse
     ? (autonomo

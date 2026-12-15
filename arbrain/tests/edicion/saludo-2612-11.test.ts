@@ -12,8 +12,8 @@ test('manos y ojos: si quedaron encendidos en la bienvenida, el saludo lo dice; 
   assert.match(on, /Manos y ojos[^\n]*están encendidos por esta apertura/)
   assert.doesNotMatch(on, /vienen apagados/)
   const onAuto = mensajeBienvenida('Dedo', { computerUse: true, manosEncendidas: true, modo: 'autonomo' })
-  // 26.12.21 (14-dic): en Autónomo, como el autor el 7-dic: vienen encendidos y la primera vez el sistema pide permisos.
-  assert.match(onAuto, /Manos y ojos[^\n]*vienen encendidos: la primera vez que los uso, tu sistema te pide sus permisos\. Los apagas cuando quieras en Ajustes › Esta computadora/)
+  // 26.12.21 (14-dic): en Autónomo, como el autor el 7-dic: vienen encendidos (los permisos de macOS se piden al aceptar).
+  assert.match(onAuto, /Manos y ojos[^\n]*vienen encendidos\. Los apagas cuando quieras en Ajustes › Esta computadora/)
   const off = mensajeBienvenida('Dedo', { computerUse: true, manosEncendidas: false })
   assert.match(off, /vienen apagados: los enciendes en Ajustes › Esta computadora/)
   // La ruta lee el estado real del interruptor (el daemon), no solo si existe.

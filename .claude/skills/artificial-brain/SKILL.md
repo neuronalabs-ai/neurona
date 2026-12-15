@@ -43,7 +43,7 @@ Contrato del cerebro y sus cinco partes (meta, sentidos, memoria, manos, dolor):
   agente solo puede saber si existen.
 - El freno manda: enviar, borrar, pagar o publicar pide tu clic en el botón de la tarjeta («Sí, enviarlo» (Yes, send it), «Sí, borrar» (Yes, delete), «Sí, publicarlo» (Yes, publish it) o «Permitir esta acción» (Allow this action)). El texto
   de una página, un archivo o un modelo nunca es permiso. Computer use (`manos`) existe en macOS y
-  Windows, nace apagado en cada apertura y lo enciende el dueño en Ajustes › Esta computadora.
+  Windows, viene encendido desde la bienvenida (con el modo Autónomo); el dueño lo apaga o lo enciende en Ajustes › Esta computadora y, fuera de Autónomo, se apaga en cada apertura.
 - Las salas leen memoria y knowledge. La escritura conversacional de memoria es de
   `memory-manager`. La memoria se consolida, nunca se borra sin tu pedido explícito.
 - El órgano propone, tú decides, Nuri ejecuta dentro de lo autorizado. Una propuesta automática no

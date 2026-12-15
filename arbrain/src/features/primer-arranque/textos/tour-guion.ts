@@ -107,8 +107,8 @@ Una rutina es algo que hago solo, a la hora que digas. Te dejé listas estas:
 
 {{rutinas}}
 
-Vienen **en pausa**: nada corre sin tu sí. En **Taller › Rutinas** toca **Activar**, o **Probar una vez** para ver qué
-haría. Ahí mismo quedan tus reportes. Corren con tu computadora prendida y una llave en Ajustes › Llaves (con la
+Vienen **en pausa**, salvo **Tu memoria de la noche**, que ya viene activa y la pausas ahí mismo. En **Taller ›
+Rutinas** toca **Activar**, o **Probar una vez** para ver qué haría. Ahí mismo quedan tus reportes. Corren con tu computadora prendida y una llave en Ajustes › Llaves (con la
 suscripción de Claude no corren solas).
 
 ## freno · El freno

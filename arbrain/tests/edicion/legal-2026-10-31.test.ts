@@ -11,8 +11,8 @@ const fuente = (r: string) => readFileSync(new URL(`../../${r}`, import.meta.url
 const huella = () => createHash('sha256').update(`${VERSION_TEXTOS}\n${DOCUMENTOS_LEGALES.map(d => `${d.titulo}\n${d.resumen}\n${d.cuerpo}`).join('\n\n')}`).digest('hex')
 
 test('la huella de los textos está fijada a su versión: cambiar una palabra exige subir VERSION_TEXTOS', () => {
-  assert.equal(VERSION_TEXTOS, 'neurona-local-prueba-2026-12-07')
-  assert.equal(huella(), '5603e8264c32ded34189b13c2e6e06de1af06eaea702c538bb590af20d14a11d', 'cambiaste un texto legal: sube VERSION_TEXTOS y actualiza esta huella')
+  assert.equal(VERSION_TEXTOS, 'neurona-local-prueba-2026-12-14')
+  assert.equal(huella(), '628ccb5e68bbe6a32381fa4cdd2dabd21eff7488667af348b313a88c75684b5d', 'cambiaste un texto legal: sube VERSION_TEXTOS y actualiza esta huella')
 })
 
 // Capa Neurona (A5, 2 dic 2026): los textos son los de Neurona Labs para la Neurona LOCAL, en versión de prueba y sin abogado todavía.

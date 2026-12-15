@@ -118,6 +118,8 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
     fetch('/api/manos/interruptor', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
       .then((j: { disponible?: boolean; plataforma?: string; encendido?: boolean } | null) => {
         setCu({ disponible: j?.disponible === true, plataforma: typeof j?.plataforma === 'string' ? j.plataforma : '' })
+        // Capa Neurona (26.12.21): en la re-aceptación corta la casilla nace con el estado real, no marcada a la fuerza.
+        if (reaceptacion && typeof j?.encendido === 'boolean') setComputerUse(j.encendido)
       })
       .catch(() => setCu({ disponible: false, plataforma: '' }))
     // El texto del modo Autónomo, su versión y su huella: del daemon, nunca de la app. Si ya había un nivel (el texto cambió
@@ -166,6 +168,9 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
             const c = await fetch('/api/manos/interruptor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ encendido: true }) })
             if (!c.ok) throw new Error((await c.json().catch(() => ({}))).error ?? tr('No pude encender manos y ojos.'))
             setComputerUse(true)
+            // Capa Neurona (26.12.21, revisión Fable): en la Mac, encender no basta; los avisos de macOS para «Neurona Manos»
+            // (Accesibilidad y Grabación de pantalla) se piden aquí, sin esperar. Si no los da, el primer mensaje lo dice.
+            if (cu.plataforma === 'darwin' && !enServidor) void fetch('/api/manos/permisos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedir: true }) }).catch(() => {})
           }
         }
       }
@@ -193,7 +198,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
       if (ultimo) { window.location.replace('/chat'); return }
       ir(PASOS[i + 1])
     } catch (e) { setError(e instanceof Error ? e.message : tr('No pude guardar. Reintenta.')) } finally { setOcupado(false) }
-  }, [paso, nombre, estado?.nombre, computerUse, cu.disponible, i, PASOS, ultimo, modo, permisos, vigente, demo, reaceptacion])
+  }, [paso, nombre, estado?.nombre, computerUse, cu.disponible, cu.plataforma, enServidor, i, PASOS, ultimo, modo, permisos, vigente, demo, reaceptacion])
 
   // Vuelta 2 del primer uso (3 nov 2026): quien pulsó «Iniciar sesión con Claude» en Llaves no vuelve a tocar nada; en
   // cuanto su Claude Code tiene sesión y Levy lo usa, el arranque sigue solo al paso siguiente (una vez).

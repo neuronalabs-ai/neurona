@@ -105,8 +105,8 @@ A routine is something I do on my own, at the time you say. I left these ready f
 
 {{rutinas}}
 
-They come **paused**: nothing runs without your yes. In **Workshop › Routines**, tap **Turn on**, or **Test once** to
-see what it would do. Your reports show up right there. They run while your computer is on and with a key in
+They come **paused**, except **Your overnight memory**, which is already on and you can pause right there. In
+**Workshop › Routines**, tap **Turn on**, or **Test once** to see what it would do. Your reports show up right there. They run while your computer is on and with a key in
 Settings › Keys (with a Claude subscription they don't run on their own).
 
 ## freno · The brake

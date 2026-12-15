@@ -115,8 +115,8 @@ renta es la ironía que la sala existe para impedir.
 - **La identidad vive en el CABLEADO, no en las neuronas.** El modelo es el caballo; memoria,
   skills, hooks y rutinas son el conectoma, y el conectoma es tuyo (archivos en tu máquina,
   versionables y portables). **Métrica de soberanía: cuánto cuesta cambiar de modelo.**
-- **Seguro por defecto:** todo local, el freno pide tu clic para lo irreversible y computer use
-  nace apagado en cada apertura. La autonomía se concede, no se asume.
+- **Todo local, con freno:** el freno pide tu clic para lo irreversible. Desde la bienvenida empieza en Autónomo y con
+  computer use encendido, aceptados por el dueño junto con la privacidad; los apaga cuando quiera.
 
 ## 5. Consciencia (la respuesta honesta)
 
