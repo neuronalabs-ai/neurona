@@ -3,6 +3,42 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.21 · 14 dic 2026 · Elige tu modelo, manda notas de voz y edita tus documentos como en una hoja
+
+**Qué trae**
+- **Empiezas con todo encendido.** Al aceptar los textos en la bienvenida, tu Neurona queda en modo Autónomo y con
+  manos y ojos encendidos: Nuri hace lo que le pides sin pedirte un clic en cada paso y puede usar tu pantalla. Nunca
+  toca tu dinero ni tus contraseñas y no borra en masa. Si prefieres que te pregunte más, lo cambias en el botón del
+  modelo, junto a donde escribes; manos y ojos se apagan en Ajustes › Esta computadora. La bienvenida ahora son tres
+  pasos: tu nombre, la privacidad y tus llaves.
+- **Un solo panel para elegir con qué piensa Nuri.** Al tocar el modelo en el chat ves tus proveedores (tu cuenta de
+  Claude, OpenRouter, «Sin filtro» y tu cuenta de ChatGPT), sus modelos con buscador y favoritos, y el esfuerzo. Cada
+  uno dice si está conectado y qué le falta. Con ChatGPT, todo lo que pida pasa por la misma guardia que con Claude.
+- **Notas de voz en el chat.** En el «+» del chat elige «Nota de voz o audio»: una grabación del teléfono o un audio de
+  WhatsApp de hasta 4 horas. Nuri recibe el texto completo. Usa tu llave del dictado.
+- **Tus documentos se editan sobre la hoja.** Un documento que abres desde el chat se edita como un texto normal, con
+  «/» para títulos, listas, casillas y tablas, y se guarda solo. Cuando Nuri propone cambios los ves como sugerencias
+  que aceptas o rechazas una por una.
+- **Tu llamada de venta, como un proceso.** Dile a Nuri «Arma mi guion de ventas» y te dibuja en tu Lienzo la hoja de
+  tu llamada, estación por estación, con tu oferta y tu cliente. Pégale la transcripción de una llamada y te dice
+  dónde te saltaste una estación.
+- **Finanzas, tu dinero mes a mes.** Una sección nueva con lo que entró, lo que salió y tu espacio cada mes. Subes tus
+  estados de cuenta y le dices a Nuri «cierra mi mes».
+- **«Conóceme».** Dile «conóceme» y Nuri te entrevista una hora, una pregunta a la vez, para armar tu retrato contigo.
+- **Memorias estrella.** Cuando una respuesta te sirva mucho, dile «guárdalo como memoria estrella» y queda entera,
+  con su fecha.
+- **Tu memoria de la noche.** Una rutina nueva guarda cada madrugada lo importante de lo que hablaste ese día. En una
+  instalación nueva viene encendida; si ya tenías tu Neurona, te llega una tarjeta para activarla. Como toda rutina,
+  necesita una llave con tope de gasto.
+- **Más cómodo:** el chat cierra con una caja de decisión cuando algo necesita tu respuesta, «Te necesita» junta las
+  conversaciones que esperan, un aviso del sistema cuando Nuri termina con la ventana en segundo plano, el uso de tu
+  cuenta a un toque (⌘U, Ctrl+U en Windows) y, en el teléfono, la sesión ya no vence y puedes activar los avisos al
+  instalar.
+
+**Qué tienes que hacer tú**
+- Al abrir, Neurona te pide aceptar otra vez los textos de privacidad y uso (versión del 7 de diciembre): ahora dicen
+  que empiezas en Autónomo y con manos y ojos encendidos. Lo cambias cuando quieras.
+
 ## v26.12.20 · 10 dic 2026 · Nuri te acompaña en todos los cursos
 
 **Qué trae**

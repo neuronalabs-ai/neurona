@@ -12,10 +12,11 @@ const leer = (r) => readFileSync(join(RAIZ, r), 'utf8')
 const CAMBIOS = leer('CHANGELOG.md')
 const l = CAMBIOS.split(/\r?\n/)
 const fin = l.findIndex((x) => x.startsWith('## v26.12.19 '))
-const ENTRADA = l.slice(0, fin).join('\n')
+const ENTRADA = l.slice(l.findIndex((x) => x.startsWith('## v26.12.20 ')), fin).join('\n')
 
 test('la .20 es la primera entrada y trae sus dos partes', () => {
-  assert.equal(CAMBIOS.match(/^## v26\.12\.(\d+) /m)[1], '20')
+  // 26.12.21: la .21 va arriba; la .20 sigue completa y justo debajo.
+  assert.equal(CAMBIOS.match(/^## v26\.12\.(\d+) /m)[1], '21')
   assert.match(ENTRADA, /## v26\.12\.20 · [^\n]+\n\n\*\*Qué trae\*\*\n[\s\S]+?\*\*Qué tienes que hacer tú\*\*/)
   assert.doesNotMatch(ENTRADA, /## v26\.12\.1\d /)
 })
