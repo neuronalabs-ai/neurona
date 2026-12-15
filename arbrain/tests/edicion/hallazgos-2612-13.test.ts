@@ -59,10 +59,10 @@ test('33 y 34: con Chrome abierto, ventana aparte (sin extensión ni cerrar Chro
 test('decisión 3-dic 16:10: en Mac, un paso «Permisos» pide seguidos todos los avisos, cada uno con su frase y comprobándose solo', async () => {
   const { pasosVisibles, PASOS } = await import('../../src/features/primer-arranque/lib/pasos')
   const { piezasEnOrden, estadoVoz } = await import('../../src/features/primer-arranque/components/PasoPermisosMac')
-  assert.deepEqual([...PASOS], ['bienvenida', 'legal', 'llaves', 'autonomia', 'permisos', 'monitoreo', 'donde', 'listo'])
-  assert.deepEqual(pasosVisibles(false, true, false, true), ['bienvenida', 'legal', 'llaves', 'autonomia', 'permisos', 'listo'])
-  assert.deepEqual(pasosVisibles(false, true, false, false), ['bienvenida', 'legal', 'llaves', 'autonomia', 'listo'])
-  assert.deepEqual(pasosVisibles(false, true, true, true), ['legal', 'autonomia'], 'la re-aceptación corta no los vuelve a pedir')
+  // 26.12.21 (14-dic, decisión del dueño): la bienvenida es la de 3 pasos del autor y el paso «Permisos»
+  // queda DESCONECTADO (no se borra): sus piezas siguen aquí por si vuelve.
+  assert.deepEqual([...PASOS], ['bienvenida', 'legal', 'llaves', 'listo'])
+  assert.deepEqual(pasosVisibles(false, true, true), ['legal', 'autonomia'], 'la re-aceptación corta no los vuelve a pedir')
   // Orden fijo: manos (Accesibilidad + Grabación), micrófono, reconocimiento (solo si esta Mac lo necesita), avisos.
   assert.deepEqual(piezasEnOrden(true), ['manos', 'mic', 'speech', 'avisos'])
   assert.deepEqual(piezasEnOrden(false), ['manos', 'mic', 'avisos'])
@@ -73,10 +73,11 @@ test('decisión 3-dic 16:10: en Mac, un paso «Permisos» pide seguidos todos lo
   assert.match(paso, /useEffect\(\(\) => \{ void pedirTodos\(\) \}, \[pedirTodos\]\)/, 'arranca sola al entrar al paso')
   assert.match(paso, /setInterval\(\(\) => \{[^}]*releer\(\)/, '«Ya los di: comprobar» automático')
   const ui = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
-  assert.match(ui, /<PasoPermisosMac alCambiarManos=\{setPermisosManos\} \/>/)
+  // 26.12.21: el paso «Permisos» está desconectado de la bienvenida (la del autor); el componente sigue completo arriba.
+  assert.doesNotMatch(ui, /<PasoPermisosMac/)
   assert.doesNotMatch(ui, /data-permisos-bienvenida|accion: 'pedir-permisos'/, '«Listo» ya no pide nada')
   // 26.12.14 (ronda de laboratorio 1): sin permisos de manos ya no se apaga al salir; se dice «encendidos, falta el permiso…».
-  assert.match(ui, /const faltaManos = conPermisosMac && permisosManos\?\.disponible && !permisosManos\.ok/, 'sin permisos de manos se dice qué falta')
+  assert.match(fuente('src/app/api/primer-arranque/route.ts'), /manosFalta/, 'sin permisos de manos el primer mensaje dice qué falta')
   assert.match(fuente('src/app/api/ajustes-voz/route.ts'), /'permisos-estado', 'pedir-permiso'/)
   assert.match(fuente('src/app/api/primer-arranque/route.ts'), /alDaemon\('\/avisos\/prueba'/)
   assert.match(fuente('server/src/server.ts'), /ruta === '\/avisos\/prueba'/)

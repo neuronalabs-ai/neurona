@@ -11,10 +11,12 @@
  */
 import { trMarca } from '@/shared/i18n'
 
-export const VERSION_TEXTOS = 'neurona-local-prueba-2026-12-02'
+// 26.12.21 (14-dic, decisión del dueño: la bienvenida del autor): como la versión del autor del 7-dic, aceptar estos textos
+// también acepta el modo Autónomo y enciende manos y ojos; los dos se apagan cuando quieras.
+export const VERSION_TEXTOS = 'neurona-local-prueba-2026-12-07'
 // 26.12.4: el inglés (aviso, resúmenes y los tres textos completos) vive en en.json; cada texto en inglés dice que manda
 // el español. Cambiar una palabra aquí deja ese texto sin inglés: tradúcelo también (tests/edicion/ingles-26-12-4.test.ts).
-export const AVISO_VERSION = trMarca('Versión de prueba del 2 de diciembre de 2026, todavía sin revisión de abogado. Si cambian, te los volvemos a pedir.')
+export const AVISO_VERSION = trMarca('Versión de prueba del 7 de diciembre de 2026, todavía sin revisión de abogado. Si cambian, te los volvemos a pedir.')
 
 /**
  * El responsable (LFPDPPP art. 15-I). Faltan dos datos que solo da el dueño de Neurona Labs: domicilio y correo de
@@ -50,7 +52,7 @@ Tu Neurona corre en tu computadora. Tus conversaciones, tu memoria, tus archivos
 Tus llaves de acceso a servicios de IA (por ejemplo OpenRouter) se guardan en tu computadora, en un lugar privado de la app, y solo se usan para hablar con esos proveedores en tu nombre. Tu sesión de Claude es tuya y se queda en tu computadora.
 
 ## Lo que tú mandas a otros proveedores
-Cuando hablas con tu asistente, el texto de cada turno y lo que tu asistente lee para responderte viajan al proveedor del modelo de IA que conectaste (por ejemplo Anthropic, con tu propia cuenta de Claude), bajo los términos de ese proveedor. Tus rutinas usan el proveedor que les configures, con tu llave.
+Cuando hablas con tu asistente, el texto de cada turno y lo que tu asistente lee para responderte viajan al proveedor del modelo de IA que conectaste (por ejemplo Anthropic, con tu propia cuenta de Claude), bajo los términos de ese proveedor. Tus rutinas usan el proveedor que les configures, con tu llave. Mientras computer use está encendido (macOS y Windows; viene encendido desde el inicio), también las capturas de tu pantalla que tu asistente necesita: lo que esté a la vista puede ir en ellas.
 
 Si enciendes computer use (las manos, en macOS y Windows), también viajan las capturas de tu pantalla que tu asistente necesita: lo que esté a la vista puede ir en ellas.
 
@@ -112,9 +114,9 @@ Tu asistente trabaja con el modelo de IA que conectes, normalmente tu propia cue
 Tu asistente puede dar información incorrecta o incompleta. Revisa lo importante antes de usarlo, sobre todo en temas legales, fiscales, médicos o financieros.
 
 ## Agentes y computer use
-Los agentes actúan en tu computadora. Tú eliges cuánto te preguntan antes de actuar: «Preguntar siempre», «Automático en mi carpeta» (te pide confirmar con un clic antes de enviar, pagar, borrar o publicar y antes de lo que sale de tu computadora) o «Autónomo», que actúa sin pedirte un clic en cada paso y que aceptas aparte, con su propio texto, sus dos casillas y un registro que puedes retirar. En cualquier nivel, tu asistente no mueve dinero ni entra a tu banco, no toca tus llaves ni contraseñas y no borra en masa. Tú decides qué autorizas y eres responsable de ello.
+Los agentes actúan en tu computadora. Tu asistente empieza en modo «Autónomo»: actúa sin pedirte un clic en cada paso. Lo aceptas al aceptar estos textos, junto con el texto propio del modo Autónomo que ves en esta misma pantalla, y queda un registro que puedes retirar. Si prefieres que te pregunte más, cámbialo cuando quieras a «Preguntar siempre» o «Automático en mi carpeta» (te pide confirmar con un clic antes de enviar, pagar, borrar o publicar y antes de lo que sale de tu computadora). Usar el modo Autónomo es decisión tuya y corre bajo tu riesgo. En cualquier nivel, tu asistente no mueve dinero ni entra a tu banco, no toca tus llaves ni contraseñas y no borra en masa. Tú decides qué autorizas y eres responsable de ello.
 
-Computer use (que un agente mire tu pantalla, haga clic y escriba en tus apps) existe en macOS y Windows, no en Linux. Viene apagado y se apaga cada vez que cierras la app (en «Autónomo» queda como lo dejaste); solo tú lo enciendes, desde la app. Mientras está encendido, el agente toma capturas de tu pantalla que se envían al proveedor del modelo. No lo uses con tu banco, pagos, impuestos ni cripto: el sistema bloquea esos sitios, pero ningún bloqueo es perfecto.
+Computer use (que un agente mire tu pantalla, haga clic y escriba en tus apps) existe en macOS y Windows, no en Linux. Viene encendido desde el inicio, para que tu asistente pueda operar tus apps sin que tengas que configurar nada más; la primera vez que lo usa, macOS te pide los permisos de Accesibilidad y Grabación de pantalla. Lo apagas cuando quieras en Ajustes › Esta computadora, y en los modos que no son «Autónomo» se apaga cada vez que cierras la app; el agente nunca puede encenderlo por su cuenta. Mientras está encendido, el agente toma capturas de tu pantalla que se envían al proveedor del modelo. No lo uses con tu banco, pagos, impuestos ni cripto: el sistema bloquea esos sitios, pero ningún bloqueo es perfecto.
 
 ## Datos de otras personas
 Si en tu Neurona tratas datos de tus clientes o de otras personas, tú eres su responsable: cumple la ley de protección de datos que te aplique y avísales cómo los usas.

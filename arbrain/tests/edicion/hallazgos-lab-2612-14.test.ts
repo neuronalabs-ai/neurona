@@ -12,9 +12,9 @@ test('4 · encendidos sin el permiso de macOS: «Todo listo» y el primer mensaj
   assert.match(m, /están encendidos, pero falta el permiso de Accesibilidad de macOS/)
   assert.doesNotMatch(m, /vienen apagados/)
   // Con el permiso dado, el texto de siempre.
-  assert.match(mensajeBienvenida('Ana', { computerUse: true, manosEncendidas: true, modo: 'autonomo' }), /están encendidos y en modo Autónomo quedan como los dejes/)
+  assert.match(mensajeBienvenida('Ana', { computerUse: true, manosEncendidas: true, modo: 'autonomo' }), /vienen encendidos: la primera vez que los uso/)
   const pa = fuente('src/features/primer-arranque/components/PrimerArranque.tsx')
-  assert.match(pa, /Manos y ojos encendidos, pero falta el permiso de \{permiso\} de macOS/)
+  // 26.12.21: la bienvenida del autor ya no tiene paso «Permisos»; el permiso que falta lo dice el primer mensaje (arriba).
   assert.doesNotMatch(pa, /JSON\.stringify\(\{ encendido: false \}\)/, 'el paso final ya no apaga manos y ojos')
   const ruta = fuente('src/app/api/primer-arranque/route.ts')
   assert.match(ruta, /alDaemon\('\/manos\/permisos\?ligero=1'/)

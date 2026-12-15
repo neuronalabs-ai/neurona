@@ -130,9 +130,7 @@ test('el pedido a Levy nombra el paso y la guía, y lleva los errores del embudo
   for (const p of PASOS) assert.ok(o.includes(p.titulo), p.id)
   // 24 nov 2026 (firmado: «lo demás con valor por omisión y Levy lo ofrece el primer día»): el mensaje lo ofrece con una
   // frase, y la guía de su Levy sabe qué hacer con ella (dónde se cambia cada cosa y los prompts de los tres caminos).
-  // Capa Neurona (26.12.21): la bienvenida sigue con sus pasos (autonomía con su consentimiento, permisos de Mac); nada
-  // quedó «por omisión» sin preguntar, así que el mensaje del primer día no trae esa frase.
-  assert.ok(!o.includes(AJUSTES_POR_OMISION) && AJUSTES_POR_OMISION.includes(`«${FRASE_AJUSTES}»`))
+  assert.ok(o.includes(AJUSTES_POR_OMISION) && AJUSTES_POR_OMISION.includes(`«${FRASE_AJUSTES}»`))
   const g = textoGuia()
   assert.ok(g.includes(`## Lo que quedó por omisión en la bienvenida («${FRASE_AJUSTES}»)`))
   for (const r of ['Ajustes › Permisos y seguridad', 'Ajustes › Esta computadora', 'Ajustes › Privacidad', 'Ajustes › Tu cerebro en el teléfono']) assert.ok(g.includes(r), r)

@@ -22,11 +22,12 @@ A la persona son **3 pasos**: (1) encenderlo, (2) los dos permisos de macOS si f
 escribo hola»). Di «Son 3 pasos». En el paso 2, **antes** de que pulse, avísale en una línea: «macOS te va a pedir la
 contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su ventana, nunca en este chat».
 
-1. En Neurona, abre **Ajustes › Esta computadora** y enciende **manos y ojos** («Computer use» en inglés). En la
-   bienvenida también se pregunta.
+1. **Viene encendido desde el primer arranque** (26.12.21): al aceptar los textos en la bienvenida, Neurona queda en
+   modo **Autónomo** (Autonomous) y con **manos y ojos** («Computer use» en inglés) encendidos. Si lo apagaron, se
+   enciende en **Ajustes › Esta computadora**.
 2. **Se apaga cada vez que cierras Neurona**, salvo en el modo **Autónomo** (Autonomous), donde queda como lo dejaste. Nadie más lo
    puede encender: ni Nuri, ni un archivo, ni una página. Si Nuri lo ve apagado, te lo dice y espera.
-3. **Mac: los permisos se piden solos.** Al instalar, en el paso **«Permisos»** de la bienvenida (y otra vez al encenderlo si faltan), macOS le pide a **«Neurona
+3. **Mac: los permisos se piden solos.** La primera vez que Nuri usa las manos (y otra vez al encenderlas si faltan), macOS le pide a **«Neurona
    Manos»** (la pieza de Neurona que mueve las manos; así sale en la lista de macOS, no la app Neurona ni tu terminal)
    sus dos permisos con su propio aviso, y se abre el panel exacto:
    - **Accesibilidad** (leer tus ventanas por dentro, hacer clic, escribir): Ajustes del Sistema › Privacidad y
@@ -241,7 +242,7 @@ Con la app Neurona (Mac o Windows), primero enciende manos y ojos en Ajustes ›
 
 | Ves | Qué hacer |
 |---|---|
-| Neurona: Nuri dice que manos y ojos está apagado | En «Preguntar siempre» (Always ask) y «Automático en mi carpeta» (Automatic in my folder) se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
+| Neurona: Nuri dice que manos y ojos está apagado | Lo apagaste, o no estás en Autónomo (Autonomous): en «Preguntar siempre» (Always ask) y «Automático en mi carpeta» (Automatic in my folder) se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
 | Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «Neurona Manos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
 | Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic (en Autónomo, solo si no lo pediste tú). Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
 | Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal, con un clic tuyo por comando. |

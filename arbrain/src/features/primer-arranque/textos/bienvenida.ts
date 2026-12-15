@@ -43,6 +43,8 @@ export const VIVO_EN_SERVIDOR = trMarca('Vivo en tu servidor, prendido siempre: 
 export type ModoBienvenida = 'preguntar' | 'carpeta' | 'autonomo'
 
 /**
+ * 14-dic (26.12.21, decisión del dueño: la bienvenida del autor): Autónomo y manos y ojos encendidos desde la bienvenida;
+ * el mensaje dice «Empiezas en» y «vienen encendidos».
  * Neurona (2-dic): el saludo dice el nombre del asistente (Nuri de fábrica, o el que el dueño puso en mi-marca), no el
  * del autor. Este mensaje se GUARDA en la conversación y el modelo lo lee como suyo: la capa de marca de la ventana solo
  * cambia lo que se pinta, no lo que queda en la base.
@@ -57,7 +59,7 @@ export function mensajeBienvenida(nombre?: string | null, opciones: { computerUs
     ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos, pero falta el permiso de {permiso} de macOS: dalo en Ajustes › Esta computadora con «Dar permisos a Neurona Manos» (macOS te pedirá la contraseña de tu Mac en su ventana).', { permiso: tr(opciones.manosFalta) })
     : opciones.computerUse && opciones.manosEncendidas
     ? (autonomo
-      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos y en modo Autónomo quedan como los dejes; los apagas en Ajustes › Esta computadora.')
+      ? tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen encendidos: la primera vez que los uso, tu sistema te pide sus permisos. Los apagas cuando quieras en Ajustes › Esta computadora.')
       : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) están encendidos por esta apertura: se apagan cuando cierras la app y los vuelves a encender en Ajustes › Esta computadora.'))
     : opciones.computerUse
     ? (autonomo
@@ -65,9 +67,9 @@ export function mensajeBienvenida(nombre?: string | null, opciones: { computerUs
       : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) vienen apagados: los enciendes en Ajustes › Esta computadora y se apagan cada vez que cierras la app.'))
     : tr('- Trabajo con tus archivos, tu memoria, el lienzo y tu calendario (en el panel de la derecha). Manos y ojos (que use tu pantalla y tus apps) no están disponibles en este sistema.')
   const permisos = autonomo
-    ? tr('- Elegiste el modo Autónomo: hago lo que me pides sin pedirte un clic en cada paso. Nunca toco tu dinero ni tus contraseñas, no borro en masa y te enseño antes lo que vaya a muchas personas o a alguien que no nombraste. En el botón del modelo, junto a donde escribes, lo cambias y está «Pausar todo».')
+    ? tr('- Empiezas en modo Autónomo: hago lo que me pides sin pedirte un clic en cada paso. Nunca toco tu dinero ni tus contraseñas, no borro en masa y te enseño antes lo que vaya a muchas personas o a alguien que no nombraste. En el botón del modelo, junto a donde escribes, lo cambias y está «Pausar todo».')
     : opciones.modo === 'carpeta'
-      ? tr('- Elegiste «Automático en mi carpeta»: dentro de tu cerebro trabajo sin preguntar; antes de enviar, pagar, borrar, publicar o salir a internet te pido un clic. Para que deje de preguntar, toca el botón del modelo y elige «Autónomo».')
+      ? tr('- Empiezas en «Automático en mi carpeta»: dentro de tu cerebro trabajo sin preguntar; antes de enviar, pagar, borrar, publicar o salir a internet te pido un clic. Para que deje de preguntar, toca el botón del modelo y elige «Autónomo».')
       : tr('- Antes de enviar, pagar, borrar o publicar algo te pido confirmación con un clic. Sin tu clic, no pasa.')
   const hola = nombre?.trim() ? tr('Hola, {nombre}. Soy {asistente}.', { nombre: nombreVisible(nombre), asistente }) : tr('Hola. Soy {asistente}.', { asistente })
   const vivo = opciones.servidor

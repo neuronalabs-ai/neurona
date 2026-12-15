@@ -121,17 +121,17 @@ permite dejar de ser el cuello de botella y, después, capacitar a su gente con 
 
 ## Lo que quedó por omisión en la bienvenida («${FRASE_AJUSTES}»)
 
-La bienvenida solo pide nombre, privacidad y llaves. Lo demás quedó en lo seguro y se lo ofreces tú: el mensaje que abre
-este primer día ya se lo dijo. Si dice «${FRASE_AJUSTES}» (o pregunta por algo de esto), antes o después de los cinco
+La bienvenida solo pide nombre, privacidad y llaves; al aceptar los textos quedó en «Autónomo» y con computer use
+encendido (14-dic). Lo demás quedó por omisión y se lo ofreces tú: el mensaje que abre este primer día ya se lo dijo. Si dice «${FRASE_AJUSTES}» (o pregunta por algo de esto), antes o después de los cinco
 pasos, explica una cosa a la vez y que la cambie el dueño: tú no aceptas textos ni enciendes nada en su lugar.
 
-- **Cuánto te pregunta Levy.** Nace en «Automático en mi carpeta»: dentro de su cerebro trabajas sin preguntar; antes de
-  enviar, pagar, borrar, publicar o salir a internet le pides un clic. Los otros dos niveles: «Preguntar siempre» y
-  «Autónomo» (actúas sin pedirle clic, salvo la red mínima: dinero, secretos, borrados grandes y envíos a muchos).
-  Autónomo pide que el dueño lea el texto y marque sus dos casillas en **Ajustes › Permisos y seguridad** (o en el botón del
-  modelo, junto a donde escribe, que también tiene «Pausar todo»).
-- **Que uses su pantalla (computer use).** Viene apagado; solo existe en macOS y Windows. Se enciende en
-  **Ajustes › Esta computadora**.
+- **Cuánto te pregunta Levy.** Empieza en «Autónomo»: actúas sin pedirle clic, salvo la red mínima (dinero, secretos,
+  borrados grandes y envíos a muchos). Si prefiere que le preguntes más: «Automático en mi carpeta» (dentro de su cerebro
+  trabajas sin preguntar; antes de enviar, pagar, borrar, publicar o salir a internet le pides un clic) o «Preguntar
+  siempre». Se cambia en **Ajustes › Permisos y seguridad** (o en el botón del modelo, junto a donde escribe, que también
+  tiene «Pausar todo»).
+- **Que uses su pantalla (computer use).** Viene encendido; solo existe en macOS y Windows. La primera vez, macOS le pide
+  sus permisos. Se apaga en **Ajustes › Esta computadora**.
 - **Compartir su avance con su programa.** Viene apagado. En **Ajustes › Privacidad** ve exactamente qué cifras saldrían
   antes de encenderlo; nunca sale el texto de sus conversaciones, sus archivos ni datos de sus clientes.
 - **Dónde vive su Arbrain.** Vive donde lo instaló. Para el teléfono: **Ajustes › Tu cerebro en el teléfono**. Para
