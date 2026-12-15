@@ -185,13 +185,13 @@ tu memoria, tus notas y tu plan en tu GitHub (sin tus conversaciones ni tus llav
 conversaciones.» En inglés: «Also, since you turned on your backup, there's a private copy of your memory, notes and
 plan in your GitHub (without your conversations or your keys).» / «Also, your Neurona also lives on your server, with
 your memory, your notes and your conversations.»
-Si en el chat usa otro motor (su cuenta de ChatGPT o «Sin filtro»), «Mientras eliges otro motor en el chat, lo que le
+Si en el chat usa otro motor (su cuenta de ChatGPT o «Sin filtro»), «Mientras uses otro motor en el chat, lo que le
 escribes y lo que lee para ayudarte va a ese proveedor, con tu cuenta o tu llave, en lugar de a tu cuenta de Claude.»
-Si tiene rutinas encendidas (la memoria de la noche viene activa), «Tus rutinas, como tu memoria de la noche, mandan lo
-que escribiste en el chat ese día al proveedor de tus rutinas, con tu llave.» En inglés: «While you pick another engine
+Si tiene rutinas encendidas (la memoria de la noche viene activa), «Tus rutinas mandan lo que leen para trabajar al
+proveedor de tus rutinas, con tu llave; tu memoria de la noche, también lo que escribiste en el chat ese día.» En inglés: «While you use another engine
 in the chat, what you write and what she reads to help you go to that provider, with your account or key, instead of
-your Claude account.» / «Your routines, like your overnight memory, send what you wrote in the chat that day to your
-routines' provider, with your key.»
+your Claude account.» / «Your routines send what they read to work to your routines' provider, with your key; your
+overnight memory also sends what you wrote in the chat that day.»
 
 Frases fijas para lo demás, tal cual (de usted si le habla de usted: «su cuenta», «su llave»):
 

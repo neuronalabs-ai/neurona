@@ -36,7 +36,7 @@ versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
   instalar.
 
 **Qué tienes que hacer tú**
-- Al abrir, Neurona te pide aceptar otra vez los textos de privacidad y uso (versión del 7 de diciembre): ahora dicen
+- Al abrir, Neurona te pide aceptar otra vez los textos de privacidad y uso (versión del 14 de diciembre): ahora dicen
   que empiezas en Autónomo y con manos y ojos encendidos. Lo cambias cuando quieras.
 
 ## v26.12.20 · 10 dic 2026 · Nuri te acompaña en todos los cursos
