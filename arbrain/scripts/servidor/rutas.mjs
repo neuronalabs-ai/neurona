@@ -15,6 +15,7 @@
  *   <datos>/logs/            servidor.log, daemon.log, web.log
  */
 import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /** Puertos del sistema de Daniel y del desarrollo: el modo servidor nunca los usa (igual que la app). */
@@ -227,3 +228,16 @@ export function reutilizarCompilado({ hay, forzar, huella, marca }) {
 
 /** Huella cuando git no responde: depende de la versión de la copia, así una actualización sí recompila. */
 export const huellaSinGit = (version) => `sin-git-${String(version || 'desconocida').replace(/[^0-9A-Za-z.-]/g, '')}`
+
+/**
+ * ¿Lo instalado en `<dir>/node_modules` es lo que pide su lockfile? (26.12.22) Compara con lo que npm anota al instalar
+ * (`node_modules/.package-lock.json`). Lo opcional puede faltar (es de otro sistema), pero no ser de otra versión.
+ */
+export function dependenciasAlDia(dir) {
+  const paquetes = (r) => { try { return JSON.parse(readFileSync(join(dir, r), 'utf8')).packages ?? {} } catch { return null } }
+  const pide = paquetes('package-lock.json')
+  if (!pide) return true
+  const hay = paquetes('node_modules/.package-lock.json')
+  if (!hay) return false
+  return Object.entries(pide).every(([ruta, p]) => !ruta || (hay[ruta] ? hay[ruta].version === p.version : !!(p.optional || p.devOptional)))
+}

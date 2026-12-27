@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url'
 import * as auto from './servidor/arranque-auto.mjs'
 import {
   contrasenaNueva, dirDatosPorDefecto, entornoLimpio, errorDeLlave, estadoLlaves, LLAVES, limpiarLlave, lineaSecretos,
-  PUERTO_WEB_POR_DEFECTO, puertoValido, RESERVADOS, rutasDe, secreto, carpetasGitWindows, reutilizarCompilado, huellaSinGit,
+  PUERTO_WEB_POR_DEFECTO, puertoValido, RESERVADOS, rutasDe, secreto, carpetasGitWindows, dependenciasAlDia, reutilizarCompilado, huellaSinGit,
   llavesVapidDe,
 } from './servidor/rutas.mjs'
 import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
@@ -278,12 +278,12 @@ function instalarEn(dir) {
 function instalarDependencias() {
   // `--include=dev` siempre: compilar necesita TypeScript y las herramientas de Next aunque la terminal tenga
   // NODE_ENV=production (con ella, `npm ci` omite las dependencias de desarrollo).
-  if (!existsSync(join(ARBRAIN, 'node_modules', 'next', 'package.json')) || !existsSync(join(ARBRAIN, 'node_modules', 'typescript', 'package.json'))) {
-    registrar(t('Instalando dependencias de la web (una sola vez, unos minutos)…', 'Installing the web dependencies (only once, a few minutes)…'))
+  if (!existsSync(join(ARBRAIN, 'node_modules', 'next', 'package.json')) || !existsSync(join(ARBRAIN, 'node_modules', 'typescript', 'package.json')) || !dependenciasAlDia(ARBRAIN)) {
+    registrar(t('Instalando dependencias de la web (unos minutos)…', 'Installing the web dependencies (a few minutes)…'))
     const r = instalarEn(ARBRAIN)
     if (r.codigo !== 0) fallar(`Falló \`npm ${r.orden}\` en arbrain/. Revisa tu conexión y vuelve a correr \`npm run servidor\`.`)
   }
-  if (!existsSync(join(SERVER, 'node_modules', 'typescript', 'package.json'))) {
+  if (!existsSync(join(SERVER, 'node_modules', 'typescript', 'package.json')) || !dependenciasAlDia(SERVER)) {
     registrar(t('Instalando dependencias del daemon…', 'Installing the daemon dependencies…'))
     const r = instalarEn(SERVER)
     if (r.codigo !== 0) fallar(`Falló \`npm ${r.orden}\` en arbrain/server.`)
