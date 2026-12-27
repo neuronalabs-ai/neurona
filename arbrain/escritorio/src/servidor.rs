@@ -186,6 +186,21 @@ pub fn pase_o_motivo(cfg: &Config) -> Result<String, String> {
     Ok(format!("http://127.0.0.1:{puerto}/api/desktop/entrar?pase={ticket}"))
 }
 
+/// ¿La ventana vuelve de una actualización? (26.12.22) `actualizar.mjs` deja cómo va en ~/.arbrain/actualizacion.json: cuenta
+/// si se escribió en los últimos 10 minutos y no falló.
+pub fn actualizando() -> bool {
+    viene_de_actualizar(&home().join(".arbrain").join("actualizacion.json"), std::time::SystemTime::now())
+}
+
+fn viene_de_actualizar(ruta: &Path, ahora: std::time::SystemTime) -> bool {
+    let reciente = fs::metadata(ruta)
+        .and_then(|m| m.modified())
+        .map(|t| ahora.duration_since(t).unwrap_or_default() < Duration::from_secs(600))
+        .unwrap_or(false);
+    let estado = || serde_json::from_str::<Value>(&fs::read_to_string(ruta).ok()?).ok()?.get("estado")?.as_str().map(String::from);
+    reciente && estado().is_some_and(|e| e != "fallo")
+}
+
 /// Anota una línea en escritorio.log (lo que la persona manda a soporte con «Ver el registro completo»).
 pub fn anotar(cfg: &Config, linea: &str) {
     let log = cfg.log();
@@ -538,6 +553,20 @@ mod pruebas {
         let cfg = Config { repo: datos.clone(), datos: datos.clone(), node: None, path: vec![] };
         let m = pase_o_motivo(&cfg).unwrap_err();
         assert!(m.contains("servidor.json"), "{m}");
+    }
+
+    #[test]
+    fn sabe_si_viene_de_actualizar() {
+        let d = std::env::temp_dir().join(format!("arbrain-actualiza-{}", std::process::id()));
+        let ahora = std::time::SystemTime::now();
+        assert!(!viene_de_actualizar(&d, ahora)); // sin archivo: nunca se ha actualizado
+        for (estado, esperado) in [("pedido", true), ("en-curso", true), ("listo", true), ("fallo", false)] {
+            fs::write(&d, format!(r#"{{"estado":"{estado}"}}"#)).unwrap();
+            assert_eq!(viene_de_actualizar(&d, ahora), esperado, "{estado}");
+        }
+        fs::write(&d, r#"{"estado":"listo"}"#).unwrap();
+        assert!(!viene_de_actualizar(&d, ahora + Duration::from_secs(11 * 60))); // la de otro día no cuenta
+        let _ = fs::remove_file(&d);
     }
 
     #[test]

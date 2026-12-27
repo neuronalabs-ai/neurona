@@ -42,6 +42,7 @@ const LOGO_PNG_B64: &str = include_str!("../iconos/logo.png.b64");
 /// Lo que dice la pantalla de carga, en el idioma de la persona (26.12.17: en una casa en inglés salía en español).
 /// El aviso de abajo es la última línea del servidor, que ya la escribe en su idioma (`servidor/idioma.mjs`).
 struct Carga {
+    actualizando: &'static str,
     encendiendo: &'static str,
     preparando: &'static str,
     no_encuentro: &'static str,
@@ -64,6 +65,7 @@ struct Carga {
 fn carga(idioma: &str) -> Carga {
     if idioma == "en" {
         Carga {
+            actualizando: "Finishing the update…",
             encendiendo: "Starting your Neurona…",
             preparando: "Getting ready…",
             no_encuentro: "I can't find your Neurona",
@@ -75,7 +77,7 @@ fn carga(idioma: &str) -> Carga {
             no_pudo_detalle: "The server stopped ({}). Below, its latest messages. If you're not sure what to do, open Claude Code in your Neurona folder and say «Neurona won't start, check the log».",
             tarda: "Neurona is taking too long to start",
             tarda_detalle: "It keeps working in the background. Try again in a few minutes, or open Claude Code in your Neurona folder and say «Neurona won't start, check the log».",
-            responde_sin_entrar: "Your Neurona answers but won't let me in yet: {}.",
+            responde_sin_entrar: "Almost there: your Neurona is finishing starting up.",
             apagada: "Your Neurona is off",
             apagada_detalle: "If it's updating, it comes back on its own as soon as it finishes.",
             reintentar: "Try again",
@@ -84,6 +86,7 @@ fn carga(idioma: &str) -> Carga {
         }
     } else {
         Carga {
+            actualizando: "Terminando de actualizar…",
             encendiendo: "Encendiendo tu Neurona…",
             preparando: "Preparando…",
             no_encuentro: "No encuentro tu Neurona",
@@ -95,13 +98,20 @@ fn carga(idioma: &str) -> Carga {
             no_pudo_detalle: "El servidor se detuvo ({}). Abajo, sus últimos avisos. Si no sabes qué hacer, abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro».",
             tarda: "Neurona tarda demasiado en encender",
             tarda_detalle: "Sigue trabajando en segundo plano. Reintenta en unos minutos o abre Claude Code en tu carpeta de Neurona y dile «Neurona no enciende, revisa el registro».",
-            responde_sin_entrar: "Tu Neurona responde pero todavía no me deja entrar: {}.",
+            responde_sin_entrar: "Ya casi: tu Neurona está terminando de encender.",
             apagada: "Tu Neurona está apagada",
             apagada_detalle: "Si se está actualizando, vuelve solo en cuanto termine.",
             reintentar: "Reintentar",
             registro: "Ver el registro completo",
             encender: "Encender ahora",
         }
+    }
+}
+
+impl Carga {
+    /// El título de siempre o, si la ventana vuelve de una actualización, «Terminando de actualizar…».
+    fn titulo(&self, actualizando: bool, normal: &'static str) -> &'static str {
+        if actualizando { self.actualizando } else { normal }
     }
 }
 
@@ -137,6 +147,7 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
         return Ok(url);
     }
     let c = carga(servidor::idioma(&cfg));
+    let encendiendo = c.titulo(servidor::actualizando(), c.encendiendo);
     if !cfg.servidor_mjs().is_file() {
         return Err(fallo(c.no_encuentro, c.no_encuentro_detalle.replace("{}", &cfg.repo.display().to_string()), ""));
     }
@@ -149,14 +160,14 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
     let mut motivo = Motivo::nuevo(c.responde_sin_entrar);
     while servidor::otro_arrancando(&cfg) && inicio.elapsed() < PLAZO_ARRANQUE {
         let aviso = servidor::ultimo_aviso(&cfg.datos.join("logs").join("servidor.log")).unwrap_or_default();
-        let _ = proxy.send_event(Ev::Estado(c.encendiendo.into(), motivo.detalle(aviso)));
+        let _ = proxy.send_event(Ev::Estado(encendiendo.into(), motivo.detalle(aviso)));
         sleep(Duration::from_secs(2));
         match servidor::pase_o_motivo(&cfg) {
             Ok(url) => return Ok(url),
             Err(m) => motivo.anotar(&cfg, "esperando otro arranque", m),
         }
     }
-    let _ = proxy.send_event(Ev::Estado(c.encendiendo.into(), c.preparando.into()));
+    let _ = proxy.send_event(Ev::Estado(encendiendo.into(), c.preparando.into()));
     let log = cfg.log();
     let mut hijo = servidor::arrancar(&cfg, &node, &path).map_err(|e| fallo(c.no_pude, e.to_string(), ""))?;
     let inicio = Instant::now();
@@ -180,19 +191,20 @@ fn conectar(proxy: &EventLoopProxy<Ev>) -> Result<String, Fallo> {
         }
         let linea = motivo.detalle(servidor::ultimo_aviso(&log).unwrap_or_else(|| c.preparando.into()));
         if linea != ultima {
-            let _ = proxy.send_event(Ev::Estado(c.encendiendo.into(), linea.clone()));
+            let _ = proxy.send_event(Ev::Estado(encendiendo.into(), linea.clone()));
             ultima = linea;
         }
     }
 }
 
 /// Por qué todavía no se puede entrar (soporte 29 oct 2026: «Encendiendo tu Arbrain…» más de 2 minutos sin decir nada).
-/// Cada 30 s anota el motivo en escritorio.log; pasado un minuto con el control del servidor ya vivo, la pantalla lo dice.
+/// Cada 30 s anota el motivo en escritorio.log; pasado un minuto con el control del servidor ya vivo, la pantalla
+/// dice que ya casi (26.12.22: sin el motivo técnico, que queda en el registro).
 struct Motivo {
     inicio: Instant,
     anotado: Option<Instant>,
     ultimo: Option<String>,
-    /// «Tu Neurona responde pero todavía no me deja entrar: {}.» en su idioma.
+    /// «Ya casi: tu Neurona está terminando de encender.» en su idioma.
     frase: &'static str,
 }
 
@@ -213,7 +225,7 @@ impl Motivo {
     fn detalle(&self, aviso: String) -> String {
         match &self.ultimo {
             Some(m) if self.inicio.elapsed() > Duration::from_secs(60) && !m.starts_with("no hay servidor.json") && !m.starts_with("el control (") => {
-                format!("{aviso}\n{}", self.frase.replace("{}", m))
+                format!("{aviso}\n{}", self.frase)
             }
             _ => aviso,
         }
@@ -237,7 +249,7 @@ fn vigilar(proxy: &EventLoopProxy<Ev>, reintentar: &mpsc::Receiver<()>) {
             continue;
         }
         let c = carga(servidor::idioma(&cfg));
-        let _ = proxy.send_event(Ev::Apagado(c.apagada.into(), c.apagada_detalle.into()));
+        let _ = proxy.send_event(Ev::Apagado(c.titulo(servidor::actualizando(), c.apagada).into(), c.apagada_detalle.into()));
         while reintentar.try_recv().is_ok() {}
         loop {
             match reintentar.recv_timeout(Duration::from_secs(2)) {
@@ -577,7 +589,7 @@ mod pruebas_carga {
             assert_eq!(c.encendiendo, encendiendo);
             assert_eq!(c.reintentar, reintentar);
             let todo = [
-                c.encendiendo, c.preparando, c.no_encuentro, c.no_encuentro_detalle, c.falta_node, c.falta_node_detalle, c.no_pude, c.no_pudo,
+                c.actualizando, c.encendiendo, c.preparando, c.no_encuentro, c.no_encuentro_detalle, c.falta_node, c.falta_node_detalle, c.no_pude, c.no_pudo,
                 c.no_pudo_detalle, c.tarda, c.tarda_detalle, c.responde_sin_entrar, c.apagada, c.apagada_detalle, c.reintentar, c.registro, c.encender,
             ]
             .join(" ");
@@ -586,8 +598,15 @@ mod pruebas_carga {
             }
             assert!(todo.contains("Neurona"));
         }
+        // 26.12.22: al volver de una actualización la pantalla lo dice; en un arranque normal, lo de siempre.
+        for (idioma, titulo) in [("es", "Terminando de actualizar…"), ("en", "Finishing the update…")] {
+            let c = carga(idioma);
+            assert_eq!((c.titulo(true, c.apagada), c.titulo(false, c.apagada)), (titulo, c.apagada));
+        }
         let en = carga("en");
         assert!(!format!("{} {} {}", en.no_pudo_detalle, en.tarda_detalle, en.apagada_detalle).contains(" tu "));
+        // 26.12.22: el motivo técnico va al registro, no a la pantalla.
+        assert!(!carga("es").responde_sin_entrar.contains("{}") && !en.responde_sin_entrar.contains("{}"));
         assert_eq!(botones_js(&en), "botones(\"Try again\",\"Show the full log\",\"Start now\"),");
     }
 }
