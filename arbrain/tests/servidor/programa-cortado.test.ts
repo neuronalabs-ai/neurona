@@ -23,6 +23,13 @@ function montar() {
   const armado = join(d, 'armado')
   mkdirSync(join(armado, 'node'), { recursive: true }); mkdirSync(join(armado, 'web')); mkdirSync(join(armado, 'daemon'))
   symlinkSync(process.execPath, join(armado, 'node', 'node'))
+  // Desde la 26.12.22 el programa de Mac trae las manos de la edición cliente; sin ellas no se usa.
+  if (process.platform === 'darwin') {
+    const contents = join(P.appManos(join(armado, 'daemon')), 'Contents')
+    mkdirSync(join(contents, 'MacOS'), { recursive: true })
+    writeFileSync(join(contents, 'MacOS', 'ArbrainManos'), '#!/bin/sh\n', { mode: 0o755 })
+    writeFileSync(join(contents, 'Info.plist'), '<plist><dict><key>CFBundleIdentifier</key><string>ai.arbrain.manos.cliente</string><key>ArbrainEdicion</key><string>cliente</string></dict></plist>')
+  }
   writeFileSync(join(armado, 'web', 'relleno.bin'), randomBytes(2 * 1024 * 1024)) // no se comprime: el paquete mide ~2 MB
   writeFileSync(join(armado, 'programa.json'), JSON.stringify({ version: '0.2.7', plataforma: P.plataforma(), abi: process.versions.modules }))
   const tgz = join(d, 'p.tar.gz')
