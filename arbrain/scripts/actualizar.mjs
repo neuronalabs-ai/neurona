@@ -28,10 +28,10 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync,
 import { randomBytes } from 'node:crypto'
 import http from 'node:http'
 import { homedir, tmpdir, userInfo } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { revisar as revisarCambios, texto as textoRevision } from './revisar-actualizacion.mjs'
-import { dirDatosPorDefecto, rutasDe } from './servidor/rutas.mjs'
+import { carpetasGitWindows, dirDatosPorDefecto, rutasDe } from './servidor/rutas.mjs'
 
 const ESTE = fileURLToPath(import.meta.url)
 const ARBRAIN = resolve(dirname(ESTE), '..')
@@ -55,9 +55,25 @@ class Alto extends Error {
 }
 const CODIGO = { AL_DIA: 0, DISPONIBLE: 0, ACTUALIZADO: 0, REINICIADO: 0, FALLA: 1, ENTORNO: 2, CONFLICTO: 3, DETENIDO: 3 }
 
-const ENV_GIT = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_MERGE_AUTOEDIT: 'no', GIT_ASK_YESNO: 'false' }
-export function git(args, { ok = true, entrada, cwd = REPO } = {}) {
+/**
+ * El entorno con la carpeta de Git al final del PATH, en Windows (26.12.22): si Git se acaba de instalar, este proceso
+ * heredó el PATH de antes y no lo vería hasta reiniciar Neurona.
+ */
+export function conGitWindows(env, plataforma = process.platform, existe = existsSync) {
+  const dir = plataforma === 'win32' && carpetasGitWindows(env).find((d) => existe(win32.join(d, 'git.exe')))
+  if (!dir) return env
+  const clave = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH'
+  return { ...env, [clave]: [env[clave], dir].filter(Boolean).join(';') }
+}
+/** Windows sin Git (26.12.22): el paso exacto. Instalar-Neurona.exe pone Git aunque Neurona ya esté, y no toca lo demás. */
+const SIN_GIT_WINDOWS = {
+  es: 'a esta computadora le falta Git, el programa con el que Neurona se actualiza. No se cambió nada. Qué hacer: 1) Descarga Instalar-Neurona.exe de https://neuronalabs.ai/descargar y ábrelo: pone Git y deja tu Neurona y todo lo tuyo como están. 2) Si Windows te pide permiso, acepta; si te pide una contraseña que no es tuya, la pone quien administra esa computadora. 3) Cuando termine, vuelve a decirle a Nuri «actualiza Neurona»',
+  en: 'Git is missing on this computer; Neurona needs it to update. Nothing was changed. What to do: 1) Download Instalar-Neurona.exe from https://neuronalabs.ai/descargar and open it: it adds Git and leaves your Neurona and everything of yours as is. 2) If Windows asks for permission, accept; if it asks for a password that is not yours, whoever manages that computer has to enter it. 3) When it finishes, tell Nuri again «update Neurona»',
+}
+const ENV_GIT = { ...conGitWindows(process.env), GIT_TERMINAL_PROMPT: '0', GIT_MERGE_AUTOEDIT: 'no', GIT_ASK_YESNO: 'false' }
+export function git(args, { ok = true, entrada, cwd = REPO, plataforma = process.platform } = {}) {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: ENV_GIT, input: entrada, maxBuffer: 64 * 1024 * 1024, windowsHide: true })
+  if (r.error?.code === 'ENOENT' && plataforma === 'win32') throw new Alto('ENTORNO', SIN_GIT_WINDOWS[idiomaInstalacion()], { MOTIVO: 'falta-git' })
   if (r.error) throw new Alto('ENTORNO', `no encuentro git (${r.error.message})`)
   if (ok && r.status !== 0) throw new Alto('FALLA', `git ${args.join(' ')} falló: ${(r.stderr || r.stdout || '').trim().slice(0, 400)}`)
   return r
