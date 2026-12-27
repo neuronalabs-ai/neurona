@@ -25,9 +25,11 @@ import { fileURLToPath } from 'node:url'
 /**
  * Nombres tras `/Users/` que traen dependencias de terceros (visto 2-dic en programa, voz y la ventana): ejemplos en
  * documentación (foo, me, maciej, mjr, nrajlich, stephen), la CI de GitHub (runner) y la de Node.js (admin).
+ * 26.12.22: `you.SOFTWARE` sale en el binario oficial de Claude Code (SDK 0.3.354): es la ruta de ejemplo de su ayuda
+ * para WSL, que termina en «you», pegada al texto siguiente del binario («SOFTWARE\Microsoft…»).
  * Si una dependencia nueva trae otro, el candado frena y se decide a mano si se suma aquí.
  */
-export const USUARIOS_DE_TERCEROS = ['Shared', 'admin', 'foo', 'maciej', 'me', 'mjr', 'nrajlich', 'runner', 'stephen', 'user', 'username']
+export const USUARIOS_DE_TERCEROS = ['Shared', 'admin', 'foo', 'maciej', 'me', 'mjr', 'nrajlich', 'runner', 'stephen', 'user', 'username', 'you.SOFTWARE']
 
 const RUTA_USERS = /\/Users\/([A-Za-z0-9][A-Za-z0-9._-]*)/g
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
