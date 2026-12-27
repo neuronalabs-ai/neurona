@@ -16,8 +16,18 @@ export const CODIGO_SIN_SALDO = 'sin_saldo'
 
 /** ¿El texto de un error dice que la cuenta no tiene crédito? */
 export function esSinSaldo(texto: unknown): boolean {
-  return typeof texto === 'string' && texto.length > 0 && PATRON_SIN_SALDO.test(texto.slice(0, 4000))
+  return typeof texto === 'string' && texto.length > 0 && !esPagoPendiente(texto) && PATRON_SIN_SALDO.test(texto.slice(0, 4000))
 }
+
+/**
+ * La suscripción de Claude con un pago vencido (26.12.22, visto en Windows). No es crédito de API ni sesión vencida, y su
+ * aviso trae «…/settings/billing», que `PATRON_SIN_SALDO` tomaba por falta de crédito. Texto de Claude Code (403): «Claude
+ * Code can't use your Claude subscription, usually because a payment is past due · Pay or renew at …».
+ */
+export const PATRON_PAGO_PENDIENTE = /payment is past due|can['’]t use your claude subscription/i
+export const CODIGO_PAGO_PENDIENTE = 'pago_pendiente'
+export const esPagoPendiente = (texto: unknown): boolean =>
+  typeof texto === 'string' && (PATRON_PAGO_PENDIENTE.test(texto.slice(0, 4000)) || texto.startsWith(INICIO_PAGO_PENDIENTE) || texto.startsWith(INICIO_PAGO_PENDIENTE_EN))
 
 // ── Llave rechazada o sin crédito en el CHAT (humo de instaladores, 13 oct 2026, hallazgo 2) ─────────────────────────
 // El CLI de Claude reintenta un 401 de OpenRouter durante ~3 minutos (178 s medidos) antes de cerrar el turno con
@@ -32,13 +42,14 @@ export const PATRON_LLAVE_INVALIDA = /api error:? *40[13]\b|\b(status|code|http)
 const ERRORES_LLAVE = new Set(['authentication_failed', 'oauth_org_not_allowed', 'account_on_hold'])
 const ERRORES_SALDO = new Set(['billing_error'])
 
-export type FalloDeCuenta = 'llave_invalida' | 'sin_saldo'
+export type FalloDeCuenta = 'llave_invalida' | 'sin_saldo' | 'pago_pendiente'
 
 /** ¿Este error de la API es de la llave o del saldo (no de red ni de saturación)? Primero el saldo: un 402 es saldo. */
 export function clasificarFalloDeCuenta(f: { status?: unknown; error?: unknown; texto?: unknown }): FalloDeCuenta | null {
   const status = typeof f.status === 'number' ? f.status : null
   const error = typeof f.error === 'string' ? f.error : ''
   const texto = typeof f.texto === 'string' ? f.texto.slice(0, 4000) : ''
+  if (esPagoPendiente(texto) || (status === 403 && ERRORES_SALDO.has(error))) return 'pago_pendiente'
   if (status === 402 || ERRORES_SALDO.has(error) || esSinSaldo(texto)) return 'sin_saldo'
   if (status === 401 || status === 403 || ERRORES_LLAVE.has(error) || (texto && PATRON_LLAVE_INVALIDA.test(texto))) return 'llave_invalida'
   return null
@@ -67,6 +78,10 @@ export function esFaltaLlave(msg: { error?: boolean; diagnostic?: string }): boo
   return !!msg.error && typeof msg.diagnostic === 'string' && [INICIO_FALTA_LLAVE, INICIO_FALTA_LLAVE_EN, ...INICIOS_FALTA_LLAVE_ANTES].some(i => msg.diagnostic!.startsWith(i))
 }
 
+/** Inicio fijo del aviso de pago pendiente y su traducción EXACTA en el catálogo: la web lo reconoce en los dos idiomas. */
+export const INICIO_PAGO_PENDIENTE = trMarca('Tu suscripción de Claude tiene un pago pendiente')
+export const INICIO_PAGO_PENDIENTE_EN = 'Your Claude subscription has a payment due'
+
 /** Inicio fijo del aviso de llave rechazada: la web lo reconoce por aquí (no por el detalle del proveedor). */
 export const INICIO_LLAVE_RECHAZADA = trMarca('Tu llave no funcionó:')
 /** Su traducción EXACTA en el catálogo (lo verifica sin-saldo.test.ts): la web la reconoce en los dos idiomas. */
@@ -88,10 +103,11 @@ export function mensajeFalloDeCuenta(tipo: FalloDeCuenta, proveedor: string | nu
   const cola = `${otra}${d ? `\n\n${tr('Detalle técnico: {detalle}', { detalle: d })}` : ''}`
   // Motor «Mi Claude Code» (cliente/suscripcion.ts): no hay llave que recargar ni pegar; la sesión es la de su terminal.
   if (proveedor === 'suscripcion') {
+    if (tipo === 'pago_pendiente') return `${tr('Tu suscripción de Claude tiene un pago pendiente, por eso Nuri no pudo responder. Entra a https://claude.ai/settings/billing con tu cuenta, ponte al día y pulsa «Reintentar»; tu mensaje sigue aquí.')}${cola}`
     if (tipo === 'sin_saldo') return `${tr('Tu plan de Claude no dejó responder a Nuri (límite de uso o plan inactivo). Espera a que se reinicie tu límite o revisa tu plan en claude.ai; también puedes conectar una llave en Ajustes › Llaves.')}${cola}`
     return `${tr('Tu Claude Code no tiene la sesión iniciada (o venció), por eso Nuri no pudo responder. Abre Ajustes › Llaves, pulsa «Iniciar sesión con Claude», entra con tu cuenta en el navegador y pulsa «Reintentar».')}${cola}`
   }
-  if (tipo === 'sin_saldo') {
+  if (tipo !== 'llave_invalida') {
     return `${tr('Tu cuenta de {proveedor} se quedó sin crédito, por eso Nuri no pudo responder. Recarga crédito en {proveedor} y pulsa «Reintentar»; tu mensaje sigue aquí.', { proveedor: donde })}${cola}`
   }
   return `${tr(INICIO_LLAVE_RECHAZADA)} ${tr('{proveedor} la rechazó (no es válida, venció o se revocó), por eso Nuri no pudo responder. Abre Ajustes › Llaves y vuelve a «Conectar con OpenRouter» o pega una llave nueva; después pulsa «Reintentar».', { proveedor: donde })}${cola}`

@@ -3,7 +3,8 @@
  * Un turno del chat que falló porque la cuenta no tiene crédito (A/B del primer arranque, ronda 2 › EL gap, punto 3).
  * En vez del error crudo del proveedor («API Error: 402 …»), el mismo paso de recarga del primer arranque: «Recargar
  * crédito en OpenRouter» y, al volver a la ventana, la prueba se repite sola. Con crédito, «Reintentar» reenvía el
- * mensaje. Solo en la edición cliente (lo decide el chat con `esSinSaldo`).
+ * mensaje. Solo en la edición cliente (lo decide el chat con `esSinSaldo`). `pago`: lo que falta es un pago de la
+ * suscripción de Claude (`esPagoPendiente`), no crédito.
  */
 import { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
@@ -11,20 +12,20 @@ import { hayApp, llavesEstado, quienCobra, reprobarAlVolver } from '../lib/llave
 import { PasoRecarga, usePruebaConexion, useReprobarAlVolver } from './PanelLlaves'
 import { tr } from '@/shared/i18n'
 
-export function RecargaEnChat({ onReintentar }: { onReintentar?: () => void }) {
-  const [cobra, setCobra] = useState<'openrouter' | 'anthropic'>('openrouter')
+export function RecargaEnChat({ onReintentar, pago = false }: { onReintentar?: () => void; pago?: boolean }) {
+  const [cobra, setCobra] = useState<'openrouter' | 'anthropic' | 'suscripcion'>(pago ? 'suscripcion' : 'openrouter')
   const { prueba, probando, probar } = usePruebaConexion()
   useEffect(() => {
-    if (!hayApp()) return
+    if (pago || !hayApp()) return
     llavesEstado().then(e => setCobra(quienCobra(e))).catch(() => {})
-  }, [])
+  }, [pago])
   // Antes de la primera prueba se asume «sin crédito» (lo dijo el turno); al volver a la ventana se prueba sola.
   useReprobarAlVolver(hayApp() && (prueba === null || reprobarAlVolver(prueba)), probar)
 
   if (prueba?.ok) {
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-success" role="status">
-        <Check className="size-4" aria-hidden /> {tr('Ya hay crédito en tu cuenta.')}
+        <Check className="size-4" aria-hidden /> {pago ? tr('Tu suscripción de Claude ya responde.') : tr('Ya hay crédito en tu cuenta.')}
         {onReintentar && <button type="button" onClick={onReintentar} className="pg-boton">{tr('Reintentar')}</button>}
       </div>
     )

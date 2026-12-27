@@ -7,7 +7,7 @@ import { query } from '@anthropic-ai/claude-agent-sdk'
 import { estadoLlaves, MENSAJE_FALTA_LLAVE, CODIGO_FALTA_LLAVE } from './llaves.js'
 import { entornoClaude } from './cofre.js'
 import { esEdicionCliente } from '../edicion.js'
-import { CODIGO_SIN_SALDO, esSinSaldo } from './sin-saldo.js'
+import { CODIGO_PAGO_PENDIENTE, CODIGO_SIN_SALDO, esPagoPendiente, esSinSaldo } from './sin-saldo.js'
 import { CODIGO_SIN_SESION, MENSAJE_SIN_SESION, motorSuscripcion } from './suscripcion.js'
 import { requireClaudeSubscription } from '../chat-runtime/claude-session.js'
 import { tr } from '../i18n/tr.js'
@@ -15,6 +15,7 @@ import { tr } from '../i18n/tr.js'
 export interface ResultadoPrueba { ok: boolean; ms: number; code?: string; error?: string; modelo?: string; proveedor?: string | null }
 
 const resumirError = (t: string) => {
+  if (esPagoPendiente(t)) return { code: CODIGO_PAGO_PENDIENTE, error: tr('Tu suscripción de Claude tiene un pago pendiente.') }
   if (/401|invalid.*(api|x-api-key|token)|authentication|unauthorized|not logged in|login/i.test(t)) return { code: 'llave_invalida', error: tr('La llave no es válida o venció. Revísala en Ajustes › Llaves.') }
   // La misma regla que el chat (cliente/sin-saldo.ts), más `quota` que aquí siempre significó falta de plan.
   if (esSinSaldo(t) || /quota/i.test(t)) return { code: CODIGO_SIN_SALDO, error: tr('La cuenta de esa llave no tiene saldo o plan activo.') }

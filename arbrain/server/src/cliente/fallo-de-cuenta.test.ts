@@ -15,7 +15,7 @@ vi.mock('../ops-logger.js', () => ({ opsLogger: { log: vi.fn() } }))
 vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } }))
 
 import { runAgentStream } from '../agent.js'
-import { clasificarFalloDeCuenta, esLlaveRechazada, esSinSaldo, INICIO_LLAVE_RECHAZADA, mensajeFalloDeCuenta } from './sin-saldo.js'
+import { clasificarFalloDeCuenta, esLlaveRechazada, esPagoPendiente, esSinSaldo, INICIO_LLAVE_RECHAZADA, mensajeFalloDeCuenta } from './sin-saldo.js'
 
 const scope = { owner: 'owner', account: 'default', conversationId: 'chat', turnId: 'turn' }
 const init = { type: 'system', subtype: 'init', session_id: 'native', model: 'claude-opus-5', slash_commands: [] }
@@ -71,6 +71,18 @@ describe('chat del alumno: llave rechazada o sin crédito', () => {
     expect(final.message).toMatch(/sin crédito/)
     expect(esSinSaldo(final.message)).toBe(true)
     expect(esLlaveRechazada({ error: true, diagnostic: final.message })).toBe(false)
+  })
+
+  it('403 «a payment is past due»: corta y dice que es un pago pendiente, no crédito ni llave (26.12.22)', async () => {
+    process.env.ARBRAIN_MOTOR_CLAUDE = 'suscripcion'
+    try {
+      f.eventos = [init, { type: 'assistant', error: 'billing_error', session_id: 'native', message: { id: 'x', content: [{ type: 'text', text: "Claude Code can't use your Claude subscription, usually because a payment is past due · Pay or renew at https://claude.ai/settings/billing (if you just paid, try again shortly), or use an Anthropic API key instead" }] } }]
+      const { final } = await correr()
+      expect(final.type).toBe('error')
+      expect(esPagoPendiente(final.message)).toBe(true)
+      expect(esSinSaldo(final.message)).toBe(false)
+      expect(esLlaveRechazada({ error: true, diagnostic: final.message })).toBe(false)
+    } finally { delete process.env.ARBRAIN_MOTOR_CLAUDE }
   })
 
   it('403 también es de la llave o la cuenta', async () => {

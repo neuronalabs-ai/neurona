@@ -148,7 +148,7 @@ import { useChatPrefsStore } from '../stores/chat-prefs-store'
 import { esEdicionCliente } from '@/lib/edicion'
 import { NOMBRE_SIN_DAR, PEDIDOS_BIENVENIDA, soloBienvenida } from '@/features/primer-arranque/textos/bienvenida'
 import { BarraTour, type MensajeTour } from '@/features/primer-arranque/components/BarraTour'
-import { esFaltaLlave, esLlaveRechazada, turnoSinCredito } from '@/features/primer-arranque/lib/sin-saldo'
+import { esFaltaLlave, esLlaveRechazada, turnoPagoPendiente, turnoSinCredito } from '@/features/primer-arranque/lib/sin-saldo'
 import { LlaveEnChat } from '@/features/primer-arranque/components/LlaveEnChat'
 import { RecargaEnChat } from '@/features/primer-arranque/components/RecargaEnChat'
 import { EVENTO_BORRADOR_CHAT } from '@/features/cabina/documento/comentarios'
@@ -566,6 +566,8 @@ export const MessageBubble = memo(function MessageBubble({ msg, leyendoDesde, is
 
         {cierre === 'detenido' ? (
           detenidoSinRenglon && <p role="status" data-turno-detenido className={edicionUI.detenido}>{tr('Detenido')}</p>
+        ) : msg.error && EDICION_CLIENTE && turnoPagoPendiente(msg) ? (
+          <RecargaEnChat pago onReintentar={retryText && onRetry ? () => onRetry(retryText) : undefined} />
         ) : msg.error && EDICION_CLIENTE && turnoSinCredito(msg) ? (
           // A/B ronda 2: sin crédito no es un error crudo, es el paso de recarga (el mismo del primer arranque).
           <RecargaEnChat onReintentar={retryText && onRetry ? () => onRetry(retryText) : undefined} />

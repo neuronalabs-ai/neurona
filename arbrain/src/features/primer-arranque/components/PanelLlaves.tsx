@@ -293,6 +293,7 @@ function MiClaudeCode({ sub, buscando, onRecargar, onLogin, prueba, probando, on
   }, [sub?.activo, onCambio])
   if (!sub) return null // daemon sin esta función (versión anterior) o navegador sin app
   const plan = nombrePlan(sub.plan)
+  const pagoPendiente = prueba?.code === 'pago_pendiente'
   const cambiar = async (motor: 'suscripcion' | 'llave') => {
     setCambiando(true); onError(null)
     try { await elegirMotor(motor); onCambio() } catch (e) { onError(e instanceof Error ? e.message : tr('No pude cambiar con qué habla Levy.')); void onRecargar(true) } finally { setCambiando(false) }
@@ -318,7 +319,7 @@ function MiClaudeCode({ sub, buscando, onRecargar, onLogin, prueba, probando, on
     return (
       <section className="rounded-2xl border border-brand/40 bg-brand/[0.06] p-4" aria-label={tr('Mi Claude Code')}>
         <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground"><LogoArnes arnes="claude" /> {tr('Mi Claude Code')}
-          <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-medium text-success">{tr('En uso')}</span></h3>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${pagoPendiente ? 'bg-warning/12 text-warning' : 'bg-success/12 text-success'}`}>{pagoPendiente ? tr('Pago pendiente') : tr('En uso')}</span></h3>
         <p className="mt-1 text-[13px] leading-relaxed text-foreground/90">{plan ? tr('Levy habla con tu Claude Code y tu plan {plan}.', { plan }) : tr('Levy habla con tu Claude Code y tu suscripción.')}</p>
         {!sub.sesion && <Aviso tono="alerta" className="mt-3">{tr(esperando ? sub.login?.mensaje ?? '' : sub.mensaje ?? trMarca('Tu Claude Code no tiene la sesión iniciada.'))}</Aviso>}
         {privacidad}
@@ -334,6 +335,7 @@ function MiClaudeCode({ sub, buscando, onRecargar, onLogin, prueba, probando, on
         {probando && <p className="mt-2 text-[12.5px] text-muted" role="status">{tr('Probando con un mensaje corto a tu Claude Code…')}</p>}
         {prueba && (prueba.ok
           ? <p className="mt-3 flex items-center gap-2 text-[13px] text-success" role="status"><Check className="size-4" aria-hidden /> {prueba.ms ? tr('Conexión lista: tu Claude Code respondió en {s} s.', { s: (prueba.ms / 1000).toFixed(1) }) : tr('Conexión lista: tu Claude Code respondió.')}</p>
+          : pagoPendiente ? <PasoRecarga cobra="suscripcion" onReintentar={() => void onProbar()} probando={probando} />
           : <Aviso tono="alerta" className="mt-3">{tr((prueba.code && MENSAJE_PRUEBA[prueba.code]) || prueba.error || trMarca('No pude probar la conexión.'))}</Aviso>)}
       </section>
     )
@@ -522,23 +524,24 @@ function ResultadoPrueba({ prueba, cobra, onReintentar, probando }: { prueba: Pr
  * pintan el panel de llaves, «Listo» del primer arranque y el chat (burbuja de un turno que falló por falta de crédito).
  * Al volver a la ventana, quien lo monta repite la prueba sola (`useReprobarAlVolver`); el botón queda por si acaso.
  */
-export function PasoRecarga({ cobra, onReintentar, probando, className = 'mt-3' }: { cobra: 'openrouter' | 'anthropic'; onReintentar: () => void; probando: boolean; className?: string }) {
+export function PasoRecarga({ cobra, onReintentar, probando, className = 'mt-3' }: { cobra: 'openrouter' | 'anthropic' | 'suscripcion'; onReintentar: () => void; probando: boolean; className?: string }) {
   const [error, setError] = useState<string | null>(null)
   const donde = cobra === 'openrouter' ? 'OpenRouter' : 'Anthropic'
+  const pago = cobra === 'suscripcion' // 26.12.22: a la suscripción de Claude no se le recarga crédito, se paga
   return (
     <div className={`${className} rounded-xl bg-warning/10 px-3.5 py-3 text-left text-[13px] leading-relaxed text-foreground`} role="status">
-      <p className="flex items-start gap-2 font-medium"><TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> {tr('Tu cuenta quedó conectada, pero todavía no tiene crédito.')}</p>
+      <p className="flex items-start gap-2 font-medium"><TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> {pago ? tr('Tu suscripción de Claude tiene un pago pendiente.') : tr('Tu cuenta quedó conectada, pero todavía no tiene crédito.')}</p>
       <ol className="mt-2 space-y-2 pl-6">
         <li className="list-decimal">
-          {tr('Recarga crédito en {donde} con tu tarjeta.', { donde })}
+          {pago ? tr('Entra a claude.ai con tu cuenta y ponte al día.') : tr('Recarga crédito en {donde} con tu tarjeta.', { donde })}
           <button type="button" className="btn-primary ml-0 mt-1.5 flex min-h-10 !px-3 text-[13px]" onClick={() => { setError(null); void abrirEnNavegador(RECARGAR[cobra]).catch(e => setError(e instanceof Error ? e.message : tr('No pude abrir tu navegador.'))) }}>
-            <ExternalLink className="size-3.5" aria-hidden /> {tr('Recargar crédito en {donde}', { donde })}
+            <ExternalLink className="size-3.5" aria-hidden /> {pago ? tr('Ver mi pago en claude.ai') : tr('Recargar crédito en {donde}', { donde })}
           </button>
         </li>
         <li className="list-decimal">
-          {tr('Vuelve aquí y prueba de nuevo.')}
+          {pago ? tr('Vuelve aquí y prueba de nuevo. Si acabas de pagar, puede tardar unos minutos.') : tr('Vuelve aquí y prueba de nuevo.')}
           <button type="button" className="btn-secondary mt-1.5 flex min-h-10 !px-3 text-[13px]" onClick={onReintentar} disabled={probando}>
-            {probando ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RefreshCw className="size-3.5" aria-hidden />} {tr('Ya recargué, probar de nuevo')}
+            {probando ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RefreshCw className="size-3.5" aria-hidden />} {pago ? tr('Ya pagué, probar de nuevo') : tr('Ya recargué, probar de nuevo')}
           </button>
         </li>
       </ol>

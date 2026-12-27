@@ -81,6 +81,8 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
   // La prueba de la llave vive aquí: el panel la llena y «Listo» la lee (y la repite).
   const pruebaLlave = usePruebaConexion()
   const sinCredito = llavesListas && llaves.motor !== 'suscripcion' && reprobarAlVolver(pruebaLlave.prueba)
+  // Con «Mi Claude Code» no se recarga crédito, pero la suscripción puede tener un pago vencido (26.12.22).
+  const pagoPendiente = llavesListas && llaves.motor === 'suscripcion' && pruebaLlave.prueba?.code === 'pago_pendiente'
   const [sandbox, setSandbox] = useState<EstadoSandbox | null>(demo ? { disponible: demo.permisos.sandbox, sistema: demo.permisos.sandbox ? 'macos' : 'windows' } : null)
   // ¿Esta instalación vive en el servidor de la persona (nube.sh)? Cambia los textos de «es tuyo» y la línea de «Listo».
   const [enServidor, setEnServidor] = useState(false)
@@ -137,6 +139,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
   }, [demo, reaceptacion])
 
   useReprobarAlVolver(paso === 'listo' && sinCredito, pruebaLlave.probar)
+  useReprobarAlVolver(paso === 'listo' && pagoPendiente, pruebaLlave.probar)
 
   // El foco va al título de cada paso: el lector de pantalla anuncia dónde estás.
   useEffect(() => { titulo.current?.focus({ preventScroll: true }) }, [paso])
@@ -212,7 +215,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
   const puedeSeguir = paso === 'legal' ? acepto : paso === 'autonomia' ? (modo !== 'autonomo' || vigente || (listoParaAceptar(casillas) && !!permisos?.texto)) : true
   // A/B ronda 3: la salida que no se recomienda no pesa igual que la recomendada. Sin llave, el primario es «Conectar con
   // OpenRouter»; sin crédito, «Recargar». Entonces seguir de largo es secundario.
-  const botonDiscreto = (paso === 'llaves' && (!llavesListas || sinCredito)) || (paso === 'listo' && sinCredito)
+  const botonDiscreto = (paso === 'llaves' && (!llavesListas || sinCredito)) || (paso === 'listo' && sinCredito) || (pagoPendiente && (paso === 'llaves' || paso === 'listo'))
   const textoBoton = paso === 'bienvenida' ? tr('Empezar') : paso === 'legal' ? tr('Aceptar y continuar') : paso === 'llaves' && !llavesListas ? tr('Continuar sin llave') : paso === 'llaves' && sinCredito ? tr('Continuar sin crédito') : paso === 'autonomia' && modo === 'autonomo' ? (reaceptacion && vigente ? tr('Seguir en modo autónomo') : tr('Empezar en modo autónomo')) : paso === 'listo' ? tr('Hablar con Levy') : reaceptacion && ultimo ? tr('Guardar y volver a Levy') : tr('Continuar')
   const nombreModo = tr(NOMBRE_MODO[modo])
   // El nivel que de verdad tiene el daemon (en la primera vez ya no se elige aquí). Sin respuesta, no se nombra.
@@ -352,6 +355,7 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
                 <Resumen tono="ok">{tr('Aviso de privacidad, términos y licencia aceptados')}</Resumen>
                 {!llavesListas ? <Resumen tono="alerta">{tr('Sin llave todavía: ponla en Ajustes › Llaves')}</Resumen>
                   : sinCredito ? <Resumen tono="alerta"><b className="font-semibold">{tr('Conectado, falta crédito.')}</b> {tr('Levy no podrá responder hasta que recargues.')}</Resumen>
+                  : pagoPendiente ? <Resumen tono="alerta">{tr('Levy todavía no puede responder: tu suscripción de Claude tiene un pago pendiente.')}</Resumen>
                   : llaves.motor === 'suscripcion' ? <Resumen tono="ok">{pruebaLlave.prueba?.ok ? tr('Levy conectado y probado con tu Claude Code') : tr('Levy conectado con tu Claude Code (tu suscripción)')}</Resumen>
                   : <Resumen tono="ok">{pruebaLlave.prueba?.ok ? tr('Levy conectado y probado con tu cuenta') : tr('Levy conectado con tu llave')}</Resumen>}
                 <Resumen tono="neutro" porOmision>{tr('Por omisión: {lista}. Puedes cambiarlo en Ajustes y Levy te lo propone en tu primer día.', { lista: porOmision })}</Resumen>
@@ -361,6 +365,11 @@ export function PrimerArranque({ reaceptacion = false }: { reaceptacion?: boolea
               {sinCredito && (
                 <div className="mx-auto max-w-[420px]">
                   <PasoRecarga cobra={llaves.cobra} onReintentar={() => void pruebaLlave.probar()} probando={pruebaLlave.probando} className="mt-4" />
+                </div>
+              )}
+              {pagoPendiente && (
+                <div className="mx-auto max-w-[420px]">
+                  <PasoRecarga cobra="suscripcion" onReintentar={() => void pruebaLlave.probar()} probando={pruebaLlave.probando} className="mt-4" />
                 </div>
               )}
               {sandbox && !sandbox.disponible && modoActual !== 'autonomo' && <Aviso tono="info" className="mx-auto mt-4 max-w-[420px] text-left">{tr(avisoSinSandbox(sandbox))}</Aviso>}

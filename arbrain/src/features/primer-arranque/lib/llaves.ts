@@ -244,10 +244,11 @@ export async function probarConTope(topeMs = PLAZO_PRUEBA_MS, deps: { esperar?: 
 
 // ── «Conectar con OpenRouter» en un clic (v1.1, OAuth PKCE; servidor en ./openrouter-pkce.ts) ───────────────────────
 
-/** Enlaces directos para recargar crédito cuando la prueba dice `sin_saldo`. */
+/** Enlaces directos: recargar crédito (`sin_saldo`) o ver el pago de la suscripción de Claude (`pago_pendiente`). */
 export const RECARGAR = {
   openrouter: 'https://openrouter.ai/settings/credits',
   anthropic: 'https://console.anthropic.com/settings/billing',
+  suscripcion: 'https://claude.ai/settings/billing',
 } as const
 
 /**
@@ -271,8 +272,8 @@ export function quienCobra(e: EstadoLlaves | null): 'openrouter' | 'anthropic' {
   return hay('OPENROUTER_API_KEY') && !hay('ANTHROPIC_API_KEY') ? 'openrouter' : 'anthropic'
 }
 
-/** ¿Al volver a la ventana (foco) se repite sola la prueba? Solo si faltaba crédito: es el regreso de «Recargar». */
-export const reprobarAlVolver = (p: PruebaLlave | null | undefined) => !p?.ok && p?.code === 'sin_saldo'
+/** ¿Al volver a la ventana (foco) se repite sola la prueba? Solo si faltaba crédito o un pago: es el regreso de «Recargar». */
+export const reprobarAlVolver = (p: PruebaLlave | null | undefined) => !p?.ok && (p?.code === 'sin_saldo' || p?.code === 'pago_pendiente')
 /** Entre dos pruebas automáticas por foco, al menos esto (el foco parpadea al cambiar de ventana). */
 export const PAUSA_REPROBAR_MS = 4_000
 /** Tras esto esperando sin respuesta, la ventana pregunta «¿Cancelaste en OpenRouter?» y ofrece reintentar. */
