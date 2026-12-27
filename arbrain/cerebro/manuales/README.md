@@ -31,13 +31,14 @@ El texto de cada enlace es el título del manual: así se lo nombras al dueño (
 | Quiere… | Manual | Mac | Windows | Linux |
 |---|---|---|---|---|
 | Preparar la computadora (terminal, Homebrew o winget, Python, git) | [Preparar tu computadora](preparar-tu-computadora.md) | sí | sí | sí |
-| Conectar Google Calendar y Gmail. Ya conectado, el día a día (correo, agenda, huecos, borradores) es la skill `google-workspace` | [Google Calendar y Gmail](google-calendar-gmail.md) | sí | sí | sí |
+| Conectar Google Calendar, Drive y Gmail (en la app: Ajustes › Google). Ya conectado, el día a día (correo, agenda, huecos, borradores) es la skill `google-workspace` | [Google Calendar, Drive y Gmail](google-calendar-gmail.md) | sí | sí | sí |
 | Que su día (`now.md`) traiga su Google Calendar y su Todoist | [Tu día sincronizado con tu calendario y tus tareas](now-sincronizado.md) | sí | sí | sí |
 | Calendario de iPhone o iCloud | [Calendario de iPhone o iCloud](calendario-icloud.md) | sí | sí | sí |
 | Todoist | [Todoist](todoist.md) | sí | sí | sí |
 | Que Nuri use el navegador o la computadora (computer use) | [Que Nuri use tu computadora](computer-use.md) | navegador y escritorio (también la app Neurona) | navegador y escritorio (también la app Neurona) | navegador; escritorio solo con piezas de la comunidad |
 | Modo monje opcional (rutina, hábitos, lo que hay que dejar) | [Modo monje](modo-monje.md) | sí | sí | sí |
 | Rutinas: que Nuri haga algo solo a una hora («cada mañana a las 7 resúmeme mi día») | [Tus rutinas](rutinas.md) | sí | sí | sí |
+| Pensar con ChatGPT, Antigravity u otro motor además de Claude | [Con qué piensa Nuri](proveedores.md) | sí | sí (sin Antigravity) | sí (sin Antigravity) |
 | Conectar el modelo sin filtro (DeepSeek abliterated) con su llave de abliteration.ai | [El modelo sin filtro](sin-filtro.md) | sí | sí | sí |
 | Cambiar el mentor o el tono de Nuri, o regresar al de fábrica | [Tu estratega](estratega.md) | sí | sí | sí |
 | Que Nuri lo conozca: su retrato, sembrado con su expediente | [Tu retrato](retrato.md) | sí | sí | sí |
@@ -50,7 +51,8 @@ El texto de cada enlace es el título del manual: así se lo nombras al dueño (
 
 | Conexión | Claude Code | Codex | App Neurona (esta versión) |
 |---|---|---|---|
-| Google con `gog` (la vía estándar) | sí | sí (pide permiso de red) | sí, con un clic por comando |
+| Google desde Ajustes › Google (permisos uno por uno y prueba al momento) | no | no | sí |
+| Google con `gog` (terminal) | sí | sí (pide permiso de red) | sí, con un clic por comando |
 | Conector oficial de Google | con claude.ai Pro o Max | plugin de Gmail en `/plugins` | no |
 | Todoist (servidor oficial) | sí (`/mcp`) | sí (`codex mcp`) | no todavía: úsalo desde Claude Code o Codex en esta misma carpeta |
 | Computer use | ver [computer-use.md](computer-use.md) | ver [computer-use.md](computer-use.md) | macOS y Windows: sí, apagado en cada apertura (Ajustes › Esta computadora); Linux: solo en tu servidor, con la pantalla virtual (`nube.sh pantalla`) |

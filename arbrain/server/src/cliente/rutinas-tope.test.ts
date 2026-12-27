@@ -37,7 +37,7 @@ afterEach(() => { vaciarCofreParaPruebas(); for (const k of Object.keys(process.
 function casa(): { d: string; env: NodeJS.ProcessEnv } {
   const d = mkdtempSync(join(tmpdir(), 'tope-'))
   mkdirSync(join(d, 'config'), { recursive: true })
-  return { d, env: { ARBRAIN_EDICION: 'cliente', ARBRAIN_MOTOR_CLAUDE: 'suscripcion', ARBRAIN_DATA_DIR: d, ARBRAIN_OPENROUTER_API: base } as NodeJS.ProcessEnv }
+  return { d, env: { ARBRAIN_EDICION: 'cliente', ARBRAIN_MOTOR_CLAUDE: 'suscripcion', ARBRAIN_DATA_DIR: d, ARBRAIN_CONFIG_DIR: join(d, 'config'), ARBRAIN_OPENROUTER_API: base } as NodeJS.ProcessEnv }
 }
 const marca = (d: string) => join(d, 'config', MARCA_TOPE)
 

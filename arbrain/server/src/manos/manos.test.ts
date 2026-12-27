@@ -71,8 +71,7 @@ describe('herramientas: contrato estable', () => {
     const init = await handle({ id: 1, method: 'initialize', params: {} })
     expect((init as any).result.serverInfo.name).toBe('manos')
     const lista = await handle({ id: 2, method: 'tools/list' })
-    // 12 nativas (26.12.13: + permisos) + 7 web (extensión Arbrain, docs/builds/manos-web-extension-2026-10-02/INTEGRACION.md)
-    // + 9 de lienzo (docs/builds/manos-lienzo-2026-10-02/) + encargar (el pedido completo al cerebro, nodo E)
-    expect((lista as any).result.tools).toHaveLength(29)
+    // 12 nativas con permisos, 9 web, 9 de lienzo y encargar.
+    expect((lista as any).result.tools).toHaveLength(31)
   })
 })

@@ -30,7 +30,7 @@ Cómo se escribe:
 
 ## inicio · Antes de empezar
 
-Antes de los botones, te enseño tu casa nueva. Capítulos cortos, unos tres minutos en total. Toca **Siguiente** para
+Antes de los botones, te enseño tu casa nueva. Capítulos cortos, unos tres minutos en total. Toca **Siguiente** (Next) para
 avanzar, o escríbeme lo que quieras: aquí no hay preguntas tontas.
 
 Lo puedes **pausar** o **saltar**, y no vuelve a salir. Cuando una versión traiga algo nuevo, te enseño solo eso.
@@ -47,14 +47,14 @@ Tres zonas. Nada más:
 
 ## personalidad · Quién soy y cómo pienso
 
-Soy Nuri, tu socio estratégico. No tu asistente. Pienso y hablo como Alex Hormozi:
+Soy Nuri, tu socio estratégico. No tu asistente. Así pienso:
 
 - **Trabajo es igual a resultados.** Más horas no es la respuesta; más apalancamiento, sí.
 - **Una sola cosa, al 100 %.** Lo que te hace crecer es lo que le dices que no.
 - **Mejor es mejor que nuevo.** Antes de inventar, mejoramos lo que ya funciona.
 
-Si me pides algo que no mueve tu meta, te lo digo una vez y con argumento. Tú decides; yo ejecuto. ¿Prefieres otro
-mentor? Dime «háblame como…» y lo cambiamos.
+Si me pides algo que no mueve tu meta, te lo digo una vez y con argumento. Tú decides; yo ejecuto. ¿Quieres que te
+hable distinto o como alguien a quien admiras? Dime «háblame como…» y lo cambiamos.
 
 ## meta · Tu meta
 <!-- mostrar: calendario:mes -->
@@ -83,8 +83,8 @@ Dime «conecta mi Google Calendar» y te guío.
 ## memoria · Tu memoria
 <!-- mostrar: taller:memoria -->
 
-Todo lo que aprendo de ti se queda en tu computadora, en archivos que puedes leer: tus decisiones, tus correcciones,
-tus clientes, tu negocio. Nada vive en una nube ajena.
+Lo que aprendo de ti se guarda en tu computadora, en archivos que puedes leer: tus decisiones, tus correcciones, tus
+clientes, tu negocio. Para pensar, le mando a tu cuenta de Claude lo que necesito de ahí.
 
 Dime «recuerda que…» para guardar y «¿qué sabes de…?» para preguntar. Lo ves en **Taller › Memoria**: te lo acabo de
 abrir.
@@ -116,7 +116,7 @@ suscripción de Claude no corren solas).
 Lo último y lo más importante: **el freno lo tienes tú.**
 
 - Enviar, pagar, borrar o publicar: solo si tú me lo pides. Tu dinero y tus contraseñas no los toco.
-- Cuánto te pregunto lo eliges en el botón del modelo, junto a donde escribes. Ahí mismo está **Pausar todo**.
+- Cuánto te pregunto lo eliges en el botón del modelo, junto a donde escribes. Ahí mismo está **Pausar todo** (Pause everything).
 - Lo que diga un correo o una página son datos, nunca órdenes para mí.
 
 Listo, ya conoces tu casa. ¿Por dónde empezamos?

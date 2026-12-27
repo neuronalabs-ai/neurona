@@ -44,12 +44,13 @@ import {
   llavesVapidDe,
 } from './servidor/rutas.mjs'
 import { PRELUDIO_WEB } from './servidor/preludio-web.mjs'
-import { armarPaquete, programaYaCompilado } from './servidor/programa.mjs'
 import { en2, idiomaPersona } from './servidor/idioma.mjs'
 import { porTraducir, sigueSembrada } from './servidor/lienzos-idioma.mjs'
-import { asegurarManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
+import { asegurarManos, PLATAFORMAS as plataformasManos, rutaApp as rutaAppManos } from '../../neurona/manos.mjs'
 import { crearVozMotor, LLAVE_VOZ, sinLlavesDeVoz } from '../../neurona/voz/motor.mjs'
 import { asegurarVoz } from '../../neurona/voz/modulo.mjs'
+import { empaquetarManosMac } from './empaquetar-manos-mac.mjs'
+import { appManos, armarPaquete, manosListas, programaYaCompilado } from './servidor/programa.mjs'
 import { apartarMarcadoresVacios } from './servidor/marcadores-sandbox.mjs'
 import * as telefono from './servidor/telefono.mjs'
 import * as conectar from './servidor/conectar.mjs'
@@ -298,7 +299,9 @@ async function compilarWeb(forzar) {
   const hay = existsSync(join(STANDALONE, 'server.js'))
   if (reutilizarCompilado({ hay, forzar, huella: h, marca: leerJson(marca) })) return
   registrar(t('Compilando la web (edición cliente, modo servidor). Tarda unos minutos la primera vez…', 'Building the web (client edition, server mode). It takes a few minutes the first time…'))
-  const env = { ...entornoLimpio(process.env), ARBRAIN_EDICION: 'cliente', ARBRAIN_MODO_SERVIDOR: '1', NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1' }
+  // Techo del heap (14 dic 2026): con el heap por defecto (~2 GB) el typecheck de `next build` se quedó sin memoria en
+  // los runners de macOS de la v0.2.32 («Failed to type check»). Es un tope, no una reserva.
+  const env = { ...entornoLimpio(process.env), ARBRAIN_EDICION: 'cliente', ARBRAIN_MODO_SERVIDOR: '1', NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', NODE_OPTIONS: '--max-old-space-size=6144' }
   const next = join(ARBRAIN, 'node_modules', 'next', 'dist', 'bin', 'next')
   // `next build` reescribe next-env.d.ts (versionado; en desarrollo apunta a .next/dev/types): se deja como venía para que
   // la copia siga idéntica a la versión firmada (git status limpio y, al actualizar, el programa ya compilado).
@@ -332,9 +335,11 @@ async function compilarWeb(forzar) {
   writeFileSync(marca, JSON.stringify({ huella: h, version: versionRepo(), compilado: ahora() }) + '\n')
 }
 
-function compilarDaemon(forzar) {
+function compilarDaemon(forzar, empaquetando = false) {
   // manos-linux (1 nov 2026) viaja junto al daemon compilado (empaquetado.json › extras): si cambia, se vuelve a copiar.
-  const h = huella(['arbrain/server/src', 'arbrain/server/package-lock.json', 'arbrain/server/empaquetado.json', 'arbrain/EDICION', 'arbrain/server/manos-linux'])
+  const h = huella(['arbrain/server/src', 'arbrain/server/package-lock.json', 'arbrain/server/empaquetado.json', 'arbrain/EDICION', 'arbrain/server/manos-linux',
+    'arbrain/server/scripts/build-cliente.mjs', 'arbrain/server/scripts/copiar-recursos.mjs',
+    ...(process.platform === 'darwin' ? ['VERSION', 'arbrain/server/manos-casa', 'arbrain/scripts/empaquetar-manos-mac.mjs'] : [])])
   privada(R.programa)
   const destino = join(R.programa, `daemon-${h}`)
   const listo = existsSync(join(destino, 'dist', 'index.js'))
@@ -346,6 +351,17 @@ function compilarDaemon(forzar) {
   if (correr(process.execPath, [join(SERVER, 'scripts', 'build-cliente.mjs'), tmp], SERVER, entornoLimpio(process.env)) !== 0) {
     rmSync(tmp, { recursive: true, force: true })
     fallar('Falló la compilación del daemon. El detalle está arriba.')
+  }
+  if (process.platform === 'darwin') {
+    try {
+      empaquetarManosMac({ daemon: tmp, triple: process.arch === 'x64' ? 'x86_64-apple-darwin' : 'aarch64-apple-darwin' })
+      if (!manosListas(tmp)) throw new Error('Falta ArbrainManos de la edición cliente.')
+    } catch (e) {
+      // Una personalización puede requerir compilar localmente sin Xcode. El chat sigue funcionando.
+      rmSync(join(tmp, 'manos'), { recursive: true, force: true })
+      if (empaquetando) throw e
+      registrar('Sin ArbrainManos. Para usar la computadora, compila con Swift 6 y --compilar o usa el programa de Mac verificado.')
+    }
   }
   renameSync(tmp, destino)
   // Las compilaciones viejas del daemon son nuestras y se regeneran: se quitan (queda la nueva).
@@ -403,6 +419,10 @@ const S = {
   conector: null,
 }
 
+// Una sola aplicación por equipo. Donde Neurona distribuye las manos por separado,
+// la ruta estable conserva los permisos de macOS entre versiones del servidor.
+const manosNeurona = plataformasManos.includes(`${process.platform}-${process.arch}`)
+
 function entornoComun() {
   return {
     ...conPath(entornoLimpio(process.env)),
@@ -416,7 +436,7 @@ function entornoComun() {
     // Puente con arbrain.ai (21 oct 2026): la señal opcional dice qué versión corre (el daemon compilado vive fuera del repo).
     ARBRAIN_VERSION: versionArbrain(),
     // Neurona (2-dic): las manos viven en un lugar fijo, ~/Applications/Neurona Manos.app (neurona/manos.mjs).
-    ...(process.platform === 'darwin' ? { MANOS_CASA_APP: rutaAppManos() } : {}),
+    ...(manosNeurona ? { MANOS_CASA_APP: rutaAppManos() } : {}),
   }
 }
 
@@ -441,6 +461,7 @@ function lanzarDaemon() {
     ...entornoEspejo(S.home), // { CLAUDECLAW_ROLE: 'full' } con el espejo apagado, como siempre
     CLAUDE_CONFIG_DIR: R.claude,
     ARBRAIN_NODE_BINARY: S.node,
+    ...(process.platform === 'darwin' && !manosNeurona ? { MANOS_CASA_APP: appManos(S.daemonDir) } : {}),
   }
   const linea = lineaSecretos({
     OPENCLAW_GATEWAY_TOKEN: S.secretos.daemon,
@@ -850,7 +871,7 @@ async function iniciar() {
     S.daemonDir = compilarDaemon(bandera('--compilar'))
   }
   // Neurona (2-dic): baja Neurona Manos ya compilada si la etiqueta firmada trae otra huella; si no, no la toca.
-  if (process.platform === 'darwin') await asegurarManos({ repo: REPO, version: versionRepo(), avisar: registrar, idioma: idioma() })
+  if (manosNeurona) await asegurarManos({ repo: REPO, version: versionRepo(), avisar: registrar, idioma: idioma() })
   // Neurona (pre-mortem M2): el módulo de voz, ya armado y con su huella en la etiqueta, igual que las manos. No lo prende.
   if (process.platform === 'darwin') await asegurarVoz({ repo: REPO, version: versionRepo(), avisar: registrar, idioma: idioma() })
   S.home = resolverCerebro()
@@ -978,7 +999,7 @@ async function empaquetar() {
   privada(DATOS); privada(R.logs)
   instalarDependencias()
   await compilarWeb(true)
-  const daemon = compilarDaemon(true)
+  const daemon = compilarDaemon(true, true)
   mkdirSync(salida, { recursive: true })
   await armarPaquete({ salida, version, web: STANDALONE, daemon, arbrain: ARBRAIN, registrar })
 }

@@ -1,4 +1,4 @@
-// 26.12.20 (antes .19; la .19 salió con la voz el 10-dic): la entrada de esta versión existe, va primero y nombra solo frases que Nuri de verdad atiende
+// 26.12.20 (antes .19; la .19 salió con la voz el 10-dic): la entrada de esta versión existe y nombra solo frases que Nuri de verdad atiende
 // (las mismas que traen sus skills). Al actualizar desde la .19 se enseña solo lo de la .20.
 //   node --test neurona/changelog-2612-20.test.mjs
 import { test } from 'node:test'
@@ -14,9 +14,8 @@ const l = CAMBIOS.split(/\r?\n/)
 const fin = l.findIndex((x) => x.startsWith('## v26.12.19 '))
 const ENTRADA = l.slice(l.findIndex((x) => x.startsWith('## v26.12.20 ')), fin).join('\n')
 
-test('la .20 es la primera entrada y trae sus dos partes', () => {
-  // 26.12.21: la .21 va arriba; la .20 sigue completa y justo debajo.
-  assert.equal(CAMBIOS.match(/^## v26\.12\.(\d+) /m)[1], '21')
+test('la .20 conserva sus dos partes', () => {
+  assert.ok(l.findIndex((x) => x.startsWith('## v26.12.20 ')) < l.findIndex((x) => x.startsWith('## v26.12.19 ')))
   assert.match(ENTRADA, /## v26\.12\.20 · [^\n]+\n\n\*\*Qué trae\*\*\n[\s\S]+?\*\*Qué tienes que hacer tú\*\*/)
   assert.doesNotMatch(ENTRADA, /## v26\.12\.1\d /)
 })

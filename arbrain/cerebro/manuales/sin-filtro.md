@@ -1,4 +1,4 @@
-# El modelo sin filtro (DeepSeek V4.1 Flash · abliterated)
+# El modelo sin filtro (DeepSeek V4.1 Flash 1214 Uncensored)
 
 Para ti, Nuri, y para el dueño. Desde la v0.2.23 Neurona puede conversar con **DeepSeek V4.1 Flash abliterated**:
 un modelo abierto al que le quitaron las negativas. Corre con el mismo cerebro, las mismas skills y las mismas
@@ -16,8 +16,8 @@ llave. Nunca le pidas la llave en el chat: se pega en Ajustes.
    uso; no hay mensualidad. Con poco crédito alcanza para probar.
 3. **La llave.** En «API keys», que cree una llave nueva y le ponga de nombre «Neurona». Empieza con «ak_».
 4. **Pegarla en Neurona.** Ajustes (engrane abajo a la izquierda, o ⌘, en Mac) › **Sin filtro** › pegar la llave ›
-   Guardar. Neurona se reinicia unos segundos para tomarla.
-5. **Usarlo.** En el chat, el selector de modelo (abajo, junto al «+») › **DeepSeek V4.1 Flash · abliterated**. Se
+   Guardar. Tu Neurona se reinicia unos segundos para tomarla.
+5. **Usarlo.** En el chat, el selector de modelo (abajo, junto al «+») › **DeepSeek V4.1 Flash 1214 Uncensored**. Se
    abre una conversación nueva y el selector se ve como una píldora roja mientras esté en él. Para volver a Claude,
    elige otro modelo.
 
@@ -35,7 +35,7 @@ llave. Nunca le pidas la llave en el chat: se pega en Ajustes.
 ## Verificación
 
 - Ajustes › Sin filtro muestra «Guardada · ak_…» con los últimos cuatro caracteres.
-- En el selector de modelo, «DeepSeek V4.1 Flash · abliterated» ya no sale gris.
+- En el selector de modelo, «DeepSeek V4.1 Flash 1214 Uncensored» ya no sale gris.
 - Una conversación nueva en él responde, y el selector se ve como píldora roja.
 
 ## Si falla

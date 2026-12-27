@@ -53,7 +53,7 @@ test('tu-neurona.md da cada botón con su inglés al lado', () => {
 })
 
 // Las secciones de Ajustes de la edición cliente (src/features/configuracion/secciones.ts, GRUPOS_CLIENTE).
-const SECCIONES = ['Llaves', 'Idioma', 'Voz en vivo', 'Voz', 'Sin filtro', 'Teléfono', 'Máquinas', 'Notificaciones',
+const SECCIONES = ['Google', 'Llaves', 'Idioma', 'Voz en vivo', 'Voz', 'Sin filtro', 'Teléfono', 'Máquinas', 'Notificaciones',
   'Permisos y seguridad', 'Privacidad', 'Apariencia', 'Modelos', 'Panel', 'Atajos', 'Mejoras', 'Esta computadora']
 
 test('las secciones de la lista existen en la app', () => {

@@ -49,6 +49,7 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
    **Para saber si los tiene, usa la herramienta `permisos` de las manos** (se lo pregunta a la propia «Neurona
    Manos» y solo lee). Nunca abras, observes ni pidas manos sobre Ajustes del Sistema / Configuración del Sistema para
    leer permisos: son los ajustes de seguridad de la persona. Si `permisos` dice que falta algo, es el botón de arriba.
+   Después de actualizar, macOS puede pedir de nuevo ambos permisos. Comprueba el estado en Ajustes › Esta computadora.
 4. **Windows:** no hay permisos extra que dar; se enciende al momento.
 
 ### Qué hace y qué no

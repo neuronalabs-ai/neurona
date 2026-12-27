@@ -16,7 +16,7 @@
  * Código fuente de la app: arbrain/server/manos-casa/. Instalar: ./scripts/package.sh
  *
  * Edición cliente (Arbrain 0.1.2, computer use del alumno en macOS; red team 3 M-10):
- *   - la app es la copia que viaja DENTRO de Arbrain.app (`Contents/Resources/manos/ArbrainManos.app`, bundle id
+ *   - en modo servidor la app viene en daemon/manos/ y la indica el supervisor; en escritorio viaja dentro de Arbrain.app (`Contents/Resources/manos/ArbrainManos.app`, bundle id
  *     `ai.arbrain.manos.cliente`, armada por arbrain/scripts/empaquetar-manos-mac.mjs). Nunca la de ~/Applications;
  *   - el socket vive en la carpeta de datos de la app (`DIR_ARBRAIN()/manos.sock`), nunca en ~/.config/arbrain;
  *   - cada conexión se presenta con el token de `DIR_ARBRAIN()/manos/casa.token` (0600; el sandbox del Bash de los
@@ -36,7 +36,11 @@ import type { Adaptador, App, ContextoAccion, Elemento, Expectativa, Objetivo, O
  * ArbrainManos.app empaquetada con la app del alumno: `<recursos>/manos/ArbrainManos.app`, al lado de
  * `<recursos>/daemon/dist/manos/adaptadores/casa.js` (este módulo compilado).
  */
-export const APP_EMPAQUETADA = (): string => fileURLToPath(new URL('../../../../manos/ArbrainManos.app', import.meta.url))
+export const APP_EMPAQUETADA = (): string => {
+  // Un hijo del daemon sin la variable del supervisor también debe encontrar la copia de modo servidor.
+  const local = fileURLToPath(new URL('../../../manos/ArbrainManos.app', import.meta.url))
+  return existsSync(local) ? local : fileURLToPath(new URL('../../../../manos/ArbrainManos.app', import.meta.url))
+}
 
 /** Qué app abrir: `MANOS_CASA_APP` > (cliente) la empaquetada > (instalación original) ~/Applications. */
 export function rutaAppCasa(env: NodeJS.ProcessEnv = process.env): string {
@@ -78,6 +82,41 @@ export const OPS_CON_ACCESIBILIDAD: ReadonlySet<string> = new Set(['observar', '
 /** Lo que el modelo recibe (y le dice a la persona) cuando falta Accesibilidad. No teclea nada a ciegas. */
 export const SIN_ACCESIBILIDAD = 'Neurona Manos no tiene el permiso de Accesibilidad de macOS: sin él veo la lista de ventanas, pero no puedo leer ninguna por dentro, ni hacer clic, ni escribir (y no escribo a ciegas). No reintentes ni uses otra vía. Dile a la persona: «A Neurona Manos le falta el permiso de Accesibilidad. En tu app ve a Ajustes › Esta computadora y pulsa «Dar permisos a Neurona Manos»; en Ajustes del Sistema › Privacidad y seguridad › Accesibilidad enciende «Neurona Manos». Si ya la ves encendida, ese botón la vuelve a registrar.» y espera.'
 
+/**
+ * Permisos de macOS de ArbrainManos en la edición cliente (14 dic 2026, docs/builds/computer-use-alumno-2026-12-14).
+ *
+ * ArbrainManos va firmada ad-hoc: macOS ata Accesibilidad y Grabación de pantalla a la huella (cdhash) del binario, y
+ * cada versión de Arbrain trae otra huella. Tras actualizar, Ajustes del Sistema sigue mostrando «ArbrainManos»
+ * encendida, pero el permiso es del binario anterior: AX devuelve árboles vacíos y macOS no vuelve a preguntar. Antes
+ * nada en la edición cliente pedía estos permisos (`pedir_permisos` no tenía quien lo llamara) y `observar` decía
+ * «la app no tiene ventanas abiertas»: computer use encendido que no servía.
+ *
+ * Aquí: si la app que sirve no tiene Accesibilidad, se le pide `pedir_permisos` (ArbrainManos limpia SOLO su propia
+ * entrada caducada con `tccutil reset … <su bundle id>` y macOS muestra su aviso y el panel). Un permiso vigente nunca
+ * se toca. `llamar` es la del cliente del socket (inyectable para las pruebas).
+ */
+export type EstadoPermisosCasa = 'ok' | 'pedidos' | 'sin_respuesta'
+export async function revisarPermisosCasa(llamar: (op: string, args?: Record<string, unknown>, tiempoMs?: number) => Promise<any>): Promise<EstadoPermisosCasa> {
+  try {
+    const salud = await llamar('salud', {}, 5_000)
+    if (salud?.accesibilidad === true) return 'ok'
+    await llamar('pedir_permisos', {}, 15_000)
+    return 'pedidos'
+  } catch { return 'sin_respuesta' }
+}
+
+/**
+ * El daemon (macOS, edición cliente) al encender computer use y al arrancar con él encendido: abre ArbrainManos y le
+ * pide los permisos que le falten, para que el aviso de macOS salga cuando la persona lo enciende (o justo después de
+ * actualizar) y no a mitad de un encargo. Nunca lanza.
+ */
+export async function revisarPermisosAlEncender(): Promise<EstadoPermisosCasa> {
+  if (process.platform !== 'darwin' || !esEdicionCliente()) return 'ok'
+  ClienteCasa.permisosRevisados = true   // esta misma revisión; la conexión no repite la suya
+  const c = new ClienteCasa(undefined, undefined, undefined, 'arbrain')
+  try { return await revisarPermisosCasa((op, args, ms) => c.llamar(op, args, ms)) } finally { c.cerrar() }
+}
+
 /** Cliente JSON-por-líneas sobre el socket de la app, con reconexión y arranque perezoso. */
 export class ClienteCasa {
   private sock: Socket | null = null
@@ -87,6 +126,8 @@ export class ClienteCasa {
   private bufer = ''
   /** Milisegundos del último pedido medidos dentro de la app (sin transporte). */
   ultimoMsApp = 0
+  /** Edición cliente: este proceso ya revisó (y, si faltaban, pidió) los permisos de macOS de ArbrainManos. */
+  static permisosRevisados = false
 
   /**
    * Sesión de este agente ante la app: la usa para los candados por ventana. Dos agentes
@@ -141,7 +182,7 @@ export class ClienteCasa {
     if (this.sock && !this.sock.destroyed) return this.sock
     return (this.conectando ??= (async () => {
       try {
-        if (this.cliente && !existsSync(this.app)) throw new Error(`Esta instalación de Arbrain no trae ArbrainManos (${this.app}). Computer use en macOS necesita la app de escritorio de Arbrain 0.1.2 o posterior.`)
+        if (this.cliente && !existsSync(this.app)) throw new Error(`Esta instalación de Arbrain no trae ArbrainManos (${this.app}). Actualiza al programa de Mac con ArbrainManos. Si compilas el servidor en tu Mac, necesitas Swift 6 y volver a compilar con --compilar.`)
         const token = this.cliente ? asegurarTokenCasa() : ''
         let s: Socket
         try { s = await this.conectarUnaVez() } catch {
@@ -156,7 +197,7 @@ export class ClienteCasa {
             await new Promise(r => setTimeout(r, 50))
             try { s = await this.conectarUnaVez(); break } catch (e) { ultimo = e }
           }
-          if (!s!) throw new Error(`ArbrainManos no respondió en ${this.ruta}: ${(ultimo as Error)?.message ?? 'sin socket'}. ¿Está instalada? (arbrain/server/manos-casa/scripts/package.sh)`)
+          if (!s!) throw new Error(`ArbrainManos no respondió en ${this.ruta}: ${(ultimo as Error)?.message ?? 'sin socket'}. ${this.cliente ? 'Revisa Accesibilidad y Grabación de pantalla para ArbrainManos en Ajustes del Sistema.' : '¿Está instalada? (arbrain/server/manos-casa/scripts/package.sh)'}`)
         }
         s.setEncoding('utf8')
         s.on('data', (d: string) => this.recibir(d))
@@ -166,6 +207,14 @@ export class ClienteCasa {
           try { await this.saludar(s, token) } catch (e) { s.destroy(); throw e }
         }
         this.sock = s
+        // Edición cliente: una revisión de permisos de macOS por proceso de manos (ver revisarPermisosCasa).
+        if (this.cliente && !ClienteCasa.permisosRevisados) {
+          ClienteCasa.permisosRevisados = true
+          void revisarPermisosCasa((op, args, ms) => {
+            if (op === 'pedir_permisos') return this.pedirPanelUnaVez()
+            return this.llamar(op, args, ms)
+          })
+        }
         return s
       } finally { this.conectando = null }
     })())
@@ -193,6 +242,13 @@ export class ClienteCasa {
   private accesibilidadOk = 0
   private panelPedido = false
 
+  /** La revisión de la conexión y la primera acción pueden coincidir. */
+  private async pedirPanelUnaVez() {
+    if (this.panelPedido) return
+    this.panelPedido = true
+    await this.llamarCrudo('pedir_permisos', {}, 15_000)
+  }
+
   /**
    * 26.12.12 (prueba de cliente, 3-dic): sin Accesibilidad la app de manos ve la LISTA de ventanas pero no puede leer
    * ninguna por dentro («no tiene ventanas abiertas», «esa ventana no es de la app») y, al escribir sin campo, tecleaba a
@@ -203,7 +259,7 @@ export class ClienteCasa {
     if (Date.now() - this.accesibilidadOk < 20_000) return
     const r = await this.llamarCrudo('salud', {}, 10_000)
     if (r?.accesibilidad === true) { this.accesibilidadOk = Date.now(); return }
-    if (!this.panelPedido) { this.panelPedido = true; await this.llamarCrudo('pedir_permisos', {}, 10_000).catch(() => {}) }
+    await this.pedirPanelUnaVez().catch(() => {})
     throw new Error(SIN_ACCESIBILIDAD)
   }
 

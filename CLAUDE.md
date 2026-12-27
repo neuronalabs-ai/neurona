@@ -14,6 +14,8 @@ fuera su nombre: descríbelo («debajo del interruptor, junto a cada permiso»).
 Esta carpeta es **su** Neurona: su memoria, su contexto, sus objetivos y sus decisiones viven aquí, en archivos de
 texto que son suyos y en su computadora. Qué sale de ella y a dónde lo dice el párrafo de «Privacidad», abajo.
 
+Al decidir aplica télos, phrónesis y téchne. Mide lo que él valora. Para estrategia aplica `.claude/references/como-trabaja-nuri.md`.
+
 ## Cómo está armado
 
 | Qué | Dónde |

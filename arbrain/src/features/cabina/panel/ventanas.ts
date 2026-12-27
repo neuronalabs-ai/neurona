@@ -19,6 +19,7 @@
  */
 import { create } from 'zustand'
 import { isDesktopRuntime } from '@/lib/local-first/runtime'
+import { conMarcaVigente } from '@/lib/marca-vigente'
 import { useLayoutStore } from '@/shared/stores/layout-store'
 import { tr } from '@/shared/i18n/tr'
 import type { Fijada } from './fijadas'
@@ -173,11 +174,11 @@ export function tamanoNuevo() {
 
 /** Abre (o trae al frente) una ventana del panel. `cursor` = punto de pantalla donde se soltó la pestaña:
  *  la ventana nace (o se mueve) con el cursor sobre su cabecera. Sin él, usa su lugar recordado. */
-export async function abrirVentana(etiqueta: string, ruta: string, titulo: string, cursor?: Punto, sinFoco = false): Promise<boolean> {
-  const { ancho: anchoNuevo, alto: altoNuevo } = tamanoNuevo()
+export async function abrirVentana(etiqueta: string, ruta: string, titulo: string, cursor?: Punto, sinFoco = false, tamano = tamanoNuevo()): Promise<boolean> {
+  const { ancho: anchoNuevo, alto: altoNuevo } = tamano
   if (isDesktopRuntime()) {
     // `ancho`/`alto` solo los usa la app que ya los entiende (ventanas_pestanas ≥ 2); la anterior los ignora.
-    try { await invocar('abrir_ventana', { etiqueta, ruta, titulo, x: cursor?.x, y: cursor?.y, ancho: anchoNuevo, alto: altoNuevo, ...(sinFoco ? { sinFoco: true } : {}) }); return true }
+    try { await invocar('abrir_ventana', { etiqueta, ruta, titulo: conMarcaVigente(titulo), x: cursor?.x, y: cursor?.y, ancho: anchoNuevo, alto: altoNuevo, ...(sinFoco ? { sinFoco: true } : {}) }); return true }
     catch (e) { console.error('[ventanas] la app no abrió la ventana', e); return false }
   }
   const l = lugarWeb(etiqueta)
@@ -226,7 +227,7 @@ export async function comprobarNativo() {
 const abriendo = new Set<string>()
 
 /** Saca una pestaña a una ventana NUEVA (donde se soltó, si se sabe), de tamaño completo y con su propia tira. */
-export async function sacarAVentanaNueva(clave: string, cursor?: Punto) {
+export async function sacarAVentanaNueva(clave: string, cursor?: Punto, tamano?: { ancho: number; alto: number }) {
   if (abriendo.has(clave)) return false
   abriendo.add(clave)
   try {
@@ -237,7 +238,7 @@ export async function sacarAVentanaNueva(clave: string, cursor?: Punto) {
     // Primero el estado (la ventana nueva lo lee al nacer), luego la ventana; si no abre, la pestaña vuelve.
     puerto.mover(clave, id)
     marcarVida(id)
-    const ok = await abrirVentana(etiquetaDeVentana(id), rutaDeVentana(id), 'Arbrain', cursor)
+    const ok = await abrirVentana(etiquetaDeVentana(id), rutaDeVentana(id), 'Arbrain', cursor, false, tamano)
     if (!ok) {
       puerto.mover(clave, origen)
       avisarError(isDesktopRuntime() ? tr('La app no pudo abrir la ventana. Vuelve a intentarlo.') : tr('El navegador bloqueó la ventana nueva. Permite las ventanas emergentes de Arbrain y vuelve a intentarlo.'))
@@ -364,7 +365,16 @@ export async function medirVentanas(esperaMs = 800): Promise<Medida[]> {
   const limite = Date.now() + esperaMs
   while (Date.now() < limite && !otras.every(v => blancos.some(d => d.ventana === v))) await new Promise(r => setTimeout(r, 25))
   soltar()
-  return [{ ventana: propia, izquierda: mia }, ...otras.flatMap(v => { const d = blancos.find(x => x.ventana === v); return d ? [{ ventana: v, izquierda: d.area.left }] : [] })]
+  const medidas: Medida[] = [{ ventana: propia, izquierda: mia }]
+  for (const ventana of otras) {
+    const area = blancos.find(x => x.ventana === ventana)?.area
+    if (!area) continue
+    medidas.push({
+      ventana, izquierda: area.left,
+      centro: { x: (area.left + area.right) / 2, y: (area.top + area.bottom) / 2 },
+    })
+  }
+  return medidas
 }
 
 /** Hueco que abre esta ventana mientras otra le arrastra una pestaña encima (lo pinta PanelDerecho). */

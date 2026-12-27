@@ -3,6 +3,31 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.22 · 26 dic 2026 · Corrige tus mensajes, elige con qué piensa Nuri y conecta tu Google
+
+**Qué trae**
+- **Corriges un mensaje en su lugar.** Lo editas, lo guardas y Nuri sigue desde ahí. Tus versiones anteriores quedan a un
+  toque y no se borra nada. También puedes abrir una conversación nueva desde cualquier mensaje.
+- **Elegir ChatGPT ya funciona.** En la versión anterior lo elegías y se abría otra conversación con Claude sin avisarte.
+  Fue un error nuestro. Ahora tu Neurona respeta tu elección, la recuerda y en Uso ves cuánto llevas de tu plan.
+- **Los modelos que sí tienes.** El selector enseña los que tu cuenta trae hoy, también los más nuevos. En Mac puedes
+  usar Gemini si tienes instalado Antigravity, su programa, con tu cuenta. Pregúntale a Nuri «¿con qué modelos puedo pensar?».
+- **Tu Google, permiso por permiso.** En Ajustes › Google eliges qué puede leer Nuri de tu calendario, tu correo y tu
+  Drive, y lo compruebas ahí mismo. Con esta conexión Nuri solo lee: no envía ni borra.
+- **Lees sin que se te mueva la pantalla.** Mientras Nuri contesta puedes subir a leer y el texto se queda en su sitio.
+- **Escuchas a tu ritmo.** La lectura en voz alta tiene diez velocidades y un control que mueves a donde no te estorbe.
+- **Ves en qué va.** Cada respuesta enseña una sola línea con lo que Nuri hace ahora; la abres si quieres los pasos. En el
+  Taller ves qué hace cada ayudante.
+- **Más cómodo:** tocas una imagen del chat y se abre grande, amplías un PDF con dos dedos, el calendario cabe en un
+  renglón y en el teléfono tienes más espacio para escribir.
+
+**Qué tienes que hacer tú**
+- Actualiza con «Nuri, clase 6». Tu memoria, tu marca, tus habilidades y tus notas se quedan como están: antes de cambiar
+  nada, tu Neurona guarda un respaldo.
+- Si usas manos y ojos en Mac, macOS puede pedirte otra vez sus dos permisos (Accesibilidad y Grabación de pantalla).
+  Acéptalos, o dalos en Ajustes › Esta computadora.
+- Conectar Google es opcional. La primera vez, Ajustes › Google te guía paso a paso.
+
 ## v26.12.21 · 14 dic 2026 · Elige tu modelo, manda notas de voz y edita tus documentos como en una hoja
 
 **Qué trae**

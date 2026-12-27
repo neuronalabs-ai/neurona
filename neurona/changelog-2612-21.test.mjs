@@ -1,4 +1,4 @@
-// 26.12.21 (v0.2.32 del autor + bienvenida de 3 pasos): la entrada existe, va primero, avisa que se vuelven a aceptar los
+// 26.12.21 (v0.2.32 del autor + bienvenida de 3 pasos): la entrada existe, avisa que se vuelven a aceptar los
 // textos y que manos y ojos vienen encendidos, y solo enseña frases que Nuri de verdad atiende.
 //   node --test neurona/changelog-2612-21.test.mjs
 import { test } from 'node:test'
@@ -11,11 +11,11 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..')
 const leer = (r) => readFileSync(join(RAIZ, r), 'utf8')
 const CAMBIOS = leer('CHANGELOG.md')
 const l = CAMBIOS.split(/\r?\n/)
-const ENTRADA = l.slice(0, l.findIndex((x) => x.startsWith('## v26.12.20 '))).join('\n')
+const ENTRADA = l.slice(l.findIndex((x) => x.startsWith('## v26.12.21 ')), l.findIndex((x) => x.startsWith('## v26.12.20 '))).join('\n')
 const plano = (t) => t.replace(/\s+/g, ' ')
 
-test('la .21 es la primera entrada, con sus dos partes', () => {
-  assert.equal(CAMBIOS.match(/^## v26\.12\.(\d+) /m)[1], '21')
+test('la .21 conserva sus dos partes', () => {
+  assert.ok(l.findIndex((x) => x.startsWith('## v26.12.21 ')) < l.findIndex((x) => x.startsWith('## v26.12.20 ')))
   assert.match(ENTRADA, /## v26\.12\.21 · [^\n]+\n\n\*\*Qué trae\*\*\n[\s\S]+?\*\*Qué tienes que hacer tú\*\*/)
 })
 
