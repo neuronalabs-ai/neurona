@@ -40,7 +40,7 @@ import { useTapar } from '@/shared/stores/modo-directo-store'
 
 const ARMADO_MS = 700
 const PELIGRO: Partial<Record<Confirmacion['categoria'], string>> = {
-  borrar: trMarca('Borra archivos: no van a la papelera.'),
+  borrar: trMarca('Borra algo: quizá no lo puedas recuperar.'),
   enviar: trMarca('Sale de tu computadora: un mensaje o datos que llegan a otra persona o servicio.'),
   publicar: trMarca('Lo publica: otras personas lo van a poder ver.'),
   pagar: trMarca('Mueve dinero.'),
@@ -164,7 +164,7 @@ export function TarjetaComando({ c, incrustada = false }: { c: Confirmacion; inc
         {enCola && <span className={s.vence} title={tr('Nada pasa sin tu clic: te espera aquí hasta que decidas')}><Clock size={12} aria-hidden /> {tr('En tu cola {cuando}', { cuando: tr(enCola) })}</span>}
       </header>}
 
-      {peligro && <p className={s.peligro} role="note"><AlertTriangle size={13} aria-hidden /> {tr(peligro)} {tr('Esto siempre pide tu clic.')}</p>}
+      {peligro && <p className={s.peligro} role="note"><AlertTriangle size={13} aria-hidden /> {tr(peligro)} {tr('No pasa sin tu clic.')}</p>}
 
       {literal ? (
         <ComandoPlegado texto={literal} bash={c.herramienta === 'Bash'} etiqueta={tr('Comando exacto')} foco abierto={pideLeerElComando(c)} />

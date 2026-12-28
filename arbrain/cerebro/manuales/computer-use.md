@@ -66,8 +66,8 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
   abre sin ese clic).
 - **Nunca bancos, pagos, impuestos ni cripto.** Neurona bloquea esos sitios y apps, aunque se lo pidas.
 - **Vedado a las manos:** terminales, PowerShell, editores de código, Spotlight o el menú Inicio, y la barra de
-  direcciones del navegador. Si hace falta un comando, Nuri usa su propia terminal, que te pide un clic por
-  comando como siempre.
+  direcciones del navegador. Si hace falta un comando, Nuri usa su propia terminal; fuera del modo Autónomo te
+  pide un clic por comando.
 - **El freno:** enviar, borrar, publicar, cerrar tus ventanas o guardar encima de un archivo existente solo con tu
   pedido explícito. En los modos «Preguntar siempre» y «Automático en mi carpeta», además, tu clic en el botón de la
   tarjeta de Neurona: «Sí, enviarlo», «Sí, borrar» o «Sí, publicarlo» (Yes, send it / Yes, delete / Yes, publish it) y,
@@ -246,7 +246,7 @@ Con la app Neurona (Mac o Windows), primero enciende manos y ojos en Ajustes ›
 | Neurona: Nuri dice que manos y ojos está apagado | Lo apagaste, o no estás en Autónomo (Autonomous): en «Preguntar siempre» (Always ask) y «Automático en mi carpeta» (Automatic in my folder) se apaga en cada apertura. Enciéndelo en Ajustes › Esta computadora. |
 | Neurona en Mac: Nuri no ve la pantalla o no puede hacer clic | Falta un permiso para «Neurona Manos». Revisa Privacidad y seguridad › Accesibilidad y › Grabación de pantalla y audio del sistema; enciéndelo, cierra Neurona por completo y ábrelo de nuevo. |
 | Neurona: Nuri se detiene antes de abrir una página | Es un sitio nuevo: Neurona te pide tu clic (en Autónomo, solo si no lo pediste tú). Si es un banco, un pago, impuestos o cripto, está bloqueado y no hay clic que lo abra. |
-| Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal, con un clic tuyo por comando. |
+| Neurona: Nuri no puede usar la Terminal, PowerShell o un editor de código con las manos | Están vedados a las manos a propósito. Nuri usa su propia terminal; fuera del modo Autónomo, con un clic tuyo por comando. |
 | Neurona en Linux: no aparece el interruptor | En un Linux de escritorio esta versión no trae computer use: usa Claude in Chrome o un comando. En tu servidor falta la pantalla virtual: corre como root `bash ~arbrain/Arbrain/arbrain/scripts/instalar/nube.sh pantalla` (o la ruta de tu usuario de Neurona). |
 | `computer-use` no aparece en `/mcp` | Solo existe en Mac, con Pro o Max y sesión de claude.ai (`/status` lo dice). Con llave de API no aparece. |
 | macOS vuelve a pedir el permiso una y otra vez | Cierra la app por completo y ábrela. Revisa en Privacidad y seguridad › Grabación de pantalla que la app correcta (tu terminal, «Claude» o «Codex») está encendida. |

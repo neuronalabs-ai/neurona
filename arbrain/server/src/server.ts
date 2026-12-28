@@ -962,7 +962,7 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
     const store = confirmacionesDelDaemon()
     if (!store) { sendJSON(res, 503, { error: tr('Confirmaciones no iniciadas.') }); return true }
     // `apps` (1 nov 2026): las tarjetas de permiso por app viajan en el mismo sondeo que las confirmaciones.
-    if (req.method === 'GET' && ruta === '/confirmaciones') { sendJSON(res, 200, { pendientes: store.pendientes(), terminadas: store.terminadas(), sandbox: sandboxActivo(), apps: permisosAppDelDaemon().pendientes() }); return true }
+    if (req.method === 'GET' && ruta === '/confirmaciones') { sendJSON(res, 200, { pendientes: store.pendientes(), terminadas: store.terminadas(), sandbox: sandboxActivo(), apps: permisosAppDelDaemon().pendientes().map(p => ({ ...p, modo: modoPermisos() })) }); return true }
     if (req.method === 'POST' && ruta === '/confirmaciones/resolver') {
       if (!secretoApp()) { sendJSON(res, 403, { error: tr('Solo la app puede resolver una confirmación.') }); return true }
       // Botón Play: comentario, «Siempre este patrón» y «Córrelo tú» (cliente/tarjeta.ts).

@@ -10,12 +10,12 @@
  *
  * Seguridad que no cambia respecto a la tarjeta de comandos: solo un clic real aprueba (ni el teclado ni un `click()`
  * sintético), los botones se arman tras un instante y Escape es «No» (`lib/permiso-app.ts › decisionPorTecla`).
- * Lo que puede hacer dentro de la app sigue frenado aparte: enviar, borrar, pagar o publicar piden su propio permiso.
+ * Enviar, borrar o publicar dentro de la app siguen el modo de permisos: la tarjeta dice qué pasa en el suyo (`fraseFreno`).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppWindow, Check, Infinity as Siempre, Loader2, X } from 'lucide-react'
 import { esClicHumano } from '../lib/confirmacion'
-import { campoAjeno, cuerpoResolverApp, decisionPorTecla, frasePara, type DecisionApp, type PedidoApp } from '../lib/permiso-app'
+import { campoAjeno, cuerpoResolverApp, decisionPorTecla, fraseFreno, frasePara, type DecisionApp, type PedidoApp } from '../lib/permiso-app'
 import { olvidarApp } from '../lib/pendientes'
 import s from '@/features/chat/components/tarjeta-comando.module.css'
 import { tr, trMarca } from '@/shared/i18n'
@@ -69,7 +69,7 @@ export function TarjetaPermisoApp({ p, escape = true }: { p: PedidoApp; escape?:
         </div>
       </header>
       <p className={s.explica} data-para><strong>{tr('Para qué:')}</strong> {tr(frasePara(p))}</p>
-      <p className={s.explica}>{tr('Podrá ver lo que hay en {nombre}, hacer clic y escribir ahí, con su propio cursor. Enviar, borrar, pagar o publicar te lo sigue preguntando aparte.', { nombre })}</p>
+      <p className={s.explica}>{tr('Podrá ver lo que hay en {nombre}, hacer clic y escribir ahí, con su propio cursor.', { nombre })} <span data-freno>{tr(fraseFreno(p))}</span></p>
       {error && <p role="alert" className={s.error}>{error}</p>}
       <div className={s.botones}>
         <button type="button" className={s.principal} disabled={!armado || !!ocupado} onClick={alClic('conversacion')} title={tr('Solo con un clic: el teclado no aprueba')} data-decision="conversacion">

@@ -19,6 +19,8 @@ export interface PedidoApp {
   estado: 'pendiente' | 'resuelta' | 'vencida'
   decision?: DecisionApp
   creada: number
+  /** Modo de permisos vigente (lo pone el daemon): la tarjeta dice qué pasará de verdad con lo que envíe o borre ahí. */
+  modo?: 'preguntar' | 'carpeta' | 'autonomo'
 }
 
 export interface AppSiempre { clave: string; nombre: string; desde: number }
@@ -43,6 +45,15 @@ export function campoAjeno(objetivo: EventTarget | null, tarjeta: Element | null
   if (tarjeta && tarjeta.contains(el)) return false
   return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !!el.isContentEditable
 }
+
+/**
+ * Qué pasa con lo que envíe, borre o publique dentro de la app (26.12.23). La tarjeta decía «te lo sigue preguntando
+ * aparte», y en Autónomo lo que la persona pidió sale sin otro clic (es lo que aceptó en la bienvenida, `freno.ts`). Sin
+ * modo (daemon anterior), lo que avisa de más.
+ */
+export const fraseFreno = (p: Pick<PedidoApp, 'modo'>) => p.modo === 'preguntar' || p.modo === 'carpeta'
+  ? trMarca('Antes de enviar, borrar o publicar algo te lo pregunta aparte. Nunca paga.')
+  : trMarca('Estás en Autónomo: lo que le pidas enviar, borrar o publicar ahí, lo hace sin preguntarte otra vez. Lo que no le pediste te lo enseña antes. Nunca paga.')
 
 /** Frase del para qué: el agente la declara; si no dijo nada, se dice así. */
 export const frasePara = (p: Pick<PedidoApp, 'para'>) => p.para ? p.para : trMarca('Levy no dijo para qué.')

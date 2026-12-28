@@ -52,7 +52,7 @@ export function FichaCola({ c, abierta: abiertaInicial = false }: { c: Confirmac
   // Autónomo en rutinas (0.2.15, decisión 5): lo que una rutina quiso enviar o publicar sin la persona delante es un borrador.
   const borrador = c.origen === 'cron' && (c.categoria === 'enviar' || c.categoria === 'publicar')
   const linea = listo ? fin!.titulo : corriendo ? tr('Corriendo en tu terminal') : tr(c.frase || c.resumen)
-  const sub = listo ? tr(c.frase || c.resumen) : corriendo ? tr('Escribe en el recuadro negro de abajo') : `${borrador ? tr('Borrador de tu rutina: sale solo con tu clic') : manos ? tr('Necesita tus manos') : peligro ? tr('Siempre pide tu clic') : tr('Un comando')}${cuando ? ` · ${cuando}` : ''}`
+  const sub = listo ? tr(c.frase || c.resumen) : corriendo ? tr('Escribe en el recuadro negro de abajo') : `${borrador ? tr('Borrador de tu rutina: sale solo con tu clic') : manos ? tr('Necesita tus manos') : peligro ? tr('Espera tu clic') : tr('Un comando')}${cuando ? ` · ${cuando}` : ''}`
   const rapida = !manos && !peligro && !listo && !corriendo
   return (
     <article className={s.ficha} data-abierta={abierta ? 'si' : undefined} data-peligro={peligro ? 'si' : undefined} data-fin={listo ? (fin?.ok === false ? 'error' : 'ok') : undefined}>
