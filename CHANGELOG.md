@@ -20,6 +20,10 @@ versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
   Taller ves qué hace cada ayudante.
 - **Más cómodo:** tocas una imagen del chat y se abre grande, amplías un PDF con dos dedos, el calendario cabe en un
   renglón y en el teléfono tienes más espacio para escribir.
+- **Tus mensajes ya no salen dos veces.** Al cerrar y volver a abrir una conversación, cada mensaje tuyo aparecía doble.
+  Fue un error nuestro. Los que ya tenías se ven una sola vez y no se borró nada.
+- **Mejor en Windows.** Si falta un programa para actualizar, Nuri te dice cómo ponerlo. Al actualizar ya no se abren
+  ventanas negras ni avisos técnicos. Y si tu plan de Claude tiene un pago pendiente, te lo dice claro.
 
 **Qué tienes que hacer tú**
 - Actualiza con «Nuri, clase 6». Tu memoria, tu marca, tus habilidades y tus notas se quedan como están: antes de cambiar
