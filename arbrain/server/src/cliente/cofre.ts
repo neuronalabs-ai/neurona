@@ -22,8 +22,9 @@
  * (los hijos ya no los heredan), pero siguen visibles con `ps eww` del daemon: por eso la app v2 usa stdin.
  * Instalación de Daniel: nada de esto corre (solo lo llama cliente/arranque.ts con la edición cliente).
  */
-import { readSync } from 'node:fs'
+import { existsSync, readSync } from 'node:fs'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { win32 } from 'node:path'
 import { entornoSinApi, motorSuscripcion } from './suscripcion.js'
 
 /** Secretos que solo comparten la app, su web y el daemon. */
@@ -177,6 +178,24 @@ export function vistaConLlaves(base: NodeJS.ProcessEnv = process.env): NodeJS.Pr
 }
 
 /**
+ * Windows: que Nuri use Bash (Git Bash), como hasta la 26.12.20. Desde el SDK 0.3.354 Claude Code usa PowerShell de
+ * fábrica, y la guardia solo sabe analizar Bash: con PowerShell todo pide clic, hasta `actualizar.mjs revisar`. No afloja
+ * nada: cada comando vuelve a pasar por `decidirBash`. Solo si Git Bash está (sin ninguna de las dos el CLI no arranca) y
+ * si la persona no eligió otra cosa. Se fija su ruta para que el CLI encuentre el mismo que vimos aquí.
+ */
+export function bashEnWindows(env: NodeJS.ProcessEnv, plataforma: NodeJS.Platform = process.platform, existe: (p: string) => boolean = existsSync): Record<string, string> {
+  if (plataforma !== 'win32') return {}
+  const de = (k: string) => Object.entries(env).find(([n]) => n.toUpperCase() === k.toUpperCase())?.[1]?.trim()
+  if (de('CLAUDE_CODE_USE_POWERSHELL_TOOL')) return {}
+  const local = de('LOCALAPPDATA')
+  const raices = [de('ProgramFiles') || 'C:\\Program Files', de('ProgramW6432'), de('ProgramFiles(x86)'), local && win32.join(local, 'Programs')]
+    .filter((x): x is string => !!x).map((x) => win32.join(x, 'Git'))
+  const delPath = (de('PATH') ?? '').split(';').filter((d) => win32.isAbsolute(d) && existe(win32.join(d, 'git.exe'))).map((d) => win32.dirname(win32.normalize(d)))
+  const bash = [de('CLAUDE_CODE_GIT_BASH_PATH'), ...[...raices, ...delPath].map((x) => win32.join(x, 'bin', 'bash.exe'))].find((p) => p && existe(p))
+  return bash ? { CLAUDE_CODE_USE_POWERSHELL_TOOL: '0', CLAUDE_CODE_GIT_BASH_PATH: bash } : {}
+}
+
+/**
  * Entorno del CLI de Claude que lanza el SDK. Edición cliente: el del daemon (ya sin secretos) + solo las llaves del
  * CLI + `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` (el CLI las quita del entorno de Bash, hooks y MCP stdio; verificado con
  * el binario del SDK 0.3.295). Sin edición cliente devuelve `base` tal cual: Daniel no cambia.
@@ -185,6 +204,7 @@ export function entornoClaude(base: NodeJS.ProcessEnv = process.env, cliente = t
   const env: Record<string, string> = {}
   for (const [k, v] of Object.entries(base)) if (typeof v === 'string') env[k] = v
   if (!cliente) return env
+  Object.assign(env, bashEnWindows(env))
   for (const k of [...NUNCA_EN_ENTORNO, ...RUTAS_CREDENCIALES_AJENAS]) delete env[k]
   if (motorSuscripcion(base)) {
     // Motor «Mi Claude Code» (cliente/suscripcion.ts): ninguna llave ni vía de API llega al CLI (si heredara
