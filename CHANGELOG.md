@@ -3,7 +3,7 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
-## v26.12.23 · 27 dic 2026 · Más cuidado al borrar y manos más finas en Windows
+## v26.12.23 · 28 dic 2026 · Más cuidado al borrar y manos más finas en Windows
 
 **Qué trae**
 - **Nuri ya no borra fuera de tus carpetas por otro camino.** En modo Autónomo te dijimos que no lo haría, y sí podía: en
