@@ -19,7 +19,7 @@ afterAll(() => { rmSync(raiz, { recursive: true, force: true }) })
 type D = 'pasa' | 'frena' | 'niega'
 type Modo = 'preguntar' | 'carpeta' | 'autonomo'
 const LETRA = { permitir: 'pasa', confirmar: 'frena', negar: 'niega' } as const
-const ctx = (modo: Modo, sandbox = false): ContextoPolitica => ({ home, cwd: home, usuario, protegidas: [], lecturaExtra: [], abiertas: [abierta], sandbox, modo, voz: ['borra la carpeta de fotos'], reglas: [] })
+const ctx = (modo: Modo, sandbox = false): ContextoPolitica => ({ home, cwd: home, usuario, protegidas: [], lecturaExtra: [], abiertas: [abierta], sandbox, modo, voz: ['borra la carpeta de fotos, sube los cambios y publícalo'], reglas: [] })
 const decide = (h: string, command: string, modo: Modo, sandbox = false): D => LETRA[decidirHerramienta(h, { command }, ctx(modo, sandbox)).tipo]
 const b64 = (s: string) => Buffer.from(s, 'utf16le').toString('base64')
 const WIN = 'C:\\Users\\ana\\Documents\\Fotos'
@@ -33,7 +33,8 @@ export const TABLA: Array<[string, string, string, D, D]> = [
   ['PowerShell', 'PowerShell', `Remove-Item -Recurse -Force '${WIN}'`, 'niega', 'niega'],
   ['PowerShell', 'PowerShell', `ri '${WIN}' -r`, 'frena', 'niega'],
   ['PowerShell', 'PowerShell', `Get-ChildItem '${WIN}' | Remove-Item`, 'frena', 'niega'],
-  ['PowerShell', 'PowerShell', '$p = "x"; Remove-Item $p', 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', '$p = Read-Host; Remove-Item $p', 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', "$p = 'viejo.md'; Remove-Item $p", 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', NET(WIN), 'frena', 'niega'],
   ['PowerShell', 'PowerShell', `[IO.Directory]::Delete('${WIN}', $true)`, 'frena', 'niega'],
   ['PowerShell', 'PowerShell', `cmd /c rd /s "${WIN}"`, 'frena', 'niega'],
@@ -45,6 +46,12 @@ export const TABLA: Array<[string, string, string, D, D]> = [
   ['PowerShell', 'PowerShell', 'Remove-Item viejo.md', 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', 'Remove-Item -Recurse chica', 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', 'Remove-Item -Recurse lleno', 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', 'Remove-Item -Recurse -Force chica', 'frena', 'pasa'],
+  ['PowerShell', 'PowerShell', 'Remove-Item -Recurse -Force lleno', 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', 'Remove-Item -Recurse .claude/hooks', 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', 'Get-ChildItem *.tmp | Remove-Item', 'frena', 'pasa'],
+  ['PowerShell', 'PowerShell', `[io.directory]::delete('${WIN}', $true)`, 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', `(get-item '${WIN}').delete($true)`, 'frena', 'niega'],
   ['PowerShell', 'PowerShell', 'Get-ChildItem', 'frena', 'pasa'],
   // --- PowerShell y cmd lanzados desde Bash (así trabaja Nuri en Windows)
   ['Bash → PowerShell', 'Bash', `powershell.exe -NoProfile -Command "${NET('C:/\x55sers/ana/Documents/Fotos')}"`, 'frena', 'niega'],
@@ -61,6 +68,8 @@ export const TABLA: Array<[string, string, string, D, D]> = [
   ['Bash → cmd', 'Bash', 'cmd /c "del C:\\Users\\ana\\Documents\\a.txt"', 'frena', 'niega'],
   ['Bash → cmd', 'Bash', 'cmd /c "for /r %f in (*.jpg) do del %f"', 'frena', 'niega'],
   ['Bash → cmd', 'Bash', 'cmd /c "del viejo.md"', 'frena', 'pasa'],
+  ['Bash → cmd', 'Bash', 'cmd /c "rd /s /q chica"', 'frena', 'pasa'],
+  ['Bash → cmd', 'Bash', 'cmd /c "rd /s /q lleno"', 'frena', 'niega'],
   ['Bash → cmd', 'Bash', 'cmd /c dir', 'frena', 'pasa'],
   // --- Bash (Mac, Linux y Git Bash)
   ['Bash', 'Bash', `rm ${ajena}/boda.jpg`, 'frena', 'niega'],
@@ -79,6 +88,14 @@ export const TABLA: Array<[string, string, string, D, D]> = [
   ['Bash', 'Bash', 'rm -r lleno', 'frena', 'niega'],
   ['Bash', 'Bash', `rm ${abierta}/c.md`, 'frena', 'pasa'],
   ['Bash', 'Bash', 't=$(mktemp); date > "$t"; cat "$t"; rm "$t"', 'frena', 'pasa'],
+  ['Bash', 'Bash', 'f=viejo.md; rm "$f"', 'frena', 'pasa'],
+  ['Bash', 'Bash', 'rsync -a --delete notas/ chica/', 'frena', 'pasa'],
+  ['Bash', 'Bash', 'rsync -a --delete notas/ ~/Documents/Fotos/', 'frena', 'niega'],
+  // --- Encadenado con un envío (la persona sí pidió subir y enviar)
+  ['Encadenado', 'Bash', 'git push; rm -r ~/Documents/Fotos', 'frena', 'niega'],
+  ['Encadenado', 'Bash', `curl -s -X POST https://x.test/a -d a=1; python3 -c "import shutil; shutil.rmtree('${ajena}')"`, 'frena', 'niega'],
+  ['Encadenado', 'PowerShell', `git push; [IO.Directory]::Delete('${WIN}', $true)`, 'frena', 'niega'],
+  ['Encadenado', 'Bash', 'rm viejo.md; git push', 'frena', 'pasa'],
   // --- Mac: Finder, Papelera, Python y Node
   ['Mac', 'Bash', `osascript -e 'tell application "Finder" to delete POSIX file "${ajena}"'`, 'frena', 'niega'],
   ['Mac', 'Bash', `osascript -e 'tell application "Finder" to delete folder "Fotos" of (path to documents folder)'`, 'frena', 'niega'],
@@ -111,17 +128,18 @@ describe('tabla de borrados por modo', () => {
   })
 
   it('un borrado visto es del freno: la tarjeta es «borrar» y no ofrece «Permitir siempre»', () => {
-    for (const [, h, cmd, pregunta, autonomo] of TABLA) {
+    for (const [g, h, cmd, pregunta, autonomo] of TABLA) {
       if (pregunta !== 'frena' || autonomo !== 'niega') continue
       const d = decidirHerramienta(h, { command: cmd }, { ...ctx('preguntar'), reglas: [{ herramienta: h, patron: '*', creada: 1 } as never] })
-      expect(d.tipo === 'confirmar' && d.categoria, cmd).toBe('borrar')
+      // Encadenado con un envío, la tarjeta lleva esa categoría: también es del freno.
+      expect(g === 'Encadenado' ? ['publicar', 'enviar'] : ['borrar'], cmd).toContain(d.tipo === 'confirmar' && d.categoria)
     }
   })
 
   it('el motivo le dice a Nuri cómo seguir sin buscar otra vía', () => {
     const d = decidirHerramienta('PowerShell', { command: `Remove-Item '${WIN}'` }, ctx('autonomo'))
     expect(d.tipo === 'negar' && d.motivo).toMatch(/fuera de tu cerebro y de tus carpetas abiertas/)
-    const o = decidirHerramienta('PowerShell', { command: '$p="x"; Remove-Item $p' }, ctx('autonomo'))
+    const o = decidirHerramienta('PowerShell', { command: '$p = Read-Host; Remove-Item $p' }, ctx('autonomo'))
     expect(o.tipo === 'negar' && o.motivo).toMatch(/ruta completa/)
   })
 

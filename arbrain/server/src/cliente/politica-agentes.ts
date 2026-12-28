@@ -26,7 +26,7 @@ import { nombraAccion } from '../manos/cubre.js'
 import { existsSync, globSync, realpathSync, statSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { homedir, tmpdir } from 'node:os'
-import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DIR_ARBRAIN } from '../edicion.js'
 import { analizarShell, type ComandoSimple } from './shell.js'
 import { borradosDe, lenguaDe, type Lengua } from './borrado.js'
@@ -594,10 +594,12 @@ export function borradoMasivo(cmd: string, ctx: ContextoPolitica, lengua: Lengua
   return (lengua === 'bash' ? borradoEnBash(cmd, ctx) : null) ?? borradoVisto(cmd, ctx, lengua)
 }
 
-function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua): string | null {
+/** `soloForzado`: solo lo recursivo y forzado de Windows, y sin el tope de cuántos (¿sale de sus carpetas?). */
+function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua, soloForzado = false): string | null {
   const raices = [ctx.home, ...(ctx.abiertas ?? [])]
   let total = 0
   for (const b of borradosDe(cmd, lengua)) {
+    if (soloForzado && !b.forzado) continue
     const noSeVe = () => tr('{programa} borra algo que no se puede verificar antes (una variable, una lista o un comodín): repite el borrado solo, con la ruta completa escrita, o que lo haga la persona', { programa: b.con })
     if (!b.rutas) return noSeVe()
     let cwd = ctx.cwd
@@ -615,8 +617,16 @@ function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua): strin
         const raiz = deWindows ? undefined : raices.find(x => dentroDe(real, x))
         if (!raiz) return tr('borrar fuera de tu cerebro y de tus carpetas abiertas ({ruta})', { ruta: real })
         if (real === raiz) return real === ctx.home ? tr('borrar la carpeta entera de tu cerebro') : tr('borrar una carpeta abierta entera ({ruta})', { ruta: real })
+        // Sus ganchos, sus ajustes y git: `rm` ya los cuidaba en `revisarComando`; las otras formas de borrar, aquí.
+        if (nivelProteccion(real, ctx.home) === 'negar') return MOTIVO_PROTEGIDA(r)
+        if (soloForzado) continue
         let n = 0
-        if (b.recursivo) try { n = globSync(join(real, '**', '*')).length } catch { n = 0 }
+        if (b.recursivo) try {
+          const dentro = globSync(join(real, '**', '*'))
+          // `rsync --delete origen/ destino/` solo borra lo que el origen ya no tiene.
+          const origen = b.espejo && (cwd || isAbsolute(b.espejo)) ? expandirRuta(b.espejo, ctx, cwd || ctx.cwd) : null
+          n = origen ? dentro.filter(x => !existsSync(join(origen, relative(real, x)))).length : dentro.length
+        } catch { n = 0 }
         total += Math.max(1, n)
         if (total > MAX_BORRADO_AUTONOMO) return tr('borrar {n} archivos en un paso (tope {tope}): hazlo por partes o que lo haga la persona', { n: total, tope: MAX_BORRADO_AUTONOMO })
       }
@@ -975,7 +985,7 @@ function decidirSinContexto(herramienta: string, input: unknown, ctx: ContextoPo
     const m = motivoSecretoEnTexto(cmd, ctx)
     if (m) return negar(m)
     // 26.12.23: lo destructivo sin vuelta se niega igual que en Bash (`Remove-Item -Recurse -Force`, `iwr | iex`…).
-    const destructivo = motivoDestructivo(cmd, lenguaDe(herramienta))
+    const destructivo = motivoDestructivo(cmd, ctx, lenguaDe(herramienta))
     if (destructivo) return negar(destructivo)
     const dinero = dineroEnTexto(cmd)
     if (dinero) return negar(MENSAJE_DINERO(dinero))
@@ -1171,11 +1181,12 @@ const DESTRUCTIVOS: Array<{ re: RegExp; motivo: string }> = [
 
 /**
  * El motivo para negar algo destructivo, o null. Además de la lista, el borrado recursivo y forzado de Windows
- * (`Remove-Item -Recurse -Force`, `rd /s /q`, `del /s /q`), que es el `rm -rf` de allá.
+ * (`Remove-Item -Recurse -Force`, `rd /s /q`, `del /s /q`) fuera de sus carpetas o sin que se vea qué borra. Dentro es la
+ * forma normal de borrar una carpeta allá (sin `-Force` no sale una con archivos de solo lectura): se trata como `rm -r`.
  */
-function motivoDestructivo(cmd: string, lengua: Lengua = 'bash'): string | null {
+function motivoDestructivo(cmd: string, ctx: ContextoPolitica, lengua: Lengua = 'bash'): string | null {
   for (const p of DESTRUCTIVOS) if (p.re.test(cmd)) return tr(p.motivo)
-  return borradosDe(cmd, lengua).some(b => b.forzado) ? tr('borrado recursivo forzado (Remove-Item -Recurse -Force, rd /s /q)') : null
+  return borradoVisto(cmd, ctx, lengua, true) ? tr('borrado recursivo forzado (Remove-Item -Recurse -Force, rd /s /q)') : null
 }
 
 /** Nombres de programas que vuelcan el entorno, los procesos o el llavero: nunca, ni con clic. */
@@ -1429,7 +1440,7 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
   if (actualizar) return actualizar
   const manos = necesitaManos(cmd, i, ctx)
   if (manos) return manos
-  const destructivo = motivoDestructivo(cmd)
+  const destructivo = motivoDestructivo(cmd, ctx)
   if (destructivo) return negar(destructivo)
   const dinero = dineroEnTexto(cmd)
   if (dinero) return negar(MENSAJE_DINERO(dinero))

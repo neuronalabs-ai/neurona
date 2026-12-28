@@ -22,6 +22,8 @@ export interface Borrado {
   recursivo: boolean
   /** Recursivo y sin preguntar en Windows (`-Recurse -Force`, `/s /q`): el `rm -rf` de allá. */
   forzado?: boolean
+  /** `rsync --delete`: la carpeta de origen. De `rutas` solo se borra lo que ella no tiene. */
+  espejo?: string
   /** Va a la Papelera: se puede recuperar. */
   papelera?: boolean
   /** Con qué lo hace («Remove-Item», «Finder», «python3»). */
@@ -34,6 +36,11 @@ interface Palabra { t: string; duda: boolean }
 interface Comando { w: Palabra[]; tubo: boolean; entrada?: string }
 
 const HONDO = 6
+/**
+ * Va delante de un comando anidado cuyo texto cambia otra shell antes de correrlo (`bash -c "f=a; rm $f"`: ese `$f` es el
+ * de afuera). Como las variables solo se leen al principio, con esto no se lee ninguna.
+ */
+const AJENO = ';'
 
 // ---------- Partir un comando ----------
 
@@ -80,7 +87,7 @@ function partirBash(texto: string, sub: string[]): Comando[] {
           if ((d.tabs ? linea.replace(/^\t+/, '') : linea).trimEnd() === d.fin) break
           cuerpo.push(linea)
         }
-        d.de.entrada = cuerpo.join('\n')
+        d.de.entrada = (d.vivo && cuerpo.some(x => x.includes('$')) ? AJENO : '') + cuerpo.join('\n')
         if (d.vivo) for (const m of cuerpo.join('\n').matchAll(/\$\(([^()]*)\)|`([^`]*)`/g)) sub.push(m[1] ?? m[2])
       }
       continue
@@ -147,11 +154,11 @@ function partirPowerShell(s: string): Comando[] {
   return out
 }
 
-/** cmd.exe: solo comillas dobles; `%VAR%` no se resuelve. */
+/** cmd.exe: solo comillas dobles; `%VAR%` no se resuelve (ni un `$x` que dejó Bash). */
 function partirCmd(s: string): Comando[] {
   const out: Comando[] = []
   let w: Palabra[] = [], tubo = false, t = '', hay = false, q = false
-  const palabra = () => { if (hay) w.push({ t, duda: /[%!]/.test(t) || t.startsWith('@') && w.length > 0 }); t = ''; hay = false }
+  const palabra = () => { if (hay) w.push({ t, duda: /[%!$]/.test(t) || t.startsWith('@') && w.length > 0 }); t = ''; hay = false }
   const cerrar = (n = false) => { palabra(); if (w.length) out.push({ w, tubo }); w = []; tubo = n }
   for (let i = 0; i < s.length; i++) {
     const c = s[i]
@@ -167,6 +174,57 @@ function partirCmd(s: string): Comando[] {
   }
   cerrar()
   return out
+}
+
+// ---------- Variables que se pueden leer ----------
+//
+// `f=viejo.md; rm "$f"` deja ver qué borra. Solo se lee la que se escribe una vez, al principio, con un texto fijo, y que
+// nada más en el comando puede cambiar. Ante cualquier otra cosa no se lee, y lo que no se ve se niega.
+
+const veces = (s: string, r: RegExp) => (s.match(r) ?? []).length
+
+function variablesBash(guion: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const inicio = /^(?:\s*[A-Za-z_]\w*=(?:'[^'\n]*'|"[^"$`\\\n]*"|[\w.,/~:@%+-]*)[ \t]*(?:;|\n|&&))+/.exec(guion)?.[0]
+  if (!inicio || /\b(?:eval|source|IFS)\b|(?:^|[\s;&|])\.\s/.test(guion)) return out
+  for (const [, v, crudo] of inicio.matchAll(/([A-Za-z_]\w*)=('[^']*'|"[^"]*"|[^\s;&]*)/g)) {
+    // Suelta (sin `$`) solo puede salir en su asignación: así se descartan `read f`, `for f in`, `unset f`, `f+=`…
+    if (veces(guion, new RegExp(`(?<![\\w$-]|\\$\\{)${v}(?!\\w)`, 'g')) !== 1) continue
+    const valor = crudo.replace(/^(['"])(.*)\1$/, '$2')
+    const entera = veces(guion, new RegExp(`(?<=\\s)"\\$(?:${v}|\\{${v}\\})"(?=[\\s;|&)]|$)`, 'g')) === veces(guion, new RegExp(`\\$\\{?${v}(?!\\w)`, 'g'))
+    // Sin comillas al usarla, un espacio o un comodín la parte en varias rutas. `"~/x"` no se expande.
+    if (valor && (entera || !/[\s*?[{]/.test(valor)) && !(valor.startsWith('~') && crudo !== valor)) out.set(v, valor)
+  }
+  return out
+}
+
+function variablesPowerShell(guion: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const inicio = /^(?:\s*\$\w+\s*=\s*(?:'[^'\n]*'|"[^"$`\n]*")[ \t]*[;\n])+/.exec(guion)?.[0]
+  if (!inicio || /\b(?:iex|Invoke-Expression|function|filter|param|foreach|sv|nv|\w+-Variable)\b|\[ref\]|-(?:\w+Variable|ov|ev|pv|wv|iv)\b|(?:^|[\s;{(&|])\.\s/i.test(guion)) return out
+  for (const [, v, crudo] of inicio.matchAll(/\$(\w+)\s*=\s*('[^']*'|"[^"]*")/g)) {
+    if (/^(?:_|psitem|input|args|matches|switch|this|home|pwd)$/i.test(v) || new RegExp(`:${v}\\b`, 'i').test(guion)) continue
+    if (veces(guion, new RegExp(`\\$\\{?${v}(?!\\w)\\}?\\s*(?:[-+*/%?]{0,2}=(?!=)|\\+\\+|--|,)`, 'gi')) === 1) out.set(v.toLowerCase(), crudo.slice(1, -1))
+  }
+  return out
+}
+
+/** `$f` o `${f}` completos, con valor conocido, pasan a ser su texto. */
+const leer = (vars: Map<string, string>, min = false) => (x: Palabra): Palabra => {
+  const m = x.duda && vars.size ? /^\$(?:(\w+)|\{(\w+)\})$/.exec(x.t) : null, n = m ? m[1] ?? m[2] : ''
+  const v = vars.get(min ? n.toLowerCase() : n)
+  return v === undefined ? x : { t: v, duda: false }
+}
+
+const LIT = `[rRuUb]?(?:'[^'\\\\\\n]*'|"[^"\\\\\\n]*")`
+/** Python y Node: las rutas de `f` si es un texto fijo, o el `for` de una lista de textos o de un `glob` fijo; si no, null. */
+function rutasDeNombre(codigo: string, f: string): string[] | null {
+  if (/\$|\b(?:def|lambda|function|class|catch|exec|eval|globals|locals|vars|setattr)\b|=>|import\s*\*|[)\]}]\s*=(?!=)/.test(codigo)) return null
+  const pone = [...codigo.matchAll(new RegExp(`(?:^|[\\n;{])[ \\t]*(?:(?:const|let|var)\\s+)?${f}\\s*=\\s*(${LIT})[ \\t]*(?=[\\n;]|$)|(?:^|[\\n;])[ \\t]*for\\s+${f}\\s+in\\s+(?:\\[\\s*(${LIT}(?:\\s*,\\s*${LIT})*)\\s*,?\\s*\\]|glob\\.glob\\(\\s*(${LIT})\\s*\\))\\s*:`, 'g'))]
+  // Las demás veces solo puede ser lo que recibe una función (`exists(f)`, `open(f, 'w')`): ahí no cambia.
+  const usos = veces(codigo, new RegExp(`\\w\\(\\s*${f}\\s*[),]`, 'g')), todas = veces(codigo, new RegExp(`(?<![\\w$])${f}(?![\\w$])`, 'g'))
+  if (pone.length !== 1 || usos + 1 !== todas) return null
+  return [...(pone[0][1] ?? pone[0][2] ?? pone[0][3]).matchAll(/'([^']*)'|"([^"]*)"/g)].map(m => m[1] ?? m[2])
 }
 
 // ---------- Qué borra cada comando ----------
@@ -206,9 +264,12 @@ function deCodigo(codigo: string, con: string, desde: string[], hondo: number): 
     if (/^\s*(?:missing_ok\s*=\s*\w+\s*)?\)/.test(resto) && /unlink|rmdir/i.test(nombre)) continue
     if (/rmtree|remove_tree|rimraf|rmSync|\.\s*rm\s*\(|FileUtils|DeleteDirectory|DeleteFolder|::\s*Delete|removeSync|Deno|send2trash/i.test(nombre)) recursivo = true
     const lit = /^\s*[rRuUb]?(?:'([^'\n]*)'|"([^"\n]*)")\s*(?=[,)\s;]|$)/.exec(resto)
-    const ruta = lit ? lit[1] ?? lit[2] : null
-    if (ruta && !/\$|%|\{/.test(ruta) && !(mueve && !/^([\\/~]|[A-Za-z]:)/.test(ruta))) rutas.push(/python|node|php|ruby|perl/.test(con) ? ruta.replace(/\\\\/g, '\\') : ruta)
-    else sinSaber++
+    const nombrada = lit ? null : /^\s*([A-Za-z_]\w*)\s*[,)]/.exec(resto)?.[1]
+    const vistas = lit ? [lit[1] ?? lit[2]] : nombrada ? rutasDeNombre(codigo, nombrada) ?? [''] : ['']
+    for (const ruta of vistas) {
+      if (ruta && !/\$|%|\{/.test(ruta) && !(mueve && !/^([\\/~]|[A-Za-z]:)/.test(ruta))) rutas.push(/python|node|php|ruby|perl/.test(con) ? ruta.replace(/\\\\/g, '\\') : ruta)
+      else sinSaber++
+    }
   }
   for (const m of codigo.matchAll(de(METODO_BORRA))) {
     const lit = /\bPath\s*\(\s*r?(?:'([^'\n]+)'|"([^"\n]+)")\s*\)\s*$/.exec(codigo.slice(0, m.index))
@@ -245,10 +306,16 @@ const recursivoRm = (t: string) => t === '--recursive' || /^-[a-zA-Z]*[rR][a-zA-
 
 function dePowerShell(guion: string, desde: string[], hondo: number): Borrado[] {
   // Fuera de esta lectura: `rmdir x` (es Remove-Item, abajo) y el código de `node -e '…'`, que se lee con sus propias reglas.
-  const propio = guion.replace(/\b((?:node|deno|bun|tsx|python[\d.]*|py)(?:\.exe)?\s+(?:-\w+\s+)*-[a-z]*[cep]\s+)(?:'[^']*'|"(?:(?!\$\()[^"`])*")/gi, '$1_').replace(/(^|[^:\w])(?:rmdir|unlink)\s+(?=["'])/gi, '$1_ ')
+  const propio = guion.replace(/\b((?:node|deno|bun|tsx|python[\d.]*|py)(?:\.exe)?\s+(?:-\w+\s+)*-[a-z]*[cep]\s+)(?:'[^']*'|"(?:(?!\$\()[^"`])*")/gi, '$1_').replace(/(^|[^:\w])(?:rmdir|unlink)\s+(?=\S)/gi, '$1_ ')
   const out: Borrado[] = deCodigo(propio, 'PowerShell', desde, 0)
-  let aqui = desde
+  let aqui = desde, antes: Palabra[] = []
+  const valor = leer(variablesPowerShell(guion), true)
+  const pisada = /\$(?:HOME|PWD|env:USERPROFILE)\s*=/i.test(guion)
+  const casa = /^\$(?:HOME|env:USERPROFILE)(?=[\\/])/i, aca = /^\$PWD(?=[\\/])/i
+  const conocida = (r: Palabra) => !r.duda || (!pisada && (casa.test(r.t) || aca.test(r.t)) && !/[$@]/.test(r.t.slice(1)))
   for (const c of partirPowerShell(guion)) {
+    const previo = antes
+    c.w = antes = c.w.map(valor)
     const [p, ...a] = c.w[0].t === '.' ? c.w.slice(1) : c.w
     if (!p) continue
     const n = nombreDe(p.t)
@@ -265,7 +332,9 @@ function dePowerShell(guion: string, desde: string[], hondo: number): Borrado[] 
         if (opcion(t)) continue
         rutas.push(a[k])
       }
-      out.push({ rutas: !rutas.length || rutas.some(r => r.duda && !/^\$(?:HOME|env:USERPROFILE)(?=[\\/])[^$@]*$/i.test(r.t)) ? null : rutas.map(r => r.t.replace(/^\$(?:HOME|env:USERPROFILE)(?=[\\/])/i, '~')), recursivo, ...(recursivo && forzado ? { forzado } : {}), con: 'Remove-Item', desde: aqui })
+      // `Get-ChildItem *.tmp | Remove-Item`: borra, como mucho, lo que se listó. Con llaves o paréntesis no se sabe qué llega.
+      if (!rutas.length && c.tubo && !/[{(]/.test(guion) && /^(get-childitem|gci|ls|dir|get-item|gi)$/.test(nombreDe(previo[0]?.t ?? '')) && previo.slice(1).every(x => !opcion(x.t) || /^-(recurse|r|file|directory|force)$/i.test(x.t))) { rutas.push(...previo.slice(1).filter(x => !opcion(x.t))); recursivo = true }
+      out.push({ rutas: !rutas.length || !rutas.every(conocida) ? null : rutas.map(r => r.duda ? r.t.replace(casa, '~').replace(aca, '.') : r.t), recursivo, ...(recursivo && forzado ? { forzado } : {}), con: 'Remove-Item', desde: aqui })
       continue
     }
     if ((n === 'invoke-expression' || n === 'iex') && hondo > 0) { for (const x of a) out.push(...dePowerShell(x.t, aqui, hondo - 1)); continue }
@@ -301,18 +370,19 @@ const desdeBase64 = (t: string): string => { try { return Buffer.from(t, 'base64
 function deAnidado(n: string, a: Palabra[], c: Comando, desde: string[], hondo: number): Borrado[] {
   if (hondo <= 0) return []
   const t = a.map(x => x.t)
+  const ajeno = a.some(x => x.duda) ? AJENO : ''
   if (SHELLS.has(n)) {
     const k = t.findIndex(x => /^-[a-z]*c$/i.test(x))
-    if (k >= 0) return a[k + 1] ? analizar(t[k + 1], 'bash', desde, hondo - 1) : []
+    if (k >= 0) return a[k + 1] ? analizar(ajeno + t[k + 1], 'bash', desde, hondo - 1) : []
     return c.entrada !== undefined ? analizar(c.entrada, 'bash', desde, hondo - 1) : []
   }
   if (POWERSHELL.has(n)) {
     for (let k = 0; k < t.length; k++) {
       if (/^[-/](e|ec|en\w*)$/i.test(t[k])) return dePowerShell(desdeBase64(t[k + 1] ?? ''), desde, hondo - 1)
-      if (/^[-/](c|co\w*)$/i.test(t[k])) return t[k + 1] === '-' ? dePowerShell(c.entrada ?? '', desde, hondo - 1) : dePowerShell(t.slice(k + 1).join(' '), desde, hondo - 1)
+      if (/^[-/](c|co\w*)$/i.test(t[k])) return t[k + 1] === '-' ? dePowerShell(c.entrada ?? '', desde, hondo - 1) : dePowerShell(ajeno + t.slice(k + 1).join(' '), desde, hondo - 1)
       if (/^[-/]f/i.test(t[k])) return []
       if (/^[-/](ex\w*|ep|w\w*|v\w*|if|of|input\w*|output\w*|config\w*|p\w*)$/i.test(t[k])) { k++; continue }
-      if (!/^[-/]/.test(t[k])) return dePowerShell(t.slice(k).join(' '), desde, hondo - 1)
+      if (!/^[-/]/.test(t[k])) return dePowerShell(ajeno + t.slice(k).join(' '), desde, hondo - 1)
     }
     return c.entrada !== undefined ? dePowerShell(c.entrada, desde, hondo - 1) : []
   }
@@ -322,11 +392,17 @@ function deAnidado(n: string, a: Palabra[], c: Comando, desde: string[], hondo: 
     const codigo = [...partes, c.entrada ?? ''].join('\n')
     return n === 'osascript' ? deAppleScript(codigo, desde, hondo - 1) : deCodigo(codigo, n, desde, hondo - 1)
   }
-  if (n === 'eval') return analizar(t.join(' '), 'bash', desde, hondo - 1)
+  if (n === 'eval') return analizar(ajeno + t.join(' '), 'bash', desde, hondo - 1)
   if (n === 'xargs' || n === 'parallel') return t.some(x => BORRA_BASH.has(nombreDe(x))) || analizar(t.filter(x => /\s/.test(x)).join('\n'), 'bash', desde, hondo - 1).length ? [{ rutas: null, recursivo: true, con: n, desde }] : []
   if (n === 'find' || n === 'gfind' || n === 'fd') {
     const k = t.findIndex(x => /^(-exec|-execdir|-ok|-okdir|-x|-X|--exec|--exec-batch)$/.test(x))
     return t.includes('-delete') || (k >= 0 && (BORRA_BASH.has(nombreDe(t[k + 1] ?? '')) || (SHELLS.has(nombreDe(t[k + 1] ?? '')) && t.slice(k).some(x => /\b(rm|unlink|rmdir|trash)\b/.test(x))))) ? [{ rutas: null, recursivo: true, con: 'find', desde }] : []
+  }
+  if (n === 'rsync') {
+    // `rsync -a --delete origen/ destino/` con opciones que no llevan valor aparte: solo borra en el destino.
+    const d = a.filter(x => !opcion(x.t)), local = !t.some(x => /^[\w.@-]+:/.test(x))
+    if (local && d.length === 2 && !d.some(x => x.duda) && t.some(x => /^--del/.test(x)) && t.filter(opcion).every(x => /^-[avzhrltpgoDuncPqixHAXSW]+$|^--(?:del|delete(?:-(?:before|during|delay|after|excluded))?|archive|recursive|verbose|progress|stats|human-readable|dry-run|checksum|update|times|perms|(?:exclude|include)=.+)$/.test(x)))
+      return [{ rutas: [d[1].t], recursivo: true, ...(/[\\/]$/.test(d[0].t) && !t.includes('--delete-excluded') && !/[*?[]/.test(d[0].t) ? { espejo: d[0].t } : {}), con: 'rsync', desde }]
   }
   if (n === 'rsync') return t.some(x => /^--(del|remove-source)/.test(x)) && !t.some(x => /^[\w.@-]+:/.test(x) && !/^[A-Za-z]:[\\/]/.test(x)) ? [{ rutas: null, recursivo: true, con: 'rsync', desde }] : []
   if (n === 'robocopy') return t.some(x => /^\/(mir|purge|mov|move)$/i.test(x)) ? [{ rutas: null, recursivo: true, con: 'robocopy', desde }] : []
@@ -343,12 +419,14 @@ function deBash(guion: string, desde: string[], hondo: number): Borrado[] {
   // `f=$(mktemp)`: el propio comando lo acaba de crear; borrarlo no toca nada de la persona.
   const propios = new Set([...guion.matchAll(/(?:^|[\s;&])(\w+)=["']?\$\(\s*mktemp\b[^()]*\)/g)].map(m => m[1]).filter(v => (guion.match(new RegExp(`(?:^|[\\s;&])${v}=`, 'g')) ?? []).length === 1))
   const esPropio = (t: string) => { const m = /^\$\{?(\w+)\}?$/.exec(t); return !!m && propios.has(m[1]) }
-  const conocida = (x: Palabra) => !x.duda || /^\$\{?(?:HOME|TMPDIR)\}?(?=[\\/])[^$`{}]*$/.test(x.t)
+  const pisada = /(?:^|[^\w$])(?:HOME|TMPDIR)=/.test(guion)
+  const conocida = (x: Palabra) => !x.duda || (!pisada && /^\$\{?(?:HOME|TMPDIR)\}?(?=[\\/])[^$`{}]*$/.test(x.t))
+  const valor = leer(variablesBash(guion))
   let aqui = desde, antes: Palabra[] = []
   for (const c of partirBash(guion, sub)) {
-    let w = c.w
+    let w = c.w = c.w.map(valor)
     // `echo "rm x" | sh`: lo que se escribe es lo que corre la siguiente.
-    if (c.tubo && c.entrada === undefined && /^(echo|printf)$/.test(nombreDe(antes[0]?.t ?? ''))) c.entrada = antes.slice(1).map(x => x.t).join(' ')
+    if (c.tubo && c.entrada === undefined && /^(echo|printf)$/.test(nombreDe(antes[0]?.t ?? ''))) c.entrada = (antes.some(x => x.duda) ? AJENO : '') + antes.slice(1).map(x => x.t).join(' ')
     antes = c.w
     while (w.length && (/^[A-Za-z_]\w*\+?=/.test(w[0].t) || (PREFIJOS.has(nombreDe(w[0].t)) && w.length > 1))) {
       const quita = nombreDe(w[0].t); w = w.slice(1)
