@@ -198,21 +198,140 @@ function variablesBash(guion: string): Map<string, string> {
   return out
 }
 
-function variablesPowerShell(guion: string): Map<string, string> {
-  const out = new Map<string, string>()
-  const inicio = /^(?:\s*\$\w+\s*=\s*(?:'[^'\n]*'|"[^"$`\n]*")[ \t]*[;\n])+/.exec(guion)?.[0]
-  if (!inicio || /\b(?:iex|Invoke-Expression|function|filter|param|foreach|sv|nv|\w+-Variable)\b|\[ref\]|-(?:\w+Variable|ov|ev|pv|wv|iv)\b|(?:^|[\s;{(&|])\.\s/i.test(guion)) return out
-  for (const [, v, crudo] of inicio.matchAll(/\$(\w+)\s*=\s*('[^']*'|"[^"]*")/g)) {
-    if (/^(?:_|psitem|input|args|matches|switch|this|home|pwd)$/i.test(v) || new RegExp(`:${v}\\b`, 'i').test(guion)) continue
-    if (veces(guion, new RegExp(`\\$\\{?${v}(?!\\w)\\}?\\s*(?:[-+*/%?]{0,2}=(?!=)|\\+\\+|--|,)`, 'gi')) === 1) out.set(v.toLowerCase(), crudo.slice(1, -1))
+/** Lo que puede cambiar una variable (o lo que significa `Join-Path`) sin que se vea un `$x =`: con esto no se lee ninguna. */
+const CAMBIA_PS = /\b(?:iex|Invoke-Expression|function|filter|param|foreach(?!-Object)|sv|nv|sal|nal|\w+-Variable|\w+-Alias)\b|\[ref\]|-(?:\w+Variable|ov|ev|pv|wv|iv)\b|(?:^|[\s;{(&|])\.\s|@['"]|<#|--%/i
+/** Marcas internas: la carpeta personal y la carpeta actual. Solo valen al principio de la ruta. */
+const CASA = '\u0001', ACA = '\u0002'
+/** Lo que puede seguir a una ruta completa. */
+const FIN = /^(?:[\s;,)|&}]|$)/
+
+/**
+ * El mismo guion de PowerShell con las rutas que se pueden saber ya escritas: `$p = Join-Path $env:USERPROFILE 'X';
+ * Remove-Item $p` pasa a `…; Remove-Item '~/X'`. Lee textos fijos, `"$dir\X"`, `$dir\X`, `Join-Path`,
+ * `[IO.Path]::Combine` y la suma de textos. Lo que no conoce lo deja como está, y lo que no se ve se niega. `tras`: dónde
+ * terminan las líneas de arriba que solo ponen esas rutas.
+ */
+function escribirRutas(s: string): { texto: string; tras: number } {
+  if (s.startsWith(AJENO) || CAMBIA_PS.test(s)) return { texto: s, tras: 0 }
+  const vars = new Map<string, string>()
+  const casa = !/\$\{?(?:HOME|env:USERPROFILE)\}?\s*=(?!=)|(?<!\$\{?env:|%)USERPROFILE/i.test(s)
+  const aca = !/\$\{?PWD\}?\s*=(?!=)|\b(?:set-location|sl|cd|chdir|push-location|pushd|pop-location|popd)\b/i.test(s)
+  type Visto = [valor: string, fin: number] | null
+  const salta = (i: number) => { while (/[ \t]/.test(s[i] ?? '')) i++; return i }
+  const nombrada = (i: number): Visto => {
+    const m = /^\$(?:\{([\w:]+)\}|(env:\w+|\w+))/.exec(s.slice(i, i + 80)), n = (m?.[1] ?? m?.[2] ?? '').toLowerCase()
+    const v = n === 'home' || n === 'env:userprofile' ? casa ? CASA : undefined : n === 'pwd' ? aca ? ACA : undefined : vars.get(n)
+    return m && v !== undefined ? [v, i + m[0].length] : null
   }
-  return out
+  const texto = (i: number): Visto => {
+    let v = '', k = i + 1
+    if (s[i] === "'") { for (; k < s.length; k++) { if (s[k] !== "'") v += s[k]; else if (s[k + 1] === "'") { v += "'"; k++ } else return [v, k + 1] } return null }
+    while (k < s.length && s[k] !== '"') {
+      if (s[k] === '`') return null
+      if (s[k] !== '$') { v += s[k++]; continue }
+      const x = s[k + 1] === '(' ? suma(k + 2) : nombrada(k), fin = x && s[k + 1] === '(' ? s[x[1]] === ')' ? x[1] + 1 : 0 : x?.[1]
+      if (!x || !fin || /[:?]/.test(s[fin] ?? '')) return null
+      v += x[0]; k = fin
+    }
+    return s[k] === '"' && s[k + 1] !== '"' ? [v, k + 1] : null
+  }
+  /** `$dir\sub` sin comillas: PowerShell lo junta cuando es el argumento de un comando. */
+  const conCola = (x: Visto): Visto => { const c = x && /^[\\/][^\s;|&(){}'",$`@]*/.exec(s.slice(x[1])); return x && c ? [x[0] + c[0], x[1] + c[0].length] : x }
+  const unir = (a: string, b: string) => `${a.replace(/[\\/]+$/, '')}/${b.replace(/^[\\/]+/, '')}`
+  const joinPath = (i: number): Visto => {
+    const m = /^Join-Path(?=\s)/i.exec(s.slice(i, i + 10)); if (!m) return null
+    const dada: Record<string, string> = {}, resto: string[] = []
+    let k = salta(i + m[0].length), nombre = ''
+    while (k < s.length && !/[;\n\r)|&}]/.test(s[k])) {
+      const p = /^-(path|childpath)(?=\s)/i.exec(s.slice(k, k + 12))
+      if (p) { if (nombre) return null; nombre = p[1].toLowerCase(); k = salta(k + p[0].length); continue }
+      const suelta = /^[\w.~*][^\s;|&(){}'",$`@+]*/.exec(s.slice(k))
+      const x: Visto = suelta ? [suelta[0], k + suelta[0].length] : s[k] === '$' ? conCola(nombrada(k)) : termino(k)
+      if (!x || !/[\s;)|&}]|^$/.test(s[x[1]] ?? '')) return null
+      if (nombre) dada[nombre] = x[0]; else resto.push(x[0])
+      nombre = ''; k = salta(x[1])
+    }
+    const base = dada.path ?? resto.shift(), hija = dada.childpath ?? resto.shift()
+    return nombre || base === undefined || hija === undefined ? null : [[hija, ...resto].reduce(unir, base), k]
+  }
+  const combine = (i: number): Visto => {
+    const m = /^\[(?:System\.)?IO\.Path\]\s*::\s*Combine\s*\(/i.exec(s.slice(i, i + 60)); if (!m) return null
+    let v = '', k = i + m[0].length
+    for (;;) {
+      const x = suma(k); if (!x) return null
+      v = !v || /^(?:[\\/\u0001\u0002]|[A-Za-z]:)/.test(x[0]) ? x[0] : `${v.replace(/[\\/]+$/, '')}/${x[0]}`
+      k = salta(x[1])
+      if (s[k] === ')') return [v, k + 1]
+      if (s[k++] !== ',') return null
+    }
+  }
+  const termino = (i: number): Visto => {
+    if (s[i] === "'" || s[i] === '"') return texto(i)
+    if (s[i] === '$') return nombrada(i)
+    if (s[i] === '[') return combine(i)
+    if (s[i] !== '(') return null
+    const x = suma(i + 1); return x && s[salta(x[1])] === ')' ? [x[0], salta(x[1]) + 1] : null
+  }
+  /** Un valor completo: `Join-Path …`, o uno o más textos sumados. No vale si después se le pide algo (`.Name`, `[0]`). */
+  const suma = (i: number): Visto => {
+    i = salta(i)
+    const j = joinPath(i); if (j) return j
+    let x = termino(i)
+    while (x) {
+      if (/[.[:\\/\w]/.test(s[x[1]] ?? '')) return null
+      const k = salta(x[1]); if (s[k] !== '+') return x
+      const y = termino(salta(k + 1)); x = y && [x[0] + y[0], y[1]]
+    }
+    return null
+  }
+  const escrita = (v: string): string | null => {
+    const r = v.replace(/^\u0001(?=[\\/]|$)/, '~').replace(/^\u0002(?=[\\/]|$)/, '.')
+    return /[\u0001\u0002\n\r"]/.test(r) ? null : `'${r.replace(/'/g, "''")}'`
+  }
+
+  // 1. Las variables: solo las que se escriben una vez, arriba de todo, con algo que se conoce.
+  let i = 0
+  for (;;) {
+    while (/\s|;/.test(s[i] ?? '')) i++
+    const carga = /^Add-Type\s[\w\s.,'"-]*?(?=[;\n]|$)/i.exec(s.slice(i)); if (carga) { i += carga[0].length; continue }
+    const m = /^\$(\w+)\s*=(?!=)/.exec(s.slice(i)); if (!m) break
+    const v = m[1], x = suma(i + m[0].length); if (!x || !/^[ \t]*(?:[;\n\r]|$)/.test(s.slice(x[1]))) break
+    i = x[1]
+    if (/^(?:_|psitem|input|args|matches|switch|this|home|pwd)$/i.test(v) || new RegExp(`:${v}\\b`, 'i').test(s)) continue
+    // Suelta en otra asignación (`$f, $g = …`, `$f += …`) ya no se sabe qué vale.
+    if (veces(s, new RegExp(`\\$\\{?${v}(?!\\w)\\}?\\s*(?:[-+*/%?]{0,2}=(?!=)|\\+\\+|--|(?:,\\s*(?!\\s)[^;\\n,=]*)+=(?!=))`, 'gi')) === 1) vars.set(v.toLowerCase(), x[0])
+  }
+
+  // 2. Lo demás, con esas rutas ya escritas.
+  const tras = i
+  let out = s.slice(0, i)
+  while (i < s.length) {
+    const c = s[i], antes = out[out.length - 1] ?? ' '
+    if (c === '`') { out += s.slice(i, i + 2); i += 2; continue }
+    if (c === '#' && /[\s;]/.test(antes)) { const f = s.indexOf('\n', i), g = f < 0 ? s.length : f; out += s.slice(i, g); i = g; continue }
+    if (c === "'") { const x = texto(i), g = x ? x[1] : s.length; out += s.slice(i, g); i = g; continue }
+    if (c === '"') {
+      let g = i + 1; while (g < s.length && s[g] !== '"') g += s[g] === '`' ? 2 : 1
+      const x = s.slice(i, g).includes('$') ? texto(i) : null, r = x && escrita(x[0])
+      if (x && r && !/['"]/.test(antes) && FIN.test(s[x[1]] ?? '')) { out += r; i = x[1] } else { out += s.slice(i, g + 1); i = g + 1 }
+      continue
+    }
+    // `(Join-Path …)` y `($a + 'x')` enteros; en `Delete($a + 'x', …)` el paréntesis es de la llamada y se queda.
+    const x = c === '(' ? suma(i + 1) : c === '[' ? combine(i) : c === '$' ? conCola(nombrada(i)) : null, r = x && escrita(x[0])
+    if (x && r) {
+      const k = salta(x[1]), sig = s[k] ?? ''
+      if (c !== '(') { if (!/['"]/.test(antes) && FIN.test(s[x[1]] ?? '') && !(sig === '+' || /^\s*=(?!=)/.test(s.slice(x[1])))) { out += r; i = x[1]; continue } }
+      else if (/\w/.test(antes) ? sig === ')' || sig === ',' : sig === ')' && !/[.[:]/.test(s[k + 1] ?? '')) { const llama = /\w/.test(antes); out += llama ? `(${r}` : r; i = llama ? k : k + 1; continue }
+    }
+    out += c; i++
+  }
+  return { texto: out, tras }
 }
 
 /** `$f` o `${f}` completos, con valor conocido, pasan a ser su texto. */
-const leer = (vars: Map<string, string>, min = false) => (x: Palabra): Palabra => {
-  const m = x.duda && vars.size ? /^\$(?:(\w+)|\{(\w+)\})$/.exec(x.t) : null, n = m ? m[1] ?? m[2] : ''
-  const v = vars.get(min ? n.toLowerCase() : n)
+const leer = (vars: Map<string, string>) => (x: Palabra): Palabra => {
+  const m = x.duda && vars.size ? /^\$(?:(\w+)|\{(\w+)\})$/.exec(x.t) : null
+  const v = m ? vars.get(m[1] ?? m[2]) : undefined
   return v === undefined ? x : { t: v, duda: false }
 }
 
@@ -252,7 +371,7 @@ const SHELL_EN_CODIGO = /\b(?:os\s*\.\s*system|os\s*\.\s*popen|subprocess\s*\.\s
 function deCodigo(codigo: string, con: string, desde: string[], hondo: number): Borrado[] {
   const out: Borrado[] = []
   const papelera = /SendToRecycleBin|send2trash/i.test(codigo)
-  const mueve = /\b(?:chdir|Set-Location|setwd)\b/i.test(codigo)
+  const mueve = /\b(?:chdir|Set-Location|setwd|(?:Set)?CurrentDirectory)\b/i.test(codigo)
   const rutas: string[] = []
   let sinSaber = 0, recursivo = false
   // PowerShell no distingue mayúsculas (`[io.directory]::delete(…)`); Python y Node sí: ahí `mapa.delete(x)` no es un archivo.
@@ -263,7 +382,7 @@ function deCodigo(codigo: string, con: string, desde: string[], hondo: number): 
     const resto = codigo.slice(m.index + nombre.length)
     if (/^\s*(?:missing_ok\s*=\s*\w+\s*)?\)/.test(resto) && /unlink|rmdir/i.test(nombre)) continue
     if (/rmtree|remove_tree|rimraf|rmSync|\.\s*rm\s*\(|FileUtils|DeleteDirectory|DeleteFolder|::\s*Delete|removeSync|Deno|send2trash/i.test(nombre)) recursivo = true
-    const lit = /^\s*[rRuUb]?(?:'([^'\n]*)'|"([^"\n]*)")\s*(?=[,)\s;]|$)/.exec(resto)
+    const lit = /^\s*[rRuUb]?(?:'([^'\n]*)'|"([^"\n]*)")(?!\s*[-+.%'"])\s*(?=[,)\s;]|$)/.exec(resto)
     const nombrada = lit ? null : /^\s*([A-Za-z_]\w*)\s*[,)]/.exec(resto)?.[1]
     const vistas = lit ? [lit[1] ?? lit[2]] : nombrada ? rutasDeNombre(codigo, nombrada) ?? [''] : ['']
     for (const ruta of vistas) {
@@ -275,7 +394,8 @@ function deCodigo(codigo: string, con: string, desde: string[], hondo: number): 
     const lit = /\bPath\s*\(\s*r?(?:'([^'\n]+)'|"([^"\n]+)")\s*\)\s*$/.exec(codigo.slice(0, m.index))
     if (lit && !mueve) rutas.push(lit[1] ?? lit[2]); else sinSaber++
   }
-  if (/InvokeVerb\s*\(\s*['"]&?(?:delete|eliminar)|\.\s*MoveHere\s*\([\s\S]*|Namespace\s*\(\s*(?:10|0xa)\s*\)/i.test(codigo) && /InvokeVerb|Namespace\s*\(\s*(?:10|0xa)\s*\)/i.test(codigo)) sinSaber++
+  // Mirar qué hay en la Papelera (`Namespace(10).Items()`) no borra; mover ahí o usar sus menús, sí.
+  if (/InvokeVerb\s*\(\s*['"]&?(?:delete|eliminar)/i.test(codigo) || (/Namespace\s*\(\s*(?:10|0xa)\s*\)/i.test(codigo) && /MoveHere|InvokeVerb|DoIt/i.test(codigo))) sinSaber++
   if (sinSaber) out.push({ rutas: null, recursivo: true, con, desde })
   else if (rutas.length) out.push({ rutas, recursivo, ...(papelera ? { papelera } : {}), con, desde })
   // Lo que el código le pasa a una shell: sus textos entre comillas, como comandos.
@@ -304,18 +424,18 @@ function deAppleScript(codigo: string, desde: string[], hondo: number): Borrado[
 const opcion = (t: string) => /^-/.test(t)
 const recursivoRm = (t: string) => t === '--recursive' || /^-[a-zA-Z]*[rR][a-zA-Z]*$/.test(t)
 
-function dePowerShell(guion: string, desde: string[], hondo: number): Borrado[] {
+function dePowerShell(crudo: string, desde: string[], hondo: number): Borrado[] {
+  const guion = escribirRutas(crudo).texto
   // Fuera de esta lectura: `rmdir x` (es Remove-Item, abajo) y el código de `node -e '…'`, que se lee con sus propias reglas.
   const propio = guion.replace(/\b((?:node|deno|bun|tsx|python[\d.]*|py)(?:\.exe)?\s+(?:-\w+\s+)*-[a-z]*[cep]\s+)(?:'[^']*'|"(?:(?!\$\()[^"`])*")/gi, '$1_').replace(/(^|[^:\w])(?:rmdir|unlink)\s+(?=\S)/gi, '$1_ ')
   const out: Borrado[] = deCodigo(propio, 'PowerShell', desde, 0)
   let aqui = desde, antes: Palabra[] = []
-  const valor = leer(variablesPowerShell(guion), true)
   const pisada = /\$(?:HOME|PWD|env:USERPROFILE)\s*=/i.test(guion)
   const casa = /^\$(?:HOME|env:USERPROFILE)(?=[\\/])/i, aca = /^\$PWD(?=[\\/])/i
   const conocida = (r: Palabra) => !r.duda || (!pisada && (casa.test(r.t) || aca.test(r.t)) && !/[$@]/.test(r.t.slice(1)))
   for (const c of partirPowerShell(guion)) {
     const previo = antes
-    c.w = antes = c.w.map(valor)
+    antes = c.w
     const [p, ...a] = c.w[0].t === '.' ? c.w.slice(1) : c.w
     if (!p) continue
     const n = nombreDe(p.t)
@@ -470,7 +590,7 @@ const SIN_EFECTO = /^(cd|pushd|popd|true|:|echo|add-type|set-location|sl|\$error
 export function soloBorra(cmd: string, lengua: Lengua = 'bash', hondo = HONDO): boolean {
   if (hondo <= 0) return false
   let texto = cmd
-  if (lengua === 'powershell') texto = cmd.replace(/\[[\w.]+\]\s*::\s*Delete\w*\s*\([^()]*\)/gi, '')
+  if (lengua === 'powershell') { const e = escribirRutas(cmd); texto = e.texto.slice(e.tras).replace(/\[[\w.]+\]\s*::\s*Delete\w*\s*\([^()]*\)/gi, '') }
   const sub: string[] = []
   const cs = (lengua === 'powershell' ? partirPowerShell(texto) : lengua === 'cmd' ? partirCmd(texto) : partirBash(texto, sub)).filter(c => c.w.length)
   return !sub.length && cs.every(({ w, entrada }) => {

@@ -52,6 +52,10 @@ export const TABLA: Array<[string, string, string, D, D]> = [
   ['PowerShell', 'PowerShell', 'Get-ChildItem *.tmp | Remove-Item', 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', `[io.directory]::delete('${WIN}', $true)`, 'frena', 'niega'],
   ['PowerShell', 'PowerShell', `(get-item '${WIN}').delete($true)`, 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', "$p = Join-Path $env:USERPROFILE 'Documents/Fotos'; Remove-Item $p -Recurse", 'frena', 'niega'],
+  ['PowerShell', 'PowerShell', "$p = Join-Path $env:USERPROFILE 'Arbrain/viejo.md'; Remove-Item $p", 'frena', 'pasa'],
+  ['PowerShell', 'PowerShell', "$d = 'chica'; Remove-Item \"$d\\x.md\"", 'frena', 'pasa'],
+  ['PowerShell', 'PowerShell', "[IO.File]::Delete([IO.Path]::Combine($HOME, 'Arbrain', 'viejo.md'))", 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', 'Get-ChildItem', 'frena', 'pasa'],
   // --- PowerShell y cmd lanzados desde Bash (así trabaja Nuri en Windows)
   ['Bash → PowerShell', 'Bash', `powershell.exe -NoProfile -Command "${NET('C:/\x55sers/ana/Documents/Fotos')}"`, 'frena', 'niega'],

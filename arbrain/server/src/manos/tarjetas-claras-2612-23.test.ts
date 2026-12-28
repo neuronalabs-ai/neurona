@@ -43,7 +43,7 @@ describe('borrar dice qué borra', () => {
     ["powershell -c 'Remove-Item C:/\x55sers/ana/Documents/a.txt'", 'Borrar «a.txt» de «Documents» (no va a la Papelera)'],
     ['cmd /c "rd /s C:\\Users\\ana\\Fotos"', 'Borrar la carpeta «Fotos» de «ana» con todo lo que tiene (no va a la Papelera)'],
     [`osascript -e 'tell application "Finder" to delete POSIX file "/\x55sers/ana/Desktop/Viejo"'`, 'Borrar la carpeta «Viejo» de «Desktop» con todo lo que tiene (va a la Papelera)'],
-    ['ls | xargs rm', 'Borrar archivos, pero el comando no deja ver cuáles: revisa el texto exacto antes de decidir'],
+    ['ls | xargs rm', 'Borrar algo que no se alcanza a ver: el comando no dice qué archivo o carpeta es. Si no lo sabes, di que no y pide que te diga cuál'],
   ])('%s', (cmd, dice) => { expect(fraseComando(cmd)).toBe(dice) })
 
   it('si además hace otra cosa, lo dice; nunca parece solo un borrado', () => {

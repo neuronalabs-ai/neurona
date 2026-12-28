@@ -136,7 +136,7 @@ const NO_SE_LEE = trMarca('Correr un comando que no se puede leer por completo: 
 function fraseBorrado(cmd: string, lengua: Lengua): string | null {
   const b = borradosDe(cmd, lengua)
   if (!b.length) return null
-  if (b.some(x => !x.rutas)) return tr('Borrar archivos, pero el comando no deja ver cuáles: revisa el texto exacto antes de decidir')
+  if (b.some(x => !x.rutas)) return tr('Borrar algo que no se alcanza a ver: el comando no dice qué archivo o carpeta es. Si no lo sabes, di que no y pide que te diga cuál')
   const rutas = b.flatMap(x => x.rutas!)
   const nombre = (r: string) => esInterna(r) ? tr('algo de mis notas') : `«${nombreArchivo(r.replace(/[\\/]+$/, ''))}»`
   const [r] = rutas

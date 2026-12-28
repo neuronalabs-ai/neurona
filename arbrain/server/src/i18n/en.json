@@ -54,7 +54,7 @@
  "Editó {n} archivos": "Edited {n} files",
  "Borra algo: quizá no lo puedas recuperar.": "Deletes something: you may not be able to get it back.",
  "borrado recursivo forzado (Remove-Item -Recurse -Force, rd /s /q)": "forced recursive delete (Remove-Item -Recurse -Force, rd /s /q)",
- "Borrar archivos, pero el comando no deja ver cuáles: revisa el texto exacto antes de decidir": "Delete files, but the command doesn't let us see which ones: check the exact text before you decide",
+ "Borrar algo que no se alcanza a ver: el comando no dice qué archivo o carpeta es. Si no lo sabes, di que no y pide que te diga cuál": "Delete something we can't see: the command doesn't say which file or folder it is. If you don't know, say no and ask which one",
  "borrar la carpeta entera de tu cerebro": "deleting your brain's whole folder",
  "Borrar la carpeta {carpeta}{lugar} con todo lo que tiene": "Delete the folder {carpeta}{lugar} with everything in it",
  "borrar una carpeta abierta entera ({ruta})": "deleting an entire open folder ({ruta})",

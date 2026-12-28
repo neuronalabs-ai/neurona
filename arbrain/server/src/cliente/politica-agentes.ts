@@ -610,7 +610,9 @@ function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua, soloFo
     for (const d of b.desde) { if (d.includes('$')) { cwd = ''; break } cwd = rutaReal(expandirRuta(d, ctx, cwd)) }
     for (const cruda of b.rutas) {
       // Solo los programas de Git Bash entienden `/c/…`; para PowerShell, cmd, Python o Node es la carpeta `c` del disco.
-      const r = WINDOWS && !DE_GIT_BASH.has(b.con) ? cruda.replace(/^\/(?=[A-Za-z](?:\/|$))/, '\\') : cruda
+      const r = WINDOWS && !DE_GIT_BASH.has(b.con) ? cruda.replace(/^\/(?=[A-Za-z](?:\/|$))/, '\\')
+        // PowerShell separa carpetas con `\` también en Mac: `..\x` sale de la carpeta.
+        : !WINDOWS && /^(?:Remove-Item|PowerShell)$/.test(b.con) ? cruda.replace(/\\/g, '/') : cruda
       if (!cwd && !isAbsolute(r) && !/^(~|[A-Za-z]:)[\\/]/.test(r)) return noSeVe()
       const lista = expandirComodin(r, ctx, cwd || ctx.cwd)
       if (lista === null) return tr('borrar «{ruta}» alcanza demasiados archivos (más de 500)', { ruta: r })
