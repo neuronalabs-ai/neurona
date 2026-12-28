@@ -470,6 +470,9 @@ export class Freno implements Adaptador {
   ultimo: { categoria?: string; motivo: string; paso: boolean; bloqueo: boolean } | null = null
   /** Lo último que se escribió por app: la tarjeta de un Enter que envía muestra QUÉ se envía (autonomía v2). */
   private escrito = new Map<string, string>()
+  /** Lo mismo en la edición cliente, por ventana y solo lo escrito en un campo de mensaje (no una búsqueda). */
+  private mensajes = new Map<string, string>()
+  private llaveVentana = (p: PedidoActuar, c: ContextoAccion) => `${c.app ?? p.app ?? ''}|${p.ventana ?? c.ventana?.titulo ?? ''}`
 
   constructor(readonly interno: Adaptador, private readonly avisar?: (j: Juicio & { paso: boolean; p: PedidoActuar }) => void) {
     this.nombre = interno.nombre
@@ -555,6 +558,7 @@ export class Freno implements Adaptador {
       this.ultimo = null
       const r0 = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
       if (p.accion === 'escribir' && p.texto && r0.ok) this.escrito.set(String(c.app ?? p.app ?? null), p.texto.slice(0, 400))
+      if (modo !== 'original' && r0.ok && (p.accion === 'escribir' || p.accion === 'valor') && tipoCampo(c) !== 'busqueda') { const t = p.texto ?? p.valor; if (t?.trim()) this.mensajes.set(this.llaveVentana(p, c), t.slice(0, 1500)) }
       return r0
     }
     this.ultimo = { categoria: f.freno.categoria, motivo: f.freno.motivo, paso: f.pasa, bloqueo: !f.pasa }
@@ -596,10 +600,15 @@ export class Freno implements Adaptador {
     if (tarjeta) {
       // Lo que lee la persona en su tarjeta, en su idioma (motivo-persona.ts); la categoría se juzga con el motivo de siempre.
       const motivo = resumenTarjetaManos(f.freno.motivo, { regla, grupo: regla === 'R5' ? envioMasivo(c) : null, app: c.app })
-      const humana = await confirmacionHumana({ categoria: categoriaDe(f.freno.categoria, f.freno.motivo), resumen: motivo.slice(0, 280), herramienta: `manos:${p.accion}`, partes: [c.app ?? p.app ?? null, f.freno.motivo, etiquetaDe(c) || c.elemento?.rol || null, p.texto ?? p.valor ?? null, p.tecla ? [...(p.modificadores ?? []), p.tecla].join('+') : null] })
+      const categoria = categoriaDe(f.freno.categoria, f.freno.motivo)
+      // 26.12.23: al pulsar «Enviar» o Enter, la tarjeta enseña el mensaje que sale (y el clic vale solo para ese texto).
+      const mensaje = p.texto ?? p.valor ?? (categoria === 'enviar' || categoria === 'publicar' ? this.mensajes.get(this.llaveVentana(p, c)) : undefined) ?? null
+      const humana = await confirmacionHumana({ categoria, resumen: motivo.slice(0, 280), herramienta: `manos:${p.accion}`, ventana: c.ventana?.titulo, partes: [c.app ?? p.app ?? null, f.freno.motivo, etiquetaDe(c) || c.elemento?.rol || null, mensaje, p.tecla ? [...(p.modificadores ?? []), p.tecla].join('+') : null] })
       if (!humana.ok) { this.ultimo = { categoria: f.freno.categoria, motivo: 'sin confirmación humana', paso: false, bloqueo: true }; return { ok: false, efecto: 'bloqueado', freno: { ...f.freno, paso: false }, detalle: humana.detalle } }
     }
     const r = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
+    // Ya salió: el siguiente envío no debe enseñar este mensaje.
+    if (r.ok && p.accion !== 'escribir' && p.accion !== 'valor') this.mensajes.delete(this.llaveVentana(p, c))
     // Si pasó por la tarjeta (I8, R5 o R6), el agente lo sabe: en la demo Levy le dijo a la persona «esta vez no te
     // salieron tarjetas» justo después de que ella aprobara dos (QA del modo servidor, 1 nov 2026).
     if (!tarjeta) return { ...r, freno: f.freno }

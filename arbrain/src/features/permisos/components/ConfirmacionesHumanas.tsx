@@ -111,7 +111,7 @@ export function DialogoConfirmacion({ c, sandbox, restantes, alResolver, alCerra
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-warning/15 text-warning" aria-hidden><Icono className="size-5" /></span>
           <div className="min-w-0">
-            <h2 id="cf-titulo" className="text-[16px] font-semibold leading-snug tracking-tight text-foreground [overflow-wrap:anywhere]">{c.resumen ? literalParaVer(tr(c.resumen)) : tr('¿Permitir esta acción?')}</h2>
+            <h2 id="cf-titulo" className="text-[16px] font-semibold leading-snug tracking-tight text-foreground [overflow-wrap:anywhere]">{c.frase ? literalParaVer(tr(c.frase)) : c.resumen ? literalParaVer(tr(c.resumen)) : tr('¿Permitir esta acción?')}</h2>
             <p id="cf-quien" className="mt-0.5 text-[13px] text-muted">{tr('{quien} quiere {verbo}. No pasa sin tu clic.', { quien: origen.quien, verbo: tr(VERBO[c.categoria] ?? VERBO.otra) })}</p>
           </div>
         </div>

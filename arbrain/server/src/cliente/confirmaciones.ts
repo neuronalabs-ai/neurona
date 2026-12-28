@@ -13,7 +13,7 @@
  */
 import { createHash, randomBytes } from 'node:crypto'
 import type Database from 'better-sqlite3'
-import { avisoPatron, botonConsecuencia, frasePatron } from './frase-humana.js'
+import { avisoPatron, botonConsecuencia, fraseManos, frasePatron } from './frase-humana.js'
 import { venceSegunTexto, type MotivoCaducidad } from '../autonomia/caducidad.js'
 import { tr, trMarca } from '../i18n/tr.js'
 import { comandosCrudos, curlSoloLocal } from './destino-local.js'
@@ -637,7 +637,7 @@ export class Confirmaciones {
  * Pedido de confirmación de manos (contrato v3 §6): `{ herramienta, partes, categoria?, motivo? }`. El literal y la
  * huella los calcula el daemon de la acción estructurada; `motivo` se muestra marcado como «declarado, sin verificar».
  */
-export function pedidoManos(cuerpo: Record<string, unknown>): { error: string; status: number } | { herramienta: string; huella: string; literal: string; resumen: string; detalle?: string; categoria: CategoriaConfirmacion } {
+export function pedidoManos(cuerpo: Record<string, unknown>): { error: string; status: number } | { herramienta: string; huella: string; literal: string; resumen: string; frase?: string; detalle?: string; categoria: CategoriaConfirmacion } {
   if ('huella' in cuerpo || 'resumen' in cuerpo) return { status: 400, error: 'Contrato v3: manda { herramienta, partes }; el daemon calcula el resumen y la huella.' }
   const herramienta = typeof cuerpo.herramienta === 'string' ? cuerpo.herramienta.trim() : ''
   if (!/^(manos|web|lienzo):[\w.-]{1,60}$/.test(herramienta) || !Array.isArray(cuerpo.partes)) return { status: 400, error: 'herramienta (manos:|web:|lienzo:<acción>) y partes (lista) requeridas.' }
@@ -650,6 +650,8 @@ export function pedidoManos(cuerpo: Record<string, unknown>): { error: string; s
     herramienta, literal, categoria, huella: huellaManos(herramienta, cuerpo.partes),
     // 26.12.16: el resumen también sale fuera de la ventana (cola, avisos): con la marca desde aquí.
     resumen: marcaCliente(tr('Levy usando tu computadora: {accion}', { accion: literal.slice(0, 160) })),
+    // 26.12.23: qué va a pasar, en palabras simples (solo manos; web y lienzo mandan otras partes).
+    ...(herramienta.startsWith('manos:') ? { frase: marcaCliente(fraseManos(categoria, cuerpo.partes, motivo, typeof cuerpo.ventana === 'string' ? cuerpo.ventana : '')) } : {}),
     ...(motivo ? { detalle: tr('Motivo que declaró quien la pidió (sin verificar): {motivo}', { motivo }) } : {}),
   }
 }

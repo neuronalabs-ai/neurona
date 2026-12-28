@@ -379,3 +379,25 @@ export function borradosDe(cmd: string, lengua: Lengua = 'bash'): Borrado[] {
 
 /** La shell de una herramienta por su nombre («PowerShell» o lo demás, que es Bash). */
 export const lenguaDe = (herramienta: string): Lengua => /(^|__)powershell$/i.test(herramienta) ? 'powershell' : 'bash'
+
+const SIN_EFECTO = /^(cd|pushd|popd|true|:|echo|add-type|set-location|sl|\$erroractionpreference|exit)$/
+/**
+ * ¿El comando solo borra? Para la frase de la tarjeta: si trae algo más, hay que decirlo. Ante la duda, `false`
+ * (Python, Node y Finder pueden hacer otra cosa en el mismo código).
+ */
+export function soloBorra(cmd: string, lengua: Lengua = 'bash', hondo = HONDO): boolean {
+  if (hondo <= 0) return false
+  let texto = cmd
+  if (lengua === 'powershell') texto = cmd.replace(/\[[\w.]+\]\s*::\s*Delete\w*\s*\([^()]*\)/gi, '')
+  const sub: string[] = []
+  const cs = (lengua === 'powershell' ? partirPowerShell(texto) : lengua === 'cmd' ? partirCmd(texto) : partirBash(texto, sub)).filter(c => c.w.length)
+  return !sub.length && cs.every(({ w, entrada }) => {
+    const n = nombreDe(w[0].t), t = w.slice(1).map(x => x.t)
+    if (SIN_EFECTO.test(n)) return true
+    if ((lengua === 'powershell' ? BORRA_PS : lengua === 'cmd' ? BORRA_CMD : BORRA_BASH).has(n) || n === 'clear-recyclebin') return true
+    if (POWERSHELL.has(n)) { const k = t.findIndex(x => /^[-/]c/i.test(x)); return k >= 0 && soloBorra(t[k + 1] === '-' ? entrada ?? '' : t.slice(k + 1).join(' '), 'powershell', hondo - 1) }
+    if (n === 'cmd') { const k = t.findIndex(x => /^\/\/?[ck]$/i.test(x)); return k >= 0 && soloBorra(t.slice(k + 1).join(' '), 'cmd', hondo - 1) }
+    if (SHELLS.has(n)) { const k = t.findIndex(x => /^-[a-z]*c$/i.test(x)); return k >= 0 && soloBorra(t[k + 1] ?? '', 'bash', hondo - 1) }
+    return n === 'osascript' && /^\s*tell application "Finder" to (?:delete|move) (?:\(?\s*)?POSIX file "[^"]+"(?:\s*\)?)(?: to (?:the )?trash)?\s*$/i.test(t[t.indexOf('-e') + 1] ?? '')
+  })
+}

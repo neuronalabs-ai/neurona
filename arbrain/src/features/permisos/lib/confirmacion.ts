@@ -165,7 +165,8 @@ const FRASES_LEE_EL_COMANDO = [
  */
 export function pideLeerElComando(c: Pick<Confirmacion, 'frase' | 'literal'>): boolean {
   if (!c.literal || !c.frase) return false
-  return FRASES_LEE_EL_COMANDO.some(f => c.frase === f || c.frase === traduccionEn(f))
+  // 26.12.23: también la de un borrado que no deja ver qué borra o que trae algo más.
+  return FRASES_LEE_EL_COMANDO.some(f => c.frase === f || c.frase === traduccionEn(f)) || /revisa el texto exacto antes de decidir$|check the exact text before you decide$/.test(c.frase)
 }
 
 /**

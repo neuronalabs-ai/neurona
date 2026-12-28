@@ -991,7 +991,7 @@ async function rutasCliente(req: IncomingMessage, res: ServerResponse, ruta: str
       const p = pedidoManos(cuerpo)
       if ('error' in p) { sendJSON(res, p.status, { error: p.error }); return true }
       if (ruta === '/confirmaciones/consumir') { sendJSON(res, 200, { ok: store.consumir(p.huella) }); return true }
-      sendJSON(res, 200, store.pedir({ origen: 'manos', categoria: p.categoria, resumen: p.resumen, detalle: p.detalle, literal: p.literal, herramienta: p.herramienta, huella: p.huella, creadaPor: 'peticion' }))
+      sendJSON(res, 200, store.pedir({ origen: 'manos', categoria: p.categoria, resumen: p.resumen, detalle: p.detalle, literal: p.literal, herramienta: p.herramienta, huella: p.huella, creadaPor: 'peticion', ...(p.frase ? { frase: p.frase } : {}) }))
       return true
     }
     const m = ruta.match(/^\/confirmaciones\/(cf_[0-9a-f]{12})$/)

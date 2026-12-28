@@ -6,6 +6,7 @@
  * (internet, archivos, borrar) en palabras de todos los días; cero jerga sin traducir. Pura.
  */
 import { analizarShell } from './shell.js'
+import { borradosDe, lenguaDe, soloBorra, type Lengua } from './borrado.js'
 import { familiaDe, valeTrasAfuera, type FamiliaRegla } from './reglas-siempre.js'
 import { tr, trMarca } from '../i18n/tr.js'
 import { marcaCliente } from '../neurona-asistente.js'
@@ -119,20 +120,42 @@ const PROGRAMAS: Record<string, Traductor> = {
 const LOGIN = /\blogin\b/
 
 /** Frase para un comando de Bash. */
-export function fraseComando(cmd: string): string {
-  return sinRutasInternas(fraseCruda(cmd))
+export function fraseComando(cmd: string, lengua: Lengua = 'bash'): string {
+  const frase = lengua === 'bash' ? fraseCruda(cmd) : tr(NO_RECONOZCO)
+  // 26.12.23: «un comando que no reconozco», «Correr código de Python» o «…y luego 2 pasos más» escondían un borrado.
+  return (/^(Borrar|Delete) /.test(frase) ? null : fraseBorrado(cmd, lengua)) ?? sinRutasInternas(frase)
+}
+
+const NO_RECONOZCO = trMarca('Correr un comando que no reconozco: revisa el texto exacto antes de decidir')
+const NO_SE_LEE = trMarca('Correr un comando que no se puede leer por completo: revisa el texto exacto antes de decidir')
+
+/** «Borrar la carpeta «Fotos» de «Documents» con todo lo que tiene (va a la Papelera)»; null si no borra nada. */
+function fraseBorrado(cmd: string, lengua: Lengua): string | null {
+  const b = borradosDe(cmd, lengua)
+  if (!b.length) return null
+  if (b.some(x => !x.rutas)) return tr('Borrar archivos, pero el comando no deja ver cuáles: revisa el texto exacto antes de decidir')
+  const rutas = b.flatMap(x => x.rutas!)
+  const nombre = (r: string) => esInterna(r) ? tr('algo de mis notas') : `«${nombreArchivo(r.replace(/[\\/]+$/, ''))}»`
+  const [r] = rutas
+  const padre = esInterna(r) ? '' : nombreArchivo(r.replace(/[\\/]+$/, '').replace(/[\\/]?[^\\/]*$/, ''))
+  const lugar = padre && !/^(~|\.{1,2}|[A-Za-z]:)$/.test(padre) ? tr(' de «{carpeta}»', { carpeta: padre }) : ''
+  const que = rutas.length > 3 ? tr('Borrar {n} archivos o carpetas', { n: rutas.length })
+    : rutas.length > 1 ? tr('Borrar {archivos}', { archivos: rutas.map(nombre).join(', ') })
+      : b[0].recursivo && !/\.[a-z0-9]{1,5}$/i.test(r) ? tr('Borrar la carpeta {carpeta}{lugar} con todo lo que tiene', { carpeta: nombre(r), lugar }) : tr('Borrar {archivo}{lugar}', { archivo: nombre(r), lugar })
+  const final = b.every(x => x.papelera) ? tr('{accion} (va a la Papelera)', { accion: que }) : tr('{accion} (no va a la Papelera)', { accion: que })
+  return soloBorra(cmd, lengua) ? final : tr('{accion}, y hacer algo más: revisa el texto exacto antes de decidir', { accion: final })
 }
 
 function fraseCruda(cmd: string): string {
   const texto = cmd.trim()
   if (!texto) return tr('Correr un comando vacío')
   const a = analizarShell(texto, '')
-  if (!a.ok) return tr('Correr un comando que no se puede leer por completo: revisa el texto exacto antes de decidir')
+  if (!a.ok) return tr(NO_SE_LEE)
   // Ronda 6 (N21, 26.12.15): si UN comando de la cadena no se reconoce, la frase lo dice; antes se descartaba y la tarjeta
   // decía solo lo conocido («Escribir un texto» para `command -v gog && gog auth list … || echo …`).
-  if (a.comandos.some(c => !reconocido(c.argv.map(w => w.texto)))) return tr('Correr un comando que no reconozco: revisa el texto exacto antes de decidir')
+  if (a.comandos.some(c => !reconocido(c.argv.map(w => w.texto)))) return tr(NO_RECONOZCO)
   const frases = a.comandos.map(c => fraseSimple(c.argv.map(w => w.texto))).filter(Boolean) as string[]
-  if (!frases.length) return tr('Correr un comando que no reconozco: revisa el texto exacto antes de decidir')
+  if (!frases.length) return tr(NO_RECONOZCO)
   if (frases.length === 1) return frases[0]
   const [primera, ...resto] = frases
   return resto.length === 1 ? tr('{primera}, y luego {siguiente}', { primera, siguiente: resto[0].charAt(0).toLowerCase() + resto[0].slice(1) }) : tr('{primera}, y luego {n} pasos más', { primera, n: resto.length })
@@ -181,9 +204,49 @@ function fraseSimple(argv: string[]): string | null {
   return t ? t(args) : null
 }
 
+const jsonDeLiteral = (literal: string): Record<string, unknown> => {
+  try { const j = JSON.parse(literal.slice(literal.indexOf(' ') + 1)); return j && typeof j === 'object' && !Array.isArray(j) ? j as Record<string, unknown> : {} } catch { return {} }
+}
+/** `PowerShell {"command":"…"}` → el comando. */
+const comandoDeLiteral = (literal: string) => { const j = jsonDeLiteral(literal); return String(j.command ?? j.cmd ?? j.script ?? literal) }
+
+const MENSAJE_MAX = 300
+/** El mensaje de la persona en una línea, recortado: el completo está abajo, en el texto exacto. */
+const citar = (t: string) => { const l = t.replace(/\s+/g, ' ').trim(); return l.length > MENSAJE_MAX ? `${l.slice(0, MENSAJE_MAX - 1)}…` : l }
+
+/** Una herramienta conectada que envía, publica o borra: a quién y qué, si lo dice con nombres conocidos. */
+function fraseConectada(herramienta: string, literal: string): string | null {
+  const accion = herramienta.split('__').slice(2).join('__').toLowerCase()
+  const j = jsonDeLiteral(literal)
+  const campo = (re: RegExp) => { for (const [k, v] of Object.entries(j)) if (re.test(k)) { const t = Array.isArray(v) ? v.filter(x => typeof x === 'string').join(', ') : v; if (typeof t === 'string' && t.trim()) return citar(t) } return '' }
+  const mensaje = campo(/^(text|texto|message|mensaje|body|cuerpo|content|contenido|caption|html)$/i) || campo(/^(subject|asunto|title|titulo)$/i)
+  const destino = campo(/^(to|para|recipients?|destinatarios?|phone|telefono|email|correo|channel|canal|chat_id|chat)$/i)
+  if (/(^|_)(send|enviar|reply|responder|forward|reenviar)(_|$)/.test(accion) && mensaje) return destino ? tr('Va a enviar este mensaje a {destino}: «{mensaje}»', { destino, mensaje }) : tr('Va a enviar este mensaje: «{mensaje}»', { mensaje })
+  if (/(^|_)(publish|publicar|post|tweet)(_|$)/.test(accion) && mensaje) return tr('Va a publicar esto: «{mensaje}»', { mensaje })
+  if (/(^|_)(delete|borrar|eliminar|remove|trash)(_|$)/.test(accion)) { const que = campo(/^(name|nombre|title|titulo|subject|asunto|path|ruta|file|filename)$/i); return que ? tr('Va a borrar «{que}»', { que }) : null }
+  return null
+}
+
+/**
+ * Lo que van a hacer las manos, dicho para la persona (26.12.23): antes la tarjeta decía `manos:click ["Chat…",…]` y el
+ * mensaje no se veía. `partes`: [app, motivo, elemento, texto, tecla] (`freno.ts`); `ventana`: su título, si se sabe.
+ */
+export function fraseManos(categoria: string, partes: unknown[], motivo: string, ventana = ''): string {
+  const t = (v: unknown) => typeof v === 'string' ? citar(v) : ''
+  const app = t(partes[0]) || tr('una app'), boton = t(partes[2]), mensaje = t(partes[3])
+  const donde = ventana && ventana !== app ? tr('{app} («{ventana}»)', { app, ventana: citar(ventana).slice(0, 80) }) : app
+  if (categoria === 'enviar') return mensaje ? tr('Va a enviar este mensaje en {donde}: «{mensaje}»', { donde, mensaje }) : tr('Va a enviar lo que está escrito en {donde}', { donde })
+  if (categoria === 'publicar') return mensaje ? tr('Va a publicar esto en {donde}: «{mensaje}»', { donde, mensaje }) : tr('Va a publicar lo que está escrito en {donde}', { donde })
+  if (categoria === 'borrar') return boton && !/^AX/.test(boton) ? tr('Va a borrar en {donde}, con «{boton}»', { donde, boton }) : tr('Va a borrar algo en {donde}', { donde })
+  return tr('Quiere hacer esto en {donde}: {motivo}', { donde, motivo: motivo || t(partes[1]) })
+}
+
 /** Frase para cualquier confirmación (comando, archivo, herramienta conectada). */
 export function fraseHumana(herramienta: string | undefined, literal: string | undefined, resumen: string): string {
   if (herramienta === 'Bash' && literal) return fraseComando(literal)
+  if (herramienta && /(^|__)powershell$/i.test(herramienta) && literal) return fraseComando(comandoDeLiteral(literal), lenguaDe(herramienta))
+  const conectada = herramienta?.startsWith('mcp__') && literal ? fraseConectada(herramienta, literal) : null
+  if (conectada) return conectada
   if (herramienta === 'Write') return tr('Escribir un archivo en tu computadora')
   if (herramienta === 'Edit' || herramienta === 'MultiEdit') return tr('Cambiar el contenido de un archivo')
   if (herramienta === 'WebFetch') return tr('Abrir una página de internet para leerla')
