@@ -146,6 +146,8 @@ export interface Ventana {
   pid: number
   app: string
   titulo?: string
+  /** Por qué no trae título aunque lo tenga (ventanas del navegador de la persona). */
+  titulo_oculto?: string
   marco: { x: number; y: number; w: number; h: number }
   en_pantalla: boolean
   z?: number | null

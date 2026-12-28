@@ -26,12 +26,39 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Interop.UIAutomationClient;
 
+/** Reglas sin Windows (solo texto): qué ventana es de qué app y cuáles no ve la persona. */
+static class Reglas {
+  static readonly RegexOptions SIN_MAYUS = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+  /**
+   * ¿La ventana (su ejecutable, su nombre y su título) es de la app que se pidió? `alias`: los nombres de esa app, si es de
+   * las conocidas. El título solo cuenta entero o al final («Documento - Word»): una pestaña que la nombra no es la app.
+   */
+  public static bool EsDeLaApp(string pedida, string alias, string exe, string nombre, string titulo) {
+    string q = Regex.Replace((pedida ?? "").Trim(), @"^.*[\\/]|\.exe$", "", SIN_MAYUS);
+    if (q.Length == 0) return false;
+    exe = exe ?? ""; nombre = nombre ?? ""; titulo = titulo ?? "";
+    if (alias != null) return Regex.IsMatch(exe, "^(" + alias + ")$", SIN_MAYUS) || Regex.IsMatch(nombre, "^(" + alias + ")$", SIN_MAYUS) || Regex.IsMatch(titulo, "^(" + alias + ")$", SIN_MAYUS);
+    if (string.Equals(exe, q, StringComparison.OrdinalIgnoreCase)) return true;
+    if (q.Length >= 3 && (exe.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 || nombre.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)) return true;
+    return Regex.IsMatch(titulo, @"(^|\s[-–—]\s)" + Regex.Escape(q) + "$", SIN_MAYUS);
+  }
+  /** Una capa del Explorador sin título que cubre la pantalla no es una ventana de la persona; sus carpetas sí. */
+  public static bool EsCapaDelSistema(string clase, string exe, string titulo) {
+    return string.IsNullOrEmpty(titulo) && exe == "explorer" && clase != "CabinetWClass" && clase != "ExploreWClass";
+  }
+  /** Clases de las apps de la tienda: dormidas, Windows las sigue dando por visibles. */
+  public static bool EsDeLaTienda(string clase) { return clase == "ApplicationFrameWindow" || clase == "Windows.UI.Core.CoreWindow"; }
+}
+
 static class W32 {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr padre, IntPtr tras, string clase, string titulo);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int que, out int valor, int bytes);
+  /** Oculta por Windows aunque «visible»: una app de la tienda dormida o a medio nacer (DWMWA_CLOAKED). */
+  public static bool Tapada(IntPtr h) { try { int v; return DwmGetWindowAttribute(h, 14, out v, 4) == 0 && v != 0; } catch { return false; } }
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
@@ -286,6 +313,9 @@ class Manos {
       if (c == "Progman" || c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd" || c == "WorkerW") return true;
       W32.RECT r; W32.GetWindowRect(h, out r);
       if (r.Right - r.Left < 2 || r.Bottom - r.Top < 2) return true;
+      // 26.12.23: ni apps dormidas (una Configuración que ya no se ve) ni la capa sin título del Explorador.
+      if (Reglas.EsDeLaTienda(c) && W32.Tapada(h)) return true;
+      if (W32.Texto(h).Length == 0 && Reglas.EsCapaDelSistema(c, NombreDe(W32.Pid(h))[0], "")) return true;
       l.Add(h); return true;
     }, IntPtr.Zero);
     return l;
@@ -386,8 +416,9 @@ class Manos {
     uint pidLanzado = info.hProcess != IntPtr.Zero ? W32.GetProcessId(info.hProcess) : 0;
     if (info.hProcess != IntPtr.Zero) W32.CloseHandle(info.hProcess);
     // La ventana nueva: la del proceso lanzado; si ese proceso solo era un lanzador (calc.exe → win32calc o la
-    // Calculadora UWP), cualquier ventana nueva que aparezca tras un momento.
-    var t0 = DateTime.Now; var fin = t0.AddSeconds(15); IntPtr nueva = IntPtr.Zero;
+    // Calculadora UWP), una ventana nueva que SEA de esa app. 26.12.23: antes valía cualquiera, y la Calculadora nace
+    // dentro de «Application Frame Host», el proceso que también tenía una Configuración: se devolvía la Configuración.
+    var t0 = DateTime.Now; var fin = t0.AddSeconds(15); IntPtr nueva = IntPtr.Zero; bool ajena = false;
     while (DateTime.Now < fin && nueva == IntPtr.Zero) {
       IntPtr otra = IntPtr.Zero;
       // El navegador de las manos ya corría: su proceso recibe la dirección y el lanzado termina.
@@ -395,19 +426,28 @@ class Manos {
       foreach (var h in VentanasTop()) {
         if (antes.Contains(h)) continue;
         if (propio != 0 && W32.Pid(h) == propio) { nueva = h; break; }
-        if (pidLanzado != 0 && (PidReal(h) == pidLanzado || W32.Pid(h) == pidLanzado)) { nueva = h; break; }
-        if (otra == IntPtr.Zero) otra = h;
+        uint real = PidReal(h);
+        if (pidLanzado != 0 && (real == pidLanzado || W32.Pid(h) == pidLanzado)) { nueva = h; break; }
+        // Un marco de la tienda sin su contenido todavía: aún no se sabe de quién es.
+        if (W32.Clase(h) == "ApplicationFrameWindow" && real == W32.Pid(h)) continue;
+        var n = NombreDe(real);
+        if (!Reglas.EsDeLaApp(app, al != null ? al[2] : null, n[0], n[1], W32.Texto(h))) ajena = true;
+        else if (otra == IntPtr.Zero) otra = h;
       }
       if (nueva == IntPtr.Zero && otra != IntPtr.Zero && (pidLanzado == 0 || (DateTime.Now - t0).TotalMilliseconds > 1200)) nueva = otra;
       if (nueva == IntPtr.Zero) Thread.Sleep(80);
     }
+    if (nueva == IntPtr.Zero && ajena) throw new Exception("Abrí «" + app + "», pero ninguna ventana nueva se reconoce como suya. Lista ventanas y sigue con la que corresponda.");
     if (nueva == IntPtr.Zero) throw new Exception("«" + app + "» no mostró ventana en 15 s");
     uint pid = PidReal(nueva);
     // Que la ventana termine de armarse antes de leerla.
     Thread.Sleep(300);
     var ahora = W32.GetForegroundWindow();
+    // Primero la que abrió; de las demás del mismo proceso, solo las nuevas.
+    var top = VentanasTop(); var suyas = new List<object> { AVentana(nueva, top.Count - Math.Max(0, top.IndexOf(nueva))) };
+    for (int i = 0; i < top.Count; i++) if (top[i] != nueva && !antes.Contains(top[i]) && PidReal(top[i]) == pid) suyas.Add(AVentana(top[i], top.Count - i));
     return new Dictionary<string, object> {
-      { "pid", (long)pid }, { "ventanas", Ventanas(new Dictionary<string, object> { { "pid", (long)pid } }) },
+      { "pid", (long)pid }, { "ventanas", suyas },
       { "foco_intacto", ahora == fg }, { "frente", W32.Texto(ahora) },
     };
   }

@@ -65,10 +65,30 @@ export function appObjetivo(v: unknown): AppObjetivo | null {
   return clave ? { clave, nombre } : null
 }
 
+/** Nombres de una misma app de Windows (los del helper, `ManosWindows.cs › ALIAS`, y Office): cómo se pide y cómo corre. */
+const MISMA_APP: ReadonlyArray<readonly string[]> = [
+  ['calculatorapp', 'calculator', 'calculadora', 'calc', 'win32calc', 'windows calculator'],
+  ['notepad', 'bloc de notas'],
+  ['explorer', 'explorador', 'explorador de archivos', 'explorador de windows', 'file explorer', 'windows explorer'],
+  ['msedge', 'edge', 'microsoft edge'], ['chrome', 'google chrome'], ['mspaint', 'paint'],
+  ['winword', 'word', 'microsoft word'], ['excel', 'microsoft excel'], ['powerpnt', 'powerpoint', 'microsoft powerpoint'],
+]
+const canonica = (v: unknown) => { const c = claveApp(v).replace(/\.exe$/, ''); return MISMA_APP.find(g => g.includes(c))?.[0] ?? c }
+/**
+ * ¿Es la misma app? (26.12.23) Antes de abrirla solo se sabe su nombre («Calculadora»); ya corriendo, su ejecutable o su
+ * bundle («calculatorapp», `com.apple.calculator`), y la persona veía dos tarjetas para lo mismo. Se unen los nombres
+ * conocidos y, si una se pidió por su nombre, la que se llama igual: es lo que decía la tarjeta que contestó.
+ */
+export function mismaApp(a: AppObjetivo, b: AppObjetivo): boolean {
+  if (canonica(a.clave) === canonica(b.clave)) return true
+  const porNombre = (x: AppObjetivo) => canonica(x.clave) === canonica(x.nombre)
+  return (porNombre(a) || porNombre(b)) && canonica(a.nombre) === canonica(b.nombre)
+}
+
 export class PermisosApp {
   private pedidos = new Map<string, PedidoApp>()
-  /** Decisiones de esta conversación: conversación → clave → sí/no. Solo en memoria. */
-  private porConversacion = new Map<string, Map<string, 'si' | 'no'>>()
+  /** Decisiones de esta conversación: conversación → app y su sí/no. Solo en memoria. */
+  private porConversacion = new Map<string, Array<{ app: AppObjetivo; vale: 'si' | 'no' }>>()
   private lista: AppSiempre[] | null = null
 
   constructor(private readonly ruta: () => string = () => join(DIR_ARBRAIN(), 'manos', 'apps-siempre.json'), private readonly ahora: () => number = Date.now) {}
@@ -99,8 +119,9 @@ export class PermisosApp {
   quitar(clave: unknown): boolean {
     const c = claveApp(clave)
     const antes = this.siempre()
-    if (!antes.some(a => a.clave === c)) return false
-    this.guardar(antes.filter(a => a.clave !== c))
+    const quitada = antes.find(a => a.clave === c)
+    if (!quitada) return false
+    this.guardar(antes.filter(a => !mismaApp(a, quitada)))
     return true
   }
 
@@ -110,11 +131,11 @@ export class PermisosApp {
 
   /** Lo que ya está decidido para esta app en esta conversación (sin crear nada). */
   consultar(app: AppObjetivo, conversacion: string | null): RespuestaPedir | null {
-    const c = this.porConversacion.get(this.conv(conversacion))?.get(app.clave)
+    const dichas = (this.porConversacion.get(this.conv(conversacion)) ?? []).filter(d => mismaApp(d.app, app)).map(d => d.vale)
     // «No» en esta conversación manda incluso sobre «siempre»: la persona lo acaba de decir aquí.
-    if (c === 'no') return { estado: 'negada' }
-    if (this.siempre().some(a => a.clave === app.clave)) return { estado: 'permitida', alcance: 'siempre' }
-    if (c === 'si') return { estado: 'permitida', alcance: 'conversacion' }
+    if (dichas.includes('no')) return { estado: 'negada' }
+    if (this.siempre().some(a => mismaApp(a, app))) return { estado: 'permitida', alcance: 'siempre' }
+    if (dichas.includes('si')) return { estado: 'permitida', alcance: 'conversacion' }
     return null
   }
 
@@ -124,7 +145,7 @@ export class PermisosApp {
     const ya = this.consultar(p.app, conversacion)
     if (ya) return ya
     this.vencer()
-    const viva = [...this.pedidos.values()].find(x => x.estado === 'pendiente' && x.app.clave === p.app.clave && x.conversacion === conversacion)
+    const viva = [...this.pedidos.values()].find(x => x.estado === 'pendiente' && mismaApp(x.app, p.app) && x.conversacion === conversacion)
     if (viva) return { estado: 'pendiente', id: viva.id }
     const id = `pa_${randomBytes(6).toString('hex')}`
     this.pedidos.set(id, { id, app: p.app, para: limpio(p.para, 200), conversacion, estado: 'pendiente', creada: this.ahora() })
@@ -164,16 +185,16 @@ export class PermisosApp {
     if (!x) return { ok: false, status: 404, error: tr('No existe ese pedido de permiso.') }
     if (x.estado !== 'pendiente') return { ok: false, status: 409, error: tr('Ese pedido ya está {estado}.', { estado: tr(x.estado) }) }
     const c = this.conv(x.conversacion)
-    if (!this.porConversacion.has(c)) this.porConversacion.set(c, new Map())
+    const otras = (this.porConversacion.get(c) ?? []).filter(d => !mismaApp(d.app, x.app))
+    this.porConversacion.set(c, decision === 'siempre' ? otras : [...otras, { app: x.app, vale: decision === 'no' ? 'no' : 'si' }])
     if (decision === 'siempre') {
-      const lista = this.siempre().filter(a => a.clave !== x.app.clave)
+      const lista = this.siempre().filter(a => !mismaApp(a, x.app))
       if (lista.length >= MAX_SIEMPRE) lista.shift()
       this.guardar([...lista, { ...x.app, desde: this.ahora() }])
-      this.porConversacion.get(c)!.delete(x.app.clave)
-    } else this.porConversacion.get(c)!.set(x.app.clave, decision === 'no' ? 'no' : 'si')
+    }
     x.estado = 'resuelta'; x.decision = decision; x.resuelta = this.ahora()
     // La misma app pedida en otra tarjeta de esta conversación queda resuelta con ella.
-    for (const y of this.pedidos.values()) if (y !== x && y.estado === 'pendiente' && y.app.clave === x.app.clave && (decision === 'siempre' || y.conversacion === x.conversacion)) { y.estado = 'resuelta'; y.decision = decision; y.resuelta = x.resuelta }
+    for (const y of this.pedidos.values()) if (y !== x && y.estado === 'pendiente' && mismaApp(y.app, x.app) && (decision === 'siempre' || y.conversacion === x.conversacion)) { y.estado = 'resuelta'; y.decision = decision; y.resuelta = x.resuelta }
     return { ok: true, pedido: x }
   }
 }

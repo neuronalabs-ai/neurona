@@ -684,7 +684,8 @@ export class Freno implements Adaptador {
     return Promise.all(vs.map(async w => {
       if (!esNavegador({ app: w.app })) return w
       if (this.propias.has(w.id)) { const u = await this.urlDe({ pid: w.pid, ventana: w.id }); if (u && !dominioProtegido(u)) return w }
-      return { ...w, titulo: undefined }
+      // 26.12.23: Nuri decía «sin título», como si la ventana no tuviera; ahora sabe que no se lee a propósito.
+      return { ...w, titulo: undefined, titulo_oculto: 'por privacidad: es el navegador de la persona y el título de su pestaña puede traer datos suyos; pídele que te diga cuál es' }
     }))
   }
 
