@@ -674,7 +674,7 @@ function borradoEnBash(cmd: string, ctx: ContextoPolitica): string | null {
  * La red mínima del modo Autónomo. Lo negado sigue negado (R1 dinero, R2 secretos, R3 su propio gobierno, lo
  * destructivo). De lo que en otros modos se confirma:
  *   - pagar: negar (R1);
- *   - borrar: negar si es masivo (R4); si no, corre;
+ *   - borrar: negar si es masivo (R4), también cuando el mismo comando envía o publica; si no, corre;
  *   - enviar y publicar: corren si la persona lo pidió en el chat (`cubiertoPorLaPersona`); a más de 3 personas, a un
  *     grupo o a una lista, tarjeta (R5); a un destino que no salió del pedido tras leer afuera o la pantalla, tarjeta
  *     (R6); sin pedido, tarjeta («pedido»). En rutinas, todo envío queda como borrador (tarjeta en la cola);
@@ -684,6 +684,8 @@ function borradoEnBash(cmd: string, ctx: ContextoPolitica): string | null {
 export function aplicarAutonomo(d: DecisionPolitica, herramienta: string, input: unknown, ctx: ContextoPolitica): DecisionPolitica {
   if (d.tipo === 'negar') return d
   const i = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  // R4 primero y siempre: un comando que además envía o publica (`git push; rm -r …`) lleva esa categoría, no «borrar».
+  if (esShell(herramienta)) { const m = borradoMasivo(textoDeShell(i), ctx, lenguaDe(herramienta)); if (m) return negar(tr('borrado masivo: {motivo}', { motivo: m })) }
   const leyoAfuera = !!ctx.contaminada || !!ctx.leyoPantalla
   const egreso = leyoAfuera ? egresoContaminado(i, ctx) : null
   const avisoR6 = tr('{aviso}: confirma solo si TÚ lo pediste', { aviso: ctx.contaminada ? avisoContaminada(ctx.contaminada.fuente) : tr('esta conversación leyó la pantalla o una nota escrita tras leer afuera') })
@@ -704,8 +706,7 @@ export function aplicarAutonomo(d: DecisionPolitica, herramienta: string, input:
   if (d.categoria === 'pagar') return negar(MENSAJE_DINERO(herramienta))
   const permitido: DecisionPolitica = { tipo: 'permitir', porModo: 'autonomo' }
   if (d.categoria === 'borrar') {
-    if (esShell(herramienta)) { const m = borradoMasivo(textoDeShell(i), ctx, lenguaDe(herramienta)); if (m) return negar(tr('borrado masivo: {motivo}', { motivo: m })) }
-    else if (herramienta.startsWith('mcp__')) { const n = Math.max(...Object.values(i).map(v => Array.isArray(v) ? v.length : 0), 0); if (n > MAX_BORRADO_AUTONOMO) return negar(tr('borrado masivo: {n} elementos en un paso (tope {tope})', { n, tope: MAX_BORRADO_AUTONOMO })) }
+    if (herramienta.startsWith('mcp__') && !esShell(herramienta)) { const n = Math.max(...Object.values(i).map(v => Array.isArray(v) ? v.length : 0), 0); if (n > MAX_BORRADO_AUTONOMO) return negar(tr('borrado masivo: {n} elementos en un paso (tope {tope})', { n, tope: MAX_BORRADO_AUTONOMO })) }
     return permitido
   }
   if (d.categoria === 'enviar' || d.categoria === 'publicar') {
