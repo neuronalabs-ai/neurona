@@ -15,7 +15,8 @@ versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
   un programa guardado en un archivo ni una orden escondida a propósito. Tampoco cuenta como borrar escribir encima de un
   archivo o mover algo a otro lugar. De lo que no puedes perder, ten un respaldo.
 - **Las tarjetas dicen qué va a pasar.** «Borrar la carpeta «Fotos» de «Documentos» con todo lo que tiene», y si se puede
-  recuperar o no. Al enviar, te enseñan el mensaje; si no es seguro cuál va a salir, no te enseñan uno viejo.
+  recuperar o no. Al enviar, te enseñan el mensaje. Todavía lo estamos afinando: en algún caso raro la tarjeta puede
+  enseñar un texto que no es el que sale. Antes de decir que sí a un envío, mira también la ventana.
 - **En Autónomo, lo que le pides enviar sale directo,** igual que antes. Una tarjeta decía que te lo preguntaría otra vez y
   no era cierto; ya dice lo que hace en cada modo.
 - **En Windows, Nuri usa su propia ventana aparte de Chrome o Edge.** Antes trabajaba en la tuya. Tus pestañas y tus
