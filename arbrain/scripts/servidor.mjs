@@ -120,7 +120,7 @@ function npm() {
   return { cmd: WIN ? 'npm.cmd' : 'npm', pre: [], shell: WIN }
 }
 function correr(cmd, args, cwd, env = process.env, shell = false) {
-  const r = spawnSync(cmd, args, { cwd, env, stdio: 'inherit', shell })
+  const r = spawnSync(cmd, args, { cwd, env, stdio: 'inherit', shell, windowsHide: true })
   if (r.error) fallar(`No pude ejecutar ${cmd}: ${r.error.message}`)
   return r.status ?? 1
 }
