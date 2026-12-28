@@ -29,6 +29,7 @@ import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { DIR_ARBRAIN } from '../edicion.js'
 import { analizarShell, type ComandoSimple } from './shell.js'
+import { borradosDe, lenguaDe, type Lengua } from './borrado.js'
 import { accionIrreversible, type CategoriaConfirmacion } from './confirmaciones.js'
 import { hostDe, hostNombradoEnVoz, parsearUrl, senalExfiltracion } from './url.js'
 import { extraerUrls, normalizarUrl } from './procedencia.js'
@@ -459,6 +460,8 @@ const CAMPOS_RUTA = ['file_path', 'path', 'notebook_path']
 /** Subagentes de la Cabina: procesos de CLI aparte que no pasan por esta política (red team A1). */
 export const CABINA_SUBAGENTES = new Set(['delegar', 'retomar', 'detener', 'interactivo', 'cerrar'])
 
+/** El comando de una herramienta de shell (cada motor le pone su nombre). */
+const textoDeShell = (i: Record<string, unknown>) => String(i.command ?? i.cmd ?? i.script ?? '')
 const esShell = (h: string) => h === 'Bash' || h === 'PowerShell' || h === 'Monitor' || /(^|__)(bash|shell|exec|powershell|terminal|run_command|run_shell)$/i.test(h)
 
 export function decidirHerramienta(herramienta: string, input: unknown, ctx: ContextoPolitica): DecisionPolitica {
@@ -581,10 +584,48 @@ const RM_RECURSIVO = (args: string[]) => args.some(w => w === '--recursive' || /
 /**
  * R4: borrado masivo con Bash. Devuelve el motivo para negar o null. `rm -r` de la carpeta del cerebro entera, de una
  * carpeta abierta entera o de algo fuera de ellas; `find -delete` y `del /s`/`rd /s` (no se acotan); más de
- * `MAX_BORRADO_AUTONOMO` archivos en un paso. (`rm -rf`, `git clean -f`, vaciar papelera y push forzado ya se niegan
- * antes, en `DESTRUCTIVOS`.)
+ * `MAX_BORRADO_AUTONOMO` archivos en un paso. (`rm -rf`, `git clean -f` y push forzado ya se niegan antes, en
+ * `DESTRUCTIVOS`.)
+ *
+ * 26.12.23: lo mismo con cualquier shell o intérprete (`borrado.ts`: PowerShell, cmd, Finder, Python, Node, `bash -c`,
+ * `xargs`…). Lo de antes se revisa primero y sigue igual; lo que no deja ver qué borra se niega.
  */
-export function borradoMasivo(cmd: string, ctx: ContextoPolitica): string | null {
+export function borradoMasivo(cmd: string, ctx: ContextoPolitica, lengua: Lengua = 'bash'): string | null {
+  return (lengua === 'bash' ? borradoEnBash(cmd, ctx) : null) ?? borradoVisto(cmd, ctx, lengua)
+}
+
+function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua): string | null {
+  const raices = [ctx.home, ...(ctx.abiertas ?? [])]
+  let total = 0
+  for (const b of borradosDe(cmd, lengua)) {
+    const noSeVe = () => tr('{programa} borra algo que no se puede verificar antes (una variable, una lista o un comodín): repite el borrado solo, con la ruta completa escrita, o que lo haga la persona', { programa: b.con })
+    if (!b.rutas) return noSeVe()
+    let cwd = ctx.cwd
+    for (const d of b.desde) { if (d.includes('$')) { cwd = ''; break } cwd = rutaReal(expandirRuta(d, ctx, cwd)) }
+    for (const r of b.rutas) {
+      if (!cwd && !isAbsolute(r) && !/^(~|[A-Za-z]:)[\\/]/.test(r)) return noSeVe()
+      const lista = expandirComodin(r, ctx, cwd || ctx.cwd)
+      if (lista === null) return tr('borrar «{ruta}» alcanza demasiados archivos (más de 500)', { ruta: r })
+      for (const ruta of lista) {
+        const expandida = expandirRuta(ruta, ctx, cwd || ctx.cwd)
+        // Una ruta de Windows en Mac o Linux no existe ahí: no es de sus carpetas.
+        // Tampoco una unidad de PowerShell que no es de archivos (`HKCU:\…`, el registro).
+        const deWindows = /^[A-Za-z]{2,}:[\\/]/.test(r) || (!WINDOWS && (/^[A-Za-z]:/.test(expandida) || expandida.startsWith('\\\\')))
+        const real = deWindows ? r : rutaReal(expandida)
+        const raiz = deWindows ? undefined : raices.find(x => dentroDe(real, x))
+        if (!raiz) return tr('borrar fuera de tu cerebro y de tus carpetas abiertas ({ruta})', { ruta: real })
+        if (real === raiz) return real === ctx.home ? tr('borrar la carpeta entera de tu cerebro') : tr('borrar una carpeta abierta entera ({ruta})', { ruta: real })
+        let n = 0
+        if (b.recursivo) try { n = globSync(join(real, '**', '*')).length } catch { n = 0 }
+        total += Math.max(1, n)
+        if (total > MAX_BORRADO_AUTONOMO) return tr('borrar {n} archivos en un paso (tope {tope}): hazlo por partes o que lo haga la persona', { n: total, tope: MAX_BORRADO_AUTONOMO })
+      }
+    }
+  }
+  return null
+}
+
+function borradoEnBash(cmd: string, ctx: ContextoPolitica): string | null {
   if (/\bfind\b[^|;&]*\s-delete\b/.test(cmd)) return tr('borrar con find -delete no se puede acotar: borra archivo por archivo o pídele a la persona que lo haga')
   if (/(?:^|[;&|]\s*)(?:del|erase|rd|rmdir)\s+\/[sq]/i.test(cmd)) return tr('borrado recursivo del Explorador (del /s, rd /s)')
   const a = analizarShell(cmd, ctx.usuario)
@@ -663,7 +704,7 @@ export function aplicarAutonomo(d: DecisionPolitica, herramienta: string, input:
   if (d.categoria === 'pagar') return negar(MENSAJE_DINERO(herramienta))
   const permitido: DecisionPolitica = { tipo: 'permitir', porModo: 'autonomo' }
   if (d.categoria === 'borrar') {
-    if (herramienta === 'Bash') { const m = borradoMasivo(String(i.command ?? ''), ctx); if (m) return negar(tr('borrado masivo: {motivo}', { motivo: m })) }
+    if (esShell(herramienta)) { const m = borradoMasivo(textoDeShell(i), ctx, lenguaDe(herramienta)); if (m) return negar(tr('borrado masivo: {motivo}', { motivo: m })) }
     else if (herramienta.startsWith('mcp__')) { const n = Math.max(...Object.values(i).map(v => Array.isArray(v) ? v.length : 0), 0); if (n > MAX_BORRADO_AUTONOMO) return negar(tr('borrado masivo: {n} elementos en un paso (tope {tope})', { n, tope: MAX_BORRADO_AUTONOMO })) }
     return permitido
   }
@@ -929,16 +970,19 @@ function decidirSinContexto(herramienta: string, input: unknown, ctx: ContextoPo
 
   if (herramienta === 'Bash') return decidirBash(i, ctx)
   if (esShell(herramienta)) {
-    const cmd = String(i.command ?? i.cmd ?? i.script ?? '')
+    const cmd = textoDeShell(i)
     const m = motivoSecretoEnTexto(cmd, ctx)
     if (m) return negar(m)
+    // 26.12.23: lo destructivo sin vuelta se niega igual que en Bash (`Remove-Item -Recurse -Force`, `iwr | iex`…).
+    const destructivo = motivoDestructivo(cmd, lenguaDe(herramienta))
+    if (destructivo) return negar(destructivo)
     const dinero = dineroEnTexto(cmd)
     if (dinero) return negar(MENSAJE_DINERO(dinero))
     const valores = valoresEnBash(cmd)
     if (valores) return negar(MENSAJE_DINERO(valores))
     // PowerShell en Windows (29 oct 2026): lo que borra, envía o publica es freno igual que en Bash (`Remove-Item`,
     // `Invoke-WebRequest -Method Post`, `git push`), no una tarjeta rutinaria con «Una vez».
-    const irr = accionIrreversible('Bash', { command: cmd })
+    const irr = accionIrreversible('Bash', { command: cmd }, lenguaDe(herramienta))
     if (irr?.categoria === 'pagar') return negar(MENSAJE_DINERO(tr('el comando')))
     return confirmar(irr?.categoria ?? 'otra', irr ? irr.resumen : tr('Ejecutar un comando ({motivo})', { motivo: herramienta }), `${herramienta} ${JSON.stringify(i)}`)
   }
@@ -1108,6 +1152,10 @@ const DESTRUCTIVOS: Array<{ re: RegExp; motivo: string }> = [
   { re: /\bgit\b[^|;&]*\breset\s+[^|;&]*--hard\b/, motivo: trMarca('git reset --hard (pierde cambios)') },
   { re: /\bgit\b[^|;&]*\bclean\s+[^|;&]*-[a-zA-Z]*f/, motivo: trMarca('git clean -f (borra archivos sin rastrear)') },
   { re: /\b(?:curl|wget)\b[^|;&]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|\b(?:curl|wget)\b[^|;&]*\|\s*(?:python3?|node|perl|ruby)\b/, motivo: trMarca('ejecutar un script bajado de internet (curl | sh)') },
+  // 26.12.23: lo mismo dicho de otra forma (`bash -c "$(curl …)"`, `iwr | iex`, `iex (irm …)`, `DownloadString`).
+  { re: /\b(?:curl|wget)\b[^;&\n]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|\b(?:ba|z|da|k)?sh\b[^;&\n]*(?:\$\(|<\(|`)\s*(?:curl|wget)\b|\beval\b[^;&\n]*(?:\$\(|`)\s*(?:curl|wget)\b/, motivo: trMarca('ejecutar un script bajado de internet (curl | sh)') },
+  { re: /\b(?:iwr|irm|curl|wget|Invoke-WebRequest|Invoke-RestMethod|DownloadString)\b[^;\n]*\|\s*(?:iex|Invoke-Expression|powershell|pwsh|cmd)\b|\b(?:iex|Invoke-Expression)\b[^;\n]*\b(?:iwr|irm|curl|wget|Invoke-WebRequest|Invoke-RestMethod|DownloadString)\b/i, motivo: trMarca('ejecutar un script bajado de internet (iwr | iex)') },
+  { re: /\b(?:Format-Volume|Clear-Disk)\b|\bvssadmin\s+delete\b|(?:^|[;&|"'\s])format(?:\.com)?\s+[a-z]:/i, motivo: trMarca('formatear o sobrescribir un disco') },
   { re: /(?:^|[;&|]\s*|\s)sudo\s/, motivo: 'sudo' },
   { re: /\b(?:mkfs(?:\.\w+)?|diskutil\s+(?:erase\w*|zeroDisk|secureErase|partitionDisk))\b|\bdd\s+[^|;&]*of=\/dev\//, motivo: trMarca('formatear o sobrescribir un disco') },
   { re: /\bchmod\s+-R\s+0?777\s+(?:\/|~)/, motivo: trMarca('abrir permisos de todo el disco') },
@@ -1119,6 +1167,15 @@ const DESTRUCTIVOS: Array<{ re: RegExp; motivo: string }> = [
   { re: /\b(?:pkill|killall)\b[^|;&]*(?:\s-[a-zA-Z0-9]*f[a-zA-Z0-9]*(?=\s|$)|\s--full\b|\b(?:node|next|next-server|server\.js|arbrain|claude|python3?|tsx|npm|npx|bun|deno)\b)/i, motivo: trMarca('matar procesos por patrón puede cerrar tu propio Arbrain (node, next-server, claude, python): termina solo el proceso que lanzaste, con kill <pid>') },
   { re: /\btaskkill\b[^|;&]*\/im\s+"?(?:node|python|claude|arbrain)|\bStop-Process\b[^|;&]*-Name\s+"?(?:node|python|claude|arbrain)/i, motivo: trMarca('matar procesos por nombre puede cerrar tu propio Arbrain (node, python, claude): termina solo el proceso que lanzaste, por su PID') },
 ]
+
+/**
+ * El motivo para negar algo destructivo, o null. Además de la lista, el borrado recursivo y forzado de Windows
+ * (`Remove-Item -Recurse -Force`, `rd /s /q`, `del /s /q`), que es el `rm -rf` de allá.
+ */
+function motivoDestructivo(cmd: string, lengua: Lengua = 'bash'): string | null {
+  for (const p of DESTRUCTIVOS) if (p.re.test(cmd)) return tr(p.motivo)
+  return borradosDe(cmd, lengua).some(b => b.forzado) ? tr('borrado recursivo forzado (Remove-Item -Recurse -Force, rd /s /q)') : null
+}
 
 /** Nombres de programas que vuelcan el entorno, los procesos o el llavero: nunca, ni con clic. */
 const VOLCADORES = new Set(['printenv', 'ps', 'pgrep', 'security', 'sudo', 'su', 'doas', 'launchctl', 'dscl', 'keychain'])
@@ -1371,7 +1428,8 @@ function decidirBash(i: Record<string, unknown>, ctx: ContextoPolitica): Decisio
   if (actualizar) return actualizar
   const manos = necesitaManos(cmd, i, ctx)
   if (manos) return manos
-  for (const p of DESTRUCTIVOS) if (p.re.test(cmd)) return negar(tr(p.motivo))
+  const destructivo = motivoDestructivo(cmd)
+  if (destructivo) return negar(destructivo)
   const dinero = dineroEnTexto(cmd)
   if (dinero) return negar(MENSAJE_DINERO(dinero))
   if (accionIrreversible('Bash', { command: cmd })?.categoria === 'pagar') return negar(MENSAJE_DINERO(tr('el comando')))

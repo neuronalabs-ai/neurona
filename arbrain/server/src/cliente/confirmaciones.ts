@@ -18,6 +18,7 @@ import { venceSegunTexto, type MotivoCaducidad } from '../autonomia/caducidad.js
 import { tr, trMarca } from '../i18n/tr.js'
 import { comandosCrudos, curlSoloLocal } from './destino-local.js'
 import { marcaCliente } from '../neurona-asistente.js'
+import { borradosDe, type Lengua } from './borrado.js'
 
 export type CategoriaConfirmacion = 'enviar' | 'pagar' | 'borrar' | 'publicar' | 'otra'
 /**
@@ -694,11 +695,13 @@ const MCP_IRREVERSIBLE: Array<{ re: RegExp; categoria: CategoriaConfirmacion; qu
 ]
 
 /** ¿Esta herramienta, con este input, envía, paga, borra o publica? Pura. */
-export function accionIrreversible(herramienta: string, input: unknown): AccionIrreversible | null {
+export function accionIrreversible(herramienta: string, input: unknown, lengua: Lengua = 'bash'): AccionIrreversible | null {
   const i = (input ?? {}) as Record<string, unknown>
   if (herramienta === 'Bash' || /(^|__)(bash|shell|exec)$/i.test(herramienta)) {
     const cmd = typeof i.command === 'string' ? i.command : typeof i.cmd === 'string' ? i.cmd : ''
     for (const p of BASH_IRREVERSIBLE) if (p.re.test(cmd) && !(p.local && enviaSoloALocal(cmd))) return { categoria: p.categoria, resumen: `${tr(p.que)}: ${cmd.replace(/\s+/g, ' ').trim().slice(0, 160)}`, detalle: cmd.slice(0, 2000) }
+    // 26.12.23: lo que borra por otro camino (DeleteDirectory, Finder, `python -c`, `rd /s` desde Bash) también es borrar.
+    if (borradosDe(cmd, lengua).length) return { categoria: 'borrar', resumen: `${tr('Borrar archivos')}: ${cmd.replace(/\s+/g, ' ').trim().slice(0, 160)}`, detalle: cmd.slice(0, 2000) }
     return null
   }
   if (herramienta.startsWith('mcp__')) {
