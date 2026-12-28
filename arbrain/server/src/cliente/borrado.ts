@@ -197,7 +197,9 @@ function deCodigo(codigo: string, con: string, desde: string[], hondo: number): 
   const mueve = /\b(?:chdir|Set-Location|setwd)\b/i.test(codigo)
   const rutas: string[] = []
   let sinSaber = 0, recursivo = false
-  for (const m of codigo.matchAll(LLAMADA_BORRA)) {
+  // PowerShell no distingue mayúsculas (`[io.directory]::delete(…)`); Python y Node sí: ahí `mapa.delete(x)` no es un archivo.
+  const de = (r: RegExp) => con === 'PowerShell' ? new RegExp(r.source, 'gi') : r
+  for (const m of codigo.matchAll(de(LLAMADA_BORRA))) {
     const nombre = m[0]
     // `algo.unlink()` de pathlib se mira abajo; aquí, las que reciben la ruta.
     const resto = codigo.slice(m.index + nombre.length)
@@ -208,7 +210,7 @@ function deCodigo(codigo: string, con: string, desde: string[], hondo: number): 
     if (ruta && !/\$|%|\{/.test(ruta) && !(mueve && !/^([\\/~]|[A-Za-z]:)/.test(ruta))) rutas.push(/python|node|php|ruby|perl/.test(con) ? ruta.replace(/\\\\/g, '\\') : ruta)
     else sinSaber++
   }
-  for (const m of codigo.matchAll(METODO_BORRA)) {
+  for (const m of codigo.matchAll(de(METODO_BORRA))) {
     const lit = /\bPath\s*\(\s*r?(?:'([^'\n]+)'|"([^"\n]+)")\s*\)\s*$/.exec(codigo.slice(0, m.index))
     if (lit && !mueve) rutas.push(lit[1] ?? lit[2]); else sinSaber++
   }
@@ -242,7 +244,9 @@ const opcion = (t: string) => /^-/.test(t)
 const recursivoRm = (t: string) => t === '--recursive' || /^-[a-zA-Z]*[rR][a-zA-Z]*$/.test(t)
 
 function dePowerShell(guion: string, desde: string[], hondo: number): Borrado[] {
-  const out: Borrado[] = deCodigo(guion.replace(/(^|[^:\w])(?:rmdir|unlink)\s+(?=["'])/gi, '$1_ '), 'PowerShell', desde, 0)
+  // Fuera de esta lectura: `rmdir x` (es Remove-Item, abajo) y el código de `node -e '…'`, que se lee con sus propias reglas.
+  const propio = guion.replace(/\b((?:node|deno|bun|tsx|python[\d.]*|py)(?:\.exe)?\s+(?:-\w+\s+)*-[a-z]*[cep]\s+)(?:'[^']*'|"(?:(?!\$\()[^"`])*")/gi, '$1_').replace(/(^|[^:\w])(?:rmdir|unlink)\s+(?=["'])/gi, '$1_ ')
+  const out: Borrado[] = deCodigo(propio, 'PowerShell', desde, 0)
   let aqui = desde
   for (const c of partirPowerShell(guion)) {
     const [p, ...a] = c.w[0].t === '.' ? c.w.slice(1) : c.w

@@ -46,3 +46,19 @@ describe('encadenar con un envío no salta el tope de borrado', () => {
     expect(queNo([['Bash', 'git push origin main'], ['Bash', POST], ['Bash', 'rm viejo.md; git push'], ['PowerShell', 'git push']], 'pasa')).toEqual([])
   })
 })
+
+describe('PowerShell no distingue mayúsculas', () => {
+  it('se niega igual en minúsculas o mezclado', () => {
+    expect(queNo([
+      ['PowerShell', `[io.directory]::delete('${WIN}', $true)`], ['PowerShell', `[SYSTEM.IO.FILE]::DELETE('${WIN}\\a.jpg')`], ['PowerShell', `(get-item '${WIN}').delete($true)`],
+      ['PowerShell', `[microsoft.visualbasic.fileio.filesystem]::deletedirectory('${WIN}','OnlyErrorDialogs','SendToRecycleBin')`],
+      ['Bash', "powershell.exe -c \"[io.directory]::delete('C:/\x55sers/ana/Documents/Fotos',\\$true)\""], ['PowerShell', `REMOVE-ITEM '${WIN}' -RECURSE`],
+    ], 'niega')).toEqual([])
+  })
+  it('en Python y Node, borrar de un mapa o por internet no es borrar archivos', () => {
+    expect(queNo([
+      ['Bash', 'node -e "const m=new Map(); m.delete(\'a b\')"'], ['Bash', 'python3 -c "import requests; requests.delete(\'http://localhost:3000/x\')"'], ['PowerShell', 'node -e "new Set([1]).delete(1)"'],
+    ], 'pasa')).toEqual([])
+    expect(decide('PowerShell', 'Invoke-RestMethod -Method Delete http://localhost:3000/x')).not.toBe('niega')
+  })
+})
