@@ -80,6 +80,9 @@ const PAQUETES: Record<string, (args: string[]) => string> = {
   remove: a => PAQUETES.uninstall(a),
 }
 
+/** La papelera se llama distinto en Windows (Papelera de reciclaje, Recycle Bin). */
+const enSistema = (mac: string, windows: string) => process.platform === 'win32' ? windows : mac
+
 const PROGRAMAS: Record<string, Traductor> = {
   ls: a => leeLoSuyo(posicionales(a)) ?? (posicionales(a)[0] ? tr('Ver qué archivos hay en la carpeta {carpeta}', { carpeta: nombreArchivo(posicionales(a)[0]) }) : tr('Ver qué archivos hay en esta carpeta')),
   cat: a => leeLoSuyo(posicionales(a)) ?? (posicionales(a).length ? tr('Leer el archivo {archivo}', { archivo: posicionales(a).map(nombreArchivo).join(', ') }) : null),
@@ -97,7 +100,7 @@ const PROGRAMAS: Record<string, Traductor> = {
   touch: a => tr('Crear el archivo vacío {archivo}', { archivo: posicionales(a).map(nombreArchivo).join(', ') }),
   cp: a => tr('Copiar {origen} a {destino}', { origen: nombreArchivo(posicionales(a)[0]), destino: posicionales(a)[1] ? nombreArchivo(posicionales(a)[1]) : tr('otro lugar') }),
   mv: a => tr('Mover o renombrar {archivo}', { archivo: nombreArchivo(posicionales(a)[0]) }),
-  rm: a => tr('Borrar {archivos} (no van a la papelera)', { archivos: cuantos(posicionales(a)) }),
+  rm: a => tr(enSistema(trMarca('Borrar {archivos} (no van a la papelera)'), trMarca('Borrar {archivos} (no van a la Papelera de reciclaje)')), { archivos: cuantos(posicionales(a)) }),
   curl: () => tr('Consultar una dirección de internet'),
   wget: () => tr('Descargar algo de internet'),
   brew: a => a[0] === 'install' ? tr('Instalar el programa {programa} en tu computadora (usa internet)', { programa: posicionales(a.slice(1)).join(', ') }) : tr('Usar Homebrew, el instalador de programas de tu Mac'),
@@ -142,7 +145,8 @@ function fraseBorrado(cmd: string, lengua: Lengua): string | null {
   const que = rutas.length > 3 ? tr('Borrar {n} archivos o carpetas', { n: rutas.length })
     : rutas.length > 1 ? tr('Borrar {archivos}', { archivos: rutas.map(nombre).join(', ') })
       : b[0].recursivo && !/\.[a-z0-9]{1,5}$/i.test(r) ? tr('Borrar la carpeta {carpeta}{lugar} con todo lo que tiene', { carpeta: nombre(r), lugar }) : tr('Borrar {archivo}{lugar}', { archivo: nombre(r), lugar })
-  const final = b.every(x => x.papelera) ? tr('{accion} (va a la Papelera)', { accion: que }) : tr('{accion} (no va a la Papelera)', { accion: que })
+  const final = b.every(x => x.papelera) ? tr(enSistema(trMarca('{accion} (va a la Papelera)'), trMarca('{accion} (va a la Papelera de reciclaje)')), { accion: que })
+    : tr(enSistema(trMarca('{accion} (no va a la Papelera)'), trMarca('{accion} (no va a la Papelera de reciclaje)')), { accion: que })
   return soloBorra(cmd, lengua) ? final : tr('{accion}, y hacer algo más: revisa el texto exacto antes de decidir', { accion: final })
 }
 

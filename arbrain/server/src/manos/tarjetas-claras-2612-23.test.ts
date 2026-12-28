@@ -7,7 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { Confirmaciones, pedidoManos } from '../cliente/confirmaciones.js'
 import { fraseComando, fraseHumana } from '../cliente/frase-humana.js'
 import { fijarIdiomaPrueba } from '../i18n/tr.js'
@@ -18,7 +18,22 @@ import type { Adaptador, ContextoAccion, PedidoActuar } from './contrato.js'
 const NET = (r: string) => `Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory('${r}','OnlyErrorDialogs','SendToRecycleBin')`
 const ps = (command: string) => fraseHumana('PowerShell', `PowerShell ${JSON.stringify({ command })}`, 'Ejecutar un comando (PowerShell)')
 
+const real = process.platform
+const fingir = (p: string) => Object.defineProperty(process, 'platform', { value: p, configurable: true })
+
 describe('borrar dice qué borra', () => {
+  beforeEach(() => fingir('darwin'))
+  afterEach(() => { fingir(real); fijarIdiomaPrueba('es') })
+  it('en Windows la papelera se llama como allá, también en inglés', () => {
+    fingir('win32')
+    expect(ps(NET('C:\\Users\\ana\\Documents\\Prueba'))).toBe('Borrar la carpeta «Prueba» de «Documents» con todo lo que tiene (va a la Papelera de reciclaje)')
+    fijarIdiomaPrueba('en')
+    expect(ps(NET('C:\\Users\\ana\\Documents\\Prueba'))).toMatch(/\(goes to the Recycle Bin\)$/)
+    expect(ps("Remove-Item 'C:\\Users\\ana\\a.txt'")).toMatch(/\(does not go to the Recycle Bin\)$/)
+    expect(fraseComando('rm notas.txt')).toMatch(/\(they don't go to the Recycle Bin\)$/)
+    fingir('darwin')
+    expect(ps("Remove-Item 'C:\\Users\\ana\\a.txt'")).toMatch(/\(does not go to the Trash\)$/)
+  })
   it('la carpeta de la prueba en vivo, desde Bash y directo en PowerShell', () => {
     const dice = 'Borrar la carpeta «Prueba» de «Documents» con todo lo que tiene (va a la Papelera)'
     expect(fraseComando(`powershell.exe -NoProfile -Command "${NET('C:/\x55sers/ana/Documents/Prueba')}"`)).toBe(dice)
@@ -55,6 +70,7 @@ describe('una herramienta conectada dice a quién y qué', () => {
 describe('las manos enseñan el mensaje antes de enviarlo', () => {
   const previo = { ...process.env }
   const pedidos: Array<Record<string, unknown>> = []
+  let decision: 'permitir' | 'rechazar' = 'permitir'
   let servidor: Server
   beforeAll(async () => {
     const store = new Confirmaciones(new Database(':memory:'))
@@ -66,8 +82,8 @@ describe('las manos enseñan el mensaje antes de enviarlo', () => {
           if (req.url === '/confirmaciones/consumir') return { ok: store.consumir(p.huella) }
           pedidos.push(cuerpo)
           const c = store.pedir({ origen: 'manos', categoria: p.categoria, resumen: p.resumen, detalle: p.detalle, literal: p.literal, herramienta: p.herramienta, huella: p.huella, creadaPor: 'peticion', ...(p.frase ? { frase: p.frase } : {}) })
-          frases.push(c.frase ?? ''); store.resolver(c.id, 'permitir')
-          return { ...c, estado: 'permitida' }
+          frases.push(c.frase ?? ''); store.resolver(c.id, decision)
+          return { ...c, estado: decision === 'permitir' ? 'permitida' : 'rechazada' }
         })()
         res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(r))
       })
@@ -93,6 +109,25 @@ describe('las manos enseñan el mensaje antes de enviarlo', () => {
     expect((pedidos.at(-1)!.partes as unknown[])[3]).toBe('Mejor llego a las 6')
     await m.actuar(enviar)
     expect(frases.at(-1)).toBe('Va a enviar lo que está escrito en Chat de prueba («Chat con Ana»)')
+  })
+  it('si después de escribir pasó otra cosa ahí, no cita un mensaje que quizá ya no es el que sale', async () => {
+    for (const otra of [{ accion: 'click', ref: 'e9', ventana: 7 }, { accion: 'click', ref: 'e9' }, { accion: 'tecla', tecla: 'v', modificadores: ['cmd'], ventana: 7 }] as PedidoActuar[]) {
+      const m = manos()
+      await m.actuar({ accion: 'escribir', ref: 'e3', ventana: 7, app: 'Chat de prueba', texto: 'mensaje viejo' })
+      expect(await m.actuar({ app: 'Chat de prueba', ...otra })).toMatchObject({ ok: true })
+      await m.actuar(enviar)
+      expect(frases.at(-1)).toBe('Va a enviar lo que está escrito en Chat de prueba («Chat con Ana»)')
+    }
+  })
+  it('bajar por la conversación no cambia el mensaje, y un clic rechazado tampoco', async () => {
+    const m = manos()
+    await m.actuar({ accion: 'escribir', ref: 'e3', ventana: 7, app: 'Chat de prueba', texto: 'Mejor llego a las 6' })
+    await m.actuar({ accion: 'scroll', ventana: 7, app: 'Chat de prueba' } as PedidoActuar)
+    decision = 'rechazar'
+    expect(await m.actuar(enviar)).toMatchObject({ ok: false })
+    decision = 'permitir'
+    await m.actuar(enviar)
+    expect(frases.at(-1)).toMatch(/Mejor llego a las 6/)
   })
   it('lo escrito en otra ventana no se presenta como el mensaje', async () => {
     const m = manos()

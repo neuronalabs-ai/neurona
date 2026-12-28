@@ -474,6 +474,14 @@ export class Freno implements Adaptador {
   private mensajes = new Map<string, string>()
   private llaveVentana = (p: PedidoActuar, c: ContextoAccion) => `${c.app ?? p.app ?? ''}|${p.ventana ?? c.ventana?.titulo ?? ''}`
 
+  /**
+   * Cualquier acción en la app que no sea bajar o subir puede cambiar lo que sale (enviar, abrir otro chat, pegar,
+   * reenviar): el mensaje anotado ya no se cita. Va por app, no por ventana, porque no toda acción dice en cuál es.
+   */
+  private olvidarMensaje(p: PedidoActuar, c: ContextoAccion): void {
+    if (p.accion !== 'scroll') for (const k of this.mensajes.keys()) if (k.startsWith(`${c.app ?? p.app ?? ''}|`)) this.mensajes.delete(k)
+  }
+
   constructor(readonly interno: Adaptador, private readonly avisar?: (j: Juicio & { paso: boolean; p: PedidoActuar }) => void) {
     this.nombre = interno.nombre
   }
@@ -536,6 +544,7 @@ export class Freno implements Adaptador {
       return { ok: false, efecto: 'bloqueado', freno: { categoria: 'cursor_de_daniel', motivo: `via=hid sin la cita explícita de ${DUENO} ni su inactividad`, paso: false }, detalle: `FRENO (cursor_de_daniel): el ratón de ${DUENO} no se toca sin su pedido explícito o su inactividad.` }
     }
     const c = await this.contextoDe(p)
+    const hacer = () => { this.olvidarMensaje(p, c); return this.interno.actuar(p) }
     this.ultimoElemento = c.elemento ? { rol: c.elemento.rol, etiqueta: etiquetaDe(c) || undefined, url: c.url } : null
     const modo = modoManos()
     const f = frenar(p, c, { propias: await this.conPanelPropio(p, c), vistos: this.vistos, cliente: juzgarCliente(p, c), modo })
@@ -543,20 +552,20 @@ export class Freno implements Adaptador {
       // Freno apagado por el dueño hasta una hora: sale, y queda en la bitácora (freno.apagado) y en «Lo que hice solo».
       this.ultimo = { categoria: f.freno.categoria, motivo: `freno apagado: ${f.freno.motivo}`, paso: true, bloqueo: false }
       this.avisar?.({ ...f.juicio, paso: true, p })
-      const r = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
+      const r = await this.adoptandoNuevas(p, hacer)
       if (r.ok) anotarHechoSolo({ clase: claseDeCategoria(f.freno.categoria), categoria: f.freno.categoria, que: `${c.app ?? p.app ?? 'Una app'}: ${f.freno.motivo} (freno apagado)`.slice(0, 240), donde: c.app ?? p.app, origen: 'manos', ...(process.env.CLAUDE_CODE_SESSION_ID ? { sesion: process.env.CLAUDE_CODE_SESSION_ID } : {}) })
       return { ...r, freno: f.freno, detalle: [r.detalle, `pasó con el freno apagado (${f.freno.categoria}); queda en «Lo que hice solo»`].filter(Boolean).join(' · ') }
     }
     if (f.autonomia) {
       // Autonomía v2: lo reversible sale solo y queda en «Lo que hice solo».
       this.ultimo = { categoria: 'configurar', motivo: f.autonomia.motivo, paso: true, bloqueo: false }
-      const r = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
+      const r = await this.adoptandoNuevas(p, hacer)
       if (r.ok) anotarHechoSolo({ clase: 'configurar', que: `${c.app ?? p.app ?? 'Una app'}: ${p.accion === 'click' ? `«${etiquetaDe(c)}»` : `llave escrita en «${etiquetaDe(c) || 'su campo'}»`}`, donde: c.app ?? p.app, origen: 'manos', deshacer: 'en la misma app: borrar lo creado o el valor del campo', ...(process.env.CLAUDE_CODE_SESSION_ID ? { sesion: process.env.CLAUDE_CODE_SESSION_ID } : {}) })
       return { ...r, detalle: [r.detalle, `la política de autonomía lo dejó pasar sin cita (configurar); queda en «Lo que hice solo»`].filter(Boolean).join(' · ') }
     }
     if (!f.freno) {
       this.ultimo = null
-      const r0 = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
+      const r0 = await this.adoptandoNuevas(p, hacer)
       if (p.accion === 'escribir' && p.texto && r0.ok) this.escrito.set(String(c.app ?? p.app ?? null), p.texto.slice(0, 400))
       if (modo !== 'original' && r0.ok && (p.accion === 'escribir' || p.accion === 'valor') && tipoCampo(c) !== 'busqueda') { const t = p.texto ?? p.valor; if (t?.trim()) this.mensajes.set(this.llaveVentana(p, c), t.slice(0, 1500)) }
       return r0
@@ -577,7 +586,7 @@ export class Freno implements Adaptador {
       const dePantalla = (f.detalle ?? '').match(/La confirmación que pasaste aparece en la pantalla[^.]*\./)?.[0]
       if (!t.ok) { this.ultimo = { categoria: f.freno.categoria, motivo: 'espera su toque', paso: false, bloqueo: true }; return { ok: false, efecto: 'bloqueado', freno: f.freno, detalle: t.sinBandeja ? f.detalle : [dePantalla, t.detalle].filter(Boolean).join(' ') } }
       this.ultimo = { categoria: f.freno.categoria, motivo: f.freno.motivo, paso: true, bloqueo: false }
-      const r = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
+      const r = await this.adoptandoNuevas(p, hacer)
       return { ...r, freno: { ...f.freno, paso: true, tarjeta: true }, detalle: [r.detalle, t.como === 'decision' ? `pasó con el Sí de ${DUENO} en su bandeja (${t.id})` : `${DUENO} lo aprobó con su toque en la bandeja`].filter(Boolean).join(' · ') }
     }
     if (!f.pasa) return { ok: false, efecto: 'bloqueado', freno: f.freno, detalle: f.detalle }
@@ -606,9 +615,7 @@ export class Freno implements Adaptador {
       const humana = await confirmacionHumana({ categoria, resumen: motivo.slice(0, 280), herramienta: `manos:${p.accion}`, ventana: c.ventana?.titulo, partes: [c.app ?? p.app ?? null, f.freno.motivo, etiquetaDe(c) || c.elemento?.rol || null, mensaje, p.tecla ? [...(p.modificadores ?? []), p.tecla].join('+') : null] })
       if (!humana.ok) { this.ultimo = { categoria: f.freno.categoria, motivo: 'sin confirmación humana', paso: false, bloqueo: true }; return { ok: false, efecto: 'bloqueado', freno: { ...f.freno, paso: false }, detalle: humana.detalle } }
     }
-    const r = await this.adoptandoNuevas(p, () => this.interno.actuar(p))
-    // Ya salió: el siguiente envío no debe enseñar este mensaje.
-    if (r.ok && p.accion !== 'escribir' && p.accion !== 'valor') this.mensajes.delete(this.llaveVentana(p, c))
+    const r = await this.adoptandoNuevas(p, hacer)
     // Si pasó por la tarjeta (I8, R5 o R6), el agente lo sabe: en la demo Levy le dijo a la persona «esta vez no te
     // salieron tarjetas» justo después de que ella aprobara dos (QA del modo servidor, 1 nov 2026).
     if (!tarjeta) return { ...r, freno: f.freno }
