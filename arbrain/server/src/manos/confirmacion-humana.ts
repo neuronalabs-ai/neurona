@@ -40,7 +40,7 @@ async function daemon(): Promise<{ puerto?: string; token?: string }> {
   return { puerto, token }
 }
 
-export async function confirmacionHumana(p: { categoria: CategoriaConfirmacion; resumen: string; herramienta: string; partes: unknown[]; ventana?: string; titulo?: string; recomendacion?: string }, op: OpcionesConfirmacion = {}): Promise<{ ok: true } | { ok: false; detalle: string }> {
+export async function confirmacionHumana(p: { categoria: CategoriaConfirmacion; resumen: string; herramienta: string; partes: unknown[]; ventana?: string; /** El texto de `partes` es solo una parte de lo que sale. */ incompleto?: boolean; titulo?: string; recomendacion?: string }, op: OpcionesConfirmacion = {}): Promise<{ ok: true } | { ok: false; detalle: string }> {
   if (!(op.cliente ?? esEdicionCliente())) return { ok: true }
   // Contrato v2: el proceso de manos (hijo del CLI) solo tiene el pase de agente, que basta para pedir y consultar.
   const { puerto, token } = await daemon()
@@ -55,7 +55,7 @@ export async function confirmacionHumana(p: { categoria: CategoriaConfirmacion; 
     const accion = { herramienta: p.herramienta, partes: p.partes }
     if ((await llamar('/confirmaciones/consumir', accion)).ok === true) return { ok: true }
     // Bandeja (instalación original): título y recomendación del freno, y la sesión de Claude para volver a su conversación.
-    const extra = esEdicionCliente() ? (p.ventana ? { ventana: p.ventana } : {}) : { ...(p.titulo ? { titulo: p.titulo } : {}), ...(p.recomendacion ? { recomendacion: p.recomendacion } : {}), ...(process.env.CLAUDE_CODE_SESSION_ID ? { sesion: process.env.CLAUDE_CODE_SESSION_ID } : {}) }
+    const extra = esEdicionCliente() ? { ...(p.ventana ? { ventana: p.ventana } : {}), ...(p.incompleto ? { incompleto: true } : {}) } : { ...(p.titulo ? { titulo: p.titulo } : {}), ...(p.recomendacion ? { recomendacion: p.recomendacion } : {}), ...(process.env.CLAUDE_CODE_SESSION_ID ? { sesion: process.env.CLAUDE_CODE_SESSION_ID } : {}) }
     const c = await llamar('/confirmaciones/pedir', { ...accion, categoria: p.categoria, motivo: p.resumen, ...extra })
     const id = String(c.id ?? '')
     if (!/^cf_[0-9a-f]{12}$/.test(id)) return { ok: false, detalle: 'CONFIRMACIÓN HUMANA: Arbrain no pudo registrar la confirmación. No se ejecutó nada.' }

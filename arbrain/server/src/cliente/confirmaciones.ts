@@ -651,7 +651,7 @@ export function pedidoManos(cuerpo: Record<string, unknown>): { error: string; s
     // 26.12.16: el resumen también sale fuera de la ventana (cola, avisos): con la marca desde aquí.
     resumen: marcaCliente(tr('Levy usando tu computadora: {accion}', { accion: literal.slice(0, 160) })),
     // 26.12.23: qué va a pasar, en palabras simples (solo manos; web y lienzo mandan otras partes).
-    ...(herramienta.startsWith('manos:') ? { frase: marcaCliente(fraseManos(categoria, cuerpo.partes, motivo, typeof cuerpo.ventana === 'string' ? cuerpo.ventana : '')) } : {}),
+    ...(herramienta.startsWith('manos:') ? { frase: marcaCliente(fraseManos(categoria, cuerpo.partes, motivo, typeof cuerpo.ventana === 'string' ? cuerpo.ventana : '', cuerpo.incompleto === true)) } : {}),
     ...(motivo ? { detalle: tr('Motivo que declaró quien la pidió (sin verificar): {motivo}', { motivo }) } : {}),
   }
 }

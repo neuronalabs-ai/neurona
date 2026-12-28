@@ -325,6 +325,15 @@ export function datoEnVoz(texto: string, voz: readonly string[] = vozReciente())
   return voz.some(v => v.includes(t))
 }
 
+/** Botones que mandan lo que está escrito, y nada más («Reenviar», «Enviar foto» o «Enviar a Luis» pueden mandar otra cosa). */
+const MANDA_LO_ESCRITO = /^(enviar|enviar (el )?(mensaje|correo|comentario|respuesta)|enviar ahora|mandar|send|send (message|email|now)|publicar|publicar (comentario|respuesta)|publish|post|tweet|tuitear)$/i
+/** El atajo que algunas apps ponen en el nombre («Enviar (Ctrl+Enter)») no cambia lo que hace. */
+const mandaLoEscrito = (etiqueta: string) => MANDA_LO_ESCRITO.test(etiqueta.normalize('NFC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s*\([^)]*(enter|return|⏎|↩)[^)]*\)\s*$/i, '').trim())
+/** Campos que acompañan a un mensaje pero no son el mensaje. */
+const NO_ES_EL_MENSAJE = /^(asunto|subject|para|to|cc|cco|bcc|de|from|destinatarios?|recipients?|nombre|name|t[ií]tulo|title)\b/i
+const dialogoDe = (c: ContextoAccion) => `${(c.dentro_de ?? []).filter(d => d === 'hoja' || d === 'dialogo').join()}|${c.dialogo?.texto ?? ''}`
+const rotulosDe = (c: ContextoAccion) => (c.ancestros ?? []).filter(a => a.includes('«'))
+
 /** Lo que ni Autónomo deja pasar sin bloquear: dinero (R1), lo que necesita observar, las ventanas y el ratón de la persona. */
 const NUNCA_TARJETA = new Set<Categoria>(['pagar', 'sin_contexto', 'ventana_de_daniel', 'pestana_de_daniel', 'cursor_de_daniel'])
 const DATO_DE_DINERO = /tarjeta|clabe|cuenta bancaria/i
@@ -471,7 +480,9 @@ export class Freno implements Adaptador {
   /** Lo último que se escribió por app: la tarjeta de un Enter que envía muestra QUÉ se envía (autonomía v2). */
   private escrito = new Map<string, string>()
   /** Lo mismo en la edición cliente, por ventana y solo lo escrito en un campo de mensaje (no una búsqueda). */
-  private mensajes = new Map<string, string>()
+  private mensajes = new Map<string, { texto: string; campo: ContextoAccion }>()
+  /** Cuántos botones de enviar se vieron en cada ventana: con dos no se sabe cuál manda lo escrito. */
+  private enviadores = new Map<number, number>()
   private llaveVentana = (p: PedidoActuar, c: ContextoAccion) => `${c.app ?? p.app ?? ''}|${p.ventana ?? c.ventana?.titulo ?? ''}`
 
   /**
@@ -480,6 +491,24 @@ export class Freno implements Adaptador {
    */
   private olvidarMensaje(p: PedidoActuar, c: ContextoAccion): void {
     if (p.accion !== 'scroll') for (const k of this.mensajes.keys()) if (k.startsWith(`${c.app ?? p.app ?? ''}|`)) this.mensajes.delete(k)
+  }
+
+  /**
+   * El mensaje que sale con esta acción, solo si es seguro que es ESE (28 dic 2026: con un borrador escrito, al pulsar
+   * «Reenviar a Luis» la tarjeta citó el borrador y salió otro). Hace falta todo: lo escribieron las manos en un campo de
+   * mensaje, nada pasó después, el botón manda lo escrito (o es Enter en ese campo), está en el mismo lugar y el campo,
+   * leído ahora mismo, tiene ese texto completo. Si algo falta o no se puede leer, null: la tarjeta no cita nada.
+   */
+  private async mensajeSeguro(p: PedidoActuar, c: ContextoAccion): Promise<string | null> {
+    const m = this.mensajes.get(this.llaveVentana(p, c)), a = m?.campo.elemento, e = c.elemento
+    if (!m || !a || !e || dialogoDe(c) !== dialogoDe(m.campo)) return null
+    if (p.accion === 'tecla' && ROLES_TEXTO.test(e.rol)) {
+      if (e.rol !== a.rol || etiquetaDe(c) !== etiquetaDe(m.campo) || e.identificador !== a.identificador || e.dom_id !== a.dom_id) return null
+    } else {
+      const suyos = rotulosDe(m.campo)
+      if (!mandaLoEscrito(etiquetaDe(c)) || !rotulosDe(c).every(r => suyos.includes(r)) || (p.ventana != null && (this.enviadores.get(p.ventana) ?? 0) > 1)) return null
+    }
+    try { return (await this.verificar({ app: p.app, pid: p.pid, ventana: p.ventana, espera: [{ rol: a.rol, valor: m.texto }] })).cumple === true ? m.texto : null } catch { return null }
   }
 
   constructor(readonly interno: Adaptador, private readonly avisar?: (j: Juicio & { paso: boolean; p: PedidoActuar }) => void) {
@@ -508,6 +537,7 @@ export class Freno implements Adaptador {
       this.anotados.set(`${o.pid}:${e.ref}`, { rol: e.rol, etiqueta: e.etiqueta, ruta: pila.map(x => x.pieza).reverse() })
       pila.push({ prof, pieza: e.etiqueta ? `${e.rol} «${e.etiqueta}»` : e.rol })
     }
+    this.enviadores.set(o.ventana, o.elementos.filter(e => ROLES_BOTON.test(e.rol) && mandaLoEscrito(e.etiqueta ?? '')).length)
     if (this.anotados.size > 20_000) this.anotados.clear()
     this.vistos.unshift(normalizar(o.texto)); this.vistos.length = Math.min(this.vistos.length, 6)
     // Edición cliente (red team 3 A-2): una ventana que cayó en banca, pagos, impuestos o cripto (redirección, enlace)
@@ -567,7 +597,7 @@ export class Freno implements Adaptador {
       this.ultimo = null
       const r0 = await this.adoptandoNuevas(p, hacer)
       if (p.accion === 'escribir' && p.texto && r0.ok) this.escrito.set(String(c.app ?? p.app ?? null), p.texto.slice(0, 400))
-      if (modo !== 'original' && r0.ok && (p.accion === 'escribir' || p.accion === 'valor') && tipoCampo(c) !== 'busqueda') { const t = p.texto ?? p.valor; if (t?.trim()) this.mensajes.set(this.llaveVentana(p, c), t.slice(0, 1500)) }
+      if (modo !== 'original' && r0.ok && (p.accion === 'escribir' || p.accion === 'valor') && tipoCampo(c) === 'compositor' && !NO_ES_EL_MENSAJE.test(etiquetaDe(c))) { const t = p.texto ?? p.valor; if (t?.trim() && t.length <= 1500) this.mensajes.set(this.llaveVentana(p, c), { texto: t, campo: c }) }
       return r0
     }
     this.ultimo = { categoria: f.freno.categoria, motivo: f.freno.motivo, paso: f.pasa, bloqueo: !f.pasa }
@@ -610,9 +640,13 @@ export class Freno implements Adaptador {
       // Lo que lee la persona en su tarjeta, en su idioma (motivo-persona.ts); la categoría se juzga con el motivo de siempre.
       const motivo = resumenTarjetaManos(f.freno.motivo, { regla, grupo: regla === 'R5' ? envioMasivo(c) : null, app: c.app })
       const categoria = categoriaDe(f.freno.categoria, f.freno.motivo)
-      // 26.12.23: al pulsar «Enviar» o Enter, la tarjeta enseña el mensaje que sale (y el clic vale solo para ese texto).
-      const mensaje = p.texto ?? p.valor ?? (categoria === 'enviar' || categoria === 'publicar' ? this.mensajes.get(this.llaveVentana(p, c)) : undefined) ?? null
-      const humana = await confirmacionHumana({ categoria, resumen: motivo.slice(0, 280), herramienta: `manos:${p.accion}`, ventana: c.ventana?.titulo, partes: [c.app ?? p.app ?? null, f.freno.motivo, etiquetaDe(c) || c.elemento?.rol || null, mensaje, p.tecla ? [...(p.modificadores ?? []), p.tecla].join('+') : null] })
+      // 26.12.23: al pulsar «Enviar» o Enter, la tarjeta enseña el mensaje que sale (y el clic vale solo para ese texto),
+      // pero solo si es seguro que es ese. Escribir con un Enter al final manda también lo que ya hubiera en el campo.
+      const manda = categoria === 'enviar' || categoria === 'publicar'
+      const escribe = p.texto ?? p.valor
+      const mensaje = escribe ?? (manda ? await this.mensajeSeguro(p, c) : null)
+      const incompleto = manda && p.accion === 'escribir' && c.elemento?.valor_largo !== 0
+      const humana = await confirmacionHumana({ categoria, resumen: motivo.slice(0, 280), herramienta: `manos:${p.accion}`, ventana: c.ventana?.titulo, ...(incompleto ? { incompleto } : {}), partes: [c.app ?? p.app ?? null, f.freno.motivo, etiquetaDe(c) || c.elemento?.rol || null, mensaje, p.tecla ? [...(p.modificadores ?? []), p.tecla].join('+') : null] })
       if (!humana.ok) { this.ultimo = { categoria: f.freno.categoria, motivo: 'sin confirmación humana', paso: false, bloqueo: true }; return { ok: false, efecto: 'bloqueado', freno: { ...f.freno, paso: false }, detalle: humana.detalle } }
     }
     const r = await this.adoptandoNuevas(p, hacer)

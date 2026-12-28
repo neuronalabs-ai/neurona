@@ -234,13 +234,19 @@ function fraseConectada(herramienta: string, literal: string): string | null {
 /**
  * Lo que van a hacer las manos, dicho para la persona (26.12.23): antes la tarjeta decía `manos:click ["Chat…",…]` y el
  * mensaje no se veía. `partes`: [app, motivo, elemento, texto, tecla] (`freno.ts`); `ventana`: su título, si se sabe.
+ * Sin texto, o con uno `incompleto`, lo dice: nunca presenta como «este mensaje» algo que quizá no es lo que sale.
  */
-export function fraseManos(categoria: string, partes: unknown[], motivo: string, ventana = ''): string {
+export function fraseManos(categoria: string, partes: unknown[], motivo: string, ventana = '', incompleto = false): string {
   const t = (v: unknown) => typeof v === 'string' ? citar(v) : ''
-  const app = t(partes[0]) || tr('una app'), boton = t(partes[2]), mensaje = t(partes[3])
+  const app = t(partes[0]) || tr('una app'), boton = t(partes[2]), mensaje = t(partes[3]), tecla = t(partes[4])
   const donde = ventana && ventana !== app ? tr('{app} («{ventana}»)', { app, ventana: citar(ventana).slice(0, 80) }) : app
-  if (categoria === 'enviar') return mensaje ? tr('Va a enviar este mensaje en {donde}: «{mensaje}»', { donde, mensaje }) : tr('Va a enviar lo que está escrito en {donde}', { donde })
-  if (categoria === 'publicar') return mensaje ? tr('Va a publicar esto en {donde}: «{mensaje}»', { donde, mensaje }) : tr('Va a publicar lo que está escrito en {donde}', { donde })
+  if ((categoria === 'enviar' || categoria === 'publicar') && (!mensaje || incompleto)) {
+    if (mensaje) return tr('Va a escribir esto en {donde} y mandarlo: «{mensaje}». Puede salir junto con algo que ya estaba escrito ahí y que no puedo enseñarte', { donde, mensaje })
+    const pulsa = tecla ? tr('la tecla {tecla}', { tecla }) : boton && !/^AX/.test(boton) ? `«${boton}»` : tr('un botón sin nombre')
+    return categoria === 'enviar' ? tr('No puedo enseñarte el mensaje que va a salir. En {donde} va a pulsar {pulsa}', { donde, pulsa }) : tr('No puedo enseñarte lo que se va a publicar. En {donde} va a pulsar {pulsa}', { donde, pulsa })
+  }
+  if (categoria === 'enviar') return tr('Va a enviar este mensaje en {donde}: «{mensaje}»', { donde, mensaje })
+  if (categoria === 'publicar') return tr('Va a publicar esto en {donde}: «{mensaje}»', { donde, mensaje })
   if (categoria === 'borrar') return boton && !/^AX/.test(boton) ? tr('Va a borrar en {donde}, con «{boton}»', { donde, boton }) : tr('Va a borrar algo en {donde}', { donde })
   return tr('Quiere hacer esto en {donde}: {motivo}', { donde, motivo: motivo || t(partes[1]) })
 }
