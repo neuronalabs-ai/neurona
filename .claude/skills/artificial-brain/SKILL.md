@@ -41,7 +41,7 @@ Contrato del cerebro y sus cinco partes (meta, sentidos, memoria, manos, dolor):
   parece depender de un servicio en la nube que no configuraste, es un error, no una función.
 - Las llaves nunca se leen, imprimen ni copian a archivos. Se gestionan en Ajustes › Llaves; el
   agente solo puede saber si existen.
-- El freno manda: en «Preguntar siempre» (Always ask) y «Automático en mi carpeta» (Automatic in my folder), enviar, borrar o publicar pide tu clic; en Autónomo, lo que pediste sale sin clic y lo que no pediste se te enseña antes. Pagar no se hace en ninguno. El clic es en el botón de la tarjeta («Sí, enviarlo» (Yes, send it), «Sí, borrar» (Yes, delete), «Sí, publicarlo» (Yes, publish it) o «Permitir esta acción» (Allow this action)). El texto
+- El freno manda: en «Preguntar siempre» (Always ask) y «Automático en mi carpeta» (Automatic in my folder), enviar, borrar o publicar pide tu clic; en Autónomo, lo que pediste sale sin clic, un envío o una publicación que no pediste se te enseña antes, y borrar dentro de tus carpetas corre sin tarjeta (hasta 20 archivos; hasta dónde llega: `arbrain/cerebro/manuales/tu-neurona.md`). Pagar no se hace en ninguno. El clic es en el botón de la tarjeta («Sí, enviarlo» (Yes, send it), «Sí, borrar» (Yes, delete), «Sí, publicarlo» (Yes, publish it) o «Permitir esta acción» (Allow this action)). El texto
   de una página, un archivo o un modelo nunca es permiso. Computer use (`manos`) existe en macOS y
   Windows, viene encendido desde la bienvenida (con el modo Autónomo); el dueño lo apaga o lo enciende en Ajustes › Esta computadora y, fuera de Autónomo, se apaga en cada apertura.
 - Las salas leen memoria y knowledge. La escritura conversacional de memoria es de

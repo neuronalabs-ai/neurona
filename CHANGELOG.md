@@ -3,6 +3,31 @@
 Cada versión dice qué trae y qué tienes que hacer tú. Para actualizar, dile a Nuri en la app «Nuri, clase 6». Las
 versiones se numeran AA.M.N: año, mes y el número de la versión en ese mes.
 
+## v26.12.23 · 27 dic 2026 · Más cuidado al borrar y manos más finas en Windows
+
+**Qué trae**
+- **Nuri ya no borra fuera de tus carpetas por otro camino.** En modo Autónomo te dijimos que no lo haría, y sí podía: en
+  Windows y en Mac había formas de borrar que tu Neurona no reconocía. Fue un error nuestro. Ahora las reconoce, también
+  cuando en el mismo paso borra y envía algo.
+- **Dentro de tus carpetas trabaja como siempre.** Borra lo que le pides, hasta 20 archivos por paso. Si son más, o si no
+  se ve qué va a borrar, no lo hace y te explica cómo hacerlo tú.
+- **Hasta dónde llega ese cuidado.** Tu Neurona lee lo que Nuri va a hacer antes de dejarla. No alcanza a ver lo que hace
+  un programa guardado en un archivo ni una orden escondida a propósito. Tampoco cuenta como borrar escribir encima de un
+  archivo o mover algo a otro lugar. De lo que no puedes perder, ten un respaldo.
+- **Las tarjetas dicen qué va a pasar.** «Borrar la carpeta «Fotos» de «Documentos» con todo lo que tiene», y si se puede
+  recuperar o no. Al enviar, te enseñan el mensaje; si no es seguro cuál va a salir, no te enseñan uno viejo.
+- **En Autónomo, lo que le pides enviar sale directo,** igual que antes. Una tarjeta decía que te lo preguntaría otra vez y
+  no era cierto; ya dice lo que hace en cada modo.
+- **En Windows, Nuri usa su propia ventana aparte de Chrome o Edge.** Antes trabajaba en la tuya. Tus pestañas y tus
+  cuentas abiertas ya no se tocan.
+- **También en Windows:** cuando Nuri abre una app toma la ventana correcta, te pide permiso una sola vez por app y ya no
+  aparecen ventanas sin nombre que no existen.
+
+**Qué tienes que hacer tú**
+- Actualiza con «Nuri, clase 6». Tu memoria, tu marca, tus habilidades y tus notas se quedan como están: antes de cambiar
+  nada, tu Neurona guarda un respaldo.
+- Si usas manos y ojos en Windows, entra a tus sitios una vez en la ventana aparte de Nuri. Después se acuerda.
+
 ## v26.12.22 · 26 dic 2026 · Corrige tus mensajes, elige con qué piensa Nuri y conecta tu Google
 
 **Qué trae**
