@@ -62,7 +62,7 @@ tú no pones tarjetas ni aceptas cobros. Si elige seguir con la gratuita, sigue 
 2. **¿Ya hay llave?** En Neurona, Ajustes › Voz en vivo, la tarjeta «Llave de Gemini» (Gemini key): si dice
    «Guardada» (Saved), ya hay llave y saltas al paso 7; si enseña «Pegar la llave copiada» (Paste the copied key), no
    la hay. No lo juzgues por la línea de estado: con la voz apagada dice «Está apagada.» («It's off.») haya llave o no. Si tus manos están apagadas, pídele en una frase que las encienda en Ajustes ›
-   Esta computadora (solo ella puede; nacen apagadas en cada apertura) para el plan A, o sigue con el plan B. Con las
+   Esta computadora (solo ella puede; fuera de Autónomo se apagan al cerrar la app) para el plan A, o sigue con el plan B. Con las
    manos encendidas, llama a `permisos` (solo lee; nunca abras Configuración del Sistema para esto): si dice FALTA,
    pídele que pulse «Dar permisos a Neurona Manos» (Give permissions to Neurona Manos) en Ajustes › Esta computadora, o sigue con el plan B. Ofrece «yo
    pulso los botones» solo cuando las dos cosas estén bien.

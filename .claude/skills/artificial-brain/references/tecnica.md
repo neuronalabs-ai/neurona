@@ -88,8 +88,8 @@ El modelo puede pedir confirmaciones, nunca aprobarlas.
 - **Monitoreo de cohorte:** apagado. Solo envía algo con tu consentimiento explícito y un
   receptor configurado, y aun así solo cifras diarias (sesiones, acciones de venta, cierres,
   facturación), nunca texto. Ajustes › Privacidad muestra exactamente qué se enviaría.
-- **Computer use (`manos`):** solo macOS y Windows; apagado en cada apertura de la app y se enciende en Ajustes ›
-  Esta computadora. Sin `encargar`, recetas ni extensión de Chrome en esta versión. En Linux no existe.
+- **Computer use (`manos`):** solo macOS y Windows; viene encendido con el modo Autónomo; en los demás se apaga al
+  cerrar la app y se enciende en Ajustes › Esta computadora. Sin `encargar`, recetas ni extensión de Chrome en esta versión. En Linux no existe.
 - **Sin `git pull` automático ni auto-commit.** Lo que se publique, lo publicas tú.
 - **Codex:** solo si lo tienes instalado en tu `PATH`.
 - **Actualizaciones:** por instalador nuevo, no por la web.

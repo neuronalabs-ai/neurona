@@ -64,7 +64,7 @@ export function explicacionComputerUse(plataforma: string, autonomo = false): st
       : tr('Deja que Levy mire tu pantalla, haga clic y escriba en tus apps, sin mover tu ratón ni tu teclado.'),
     autonomo
       ? tr('En modo Autónomo queda como lo dejes entre aperturas; en los demás niveles se apaga cada vez que cierras Arbrain.')
-      : tr('Viene apagado y se apaga cada vez que cierras Arbrain: lo enciendes en cada apertura, cuando lo necesites.'),
+      : tr('Viene encendido con el modo Autónomo. En los demás niveles, como el tuyo, se apaga cada vez que cierras Arbrain: lo enciendes cuando lo necesites.'),
     autonomo
       ? tr('Hace lo que le pediste en el chat sin pedirte clic; lo que no pediste te lo enseña antes. Nunca con tu banco, pagos, impuestos ni cripto.')
       : tr('Antes de enviar, pagar, borrar o publicar se detiene y te pide tu clic. No lo uses con tu banco, pagos, impuestos ni cripto.'),
