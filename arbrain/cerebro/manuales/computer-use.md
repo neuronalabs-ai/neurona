@@ -57,7 +57,7 @@ contraseña de tu Mac (o tu huella) para activarlo: es normal; escríbela en su 
 - **Hace:** abrir y mirar tus apps, leer lo que hay en una ventana, hacer clic en botones, escribir en campos,
   desplazar listas y abrir páginas en su propia ventana del navegador. Un círculo morado, **el Halo**, marca dónde
   trabaja Nuri.
-- **Con tu Chrome abierto no hay que cerrarlo:** Nuri abre una ventana **aparte** de Chrome, con su propio perfil
+- **Con tu Chrome abierto no hay que cerrarlo:** en Mac y en Windows, Nuri abre una ventana **aparte** de Chrome, con su propio perfil
   (vive en la carpeta de Neurona). Tus ventanas, pestañas y sesiones no se tocan, y no hace falta instalar ninguna
   extensión. Como ese perfil no tiene tus sesiones, si la página pide entrar (por ejemplo, a Google), entras tú en esa
   ventana; Nuri nunca escribe tu correo ni tu contraseña.

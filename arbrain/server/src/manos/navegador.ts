@@ -132,8 +132,10 @@ async function navegarAparte(manos: Adaptador & { adoptar?: (id: number) => void
   }
   if (!pid || ventana == null) return { ok: false, pid: pid ?? 0, ventana: 0, detalle: `La ventana aparte de ${nav.app} no apareció en 15 s. Tu Chrome no se tocó.` }
   const r = await terminarNavegar(manos, pid, ventana, url)
-  return { ...r, detalle: `Ventana aparte de ${nav.app} (perfil propio de las manos; el Chrome de ${DUENO} y sus pestañas no se tocan). Si la página pide iniciar sesión, la inicia ${DUENO} en esa ventana.` }
+  return { ...r, detalle: DETALLE_APARTE(nav.app) }
 }
+
+const DETALLE_APARTE = (app: string) => `Ventana aparte de ${app} (perfil propio de las manos; el Chrome de ${DUENO} y sus pestañas no se tocan). Si la página pide iniciar sesión, la inicia ${DUENO} en esa ventana.`
 
 /** Adopta la ventana, espera la página pedida y silencia un video. */
 async function terminarNavegar(manos: Adaptador & { adoptar?: (id: number) => void }, pid: number, ventana: number, url: string): Promise<ResultadoNavegar> {
@@ -157,7 +159,7 @@ async function terminarNavegar(manos: Adaptador & { adoptar?: (id: number) => vo
 /** Windows: el adaptador abre la ventana nueva sin activarla y dice cuál es; lo demás (adoptar, esperar la página, video) igual. */
 async function navegarConAdaptador(manos: Adaptador & { adoptar?: (id: number) => void }, p: PedidoNavegar): Promise<ResultadoNavegar> {
   const url = validarUrl(p.url)
-  let r: { pid: number; ventanas: Ventana[] }
+  let r: { pid: number; ventanas: Ventana[]; aparte?: string }
   try { r = await manos.abrirUrl!({ ...p, url }) } catch (e) { return { ok: false, pid: 0, ventana: 0, detalle: (e as Error).message } }
   const ventana = r.ventanas.find(w => w.en_pantalla && w.marco.h > 150)?.id ?? r.ventanas[0]?.id
   if (ventana == null) return { ok: false, pid: r.pid, ventana: 0, detalle: 'el navegador no mostró la ventana' }
@@ -178,7 +180,7 @@ async function navegarConAdaptador(manos: Adaptador & { adoptar?: (id: number) =
   }
   let medios: ResultadoMedios | undefined
   if (esVideo(pag.url ?? url) && manos.medios) medios = await manos.medios({ pid: r.pid, ventana }).catch(() => undefined)
-  return { ok: true, pid: r.pid, ventana, url: pag.url, titulo: pag.titulo, ...(medios ? { medios } : {}) }
+  return { ok: true, pid: r.pid, ventana, url: pag.url, titulo: pag.titulo, ...(medios ? { medios } : {}), ...(r.aparte ? { detalle: DETALLE_APARTE(r.aparte) } : {}) }
 }
 
 /** Base que delega todo al adaptador interno. */
@@ -201,7 +203,7 @@ export class Envoltorio implements Adaptador {
   get mostrar(): ((p: Objetivo) => Promise<void>) | undefined { return this.interno.mostrar?.bind(this.interno) }
   get inactividad(): (() => Promise<number | undefined>) | undefined { return this.interno.inactividad?.bind(this.interno) }
   get ultimaToma(): (() => Promise<number | undefined>) | undefined { return this.interno.ultimaToma?.bind(this.interno) }
-  get abrirUrl(): ((p: PedidoNavegar) => Promise<{ pid: number; ventanas: Ventana[] }>) | undefined { return this.interno.abrirUrl?.bind(this.interno) }
+  get abrirUrl(): Adaptador['abrirUrl'] { return this.interno.abrirUrl?.bind(this.interno) }
 }
 
 /** Silencia y pausa en el mismo paso cualquier video al que lleve una acción en el navegador. */

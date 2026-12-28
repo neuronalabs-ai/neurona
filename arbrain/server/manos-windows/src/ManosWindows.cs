@@ -30,6 +30,7 @@ static class W32 {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr padre, IntPtr tras, string clase, string titulo);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
@@ -364,8 +365,11 @@ class Manos {
     throw new Exception("La app «" + app + "» no está abierta. Ábrela con apps({abrir}).");
   }
 
+  /** El programa no existe o Windows no lo pudo lanzar (distinto de «abrió y no vi su ventana»). */
+  class NoAbrio : Exception { public NoAbrio(string m) : base(m) { } }
+
   /** Abre en segundo plano: SW_SHOWNOACTIVATE. No se corrige el foco después (regla del 8 oct): se evita robarlo de origen. */
-  static Dictionary<string, object> Abrir(string app, string argumentos) {
+  static Dictionary<string, object> Abrir(string app, string argumentos, Func<uint> pidPropio = null) {
     if (string.IsNullOrEmpty(app)) throw new Exception("abrir necesita app");
     var al = Alias(app);
     if (al != null && argumentos == null) {
@@ -378,7 +382,7 @@ class Manos {
     var info = new W32.SHELLEXECUTEINFO();
     info.cbSize = Marshal.SizeOf(info); info.fMask = 0x40 /*NOCLOSEPROCESS*/ | 0x400 /*FLAG_NO_UI*/; info.lpVerb = "open";
     info.lpFile = al != null ? al[1] : app; info.lpParameters = argumentos; info.nShow = 4 /*SW_SHOWNOACTIVATE*/;
-    if (!W32.ShellExecuteEx(ref info)) throw new Exception("No pude abrir «" + app + "» (error " + Marshal.GetLastWin32Error() + ")");
+    if (!W32.ShellExecuteEx(ref info)) throw new NoAbrio("No pude abrir «" + app + "» (error " + Marshal.GetLastWin32Error() + ")");
     uint pidLanzado = info.hProcess != IntPtr.Zero ? W32.GetProcessId(info.hProcess) : 0;
     if (info.hProcess != IntPtr.Zero) W32.CloseHandle(info.hProcess);
     // La ventana nueva: la del proceso lanzado; si ese proceso solo era un lanzador (calc.exe → win32calc o la
@@ -386,8 +390,11 @@ class Manos {
     var t0 = DateTime.Now; var fin = t0.AddSeconds(15); IntPtr nueva = IntPtr.Zero;
     while (DateTime.Now < fin && nueva == IntPtr.Zero) {
       IntPtr otra = IntPtr.Zero;
+      // El navegador de las manos ya corría: su proceso recibe la dirección y el lanzado termina.
+      uint propio = pidPropio != null ? pidPropio() : 0;
       foreach (var h in VentanasTop()) {
         if (antes.Contains(h)) continue;
+        if (propio != 0 && W32.Pid(h) == propio) { nueva = h; break; }
         if (pidLanzado != 0 && (PidReal(h) == pidLanzado || W32.Pid(h) == pidLanzado)) { nueva = h; break; }
         if (otra == IntPtr.Zero) otra = h;
       }
@@ -1066,14 +1073,37 @@ class Manos {
     return new Dictionary<string, object> { { "ventana", (long)h }, { "titulo_pagina", t }, { "url", UrlDe(u.ElementFromHandle(h)) } };
   }
 
+  /**
+   * Pid del navegador que ya usa este perfil, o 0. Chrome y Edge dejan una ventana de mensajes con la ruta del perfil como
+   * título: así encuentran ellos mismos la instancia viva a la que le pasan la dirección.
+   */
+  static uint PidDelPerfil(string perfil) {
+    IntPtr h = W32.FindWindowEx((IntPtr)(-3) /*HWND_MESSAGE*/, IntPtr.Zero, "Chrome_MessageWindow", perfil);
+    return h == IntPtr.Zero ? 0 : W32.Pid(h);
+  }
+
+  /**
+   * 26.12.23: con `perfiles` (la carpeta que manda el servidor), el navegador abre con un perfil propio de las manos, como en
+   * macOS: el de la persona, sus pestañas y sus sesiones no se tocan. Antes `--new-window` caía en su Chrome de siempre.
+   */
+  static Dictionary<string, object> AbrirNavegador(string exe, string args, string perfiles) {
+    if (string.IsNullOrEmpty(perfiles)) return Abrir(exe + ".exe", args);
+    string perfil = Path.GetFullPath(Path.Combine(perfiles, "navegador-" + exe));
+    Directory.CreateDirectory(perfil);
+    var r = Abrir(exe + ".exe", "--user-data-dir=\"" + perfil + "\" " + args, delegate { return PidDelPerfil(perfil); });
+    r["aparte"] = exe == "msedge" ? "Microsoft Edge" : exe == "brave" ? "Brave" : "Google Chrome";
+    return r;
+  }
+
   /** Abre una URL en una ventana NUEVA del navegador, sin activarla. */
   static Dictionary<string, object> AbrirUrl(Dictionary<string, object> p) {
     string nav = (S(p, "navegador") ?? "auto").ToLowerInvariant(), url = S(p, "url");
     if (url == null || !Regex.IsMatch(url, "^https?://", RegexOptions.IgnoreCase)) throw new Exception("Solo http(s)");
     string args = "--new-window --no-first-run --no-default-browser-check --force-renderer-accessibility \"" + url.Replace("\"", "%22") + "\"";
     // Sin navegador pedido: Chrome (donde vive la extensión de Arbrain) y, si no está instalado, Edge (viene con Windows).
-    if (nav == "auto") { try { return Abrir("chrome.exe", args); } catch { return Abrir("msedge.exe", args); } }
-    return Abrir(nav == "chrome" ? "chrome.exe" : nav == "brave" ? "brave.exe" : "msedge.exe", args);
+    string perfiles = S(p, "perfiles");
+    if (nav == "auto") { try { return AbrirNavegador("chrome", args, perfiles); } catch (NoAbrio) { return AbrirNavegador("msedge", args, perfiles); } }
+    return AbrirNavegador(nav == "chrome" || nav == "brave" ? nav : "msedge", args, perfiles);
   }
 
   /** Silencia y pausa el reproductor de la página por sus botones accesibles (YouTube, Vimeo: «Silenciar (m)», «Pausa (k)»). */

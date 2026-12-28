@@ -17,8 +17,10 @@ import { spawn, execFile, type ChildProcessWithoutNullStreams } from 'node:child
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { esEdicionCliente } from '../../edicion.js'
+import { perfilAparte } from '../navegador.js'
 import type { Adaptador, App, ContextoAccion, Elemento, Expectativa, Objetivo, Observacion, PedidoActuar, PedidoNavegar, PedidoObservar, ResultadoAccion, ResultadoMedios, ResultadoVerificar, Ventana } from '../contrato.js'
 
 export const DIR_FUENTE = () => process.env.MANOS_WINDOWS_FUENTE || fileURLToPath(new URL('../../../manos-windows/src', import.meta.url))
@@ -153,9 +155,10 @@ export class AdaptadorWindows implements Adaptador {
   }
 
   /** Abre una URL en una ventana nueva del navegador sin activarla (lo usa `navegar`). Sin navegador: Chrome y si no, Edge. */
-  async abrirUrl(p: PedidoNavegar): Promise<{ pid: number; ventanas: Ventana[] }> {
-    const r = await this.cliente.llamar('abrir_url', { url: p.url, navegador: p.navegador ?? 'auto' }, 30_000)
-    return { pid: r.pid, ventanas: (r.ventanas ?? []).map(aVentana) }
+  async abrirUrl(p: PedidoNavegar): Promise<{ pid: number; ventanas: Ventana[]; aparte?: string }> {
+    // Edición cliente (26.12.23): siempre con el perfil propio de las manos, como en macOS; nunca el Chrome de la persona.
+    const r = await this.cliente.llamar('abrir_url', { url: p.url, navegador: p.navegador ?? 'auto', ...(esEdicionCliente() ? { perfiles: dirname(perfilAparte('chrome')) } : {}) }, 30_000)
+    return { pid: r.pid, ventanas: (r.ventanas ?? []).map(aVentana), ...(r.aparte ? { aparte: String(r.aparte) } : {}) }
   }
 
   async ventanas(p: { app?: string; pid?: number } = {}): Promise<Ventana[]> {

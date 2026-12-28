@@ -188,7 +188,7 @@ export interface Adaptador {
    */
   ultimaToma?(): Promise<number | undefined>
   /** Opcional: abre una URL en una ventana NUEVA del navegador sin activarla (Windows; en macOS `navegar` usa `open -g`). */
-  abrirUrl?(p: PedidoNavegar): Promise<{ pid: number; ventanas: Ventana[] }>
+  abrirUrl?(p: PedidoNavegar): Promise<{ pid: number; ventanas: Ventana[]; /** Navegador que abrió con el perfil propio de las manos. */ aparte?: string }>
 }
 
 /** Pregunta cerrada para el decisor rápido. */
