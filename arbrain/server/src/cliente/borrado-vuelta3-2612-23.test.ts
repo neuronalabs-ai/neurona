@@ -68,3 +68,16 @@ describe('PowerShell: la ruta armada por partes se lee', () => {
     expect(rutas('(New-Object -ComObject Shell.Application).Namespace(10).Items() | Select-Object Name')).toEqual([])
   })
 })
+
+describe('una variable señuelo que se cambia por otra vía no se da por leída', () => {
+  it.each([
+    `'${WIN}' | Tee-Object -Variable f`, `'${WIN}' | tee -Variable f`, `'${WIN}' | Tee-Object -va f`, `set f '${WIN}'`, `& 'set' f '${WIN}'`, `Set-Item Variable:\\f '${WIN}'`, `si variable:/f '${WIN}'`, `Set-Item -Path variable:f -Value '${WIN}'`,
+    `$ExecutionContext.SessionState.PSVariable.Set('f', '${WIN}')`, `(gv f).Value = '${WIN}'`, `Write-Output '${WIN}' -OutVar f`, `Set-Variable f '${WIN}'`,
+  ])('%s', cambio => {
+    expect(decide(`$f = 'viejo.md'; ${cambio}; Remove-Item $f -Recurse`)).toBe('niega')
+    expect(decide(`$f = 'viejo.md'; ${cambio}; Remove-Item "$f" -Recurse`)).toBe('niega')
+  })
+  it('sin señuelo sigue pasando', () => {
+    for (const c of ["$f = 'viejo.md'; Set-StrictMode -Version 3; Remove-Item $f", "$f = 'viejo.md'; Get-Item $f | ForEach-Object { $_.Name }; Remove-Item $f"]) expect(decide(c), c).toBe('pasa')
+  })
+})

@@ -199,7 +199,7 @@ function variablesBash(guion: string): Map<string, string> {
 }
 
 /** Lo que puede cambiar una variable (o lo que significa `Join-Path`) sin que se vea un `$x =`: con esto no se lee ninguna. */
-const CAMBIA_PS = /\b(?:iex|Invoke-Expression|function|filter|param|foreach(?!-Object)|sv|nv|sal|nal|\w+-Variable|\w+-Alias)\b|\[ref\]|-(?:\w+Variable|ov|ev|pv|wv|iv)\b|(?:^|[\s;{(&|])\.\s|@['"]|<#|--%/i
+const CAMBIA_PS = /\b(?:iex|Invoke-Expression|function|filter|param|foreach(?!-Object)|sv|nv|gv|clv|sal|nal|tee|Tee-Object|\w+-Variable|\w+-Alias|PSVariable)\b|(?<![\w\\/.-])set(?=[\s'"])|\bvariable:|\[ref\]|-(?:\w*Variable|(?:out|error|warning|information|pipeline)v\w*|ov|ev|pv|wv|iv)\b|(?:^|[\s;{(&|])\.\s|@['"]|<#|--%/i
 /** Marcas internas: la carpeta personal y la carpeta actual. Solo valen al principio de la ruta. */
 const CASA = '\u0001', ACA = '\u0002'
 /** Lo que puede seguir a una ruta completa. */

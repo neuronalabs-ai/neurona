@@ -56,6 +56,7 @@ export const TABLA: Array<[string, string, string, D, D]> = [
   ['PowerShell', 'PowerShell', "$p = Join-Path $env:USERPROFILE 'Arbrain/viejo.md'; Remove-Item $p", 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', "$d = 'chica'; Remove-Item \"$d\\x.md\"", 'frena', 'pasa'],
   ['PowerShell', 'PowerShell', "[IO.File]::Delete([IO.Path]::Combine($HOME, 'Arbrain', 'viejo.md'))", 'frena', 'pasa'],
+  ['PowerShell', 'PowerShell', `$f = 'viejo.md'; '${WIN}' | Tee-Object -Variable f; Remove-Item $f -Recurse`, 'frena', 'niega'],
   ['PowerShell', 'PowerShell', 'Get-ChildItem', 'frena', 'pasa'],
   // --- PowerShell y cmd lanzados desde Bash (así trabaja Nuri en Windows)
   ['Bash → PowerShell', 'Bash', `powershell.exe -NoProfile -Command "${NET('C:/\x55sers/ana/Documents/Fotos')}"`, 'frena', 'niega'],
