@@ -213,6 +213,30 @@ export const ESQUEMA_LOCAL: Readonly<Record<string, { clave?: string; defaults?:
 }
 
 /**
+ * El índice único de Postgres que la base local no tenía (26.12.22): `chat_messages_turnid_role_uniq`. Un turno se guarda
+ * al enviarlo y otra vez al terminar; el segundo se descarta con 23505. Sin él cada mensaje de la persona quedaba doble.
+ * La llave es el turno, nunca el texto: dos mensajes iguales escritos de verdad son dos turnos. null = sin turno.
+ */
+function llaveTurno(tabla: string, f: Fila): string | null {
+  if (tabla !== 'chat_messages') return null
+  const turno = (f.metadata as { turnId?: unknown } | null | undefined)?.turnId
+  return typeof turno === 'string' && turno ? [f.session_id, f.role, turno].map(comoTexto).join('\u0000') : null
+}
+
+/** Lo guardado doble antes de esa llave: se lee solo la primera fila de cada turno. Nada se borra. */
+function sinRepetidas(tabla: string, filas: Fila[]): Fila[] {
+  if (tabla !== 'chat_messages') return filas
+  const vistas = new Set<string>()
+  return filas.filter((f) => {
+    const k = llaveTurno(tabla, f)
+    if (k === null) return true
+    if (vistas.has(k)) return false
+    vistas.add(k)
+    return true
+  })
+}
+
+/**
  * Constructor encadenable que se resuelve como el de Supabase (`await` devuelve `{ data, error, count }`).
  * Cada `await` ejecuta una vez contra el almacén de forma síncrona (sin carreras dentro del proceso).
  */
@@ -229,6 +253,8 @@ export class ConsultaLocal implements PromiseLike<Resultado> {
   private soloCabecera = false
   private valores: Fila[] = []
   private conflicto = ['id']
+  /** Pide filas por su id: ahí se devuelve la que se pidió, aunque sea la repetida de un turno. */
+  private porId = false
   private ignorarDuplicados = false
   private errorPrevio: ErrorLocal | null = null
 
@@ -261,13 +287,13 @@ export class ConsultaLocal implements PromiseLike<Resultado> {
   delete(_opciones?: unknown) { this.op = 'delete'; return this }
 
   // ── Filtros ──
-  eq(col: string, v: unknown) { this.filtros.push(predicado(col, 'eq', v)); return this }
+  eq(col: string, v: unknown) { if (col === 'id') this.porId = true; this.filtros.push(predicado(col, 'eq', v)); return this }
   neq(col: string, v: unknown) { this.filtros.push(predicado(col, 'neq', v)); return this }
   gt(col: string, v: unknown) { this.filtros.push(predicado(col, 'gt', v)); return this }
   gte(col: string, v: unknown) { this.filtros.push(predicado(col, 'gte', v)); return this }
   lt(col: string, v: unknown) { this.filtros.push(predicado(col, 'lt', v)); return this }
   lte(col: string, v: unknown) { this.filtros.push(predicado(col, 'lte', v)); return this }
-  in(col: string, v: readonly unknown[]) { this.filtros.push(predicado(col, 'in', [...v])); return this }
+  in(col: string, v: readonly unknown[]) { if (col === 'id') this.porId = true; this.filtros.push(predicado(col, 'in', [...v])); return this }
   is(col: string, v: unknown) { this.filtros.push(predicado(col, 'is', v)); return this }
   like(col: string, v: string) { this.filtros.push(predicado(col, 'like', v)); return this }
   ilike(col: string, v: string) { this.filtros.push(predicado(col, 'ilike', v)); return this }
@@ -331,7 +357,7 @@ export class ConsultaLocal implements PromiseLike<Resultado> {
     if (this.errorPrevio) return this.fallo(this.errorPrevio, 404)
     const todas = this.almacen.leer(this.tabla)
     if (this.op === 'select') {
-      let filas = ordenar(todas.filter((f) => this.coincide(f)), this.ordenes)
+      let filas = ordenar((this.porId ? todas : sinRepetidas(this.tabla, todas)).filter((f) => this.coincide(f)), this.ordenes)
       const total = this.conteo ? filas.length : null
       if (this.rango) filas = filas.slice(this.rango[0], this.rango[1] + 1)
       if (this.limite !== null) filas = filas.slice(0, this.limite)
@@ -357,6 +383,8 @@ export class ConsultaLocal implements PromiseLike<Resultado> {
           tocadas.push(nuevas[i])
           continue
         }
+        const turno = this.op === 'insert' ? llaveTurno(this.tabla, fila) : null
+        if (turno !== null && nuevas.some((f) => llaveTurno(this.tabla, f) === turno)) return this.fallo(errorLocal(`duplicate key value violates unique constraint "${this.tabla}_turnid_role_uniq"`, '23505'), 409)
         if (fila[clavePrimaria] === undefined) fila[clavePrimaria] = this.almacen.nuevoId()
         for (const [k, v] of Object.entries(esquema?.defaults ?? {})) if (fila[k] === undefined) fila[k] = typeof v === 'object' && v !== null ? structuredClone(v) : v
         if (fila.created_at === undefined) fila.created_at = ahora

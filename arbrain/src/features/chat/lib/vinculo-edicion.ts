@@ -8,7 +8,7 @@ export async function completarVinculo(db: Pick<SupabaseClient, 'from'>, session
   const { data, error } = await db.from('chat_messages').select('id, metadata')
     .eq('session_id', sessionId).eq('metadata->>turnId', turnId).eq('role', 'user')
   if (error) return error.message
-  // Una fila en Postgres (índice único); la base local del alumno no lo tiene y puede traer dos.
+  // Una fila por turno (índice único); el bucle también cubre una base que traiga más.
   for (const fila of (data ?? []) as Array<{ id: string; metadata: Record<string, unknown> | null }>) {
     if (fila.metadata?.editTurnId) continue
     const { error: fallo } = await db.from('chat_messages').update({ metadata: { ...fila.metadata, ...vinculo } }).eq('id', fila.id).eq('session_id', sessionId)
