@@ -347,6 +347,8 @@ export function motivoRutaSecreta(real: string, ctx: ContextoPolitica): string |
 export function expandirRuta(p: string, ctx: ContextoPolitica, cwd = ctx.cwd): string {
   let s = p.trim()
   s = s.replace(/^~(?=$|[\\/])/, ctx.usuario).replace(/^\$\{?HOME\}?(?=$|[\\/])/, ctx.usuario).replace(/^\$\{?TMPDIR\}?(?=$|[\\/])/, tmpdir()).replace(/^%USERPROFILE%(?=$|[\\/])/i, ctx.usuario).replace(/^%APPDATA%(?=$|[\\/])/i, join(ctx.usuario, 'AppData', 'Roaming')).replace(/^%LOCALAPPDATA%(?=$|[\\/])/i, join(ctx.usuario, 'AppData', 'Local'))
+  // Git Bash escribe la unidad como carpeta: `/c/Users` es `C:/Users`. Sin esto, Windows la leía como `C:\c\Users`.
+  if (WINDOWS) s = s.replace(/^\/([A-Za-z])(?:\/+|$)/, (_, u: string) => `${u.toUpperCase()}:/`)
   // Rutas de Windows (C:\…, \\servidor\…) en un sistema POSIX: se comparan por segmentos, no se resuelven.
   if (!WINDOWS && (/^[A-Za-z]:[\\/]/.test(s) || s.startsWith('\\\\'))) return s
   return isAbsolute(s) ? resolve(s) : resolve(cwd, s)
@@ -594,6 +596,8 @@ export function borradoMasivo(cmd: string, ctx: ContextoPolitica, lengua: Lengua
   return (lengua === 'bash' ? borradoEnBash(cmd, ctx) : null) ?? borradoVisto(cmd, ctx, lengua)
 }
 
+const DE_GIT_BASH = new Set(['rm', 'unlink', 'trash', 'trash-put', 'shred', 'srm', 'rmdir', 'rimraf', 'rsync', 'mv'])
+
 /** `soloForzado`: solo lo recursivo y forzado de Windows, y sin el tope de cuántos (¿sale de sus carpetas?). */
 function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua, soloForzado = false): string | null {
   const raices = [ctx.home, ...(ctx.abiertas ?? [])]
@@ -604,7 +608,9 @@ function borradoVisto(cmd: string, ctx: ContextoPolitica, lengua: Lengua, soloFo
     if (!b.rutas) return noSeVe()
     let cwd = ctx.cwd
     for (const d of b.desde) { if (d.includes('$')) { cwd = ''; break } cwd = rutaReal(expandirRuta(d, ctx, cwd)) }
-    for (const r of b.rutas) {
+    for (const cruda of b.rutas) {
+      // Solo los programas de Git Bash entienden `/c/…`; para PowerShell, cmd, Python o Node es la carpeta `c` del disco.
+      const r = WINDOWS && !DE_GIT_BASH.has(b.con) ? cruda.replace(/^\/(?=[A-Za-z](?:\/|$))/, '\\') : cruda
       if (!cwd && !isAbsolute(r) && !/^(~|[A-Za-z]:)[\\/]/.test(r)) return noSeVe()
       const lista = expandirComodin(r, ctx, cwd || ctx.cwd)
       if (lista === null) return tr('borrar «{ruta}» alcanza demasiados archivos (más de 500)', { ruta: r })
